@@ -162,7 +162,7 @@ Las llamadas con número oculto quedan fuera del registro: suenan con normalidad
 
 ### Contactos
 
-La app pide `READ_CONTACTS` en todas las versiones y comprueba con `ContactsContract.PhoneLookup`, antes de decidir, si el número está en la agenda. No lee ni guarda ningún otro dato de los contactos.
+La app pide `READ_CONTACTS` en todas las versiones y comprueba con `ContactsContract.PhoneLookup`, antes de decidir, si el número está en la agenda. No lee ni guarda ningún otro dato de los contactos. Mira también la agenda del perfil de trabajo, si lo hay y su administrador lo permite.
 
 Sin el permiso, o si la consulta falla o no llega a tiempo, la app no sabe si un número es de un contacto: trata, registra y avisa solo los 400, y el resto suena sin registro. Ajustes lo explica.
 

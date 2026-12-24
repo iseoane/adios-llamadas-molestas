@@ -72,7 +72,7 @@ abstract class ComprobarCabeceras : DefaultTask() {
 
     // La cabecera es un comentario, y en SQL empieza por «--».
     private fun cabecera(fichero: File): String {
-        val comentario = if (fichero.extension == "sq") "--" else "//"
+        val comentario = if (fichero.extension in setOf("sq", "sqm")) "--" else "//"
         return "$comentario SPDX-License-Identifier: GPL-3.0-or-later"
     }
 }
@@ -81,7 +81,7 @@ val ficherosDeCodigoConSeguimiento =
     providers
         .exec {
             workingDir = rootDir
-            commandLine("git", "ls-files", "-z", "--", "*.kt", "*.kts", "*.sq")
+            commandLine("git", "ls-files", "-z", "--", "*.kt", "*.kts", "*.sq", "*.sqm")
         }.standardOutput
         .asText
         .map { salida -> salida.split('\u0000').filter { it.isNotEmpty() } }

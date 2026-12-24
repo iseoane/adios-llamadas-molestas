@@ -33,7 +33,7 @@ La app nunca escribe números en el registro del sistema.
 
 ## Elegir el modo
 
-La base se crea con la primera llamada que trae número. Después:
+La base se crea con la primera llamada. Después:
 
 ```bash
 adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
@@ -48,6 +48,17 @@ adb shell content query --uri content://com.android.contacts/raw_contacts --proj
 adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:<id> --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:612345678
 ```
 
+### En el perfil de trabajo
+
+```bash
+adb shell pm create-user --profileOf 0 --managed Trabajo   # anota el <perfil>
+adb shell am start-user -w <perfil>
+```
+
+Repite las tres órdenes del contacto ficticio con `--user <perfil>` y otro número. Al acabar, `adb shell pm remove-user <perfil>`.
+
+Si el administrador oculta esos contactos o el perfil está en pausa, la app puede no encontrarlos y tratarlos como desconocidos.
+
 ## Casos
 
 | Caso | Preparación | Llamada | Estado en Telecom | Respuesta | Fila nueva |
@@ -57,6 +68,7 @@ adb shell content insert --uri content://com.android.contacts/data --bind raw_co
 | Solo avisar | Modo `AVISAR` | `400123456` | `START_RINGER` | `PERMITIR` | `DESCONOCIDO`, `AVISAR` |
 | Móvil desconocido | Cualquier modo | `600000000` | `START_RINGER` | `PERMITIR` | `DESCONOCIDO`, `NINGUNO`, categoría `NINGUNA` |
 | Contacto, con permiso | Contacto ficticio | `612345678` | `START_RINGER` | `PERMITIR` | Ninguna |
+| Contacto solo del perfil de trabajo | Contacto en ese perfil | `611111111` | `START_RINGER` | `PERMITIR` | Ninguna |
 | Contacto, sin permiso | `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS` | `612345678` | `START_RINGER` | `PERMITIR` en Android 10; en Android 17 la llamada no llega a la app | Ninguna |
 | 400 sin permiso | Permiso retirado, modo `SILENCIAR` | `400123456` | `SKIP_RINGING` | `SILENCIAR` | `SILENCIADA`, `SILENCIAR` |
 
