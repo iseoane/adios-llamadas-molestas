@@ -7,7 +7,9 @@
 - Trusted authorization reference: plan de I0001, `## Decisions`, 2026-12-24 ("Inicio").
 - Request mode: inicio de iniciativa.
 - Repository and permitted side effects: `iseoane/adios-llamadas-molestas`; commits en la rama del trabajo; el push, el PR y la integración son del coordinador.
-- Current explicit start or other authorization source: "tienes autorizadas todas las iniciativas de la fase 1!" (2026-12-24). El permiso para instalar el entorno de Android está concedido.
+- Current explicit start or other authorization source: "Sí, activa isSWF y lleva adelante las iniciativas I0001 a I0004 de la fase 1" (Decisions 2026-12-24, "Confirmación").
+- Network: autorizada solo para leer documentación oficial y descargar lo que pide la compilación: distribución de Gradle (services.gradle.org), Google Maven, Maven Central y el portal de plugins de Gradle. No se instala nada más en el equipo ni se cambia la configuración global.
+- Gradle wrapper: Gradle no está instalado. Se autoriza descargar la distribución oficial a un directorio temporal nuevo, fuera del repositorio, comprobar su SHA-256 publicado, generar el wrapper con ella y fijar `distributionSha256Sum`.
 - Operation ownership: el coordinador se encarga de push, PR y CI; el worker edita y hace commits en su rama.
 - Profile path and applicable skills: `.agents/roles/worker.md` de isSWF.
 - Coordinator-assigned ID; do not reuse it: A001 para el primer intento.
@@ -37,6 +39,7 @@
   - `./gradlew build`
   - `./gradlew :androidApp:installDebug` (con el emulador en marcha; adjuntar una captura de la app y otra del lanzador)
   - Lectura del manifiesto combinado de `androidApp`, con su ruta y los permisos encontrados.
+  - Compatibilidad de versiones: antes de fijar el catálogo, una prueba desechable y sin commit demuestra que la versión estable de SQLDelight genera código en `shared` con `com.android.kotlin.multiplatform.library`, y que hay versiones estables de ktlint y detekt para el Kotlin elegido. Si algo no encaja, se devuelve la evidencia al coordinador. SQLDelight, ktlint y detekt no se añaden en este trabajo.
 - Selected methods and required evidence: ningún método seleccionado.
 - Methodology considered:
   - isswf-writing: not selected: solo se corrigen comandos en documentos existentes
@@ -65,15 +68,16 @@
 
 ## Inputs and bases
 
-- Document-input checkpoint (full Git SHA): se fija al iniciar.
-- Target codebase base (full Git SHA): se fija al iniciar, en la punta de `initiative/I0001`.
+- Document-input checkpoint (full Git SHA): va en el encargo del despacho, porque un documento no puede contener el SHA de su propio commit.
+- Target codebase base (full Git SHA): va en el encargo del despacho; es la punta de `initiative/I0001`.
 - Referenced input paths: `CLAUDE.md`, `docs/02-fase1-especificacion.md`, `recursos/icono/README.md`.
 - Current plan path and revision, if applicable: `.isswf/initiatives/I0001/plan.md`.
 - Grounding or prior evidence:
   - El plugin oficial para el módulo compartido es `com.android.kotlin.multiplatform.library`; `com.android.library` con KMP está obsoleto (https://developer.android.com/kotlin/multiplatform/plugin, leído el 2026-12-24). Por eso el comando `:shared:testDebugUnitTest` de `CLAUDE.md` puede no existir.
   - La copia automática está activa por defecto, y desde Android 12 `allowBackup="false"` no evita por sí solo la transferencia entre dispositivos en algunos fabricantes (https://developer.android.com/guide/topics/data/autobackup, leído el 2026-12-24).
 - Pending decisions: None.
-- Context gaps, when relevant: ninguna. Entorno comprobado el 2026-12-24: Java 21 (Temurin, con `mise`), `ANDROID_HOME` definido en la configuración global de `mise`, plataforma `android-37.2`, build-tools 37.0.0, y los emuladores `alm_api29` y `alm_api37`. Si la shell no carga `mise`, usar `mise exec -- ./gradlew …`.
+- Context gaps, when relevant: ninguna. Entorno comprobado el 2026-12-24: Java 21 (Temurin, con `mise`), `ANDROID_HOME` definido en la configuración global de `mise`, plataforma `android-37.2`, build-tools 37.0.0, y los emuladores `alm_api29` y `alm_api37`. Si la shell no carga `mise`, usar `mise exec -- ./gradlew …`. `adb` y `emulator` no están en el `PATH`: usar `$ANDROID_HOME/platform-tools/adb` y `$ANDROID_HOME/emulator/emulator`.
+- Machine limits: el equipo tiene unos 5 GB de memoria libres. Un solo emulador a la vez, sin ventana (`-no-window -no-audio -no-boot-anim`), heap de Gradle acotado, y emulador y daemons propios parados antes de devolver el trabajo.
 
 ## Dependencies and ownership
 
@@ -90,7 +94,7 @@
 - Setup readiness reference and current preflight evidence: `.isswf/project-setup.md`.
 - Delivery destination: rama del trabajo hacia `initiative/I0001`, y esta hacia `main` por pull request.
 - Finite cumulative actor/correction-call and cost limits: 3 review rounds y 2 ciclos de corrección como máximo; un worker y un reviewer por ronda; sin gasto de pago adicional.
-- Commit policy and required checkpoint evidence: mensajes en castellano y sin líneas de atribución a herramientas.
+- Commit policy and required checkpoint evidence: mensajes en castellano y sin líneas de atribución a herramientas (`Co-Authored-By`, `Claude-Session`, `Generated with`), aunque el sistema las sugiera.
 - Concrete wait: None.
 - Integration decision: el inicio de I0001 cubre integrar en `main` con CI en verde; el de J001 por sí solo, no.
 - Return artifact paths, changed paths, checks and observed results, risks, and blockers.
