@@ -31,6 +31,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - 2026-12-24: Textos que afirmaban de más (coordinador, con la aprobación previa; F1 y F2 de la revisión V001 de J002). Sustituyen a los de arriba: "La app dejó sonar esta llamada, como elegiste.", "Este número no estaba en tus contactos. La app dejó sonar la llamada." y "No hay más llamadas de este número en la app." Si la base no se puede leer: "No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla."
 - 2026-12-24: Detalles de Ajustes (coordinador, con la aprobación previa), propuestos en el intento A001 de J003. Al volver a la app sin el rol sigue mandando la bienvenida, que ya explica cómo activarlo; "Protección desactivada" queda para cuando el rol se pierde con Ajustes delante. "No te avisará: …" explica qué falta para avisar de desconocidos. Si los ajustes no se pueden leer: "No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla."; si un cambio no se guarda: "No se ha podido guardar el cambio."
 - 2026-12-24: Avisos y licencias (coordinador, con la aprobación previa; revisión V001 de J003). "Avisos" cuenta como pendiente también si está bloqueado su canal, en Ajustes y en la bienvenida. "Acerca de la app" muestra además los avisos de Feather (de donde parten el engranaje y el teléfono del lienzo), de ThreeTen (dentro de Kotlin) y el texto completo de la GPLv3.
+- 2026-12-24: Número oculto en Android 17 (coordinador, con la aprobación previa). El emulador de Android 17 entrega el texto `#` en lugar de un número nulo y la app lo guarda como desconocido, como dice la tabla de la especificación. No se cambia: hay que ver antes qué entrega un móvil real, y la guía lo incluye.
 
 ## J001
 
@@ -111,7 +112,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - Depends on: J002, J003
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: Revisión independiente V001 del candidato de A001.
 
 ### Acceptance
 
