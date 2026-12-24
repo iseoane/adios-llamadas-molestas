@@ -191,7 +191,7 @@ Si el usuario rechaza un permiso, la app sigue funcionando con lo que tenga y lo
 
 ## Pruebas
 
-- Pruebas unitarias en `commonTest` para la normalización y el motor de reglas. Deben pasar con `./gradlew :shared:allTests` (o `:shared:testDebugUnitTest` si no hay Mac).
+- Pruebas unitarias en `commonTest` para la normalización y el motor de reglas. Deben pasar con `./gradlew :shared:allTests` (sin targets de iOS equivale a `:shared:testAndroidHostTest`).
 - Prueba manual en el emulador: con la consola del emulador se simulan llamadas entrantes, por ejemplo `adb emu gsm call 400123456` y `adb emu gsm call 612345678`. Documentar los pasos en `docs/pruebas-manuales.md`.
 - Prueba real en el móvil del autor durante dos semanas.
 

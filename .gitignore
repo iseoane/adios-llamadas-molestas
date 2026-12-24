@@ -1,0 +1,25 @@
+# Secretos, configuración local y almacenes de claves
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+google-services.json
+.env
+.env.*
+
+# Resultados de compilación
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+*.hprof
+
+# Editores
+.idea/
+*.iml
+.DS_Store
