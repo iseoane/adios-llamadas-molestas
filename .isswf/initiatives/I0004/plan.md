@@ -105,13 +105,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J004
 
-- Status: pending
+- Status: in-progress
 - Size: M: recorre todos los criterios de la fase en dos versiones de Android.
 - Objective: Demostrar que la fase 1 cumple su especificación y dejarla lista para el móvil del autor.
 - Depends on: J002, J003
-- Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
