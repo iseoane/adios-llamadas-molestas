@@ -1,0 +1,79 @@
+# I0007: Fase 2: ¿quién era?
+
+Type: enhancement
+
+Integration: initiative-branch
+
+Especificación: [fase 2](../../../docs/04-fase2-especificacion.md) y [lienzo](../../../docs/lienzo/README.md). La app sigue sin el permiso `INTERNET`.
+
+Planificación provisional: se revisa con el código y las notas de la fase 1 antes de preparar los briefs.
+
+Resultado: el usuario dice quién le llamó, desde la notificación o desde el detalle, y la app lo recuerda.
+
+Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
+
+## Decisions
+
+- 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
+- 2026-12-24: Textos (coordinador). Donde la especificación y el lienzo difieren, mandan los del lienzo, como dice la propia especificación. Por ejemplo, al responder "Publicidad": "Lo hemos silenciado: tu móvil no sonará cuando llame."
+
+## J001
+
+- Status: blocked
+- Size: M: reglas de validación con plazos y efectos sobre el motor.
+- Objective: El usuario puede decir quién era con las opciones y los plazos correctos, y la app lo tiene en cuenta.
+- Depends on: None
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
+- Blocker: Falta cerrar I0006.
+- Next step: Cuando I0006 esté cerrada y el autor inicie esta iniciativa, preparar el brief.
+
+### Acceptance
+
+- `opcionesPermitidas` cumple la tabla de la especificación, también justo antes y justo después de 24 horas.
+- Publicidad y estafa dan puntuación 100; un conocido no vuelve a generar avisos; "No lo sé" no influye.
+- Cambiar la respuesta dentro del plazo sustituye la anterior.
+- Publicidad y estafa silencian el número por defecto; responder que es un conocido lo deshace.
+- Un 400 señalado como "no era publicidad" vuelve a sonar.
+
+### Evidence
+
+- None.
+
+## J002
+
+- Status: pending
+- Size: M: una pantalla con varios estados y un cambio en otra.
+- Objective: El usuario responde y cambia de opinión desde el detalle de la llamada.
+- Depends on: J001
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- El detalle de un desconocido cubre los estados del lienzo: pregunta, respuesta, cambio, caducada y silenciado.
+- Una llamada no contestada solo ofrece "Alguien que conozco".
+- El detalle de un 400 tiene "¿No era publicidad? Avísanos" y su confirmación.
+
+### Evidence
+
+- None.
+
+## J003
+
+- Status: pending
+- Size: M: acciones en segundo plano con efectos sobre los datos.
+- Objective: El usuario responde "¿Quién te ha llamado?" desde la notificación, sin abrir la app.
+- Depends on: J002
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- Aparece una sola vez tras una llamada de 5 segundos o más de un desconocido y desaparece a los 30 minutos.
+- "Publicidad" y "Alguien conocido" guardan la respuesta sin abrir la app; "Otra respuesta" abre el detalle.
+
+### Evidence
+
+- None.

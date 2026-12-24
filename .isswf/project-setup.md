@@ -1,52 +1,55 @@
-# Project setup
+# Configuración del proyecto
 
-Status: **partial** (2026-12-24). Setup decisions are settled; CI, checks and stack-dependent choices are pending because the project has no code yet.
+Estado: **parcial** (2026-12-24). Las decisiones de configuración están tomadas. Faltan la CI y las comprobaciones, que llegan con I0001.
 
-## Tracking and delivery
+## Seguimiento y entrega
 
-- Tracking: `github`, repository `iseoane/adios-llamadas-molestas` (public), remote `origin`.
-- Integration base: `main`. Work happens on feature branches or `initiative/<id>` and reaches `main` through a pull request.
-- State directory: `.isswf/`. It is tracked in Git and is public with the repository: never record credentials, personal data or private host paths here.
+- Seguimiento: `github`, repositorio `iseoane/adios-llamadas-molestas` (público), remoto `origin`.
+- Rama de integración: `main`. El trabajo se hace en ramas o en `initiative/<id>` y llega a `main` por pull request.
+- Directorio de estado: `.isswf/`. Está en Git y es público: aquí no se anotan credenciales, datos personales ni rutas privadas.
 
-Remote actions granted by the operator on 2026-12-24, for work the operator starts:
+Acciones remotas concedidas por el autor el 2026-12-24, para el trabajo que él inicie:
 
-- Push feature branches and create or update pull requests: granted.
-- Merge an initiative the operator started into `main`, only on green CI: granted.
-- Read, create and edit issues and labels: granted.
+- Subir ramas de trabajo y crear o actualizar pull requests: concedido.
+- Integrar en `main` una iniciativa iniciada por el autor, solo con la CI en verde: concedido.
+- Leer, crear y editar incidencias y etiquetas: concedido.
 - Records-only direct push: granted
 
-Anything else is denied, including release, deployment, auto-merge and any other direct push to `main`. This record alone starts no work.
+Lo demás está denegado: publicar versiones, desplegar, auto-merge y cualquier otro push directo a `main`. Este registro no inicia ningún trabajo.
 
-## Host, models and limits
+## Host, modelos y límites
 
-- Host: Claude Code (2.1.354 observed). Pi is not configured for this project.
-- Preset accepted by the operator on 2026-12-24. Role selections are applied in `.isswf/dispatch-selection.json`, which is their only editable source.
-- Coordinator: `opus` / `low` is an approved preference, not an applied setting. The operator selects it in the session with `/model` and `/effort`.
-- Review allowance per functional unit: at most three review rounds and two correction cycles, as a ceiling.
-- Each assignment records its own finite actor, time and cost budget before dispatch. This setup authorizes no paid usage.
-- Roles are conditional; there is no mandatory pipeline.
+- Host: Claude Code (2.1.354 observada). Pi no está configurado en este proyecto.
+- El autor aceptó los valores por defecto el 2026-12-24. Los de cada rol se aplican en `.isswf/dispatch-selection.json`, que es su única fuente editable.
+- Coordinador: `opus` / `low` es una preferencia aprobada, no aplicada. El autor la elige en la sesión con `/model` y `/effort`.
+- Revisión por unidad funcional: como máximo tres rondas y dos ciclos de corrección.
+- Cada encargo fija su límite de agentes, tiempo y coste antes de despacharse. Esta configuración no autoriza gasto de pago.
+- Los roles son condicionales; no hay una secuencia obligatoria.
 
-## Writing workspace
+## Espacio de trabajo
 
-- Policy: a separate worktree per writing assignment. Read-only actors need none.
-- Location: configured in the local Git key `isswf.worktreeRoot`, in each clone. The directory is created with the first authorized worktree.
-- Binding: `isswf dispatch` passes the assigned checkout to acpx as `--cwd` and as the process working directory (read in the isSWF 1.14.0 source). Not observed live in this project; verify it at the first writer dispatch.
+- Política: un worktree separado por cada encargo de escritura. Los roles de solo lectura no lo necesitan.
+- Ubicación: clave local de Git `isswf.worktreeRoot`, en cada clon.
+- Vinculación: `isswf dispatch` pasa a acpx el checkout asignado como `--cwd` y como directorio del proceso (leído en el código de isSWF 1.14.0). Falta observarlo en este proyecto, en el primer despacho.
 
-## Delegation readiness
+## Delegación
 
-- isSWF 1.14.0, source checkpoint `c521e76bdf36ee506a627c0b3756e218607d6b3d`.
-- Pinned acpx 0.27.4 and claude-agent-acp 0.119.2 are installed, and the prefix files match the release copies.
-- No model call was made during setup, so model availability, quota and a real dispatch are unverified.
+- isSWF 1.14.0, código en `c521e76bdf36ee506a627c0b3756e218607d6b3d`.
+- acpx 0.27.4 y claude-agent-acp 0.119.2 instalados, con los ficheros de versiones iguales a los de la release.
+- No se ha llamado a ningún modelo durante la configuración: disponibilidad y cuota están sin comprobar.
 
-## Memory and code index
+## Memoria e índice
 
-- Engram: wired and used. Project identity `adios-llamadas-molestas`, source `.engram/config.json`, approved by the operator on 2026-12-24.
-- Codegraph: wired. The operator approved initialisation on 2026-12-24; the index is local to the primary checkout and starts with no code.
+- Engram: en uso. Identidad `adios-llamadas-molestas`, de `.engram/config.json`, aprobada por el autor el 2026-12-24.
+- Codegraph: conectado e inicializado con permiso del autor el 2026-12-24. El índice es local y todavía no contiene código.
 
-## Pending
+## Entorno de Android
 
-- Product scope and technology stack: operator decision.
-- CI workflow on pull requests. Without it an initiative cannot be merged or closed in the default flow.
-- `.isswf/verification.json`, its approved digest and the check rule in `AGENTS.md`: propose them when lint, tests and build exist.
-- Where the initiative close suite runs: locally or as a manually dispatched CI workflow.
-- `.isswf/visual-surfaces.json` and `.isswf/project-guards.json` (CI paths, `lockedInstalls`): ask when the stack is chosen.
+Instalado el 2026-12-24 con permiso del autor, sin `sudo`: Java 21 (Temurin, con `mise`), Android SDK 37.2 con build-tools 37.0.0, `adb` y los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17). `ANDROID_HOME` está en la configuración global de `mise`.
+
+## Pendiente
+
+- CI en los pull requests: I0001, J002. Sin ella no se puede integrar ni cerrar una iniciativa.
+- `.isswf/verification.json` con su huella aprobada, y la regla de comprobaciones de `AGENTS.md`: se proponen en J002.
+- `.isswf/visual-surfaces.json` y `.isswf/project-guards.json`: se proponen en J002.
+- Dónde se ejecuta la suite de cierre, en local o en CI: se pregunta en J002.

@@ -1,0 +1,89 @@
+# I0003: Fase 1: filtrar llamadas
+
+Type: enhancement
+
+Integration: initiative-branch
+
+Especificación: [fase 1](../../../docs/02-fase1-especificacion.md), [pantallas](../../../docs/03-pantallas-fase1.md) y [lienzo](../../../docs/lienzo/README.md). Reglas del proyecto: [CLAUDE.md](../../../CLAUDE.md).
+
+Resultado: la app silencia, cuelga o avisa de una llamada 400 simulada y muestra la notificación, aunque todavía no tenga sus pantallas.
+
+Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
+
+## Decisions
+
+- 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 1 pasa a cuatro iniciativas, cada una con un resultado que se puede probar e integrar por separado.
+- 2026-12-24: Inicio. El autor escribió: "ok!, tienes autorizadas todas las iniciativas de la fase 1!". Inicia I0001, I0002, I0003 e I0004, en ese orden, y cubre integrarlas en `main` con la CI en verde.
+- 2026-12-24: Orden (coordinador). La prueba técnica de estados deja de ser el último hito y pasa a J001, antes del filtrado y de las pantallas, porque decide permisos, datos y textos de los dos.
+- 2026-12-24: Contactos. Según la documentación de Android, sin `READ_CONTACTS` el sistema no entrega a la app las llamadas de los contactos. El coordinador recomendó no pedir el permiso. El autor preguntó cómo se sabría entonces si la llamada es de un contacto y, tras la explicación, respondió: "si lo hace ya android lo de los contactos de la agenda entonces me parece bien tu propuesta!". J001 lo comprueba en el emulador; si no se cumple, se vuelve a pedir el permiso, como en la especificación original.
+
+Decisiones que se presentarán al autor con una propuesta antes del trabajo que las necesita:
+
+- J002: en Android 10 la especificación da por no disponible silenciar, pero la documentación de Android ofrece `setSilenceCall` desde esa versión (API 29). Recomendación: silenciar también en Android 10 si J001 lo confirma.
+- J003: textos de la notificación al colgar y al avisar, y qué muestra "Avisarme también de ellos". El lienzo solo define la notificación de silenciar.
+
+## J001
+
+- Status: blocked
+- Size: M: el resultado es incierto y exige medir en dos versiones de Android.
+- Objective: Saber, con mediciones en el emulador, qué puede observar la app de cada llamada y con qué permisos.
+- Depends on: None
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
+- Blocker: Falta cerrar I0002.
+- Next step: Cuando I0002 esté cerrada, preparar el brief.
+
+### Acceptance
+
+- `docs/notas-estados-llamada.md` dice si el proceso vive hasta el final de la llamada y si `timbre_ms` y `resultado` son fiables, en Android 10 y en la última versión.
+- Las notas confirman o desmienten que, sin `READ_CONTACTS`, una llamada de un contacto suena y no llega a la app, en las dos versiones.
+- Las notas dicen si `setSilenceCall` silencia en Android 10 y confirman qué ocurre con un número oculto.
+- Cada conclusión lleva los pasos para repetirla y lo que el emulador no permite demostrar.
+- El código de prueba no queda en la app; el autor recibe las decisiones abiertas con una recomendación.
+
+### Evidence
+
+- None.
+
+## J002
+
+- Status: pending
+- Size: M: une reglas, base de datos y sistema con un límite de tiempo estricto.
+- Objective: La app aplica a cada llamada 400 el modo elegido y registra las llamadas de desconocidos.
+- Depends on: J001
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- Una llamada simulada desde un 400 se silencia, se rechaza o suena según el modo, con la respuesta de la especificación.
+- Un móvil desconocido suena con normalidad y se registra con categoría `NINGUNA`.
+- Una llamada de un contacto suena con normalidad y no se registra, sin que la app declare `READ_CONTACTS` (salvo que J001 lo desmienta).
+- `respondToCall` se llama una sola vez y en menos de 1 segundo, también si falla la base de datos; ante un fallo, la llamada suena.
+- El evento se guarda después de responder y sin bloquear la respuesta.
+- `timbre_ms` y `resultado` siguen las conclusiones de J001.
+
+### Evidence
+
+- None.
+
+## J003
+
+- Status: pending
+- Size: S: una notificación sobre un flujo ya resuelto.
+- Objective: El usuario recibe un aviso claro de lo que hizo la app con cada llamada de publicidad.
+- Depends on: J002
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- Cada modo muestra su notificación, con el número formateado y los textos aprobados, en el canal "Llamadas comerciales".
+- Sin permiso de notificaciones, la app sigue filtrando y registrando.
+- "Avisarme también de ellos" cambia los avisos de desconocidos según la decisión del autor.
+- Al tocarla se abre la app; el detalle de la llamada llega en I0004.
+
+### Evidence
+
+- None.

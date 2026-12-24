@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajustes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{t.bg}}; font-family: Roboto, system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column; padding: 20px 20px 20px; gap: 12px; overflow: hidden">
+
+<a href="Main.dc.html" style="align-self: flex-start; min-height: 56px; padding: 0 20px 0 14px; display: flex; align-items: center; gap: 8px; border-radius: 28px; background: {{t.surface}}; border: 1.5px solid {{t.border}}; font-size: 18px; font-weight: 500">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+Volver
+</a>
+
+<h1 style="margin: 0 4px; font-size: 30px; font-weight: 700">Ajustes</h1>
+
+<h2 style="margin: 4px 4px 0; font-size: 20px; font-weight: 700; line-height: 1.3">¿Qué hago con las llamadas de publicidad?</h2>
+
+<sc-for list="{{ options }}" as="opt" hint-placeholder-count="3">
+<button onClick="{{ opt.pick }}" aria-pressed="{{ opt.pressed }}" style="display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: {{t.surface}}; border: {{ opt.border }}; color: {{t.ink}}; min-height: 64px">
+<span style="width: 28px; height: 28px; border-radius: 14px; border: 2.5px solid {{ opt.ring }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box">
+<span style="width: 14px; height: 14px; border-radius: 7px; background: {{ opt.dot }}"></span>
+</span>
+<span style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 20px; font-weight: 700">{{ opt.title }}</span>
+<span style="font-size: 17px; color: {{t.muted}}">{{ opt.desc }}</span>
+</span>
+</button>
+</sc-for>
+
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 20px; font-weight: 700">Números desconocidos</span>
+<span style="font-size: 17px; color: {{t.muted}}">Avisarme también de ellos</span>
+</span>
+<button role="switch" aria-checked="{{ unknownOn }}" aria-label="Avisarme también de otros números desconocidos" onClick="{{ toggleUnknown }}" style="width: 64px; height: 40px; border-radius: 20px; border: 2px solid {{ trackBorder }}; background: {{ track }}; padding: 0; display: flex; align-items: center; justify-content: {{ knobSide }}; flex-shrink: 0">
+<span style="width: 28px; height: 28px; margin: 0 4px; border-radius: 14px; background: {{ knob }}"></span>
+</button>
+</section>
+
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 20px; font-weight: 700">Ayudar a otras personas</span>
+<span style="font-size: 17px; color: {{t.muted}}">Compartir, sin tus datos, los números que marques</span>
+</span>
+<button role="switch" aria-checked="{{ shareOn }}" aria-label="Ayudar a otras personas compartiendo los números que marques" onClick="{{ toggleShare }}" style="width: 64px; height: 40px; border-radius: 20px; border: 2px solid {{ sTrackBorder }}; background: {{ sTrack }}; padding: 0; display: flex; align-items: center; justify-content: {{ sKnobSide }}; flex-shrink: 0">
+<span style="width: 28px; height: 28px; margin: 0 4px; border-radius: 14px; background: {{ sKnob }}"></span>
+</button>
+</section>
+
+<section style="background: {{t.okBg}}; border-radius: 20px; padding: 16px; display: flex; align-items: center; gap: 14px; color: {{t.okInk}}">
+<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"></path><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg>
+<span style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 19px; font-weight: 700">Protección activada</span>
+<span style="font-size: 17px">Todos los permisos están bien.</span>
+</span>
+</section>
+
+<p style="margin: 0 4px; font-size: 17px; line-height: 1.4; color: {{t.muted}}">{{ privacyText }}</p>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"oscuro":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#0B4F96","options":["#0B4F96","#155E46","#4A2F96"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'silenciar', unknown: false, share: false };
+  }
+  tema() {
+    const acc = this.props.accent ?? '#0B4F96';
+    if (this.props.oscuro) {
+      return { bg: '#111418', surface: '#1C2027', ink: '#ECEFF3', onInk: '#111418', body: '#D5DAE1', muted: '#B4BBC6', border: '#727A87', divider: '#2E343D', chip: '#2A3039', warnBg: '#3D2A17', warnInk: '#FFC48A', ok: '#8FD9B6', okBg: '#15322A', okInk: '#9FE2C2', control: '#9AA3AF', scrim: '#000000', accentSoft: '#22324A', accentText: '#9CC3F5', sel: '#9CC3F5' };
+    }
+    return { bg: '#F4F5F7', surface: '#FFFFFF', ink: '#15181D', onInk: '#FFFFFF', body: '#2C3139', muted: '#3B414B', border: '#868E9A', divider: '#E1E4E9', chip: '#E6E9EE', warnBg: '#FFE9D6', warnInk: '#8A3F00', ok: '#155E46', okBg: '#E3F1EA', okInk: '#0F4A37', control: '#5A6270', scrim: '#2B3038', accentSoft: '#E8EEF7', accentText: acc, sel: acc };
+  }
+  renderVals() {
+    const t = this.tema();
+    const accent = this.props.accent ?? '#0B4F96';
+    const list = [
+      { id: 'silenciar', title: 'Silenciarlas', desc: 'Recomendado. El móvil no suena.' },
+      { id: 'colgar', title: 'Colgarlas', desc: 'Se cortan al momento.' },
+      { id: 'avisar', title: 'Solo avisarme', desc: 'Suenan con un aviso.' }
+    ];
+    const options = list.map((o) => {
+      const on = this.state.mode === o.id;
+      return {
+        title: o.title, desc: o.desc, pressed: on ? 'true' : 'false',
+        border: on ? '2.5px solid ' + t.sel : '1.5px solid ' + t.border,
+        ring: on ? t.sel : t.control, dot: on ? t.sel : 'transparent',
+        pick: () => this.setState({ mode: o.id })
+      };
+    });
+    const u = this.state.unknown;
+    const sh = this.state.share;
+    return {
+      t: t,
+      options: options,
+      unknownOn: u ? 'true' : 'false',
+      toggleUnknown: () => this.setState({ unknown: !u }),
+      track: u ? accent : t.surface, trackBorder: u ? t.sel : t.control,
+      knob: u ? '#FFFFFF' : t.control, knobSide: u ? 'flex-end' : 'flex-start',
+      shareOn: sh ? 'true' : 'false',
+      toggleShare: () => this.setState({ share: !sh }),
+      sTrack: sh ? accent : t.surface, sTrackBorder: sh ? t.sel : t.control,
+      sKnob: sh ? '#FFFFFF' : t.control, sKnobSide: sh ? 'flex-end' : 'flex-start',
+      privacyText: sh ? 'Solo se envían los números que marques, nunca tus contactos ni tu número.' : 'Nada sale de tu móvil.'
+    };
+  }
+}
+</script>
+</body>
+</html>

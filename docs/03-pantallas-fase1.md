@@ -1,0 +1,177 @@
+# Fase 1 — Pantallas
+
+Cuatro pantallas con Jetpack Compose y Material 3, más la notificación. Diseño sobrio, solo con tema claro (el oscuro llega en la fase 2). Todos los textos van en español, en `strings.xml`.
+
+## Principios: pensada para personas mayores
+
+La app es para cualquier persona, y sobre todo para personas mayores. Estas reglas mandan sobre cualquier otra decisión visual:
+
+- Texto: mínimo 17 sp en el cuerpo, 20 sp en títulos de fila y 28–30 sp en el título de pantalla. Respetar siempre el tamaño de letra del sistema (unidades `sp`, sin alturas fijas en lo que contiene texto).
+- Contraste: texto principal casi negro (#15181D) y secundario oscuro (#3B414B) sobre fondo claro; nunca gris claro.
+- Zonas táctiles de al menos 56 dp, con botones que dicen lo que hacen ("Volver", "Ajustes", "Permitir"), no solo un icono.
+- Lenguaje llano: "Publicidad" en vez de "llamada comercial", "No sonó" en vez de "silenciada", "Colgarlas" en vez de "rechazar".
+- Nada depende solo del color: cada estado lleva también una palabra o un icono.
+- Una idea por pantalla y pocas opciones; la recomendada, marcada.
+- Probar con TalkBack y con la letra del sistema al máximo.
+
+Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento.
+
+## Paleta
+
+Los componentes usan estos tokens, nunca colores literales. La fase 1 solo necesita el tema claro; el oscuro llega en la fase 2 y debe bastar con añadir su columna.
+
+| Token | Uso | Claro | Oscuro |
+| --- | --- | --- | --- |
+| `fondo` | Fondo de pantalla | `#F4F5F7` | `#111418` |
+| `superficie` | Tarjetas y botones con contorno | `#FFFFFF` | `#1C2027` |
+| `tinta` | Títulos y texto principal | `#15181D` | `#ECEFF3` |
+| `texto` | Párrafos | `#2C3139` | `#D5DAE1` |
+| `secundario` | Texto secundario | `#3B414B` | `#B4BBC6` |
+| `borde` | Contorno de botones | `#868E9A` | `#727A87` |
+| `separador` | Líneas entre filas | `#E1E4E9` | `#2E343D` |
+| `neutro` | Fondo de iconos neutros | `#E6E9EE` | `#2A3039` |
+| `publicidadFondo` / `publicidadTinta` | Icono y avisos de publicidad o estafa | `#FFE9D6` / `#8A3F00` | `#3D2A17` / `#FFC48A` |
+| `bienFondo` / `bienTinta` | Confirmaciones y "Protección activada" | `#E3F1EA` / `#0F4A37` | `#15322A` / `#9FE2C2` |
+| `control` | Interruptores y radios apagados | `#5A6270` | `#9AA3AF` |
+| `acento` | Botones rellenos (texto blanco) y resumen semanal | `#0B4F96` | `#0B4F96` |
+| `acentoSuave` / `acentoTexto` | Botones de notificación | `#E8EEF7` / `#0B4F96` | `#22324A` / `#9CC3F5` |
+
+Contraste medido: los textos superan 6,9:1 en los dos temas y los bordes de los botones, 3:1.
+
+## Navegación
+
+```
+Bienvenida (solo la primera vez, o si falta el rol)
+      │
+      ▼
+Historial ──▶ Detalle de llamada
+   │
+   └──▶ Ajustes
+```
+
+## 1. Bienvenida y permisos
+
+Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la app con cada uno.
+
+```
+┌──────────────────────────────────────┐
+│  Adiós Llamadas Molestas             │
+│                                      │
+│  Desde el 17/10/2026 las llamadas    │
+│  comerciales deben usar el prefijo   │
+│  400. Esta app las detecta y decide  │
+│  qué hacer con ellas.                │
+│                                      │
+│  Todo se queda en tu móvil.          │
+│                                      │
+│  [✓] App de filtrado de llamadas     │
+│      Para ver cada llamada antes de  │
+│      que suene.         [Activar]    │
+│  [ ] Estado del teléfono             │
+│      Para medir cuánto suena.        │
+│                         [Permitir]   │
+│  [ ] Notificaciones     [Permitir]   │
+│                                      │
+│              [ Continuar ]           │
+└──────────────────────────────────────┘
+```
+
+- Cada fila muestra su estado actual y su botón.
+- "Continuar" solo exige el rol de filtrado; el resto es recomendado.
+- No se pide permiso de contactos: Android deja sonar sus llamadas sin pasarlas a la app. La pantalla lo explica con "Tus contactos sonarán siempre."
+- Incluir un aviso: "No bloquees los 400 en tu operadora ni en la lista de bloqueados del teléfono: si lo haces, la app no los verá."
+
+## 2. Historial (pantalla principal)
+
+Objetivo: ver de un vistazo qué ha llamado y qué hizo la app.
+
+```
+┌──────────────────────────────────────┐
+│  Historial                      ⚙    │
+│  ┌────────────────────────────────┐  │
+│  │ Esta semana: 5 comerciales (400)│  │
+│  │ 3 silenciadas · 2 rechazadas    │  │
+│  └────────────────────────────────┘  │
+│  Hoy                                 │
+│  ● 400 123 456   10:14  Silenciada   │
+│    Llamada comercial (400)           │
+│  ○ 612 345 678   10:41  Sin acción   │
+│    Móvil desconocido                 │
+│  Ayer                                │
+│  ● 400 123 456   17:02  Silenciada   │
+│  ○ Número oculto 12:30  Sin acción   │
+└──────────────────────────────────────┘
+```
+
+- Lista agrupada por día, la más reciente arriba.
+- El icono o color indica la categoría: comercial o sin categoría.
+- La tarjeta resumen cuenta los 400 de los últimos 7 días.
+- Estado vacío: "Aún no hay llamadas de números desconocidos."
+- Al tocar una fila se abre el detalle.
+
+## 3. Detalle de llamada
+
+Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el botón "¿No era publicidad? Avísanos" y, para los móviles, la pregunta "¿Quién era?" (ver `docs/04-fase2-especificacion.md`).
+
+```
+┌──────────────────────────────────────┐
+│  ←  400 123 456                      │
+│                                      │
+│  Llamada comercial (400)             │
+│  20/12/2026 · 10:14                  │
+│                                      │
+│  Qué hizo la app: Silenciada         │
+│  Sonó durante: 27 s                  │
+│  Resultado: Perdida                  │
+│                                      │
+│  Motivos                             │
+│  • Prefijo 400: llamada comercial    │
+│                                      │
+│  Otras llamadas de este número       │
+│  • 19/12 17:02 · Silenciada          │
+│  • 18/12 10:20 · Silenciada          │
+└──────────────────────────────────────┘
+```
+
+- Si `timbre_ms` es nulo, mostrar "No disponible".
+
+## 4. Ajustes
+
+```
+┌──────────────────────────────────────┐
+│  ←  Ajustes                          │
+│                                      │
+│  Llamadas comerciales (400)          │
+│  (•) Silenciar y registrar           │
+│      Suena sin sonido y queda como   │
+│      perdida. Recomendado.           │
+│  ( ) Rechazar y registrar            │
+│  ( ) Solo avisar                     │
+│                                      │
+│  Otros números desconocidos          │
+│  [ ] Avisar también                  │
+│                                      │
+│  Permisos                            │
+│  App de filtrado        Activada     │
+│  Estado del teléfono    Denegado  >  │
+│                                      │
+│  Privacidad                          │
+│  Esta versión no se conecta a        │
+│  internet. Los datos no salen del    │
+│  móvil.                              │
+│                                      │
+│  Acerca de la app                 >  │
+└──────────────────────────────────────┘
+```
+
+- "Acerca de la app" abre una pantalla de texto fijo: versión, licencia GPLv3 con enlace al repositorio y el aviso de licencia de los emojis del icono (ver `docs/02-fase1-especificacion.md`, "Identidad de la app").
+- En Android 10 (API 29), la opción "Silenciar" indica que no está disponible y se comporta como "Solo avisar".
+
+## Notificación
+
+```
+Llamada comercial (400)
+400 123 456 · Silenciada
+```
+
+Al tocarla se abre el detalle de esa llamada.

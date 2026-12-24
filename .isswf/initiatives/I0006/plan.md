@@ -1,0 +1,75 @@
+# I0006: Fase 2: silenciar números
+
+Type: enhancement
+
+Integration: initiative-branch
+
+Especificación: [fase 2](../../../docs/04-fase2-especificacion.md) y [lienzo](../../../docs/lienzo/README.md). La app sigue sin el permiso `INTERNET`.
+
+Planificación provisional: se revisa con el código y las notas de la fase 1 antes de preparar los briefs.
+
+Resultado: el usuario silencia un número desde su detalle, deja de sonar y puede deshacerlo.
+
+Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
+
+## Decisions
+
+- 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
+
+## J001
+
+- Status: blocked
+- Size: M: cambia la decisión en directo sobre si suena una llamada.
+- Objective: Los números que el usuario decide silenciar dejan de sonar, y solo esos.
+- Depends on: None
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
+- Blocker: Falta cerrar I0005.
+- Next step: Cuando I0005 esté cerrada y el autor inicie esta iniciativa, preparar el brief.
+
+### Acceptance
+
+- Un número silenciado no suena en su siguiente llamada y queda registrado con su motivo.
+- Al dejar de silenciarlo vuelve a sonar y no se silencia solo otra vez.
+- Ninguna puntuación silencia un número.
+- La respuesta al sistema sigue por debajo de 1 segundo.
+
+### Evidence
+
+- None.
+
+## J002
+
+- Status: pending
+- Size: S: una pantalla de detalle con una sola acción nueva.
+- Objective: El usuario silencia un número desconocido desde su detalle, lo haya contestado o no.
+- Depends on: J001
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- El detalle de un desconocido muestra "Silenciar este número" o "Silenciado" con "Dejar de silenciar", como en el lienzo.
+- No se ofrece para números sin identificar.
+
+### Evidence
+
+- None.
+
+## J003
+
+- Status: pending
+- Size: S: una lista en una pantalla existente.
+- Objective: El usuario revisa y deshace en Ajustes los números que silencia.
+- Depends on: J001
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- "Números que silencias" lista los activos y permite dejar de silenciar cada uno.
+
+### Evidence
+
+- None.

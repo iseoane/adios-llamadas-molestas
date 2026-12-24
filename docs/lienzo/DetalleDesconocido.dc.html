@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Avisar de una llamada desconocida</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer;text-align:left}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{t.bg}}; font-family: Roboto, system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column; padding: 20px 20px 20px; gap: 14px; overflow: hidden">
+
+<a href="Main.dc.html" style="align-self: flex-start; min-height: 56px; padding: 0 20px 0 14px; display: flex; align-items: center; gap: 8px; border-radius: 28px; background: {{t.surface}}; border: 1.5px solid {{t.border}}; font-size: 18px; font-weight: 500">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+Volver
+</a>
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 0 4px">
+<div style="width: 60px; height: 60px; border-radius: 30px; background: {{t.chip}}; color: {{t.muted}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+</div>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Número desconocido</h1>
+</div>
+
+<p style="margin: 0; padding: 0 4px; font-size: 19px; line-height: 1.45; color: {{t.body}}"><strong style="color: {{t.ink}}">612 345 678</strong> te llamó hoy a las 10:41. {{ callText }}</p>
+
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ true }}">
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 20px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0 4px; font-size: 24px; font-weight: 700">¿Quién era?</h2>
+<p style="margin: 0 4px 6px; font-size: 17px; line-height: 1.4; color: {{t.muted}}">{{ askText }}</p>
+<sc-for list="{{ choices }}" as="c" hint-placeholder-count="4">
+<button onClick="{{ c.pick }}" style="min-height: 60px; padding: 0 18px; border-radius: 16px; border: 1.5px solid {{t.border}}; background: {{t.bg}}; color: {{t.ink}}; font-size: 20px; font-weight: 500; display: flex; align-items: center; justify-content: space-between">
+{{ c.label }}
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+</button>
+</sc-for>
+<p style="margin: 4px 4px 0; font-size: 16px; line-height: 1.4; color: {{t.muted}}">Puedes responder hasta mañana a las 10:41.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ expired }}" hint-placeholder-val="{{ false }}">
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Ya no se puede responder</h2>
+<p style="margin: 0; font-size: 18px; line-height: 1.45; color: {{t.body}}">Solo se puede decir quién era durante el día siguiente a la llamada. Si vuelve a llamar, te lo preguntaremos otra vez.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ answered }}" hint-placeholder-val="{{ false }}">
+<section style="background: {{t.okBg}}; color: {{t.okInk}}; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{{ thanksTitle }}</h2>
+</div>
+<p style="margin: 0; font-size: 18px; line-height: 1.45">{{ thanksText }}</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.4">{{ shareText }}</p>
+</section>
+
+<sc-if value="{{ isAd }}" hint-placeholder-val="{{ false }}">
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 20px; font-weight: 700">Esto no está permitido</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.45; color: {{t.body}}">Las empresas no pueden llamar con publicidad desde un móvil. La app guarda la fecha y la hora por si quieres denunciarlo.</p>
+</section>
+</sc-if>
+
+<sc-if value="{{ isScam }}" hint-placeholder-val="{{ false }}">
+<section style="background: {{t.warnBg}}; color: {{t.warnInk}}; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 20px; font-weight: 700">Si te pidieron datos o dinero</h3>
+<p style="margin: 0; font-size: 18px; line-height: 1.45">No des ninguna información y cuelga. Si tienes dudas, llama gratis al <strong>017</strong>, la línea de ayuda en ciberseguridad.</p>
+</section>
+</sc-if>
+
+<button onClick="{{ reset }}" style="align-self: flex-start; min-height: 56px; padding: 0 20px; border-radius: 28px; border: 1.5px solid {{t.border}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 18px; font-weight: 500">Cambiar respuesta</button>
+</sc-if>
+
+<sc-if value="{{ notSilenced }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ toggleSilence }}" style="align-self: flex-start; min-height: 56px; padding: 0 20px; border-radius: 28px; border: 1.5px solid {{t.border}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 18px; font-weight: 500; display: flex; align-items: center; gap: 10px">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M23 9l-6 6"></path><path d="M17 9l6 6"></path></svg>
+Silenciar este número
+</button>
+</sc-if>
+<sc-if value="{{ silenced }}" hint-placeholder-val="{{ false }}">
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 8px 8px 8px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="font-size: 18px; font-weight: 700">Silenciado</span>
+<button onClick="{{ toggleSilence }}" style="min-height: 56px; padding: 0 20px; border-radius: 28px; border: 1.5px solid {{t.border}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 18px; font-weight: 500">Dejar de silenciar</button>
+</section>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"contestada":{"editor":"boolean","default":true},"colabora":{"editor":"boolean","default":false},"caducada":{"editor":"boolean","default":false},"oscuro":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#0B4F96","options":["#0B4F96","#155E46","#4A2F96"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { choice: null, silenced: false };
+  }
+  tema() {
+    const acc = this.props.accent ?? '#0B4F96';
+    if (this.props.oscuro) {
+      return { bg: '#111418', surface: '#1C2027', ink: '#ECEFF3', onInk: '#111418', body: '#D5DAE1', muted: '#B4BBC6', border: '#727A87', divider: '#2E343D', chip: '#2A3039', warnBg: '#3D2A17', warnInk: '#FFC48A', ok: '#8FD9B6', okBg: '#15322A', okInk: '#9FE2C2', control: '#9AA3AF', scrim: '#000000', accentSoft: '#22324A', accentText: '#9CC3F5', sel: '#9CC3F5' };
+    }
+    return { bg: '#F4F5F7', surface: '#FFFFFF', ink: '#15181D', onInk: '#FFFFFF', body: '#2C3139', muted: '#3B414B', border: '#868E9A', divider: '#E1E4E9', chip: '#E6E9EE', warnBg: '#FFE9D6', warnInk: '#8A3F00', ok: '#155E46', okBg: '#E3F1EA', okInk: '#0F4A37', control: '#5A6270', scrim: '#2B3038', accentSoft: '#E8EEF7', accentText: acc, sel: acc };
+  }
+  renderVals() {
+    const t = this.tema();
+    const c = this.state.choice;
+    const texts = {
+      publicidad: ['Gracias', 'Lo hemos silenciado: tu móvil no sonará cuando llame.'],
+      estafa: ['Gracias', 'Lo hemos silenciado: tu móvil no sonará cuando llame.'],
+      conocido: ['Entendido', 'No te avisaremos de este número. Puedes guardarlo en tus contactos.'],
+      nose: ['De acuerdo', 'Si vuelve a llamar, te lo volveremos a preguntar.']
+    };
+    const habl = this.props.contestada ?? true;
+    const colab = this.props.colabora ?? false;
+    const cad = this.props.caducada ?? false;
+    const all = [
+      { id: 'publicidad', label: 'Publicidad' },
+      { id: 'estafa', label: 'Intento de estafa' },
+      { id: 'conocido', label: 'Alguien que conozco' },
+      { id: 'nose', label: 'No lo sé' }
+    ];
+    const list = habl ? all : all.filter((o) => o.id === 'conocido');
+    let shareText = 'Tu respuesta se queda solo en tu móvil.';
+    if (colab && habl && c !== 'nose') shareText = 'También ayuda a otras personas, sin enviar tus datos.';
+    return {
+      t: t,
+      callText: habl ? 'Hablaste 1 minuto.' : 'No contestaste.',
+      askText: habl ? 'Tu respuesta nos ayuda a avisarte si vuelve a llamar.' : 'Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables.',
+      shareText: shareText,
+      asking: c === null && !cad,
+      expired: c === null && cad,
+      answered: c !== null,
+      isAd: c === 'publicidad',
+      isScam: c === 'estafa',
+      thanksTitle: c ? texts[c][0] : '',
+      thanksText: c ? texts[c][1] : '',
+      choices: list.map((o) => ({ label: o.label, pick: () => this.setState({ choice: o.id, silenced: o.id === 'publicidad' || o.id === 'estafa' ? true : (o.id === 'conocido' ? false : this.state.silenced) }) })),
+      accent: this.props.accent ?? '#0B4F96',
+      silenced: this.state.silenced,
+      notSilenced: !this.state.silenced,
+      toggleSilence: () => this.setState({ silenced: !this.state.silenced }),
+      reset: () => this.setState({ choice: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

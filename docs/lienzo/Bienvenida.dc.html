@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bienvenida y permisos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{t.bg}}; font-family: Roboto, system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column; padding: 32px 24px 24px; gap: 12px; overflow: hidden">
+
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Te protegemos de las llamadas de publicidad</h1>
+<p style="margin: 0 0 12px; font-size: 18px; line-height: 1.45; color: {{t.body}}">Esta app reconoce las llamadas de publicidad y las silencia por ti.</p>
+
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 32px; height: 32px; border-radius: 16px; background: {{t.chip}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0">1</span>
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Filtrar llamadas</h2>
+</div>
+<p style="margin: 0; font-size: 17px; color: {{t.muted}}">Para revisar cada llamada.</p>
+<sc-if value="{{ done1 }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 4px 0 0; min-height: 52px; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; color: {{t.ok}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>
+Hecho</p>
+</sc-if>
+<sc-if value="{{ pending1 }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ do1 }}" style="margin-top: 4px; min-height: 52px; border: 0; border-radius: 26px; background: {{accent}}; color: #FFFFFF; font-size: 18px; font-weight: 500">Activar</button>
+</sc-if>
+</section>
+
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 32px; height: 32px; border-radius: 16px; background: {{t.chip}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0">2</span>
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Contactos</h2>
+</div>
+<p style="margin: 0; font-size: 17px; color: {{t.muted}}">Tus contactos sonarán siempre.</p>
+<sc-if value="{{ done2 }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 4px 0 0; min-height: 52px; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; color: {{t.ok}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>
+Hecho</p>
+</sc-if>
+<sc-if value="{{ pending2 }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ do2 }}" style="margin-top: 4px; min-height: 52px; border: 0; border-radius: 26px; background: {{accent}}; color: #FFFFFF; font-size: 18px; font-weight: 500">Permitir</button>
+</sc-if>
+</section>
+
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 32px; height: 32px; border-radius: 16px; background: {{t.chip}}; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; flex-shrink: 0">3</span>
+<h2 style="margin: 0; font-size: 20px; font-weight: 700">Avisos</h2>
+</div>
+<p style="margin: 0; font-size: 17px; color: {{t.muted}}">Para contarte lo que ha frenado.</p>
+<sc-if value="{{ done3 }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 4px 0 0; min-height: 52px; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 500; color: {{t.ok}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"></path></svg>
+Hecho</p>
+</sc-if>
+<sc-if value="{{ pending3 }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ do3 }}" style="margin-top: 4px; min-height: 52px; border: 0; border-radius: 26px; background: {{accent}}; color: #FFFFFF; font-size: 18px; font-weight: 500">Permitir</button>
+</sc-if>
+</section>
+
+<div style="flex: 1"></div>
+
+<a href="BienvenidaColaborar.dc.html" style="min-height: 60px; border-radius: 30px; background: {{t.ink}}; color: {{t.onInk}}; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 500">Continuar</a>
+<p style="margin: 0; font-size: 17px; color: {{t.muted}}; text-align: center">Nada sale de tu móvil.</p>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"oscuro":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#0B4F96","options":["#0B4F96","#155E46","#4A2F96"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { d1: false, d2: false, d3: false };
+  }
+  tema() {
+    const acc = this.props.accent ?? '#0B4F96';
+    if (this.props.oscuro) {
+      return { bg: '#111418', surface: '#1C2027', ink: '#ECEFF3', onInk: '#111418', body: '#D5DAE1', muted: '#B4BBC6', border: '#727A87', divider: '#2E343D', chip: '#2A3039', warnBg: '#3D2A17', warnInk: '#FFC48A', ok: '#8FD9B6', okBg: '#15322A', okInk: '#9FE2C2', control: '#9AA3AF', scrim: '#000000', accentSoft: '#22324A', accentText: '#9CC3F5', sel: '#9CC3F5' };
+    }
+    return { bg: '#F4F5F7', surface: '#FFFFFF', ink: '#15181D', onInk: '#FFFFFF', body: '#2C3139', muted: '#3B414B', border: '#868E9A', divider: '#E1E4E9', chip: '#E6E9EE', warnBg: '#FFE9D6', warnInk: '#8A3F00', ok: '#155E46', okBg: '#E3F1EA', okInk: '#0F4A37', control: '#5A6270', scrim: '#2B3038', accentSoft: '#E8EEF7', accentText: acc, sel: acc };
+  }
+  renderVals() {
+    const t = this.tema();
+    const s = this.state;
+    return {
+      t: t,
+      accent: this.props.accent ?? '#0B4F96',
+      done1: s.d1, pending1: !s.d1, do1: () => this.setState({ d1: true }),
+      done2: s.d2, pending2: !s.d2, do2: () => this.setState({ d2: true }),
+      done3: s.d3, pending3: !s.d3, do3: () => this.setState({ d3: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

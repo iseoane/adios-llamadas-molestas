@@ -1,0 +1,50 @@
+# Lienzo de pantallas
+
+Copia del lienzo de diseño «Adiós Llamadas Molestas — Pantallas» del autor, en su versión del 23/12/2026. **Sus textos prevalecen** sobre los bocetos de `docs/03-pantallas-fase1.md`.
+
+Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, textos y estados. Dependen de un visor que no está en el repositorio, así que no se ven completos al abrirlos en el navegador; se leen como referencia. Los colores que aparecen como `{{t.…}}` corresponden a los tokens de la paleta de `docs/03-pantallas-fase1.md`.
+
+| Fichero | Pantalla | Fase |
+| --- | --- | --- |
+| `Bienvenida.dc.html` | Bienvenida y permisos | 1 |
+| `Main.dc.html` | Historial («Mis llamadas») | 1 |
+| `Detalle.dc.html` | Detalle de una llamada 400 | 1; el botón «¿No era publicidad? Avísanos» es de la 2 |
+| `Ajustes.dc.html` | Ajustes | 1; «Ayudar a otras personas» es de la 3 |
+| `Notificacion.dc.html` | Notificación de llamada silenciada | 1 |
+| `DetalleDesconocido.dc.html` | Detalle de un desconocido, «¿Quién era?» | 2 |
+| `NotificacionPregunta.dc.html` | Notificación «¿Quién te ha llamado?» | 2 |
+| `BienvenidaColaborar.dc.html` | Bienvenida, último paso: ayudar | 3 |
+
+## Textos de la fase 1
+
+**Bienvenida.** Título: «Te protegemos de las llamadas de publicidad». Entrada: «Esta app reconoce las llamadas de publicidad y las silencia por ti.» Pie: «Nada sale de tu móvil.» Botón final: «Continuar».
+
+| Paso | Título | Explicación | Botón | Concedido |
+| --- | --- | --- | --- | --- |
+| 1 | Filtrar llamadas | Para revisar cada llamada. | Activar | Hecho |
+| 2 | Contactos | Tus contactos sonarán siempre. | Permitir | Hecho |
+| 3 | Avisos | Para contarte lo que ha frenado. | Permitir | Hecho |
+
+**Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos no aparecen aquí y suenan siempre.»
+
+**Detalle.** Botón: «Volver». Título: «Publicidad». Texto: «La app silenció esta llamada: tu móvil no sonó.» Apartados: «Número»; «Cuándo», con «Hoy, 20 de diciembre, a las 10:14»; «Por qué es publicidad», con «Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.»; y «Este número ha llamado 3 veces», con filas como «Ayer, 17:02 · No sonó».
+
+**Ajustes.** Botón: «Volver». Pregunta: «¿Qué hago con las llamadas de publicidad?»
+
+| Modo | Título | Explicación |
+| --- | --- | --- |
+| `SILENCIAR` | Silenciarlas | Recomendado. El móvil no suena. |
+| `RECHAZAR` | Colgarlas | Se cortan al momento. |
+| `AVISAR` | Solo avisarme | Suenan con un aviso. |
+
+Después: «Números desconocidos», con el interruptor «Avisarme también de ellos»; «Protección activada», con «Todos los permisos están bien.»; y «Nada sale de tu móvil.»
+
+**Notificación (modo silenciar).** Título: «Llamada de publicidad silenciada». Texto: «400 123 456 · Tu móvil no sonó». Acción: «Ver llamada».
+
+## Diferencias con el lienzo y huecos
+
+- El paso 2 de la bienvenida, «Contactos», no se implementa: la app no pide ese permiso. Se conserva como información la frase «Tus contactos sonarán siempre.»
+- La fila «Número oculto» de «Mis llamadas» no se implementa: Android no entrega esas llamadas a la app (ver `docs/02-fase1-especificacion.md`).
+- Textos de la notificación y del detalle en los modos «Colgarlas» y «Solo avisarme».
+- Notificación de «Avisarme también de ellos».
+- Permiso de estado del teléfono en la bienvenida, estado de un permiso denegado en Ajustes, historial vacío y «Acerca de la app».

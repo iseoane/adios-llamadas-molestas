@@ -1,0 +1,66 @@
+# I0001: Fase 1: base del proyecto
+
+Type: enhancement
+
+Integration: initiative-branch
+
+Especificación: [fase 1](../../../docs/02-fase1-especificacion.md), [pantallas](../../../docs/03-pantallas-fase1.md) y [lienzo](../../../docs/lienzo/README.md). Reglas del proyecto: [CLAUDE.md](../../../CLAUDE.md).
+
+Resultado: la app se compila, se instala y cada cambio se comprueba en GitHub.
+
+La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proyecto), [I0002](../I0002/plan.md) (reconocer y guardar llamadas), [I0003](../I0003/plan.md) (filtrar llamadas) e [I0004](../I0004/plan.md) (pantallas). Las dos semanas de uso propio se comprueban al empezar la fase 2, en [I0005](../I0005/plan.md).
+
+## Decisions
+
+- 2026-12-24: Origen. El autor aportó la definición y pidió: "¿preparas el proyecto y sus iniciativas?". Autoriza la preparación, no el inicio de ningún trabajo.
+- 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 1 pasa a cuatro iniciativas, cada una con un resultado que se puede probar e integrar por separado.
+- 2026-12-24: Inicio. El autor escribió: "ok!, tienes autorizadas todas las iniciativas de la fase 1!". Inicia I0001, I0002, I0003 e I0004, en ese orden, y cubre integrarlas en `main` con la CI en verde.
+- 2026-12-24: Aviso previo. El autor escribió: "antes de arrancar avisame porfa..". El coordinador le avisa y espera su confirmación antes de despachar J001.
+- 2026-12-24: Dependencias. El autor aprobó los cuatro grupos propuestos: corrutinas y serialización, AndroidX básicas, pruebas de Android y calidad de código (ktlint y detekt). Están en la especificación de la fase 1.
+- 2026-12-24: Entorno. El coordinador preguntó: "¿Puedo instalar el entorno de Android en este equipo?". El autor respondió "2 si claro!" y autorizó aceptar en su nombre las licencias del SDK ("Sí, acéptalas"). Quedaron instalados Java 21, el SDK 37.2, `adb` y dos emuladores (Android 10 y 17), que arrancan.
+- 2026-12-24: Copias de seguridad (coordinador). La app desactiva la copia automática de Android: por defecto está activa y subiría el historial a la nube, en contra de "Nada sale de tu móvil".
+
+## J001
+
+- Status: awaiting-human
+- Size: M: crea la estructura de compilación de la que depende todo lo demás y elige versiones compatibles entre sí.
+- Objective: Proyecto Kotlin Multiplatform con `shared` y `androidApp` que compila, se instala en el emulador y abre una pantalla mínima con el nombre y el icono de la app.
+- Depends on: None
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: El autor pidió un aviso antes de arrancar; falta su confirmación.
+- Next step: Con la confirmación, fijar la base del brief y despachar el worker.
+
+### Acceptance
+
+- `./gradlew build` termina sin errores desde un clon limpio y ejecuta al menos una prueba de `shared`.
+- La app se instala en el emulador, se abre y muestra su nombre y su icono; el lanzador la llama "Adiós Llamadas".
+- Identidad, SDK y herramientas cumplen las tablas de la especificación de la fase 1, con las versiones en `libs.versions.toml`.
+- El manifiesto combinado no declara `INTERNET` y la copia de seguridad y la transferencia entre dispositivos excluyen los datos de la app.
+- `.gitignore` excluye secretos, `local.properties`, almacenes de claves y resultados de compilación.
+- `CLAUDE.md` y `README.md` citan los comandos reales, incluido el de las pruebas de `shared`.
+
+### Evidence
+
+- None.
+
+## J002
+
+- Status: pending
+- Size: S: configuración sin lógica de la app, comprobable con una ejecución de CI.
+- Objective: Cada pull request pasa en GitHub Actions por compilación, pruebas, ktlint, detekt y la comprobación de permisos.
+- Depends on: J001
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- El workflow se ejecuta en los pull requests a `main` y falla si falla la compilación, una prueba, ktlint o detekt.
+- Falla también si el manifiesto combinado declara `INTERNET`, `READ_CALL_LOG` o `SYSTEM_ALERT_WINDOW`.
+- Un fichero Kotlin sin la cabecera SPDX hace fallar la comprobación.
+- El workflow usa permisos de solo lectura y no necesita secretos.
+- El autor recibe para aprobar la propuesta de `.isswf/verification.json`, `.isswf/project-guards.json` y `.isswf/visual-surfaces.json`.
+
+### Evidence
+
+- None.
