@@ -1,6 +1,6 @@
 # Pruebas manuales
 
-Cómo repetir en el emulador las pruebas de la fase 1. El rol y los permisos se conceden en la bienvenida; para las pruebas de llamadas es más rápido hacerlo con `adb`. La app todavía no tiene pantalla para elegir el modo.
+Cómo repetir en el emulador las pruebas de la fase 1. El rol y los permisos se conceden en la bienvenida; para las pruebas de llamadas es más rápido hacerlo con `adb`.
 
 Para el tiempo de timbre y el resultado hace falta además `adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_PHONE_STATE`.
 
@@ -60,7 +60,7 @@ La app nunca escribe números en el registro del sistema.
 
 ## Elegir el modo
 
-La base se crea con la primera llamada. Después:
+En «Mis llamadas», botón «Ajustes». Sin abrir la app, con la base ya creada por una primera llamada:
 
 ```bash
 adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
@@ -143,6 +143,23 @@ adb shell am start -n io.github.iseoane.adiosllamadas/.ActividadPrincipal -d adi
 ```
 
 En Android 10, al abrir la app con el proceso parado, las barras del sistema se ven claras y con iconos oscuros desde el primer momento.
+
+## Ajustes y «Acerca de la app»
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Cambiar de modo | Elegir cada modo y llamar desde un 400 | La llamada se trata con el modo elegido, también tras `adb shell am force-stop` |
+| Avisos de desconocidos | Activar «Avisarme también de ellos» y llamar desde `612345678` | Aviso «Número desconocido» |
+| Quitar un permiso | Con la app en segundo plano, `adb shell pm revoke … ` cada permiso, o desactivar los avisos en los ajustes del sistema (Android 10); volver y abrir Ajustes | «Falta algún permiso» con su efecto; no sale «Protección activada» |
+| Conceder | «Permitir»; rechazar dos veces; «Abrir ajustes», concederlo y volver | La fila desaparece sin reiniciar la app |
+| Perder el rol | Como en «Bienvenida» | Bienvenida |
+| No se puede guardar | `sqlite3 … "create trigger prueba before insert on ajustes begin select raise(abort,'x'); end"` y cambiar de modo (al acabar, `drop trigger prueba`) | «No se ha podido guardar el cambio.» y sigue marcado el modo anterior |
+| No se puede leer | «Base que falla» y abrir Ajustes | «No se han podido leer tus ajustes. …», sin modos ni «Protección activada» |
+| Acerca, sin red | `adb shell svc wifi disable; adb shell svc data disable` y abrir «Acerca de la app» | Versión, GPLv3, repositorio y avisos legales |
+| Enlace | «Ver el código en internet» | Se abre el navegador |
+| Letra grande | `font_scale 2.0` en Ajustes y en «Acerca de la app» | Se desplaza y no se corta ningún texto |
+
+El aviso de una llamada se toca también con la app en Ajustes: se abre el detalle y «Volver» lleva al historial.
 
 ## Resultado y tiempo de timbre
 
