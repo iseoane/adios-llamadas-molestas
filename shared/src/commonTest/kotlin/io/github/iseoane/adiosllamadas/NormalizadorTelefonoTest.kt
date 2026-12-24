@@ -33,7 +33,10 @@ class NormalizadorTelefonoTest {
 
     @Test
     fun loQueNoEsUnNumeroReconocidoEsDesconocido() {
-        val nacionales = listOf("512345678", "701234567", "751234567", "100000000", "341234567", "112", "1004")
+        val nacionales =
+            listOf("512345678", "701234567", "751234567", "100000000", "341234567", "112", "1004") +
+                // Vecinos del prefijo 400.
+                listOf("401234567", "410123456", "499123456")
         val entradas =
             nacionales.flatMap(::variantes) +
                 listOf(
