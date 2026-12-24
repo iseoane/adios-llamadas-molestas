@@ -19,13 +19,13 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 
 ## J001
 
-- Status: blocked
+- Status: in-progress
 - Size: S: función pura con una tabla de casos cerrada.
 - Objective: `NormalizadorTelefono` en `shared` limpia y clasifica los números españoles según la especificación.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
-- Blocker: Falta cerrar I0001.
-- Next step: Cuando I0001 esté cerrada, preparar el brief.
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: None.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
