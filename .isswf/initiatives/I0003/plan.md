@@ -26,13 +26,13 @@ Decisiones que se presentarán al autor con una propuesta antes del trabajo que 
 
 ## J001
 
-- Status: blocked
+- Status: in-progress
 - Size: M: el resultado es incierto y exige medir en dos versiones de Android.
 - Objective: Saber, con mediciones en el emulador, qué puede observar la app de cada llamada y con qué permisos.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
-- Blocker: Falta cerrar I0002.
-- Next step: Cuando I0002 esté cerrada, preparar el brief.
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: None.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
