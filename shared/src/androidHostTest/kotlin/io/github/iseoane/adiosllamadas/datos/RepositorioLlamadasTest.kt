@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.datos
 
+import io.github.iseoane.adiosllamadas.Actualizacion
+import io.github.iseoane.adiosllamadas.EstadoFinal
+import io.github.iseoane.adiosllamadas.Seguimiento
+import io.github.iseoane.adiosllamadas.Transicion
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -16,7 +20,8 @@ import kotlin.time.Duration.Companion.seconds
 
 class RepositorioLlamadasTest {
     private val driver = driverEnMemoria()
-    private val repositorio = RepositorioLlamadas(crearBaseDatos(driver), Dispatchers.Unconfined)
+    private val baseDatos = crearBaseDatos(driver)
+    private val repositorio = RepositorioLlamadas(baseDatos, Dispatchers.Unconfined)
 
     @Test
     fun guardarDevuelveElIdYSeLeeIgual() = runBlocking {
@@ -65,7 +70,7 @@ class RepositorioLlamadasTest {
         val id = repositorio.guardar(original)
         val otra = repositorio.guardar(original)
 
-        repositorio.actualizarEstado(id, timbreMs = 12_000, resultado = ResultadoLlamada.PERDIDA)
+        completar(id, EstadoFinal(ResultadoLlamada.PERDIDA, timbreMs = 12_000))
 
         assertEquals(
             original.copy(timbreMs = 12_000, resultado = ResultadoLlamada.PERDIDA),
@@ -87,7 +92,7 @@ class RepositorioLlamadasTest {
         assertEquals(emptyList(), siguiente())
         val id = repositorio.guardar(datos("400123456"))
         assertEquals(listOf(ResultadoLlamada.SILENCIADA), siguiente())
-        repositorio.actualizarEstado(id, timbreMs = null, resultado = ResultadoLlamada.PERDIDA)
+        completar(id, EstadoFinal(ResultadoLlamada.PERDIDA, timbreMs = null))
         assertEquals(listOf(ResultadoLlamada.PERDIDA), siguiente())
         observador.cancel()
     }
@@ -99,5 +104,13 @@ class RepositorioLlamadasTest {
                 runBlocking { repositorio.guardar(datos("400123456").copy(puntuacion = puntuacion)) }
             }
         }
+    }
+
+    private suspend fun completar(
+        id: Long,
+        final: EstadoFinal,
+    ) {
+        val transicion = Transicion(Seguimiento(), Actualizacion(id, final))
+        RepositorioSeguimiento(baseDatos, Dispatchers.Unconfined).guardar(transicion)
     }
 }

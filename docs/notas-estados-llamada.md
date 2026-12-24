@@ -198,8 +198,8 @@ Así, el inicio del timbre coincide con el tono con un error de décimas. El exc
 
 Además:
 
-- Una llamada que entra mientras el teléfono está descolgado genera sus propios `RINGING` y `OFFHOOK`. Por eso la app no sigue las llamadas que llegan estando en otra.
-- Una segunda llamada mientras otra suena sin contestar (`adb emu gsm call` dos veces) no generó un segundo `RINGING` ni llegó a la app.
+- Una llamada que entra mientras el teléfono está descolgado genera sus propios `RINGING` y `OFFHOOK`. Por eso la app no sigue las llamadas que llegan con otra en curso.
+- Una segunda llamada mientras otra suena sin contestar (`adb emu gsm call` dos veces) no generó un segundo `RINGING` ni llegó a la app. Si llegara, la app no seguiría ninguna de las dos. Si no llega, no puede saber que existe: la respuesta o el fin de la segunda se anotarían en la primera.
 - Desde `adb shell`, sin `root`, el sistema rechaza el envío de `PHONE_STATE` con `SecurityException`.
 
 ## Lo que falta por saber

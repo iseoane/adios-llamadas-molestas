@@ -41,9 +41,6 @@ class Dependencias(
             despachador = Dispatchers.IO,
             leer = { repositorioSeguimiento.leer() },
             guardar = { repositorioSeguimiento.guardar(it) },
-            actualizar = { id, timbreMs, resultado ->
-                repositorioLlamadas.actualizarEstado(id, timbreMs, resultado)
-            },
             alFallar = alFallar,
         )
 

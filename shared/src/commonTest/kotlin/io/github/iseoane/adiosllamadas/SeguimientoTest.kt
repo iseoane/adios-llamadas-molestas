@@ -86,6 +86,20 @@ class SeguimientoTest {
         assertEquals(LLEGADA, libre.alLlegar(evento()).pendiente?.instanteMs)
     }
 
+    @Test
+    fun laQueLlegaMientrasSuenaOtraNoRecibeSuRespuesta() {
+        val contacto = Seguimiento().alLlegar(null)
+        val desconocida = Seguimiento().alLlegar(evento(instanteMs = LLEGADA - 5_000))
+
+        for (primera in listOf(contacto, desconocida)) {
+            val sonando = primera.alCambiar(EstadoTelefono.SONANDO, LLEGADA - 4_000).seguimiento
+            val conSegunda = sonando.alLlegar(evento()).alGuardar(LLEGADA, ID).seguimiento
+
+            assertNull(conSegunda.alCambiar(EstadoTelefono.DESCOLGADO, LLEGADA + 1_000).actualizacion)
+            assertNull(conSegunda.alCambiar(EstadoTelefono.EN_REPOSO, LLEGADA + 1_000).actualizacion)
+        }
+    }
+
     private fun sonando(tras: Long) = EstadoTelefono.SONANDO to LLEGADA + tras
 
     private fun descolgado(tras: Long) = EstadoTelefono.DESCOLGADO to LLEGADA + tras

@@ -222,8 +222,7 @@ class FiltroLlamadasTest {
         ambito = ambito,
         despachador = Dispatchers.IO,
         leer = { seguido },
-        guardar = { seguido = it },
-        actualizar = { _, _, _ -> },
+        guardar = { seguido = it.seguimiento },
         alFallar = { fallos.add(it) },
     )
 

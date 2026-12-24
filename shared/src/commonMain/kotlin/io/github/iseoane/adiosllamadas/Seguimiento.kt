@@ -31,9 +31,9 @@ data class LlamadaPendiente(
     val final: EstadoFinal? = null,
 )
 
-/** Como máximo hay una llamada pendiente. [descolgado] recuerda que el teléfono está en una llamada. */
+/** Como máximo hay una llamada pendiente. [telefono] es el último estado conocido. */
 data class Seguimiento(
-    val descolgado: Boolean = false,
+    val telefono: EstadoTelefono = EstadoTelefono.EN_REPOSO,
     val pendiente: LlamadaPendiente? = null,
 )
 
@@ -56,10 +56,12 @@ private val TIMBRE_MAXIMO = 3.minutes.inWholeMilliseconds
 
 /**
  * Una llamada nueva descarta lo pendiente. Solo queda pendiente la que se registra con [evento] y
- * puede sonar, y si el teléfono no está ya en otra llamada, cuyos estados se confundirían con los suyos.
+ * puede sonar, y solo si el teléfono está en reposo: con otra llamada sonando o en curso, los estados de
+ * las dos se confundirían.
  */
 fun Seguimiento.alLlegar(evento: DatosEvento?): Seguimiento {
-    val seSigue = evento != null && evento.resultado != ResultadoLlamada.RECHAZADA && !descolgado
+    val enReposo = telefono == EstadoTelefono.EN_REPOSO
+    val seSigue = evento != null && evento.resultado != ResultadoLlamada.RECHAZADA && enReposo
     val pendiente =
         if (seSigue) {
             LlamadaPendiente(evento.instanteMs, silenciada = evento.resultado == ResultadoLlamada.SILENCIADA)
@@ -83,12 +85,7 @@ fun Seguimiento.alCambiar(
     estado: EstadoTelefono,
     ahoraMs: Long,
 ): Transicion {
-    val nuevo =
-        when (estado) {
-            EstadoTelefono.SONANDO -> this
-            EstadoTelefono.DESCOLGADO -> copy(descolgado = true)
-            EstadoTelefono.EN_REPOSO -> copy(descolgado = false)
-        }
+    val nuevo = copy(telefono = estado)
     val llamada = pendiente
     // Con el resultado ya conocido, los estados que siguen no la cambian.
     if (llamada == null || llamada.final != null) return Transicion(nuevo)
