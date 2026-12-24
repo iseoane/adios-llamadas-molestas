@@ -164,7 +164,9 @@ Medido el 24/12/2026 con avisos activos:
 | De uso diario (`installRelease`) | Android 17 | 30 | 0 | 401 ms |
 | De uso diario (`installRelease`) | Android 10 | 12 | 0 | 97 ms |
 
-La app espera como mucho 500 ms a saber qué quieres hacer con los 400; si no lo sabe a tiempo, la llamada suena. Con la app parada tiene que preparar y abrir la base de datos, y Android ejecuta más despacio una versión de depuración. Si además está ocupado con el aviso de la llamada anterior, no llega. Falta medirlo en un móvil real.
+La app espera como mucho 500 ms a leer qué quieres hacer con los 400; si no lo sabe para entonces, la llamada suena. Con la app parada tiene que preparar y abrir la base de datos, y con la versión de depuración eso a veces tarda más. Con el equipo cargado, la propia respuesta también se retrasa: por eso hay tiempos por encima de 500 ms.
+
+Ocurrió con avisos activos y llamadas muy seguidas. Es probable que influya el aviso de la llamada anterior, pero no se ha medido por separado. Falta medirlo todo en un móvil real.
 
 ### Historial y detalle
 
@@ -295,7 +297,7 @@ Necesitas un ordenador con este repositorio, el JDK 17 o posterior y el Android 
 4. En el ordenador, ejecuta `./gradlew :androidApp:installRelease`. No uses `installDebug` en el móvil: esa versión es para desarrollar, va más lenta y puede no llegar a tiempo de silenciar un 400. Si ya la tenías, instala esta encima: no se pierde el historial.
 5. Puedes desactivar «Depuración por USB» si no vas a medir nada.
 
-Instálala siempre desde el mismo ordenador. Desde otro, Android la rechaza y habría que desinstalarla, con lo que se borra el historial.
+Instálala siempre desde el mismo ordenador. Desde otro, Android la rechaza y habría que desinstalarla, con lo que se borra el historial. Lo mismo pasará el día que se publique una versión oficial, porque llevará otra firma.
 
 Los nombres de los menús cambian de un móvil a otro.
 
