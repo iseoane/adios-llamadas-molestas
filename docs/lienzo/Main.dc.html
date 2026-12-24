@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Historial de llamadas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{t.bg}}; font-family: Roboto, system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 24px 12px 8px 24px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 700">Mis llamadas</h1>
+<a href="Ajustes.dc.html" style="min-height: 56px; padding: 0 16px; display: flex; align-items: center; gap: 8px; border-radius: 28px; background: {{t.surface}}; border: 1.5px solid {{t.border}}; font-size: 18px; font-weight: 500; color: {{t.ink}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+Ajustes
+</a>
+</header>
+
+<section style="margin: 12px 16px 8px; padding: 20px; background: {{accent}}; color: #FFFFFF; border-radius: 24px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 18px">Esta semana</p>
+<p style="margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25">5 llamadas de publicidad frenadas</p>
+<p style="margin: 0; font-size: 17px">No ha sonado ninguna.</p>
+</section>
+
+<div style="flex: 1; display: flex; flex-direction: column; padding: 0 12px; gap: 8px">
+
+<h2 style="margin: 16px 12px 0; font-size: 20px; font-weight: 700">Hoy</h2>
+
+<a href="Detalle.dc.html" style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: {{t.surface}}; min-height: 64px">
+<div style="width: 52px; height: 52px; border-radius: 26px; background: {{t.warnBg}}; color: {{t.warnInk}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M15 9a4 4 0 0 1 0 6"></path><path d="M18 6.5a8 8 0 0 1 0 11"></path></svg>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 20px; font-weight: 700">Publicidad</span>
+<span style="font-size: 17px; color: {{t.muted}}">400 123 456 · No sonó</span>
+</div>
+<span style="font-size: 17px; color: {{t.muted}}; align-self: flex-start; padding-top: 4px">10:14</span>
+</a>
+
+<a href="DetalleDesconocido.dc.html" style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: {{t.surface}}; min-height: 64px">
+<div style="width: 52px; height: 52px; border-radius: 26px; background: {{t.chip}}; color: {{t.muted}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"></path></svg>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 20px; font-weight: 700">Número desconocido</span>
+<span style="font-size: 17px; color: {{t.muted}}">612 345 678 · Contestaste</span>
+</div>
+<span style="font-size: 17px; color: {{t.muted}}; align-self: flex-start; padding-top: 4px">10:41</span>
+</a>
+
+<h2 style="margin: 16px 12px 0; font-size: 20px; font-weight: 700">Ayer</h2>
+
+<a href="Detalle.dc.html" style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: {{t.surface}}; min-height: 64px">
+<div style="width: 52px; height: 52px; border-radius: 26px; background: {{t.warnBg}}; color: {{t.warnInk}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M15 9a4 4 0 0 1 0 6"></path><path d="M18 6.5a8 8 0 0 1 0 11"></path></svg>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 20px; font-weight: 700">Publicidad</span>
+<span style="font-size: 17px; color: {{t.muted}}">400 123 456 · No sonó</span>
+</div>
+<span style="font-size: 17px; color: {{t.muted}}; align-self: flex-start; padding-top: 4px">17:02</span>
+</a>
+
+<a href="Detalle.dc.html" style="display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 20px; background: {{t.surface}}; min-height: 64px">
+<div style="width: 52px; height: 52px; border-radius: 26px; background: {{t.chip}}; color: {{t.muted}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-10-8-10-8a18 18 0 0 1 5.1-5.9"></path><path d="M9.9 4.2A9 9 0 0 1 12 4c7 0 10 8 10 8a18 18 0 0 1-2.2 3.2"></path><path d="M2 2l20 20"></path></svg>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 20px; font-weight: 700">Número oculto</span>
+<span style="font-size: 17px; color: {{t.muted}}">Sonó normal</span>
+</div>
+<span style="font-size: 17px; color: {{t.muted}}; align-self: flex-start; padding-top: 4px">12:30</span>
+</a>
+
+</div>
+
+<p style="margin: 0; padding: 16px 28px 28px; font-size: 17px; color: {{t.muted}}; text-align: center; line-height: 1.4">Las llamadas de tus contactos no aparecen aquí y suenan siempre.</p>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"oscuro":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#0B4F96","options":["#0B4F96","#155E46","#4A2F96"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  tema() {
+    const acc = this.props.accent ?? '#0B4F96';
+    if (this.props.oscuro) {
+      return { bg: '#111418', surface: '#1C2027', ink: '#ECEFF3', onInk: '#111418', body: '#D5DAE1', muted: '#B4BBC6', border: '#727A87', divider: '#2E343D', chip: '#2A3039', warnBg: '#3D2A17', warnInk: '#FFC48A', ok: '#8FD9B6', okBg: '#15322A', okInk: '#9FE2C2', control: '#9AA3AF', scrim: '#000000', accentSoft: '#22324A', accentText: '#9CC3F5', sel: '#9CC3F5' };
+    }
+    return { bg: '#F4F5F7', surface: '#FFFFFF', ink: '#15181D', onInk: '#FFFFFF', body: '#2C3139', muted: '#3B414B', border: '#868E9A', divider: '#E1E4E9', chip: '#E6E9EE', warnBg: '#FFE9D6', warnInk: '#8A3F00', ok: '#155E46', okBg: '#E3F1EA', okInk: '#0F4A37', control: '#5A6270', scrim: '#2B3038', accentSoft: '#E8EEF7', accentText: acc, sel: acc };
+  }
+  renderVals() {
+    const t = this.tema();
+    return { t: t, accent: this.props.accent ?? '#0B4F96' };
+  }
+}
+</script>
+</body>
+</html>

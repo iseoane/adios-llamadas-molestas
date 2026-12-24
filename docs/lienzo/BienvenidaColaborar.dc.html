@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bienvenida: ayudar a otras personas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{t.bg}}; font-family: Roboto, system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column; padding: 24px 20px 20px; gap: 14px; overflow: hidden">
+
+<span style="font-size: 16px; font-weight: 500; color: {{t.muted}}; padding: 0 4px">Último paso</span>
+<h1 style="margin: 0; padding: 0 4px; font-size: 28px; font-weight: 700; line-height: 1.2">¿Quieres ayudar a otras personas?</h1>
+<p style="margin: 0; padding: 0 4px; font-size: 18px; line-height: 1.45; color: {{t.body}}">Cuando nos digas que una llamada era publicidad o una estafa, podremos avisar a quienes usan la app para que no les pase lo mismo.</p>
+
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">Qué se comparte</h2>
+<ul style="color: {{t.ink}}">
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 18px; line-height: 1.35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 12l5 5L20 6"></path></svg><span>El número que te llamó</span></li>
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 18px; line-height: 1.35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 12l5 5L20 6"></path></svg><span>El día y la hora, aproximada</span></li>
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 18px; line-height: 1.35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 12l5 5L20 6"></path></svg><span>Lo que nos dijiste: publicidad o estafa</span></li>
+</ul>
+</section>
+
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">Qué no se comparte nunca</h2>
+<ul style="color: {{t.ink}}">
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 18px; line-height: 1.35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg><span>Tu número ni tu nombre</span></li>
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 18px; line-height: 1.35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg><span>Tus contactos</span></li>
+<li style="display: flex; gap: 10px; align-items: flex-start; font-size: 18px; line-height: 1.35"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg><span>Las llamadas de quien conoces</span></li>
+</ul>
+</section>
+
+<p style="margin: 0; padding: 0 4px; font-size: 17px; line-height: 1.4; color: {{t.muted}}">Es voluntario. Puedes cambiarlo cuando quieras en Ajustes.</p>
+
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+<a href="Main.dc.html" style="min-height: 60px; border-radius: 30px; background: {{accent}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 500">Sí, quiero ayudar</a>
+<a href="Main.dc.html" style="min-height: 60px; border-radius: 30px; background: {{t.surface}}; border: 2px solid {{t.ink}}; box-sizing: border-box; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 500">Ahora no</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"oscuro":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#0B4F96","options":["#0B4F96","#155E46","#4A2F96"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  tema() {
+    const acc = this.props.accent ?? '#0B4F96';
+    if (this.props.oscuro) {
+      return { bg: '#111418', surface: '#1C2027', ink: '#ECEFF3', onInk: '#111418', body: '#D5DAE1', muted: '#B4BBC6', border: '#727A87', divider: '#2E343D', chip: '#2A3039', warnBg: '#3D2A17', warnInk: '#FFC48A', ok: '#8FD9B6', okBg: '#15322A', okInk: '#9FE2C2', control: '#9AA3AF', scrim: '#000000', accentSoft: '#22324A', accentText: '#9CC3F5', sel: '#9CC3F5' };
+    }
+    return { bg: '#F4F5F7', surface: '#FFFFFF', ink: '#15181D', onInk: '#FFFFFF', body: '#2C3139', muted: '#3B414B', border: '#868E9A', divider: '#E1E4E9', chip: '#E6E9EE', warnBg: '#FFE9D6', warnInk: '#8A3F00', ok: '#155E46', okBg: '#E3F1EA', okInk: '#0F4A37', control: '#5A6270', scrim: '#2B3038', accentSoft: '#E8EEF7', accentText: acc, sel: acc };
+  }
+  renderVals() {
+    const t = this.tema();
+    return { t: t, accent: this.props.accent ?? '#0B4F96' };
+  }
+}
+</script>
+</body>
+</html>

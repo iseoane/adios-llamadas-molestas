@@ -1,6 +1,6 @@
 # Fase 1 — Pantallas
 
-Cuatro pantallas con Jetpack Compose y Material 3, más la notificación. Diseño sobrio, con tema claro y oscuro siguiendo al sistema. Todos los textos van en español, en `strings.xml`.
+Cuatro pantallas con Jetpack Compose y Material 3, más la notificación. Diseño sobrio, solo con tema claro (el oscuro llega en la fase 2). Todos los textos van en español, en `strings.xml`.
 
 ## Principios: pensada para personas mayores
 
@@ -14,7 +14,7 @@ La app es para cualquier persona, y sobre todo para personas mayores. Estas regl
 - Una idea por pantalla y pocas opciones; la recomendada, marcada.
 - Probar con TalkBack y con la letra del sistema al máximo.
 
-Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas" (pídeselo al autor si no lo tienes). Los textos del lienzo prevalecen sobre los bocetos de este documento.
+Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento.
 
 ## Paleta
 

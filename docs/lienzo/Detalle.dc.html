@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Detalle de una llamada</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}a:hover{color:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: {{t.bg}}; font-family: Roboto, system-ui, sans-serif; color: {{t.ink}}; display: flex; flex-direction: column; padding: 20px 20px 20px; gap: 12px; overflow: hidden">
+
+<a href="Main.dc.html" style="align-self: flex-start; min-height: 56px; padding: 0 20px 0 14px; display: flex; align-items: center; gap: 8px; border-radius: 28px; background: {{t.surface}}; border: 1.5px solid {{t.border}}; font-size: 18px; font-weight: 500">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+Volver
+</a>
+
+<div style="display: flex; align-items: center; gap: 16px; padding: 0 4px">
+<div style="width: 60px; height: 60px; border-radius: 30px; background: {{t.warnBg}}; color: {{t.warnInk}}; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"></path><path d="M15 9a4 4 0 0 1 0 6"></path><path d="M18 6.5a8 8 0 0 1 0 11"></path></svg>
+</div>
+<h1 style="margin: 0; font-size: 30px; font-weight: 700">Publicidad</h1>
+</div>
+
+<p style="margin: 0; padding: 0 4px; font-size: 19px; line-height: 1.45; color: {{t.body}}">La app silenció esta llamada: <strong>tu móvil no sonó</strong>.</p>
+
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 4px 20px; display: flex; flex-direction: column">
+<div style="padding: 14px 0; border-bottom: 1px solid {{t.divider}}; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; color: {{t.muted}}">Número</span>
+<span style="font-size: 22px; font-weight: 700; letter-spacing: 0.5px">400 123 456</span>
+</div>
+<div style="padding: 14px 0; border-bottom: 1px solid {{t.divider}}; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; color: {{t.muted}}">Cuándo</span>
+<span style="font-size: 20px; font-weight: 500">Hoy, 20 de diciembre, a las 10:14</span>
+</div>
+<div style="padding: 14px 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 16px; color: {{t.muted}}">Por qué es publicidad</span>
+<span style="font-size: 18px; line-height: 1.4">Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.</span>
+</div>
+</section>
+
+<h2 style="margin: 8px 4px 0; font-size: 20px; font-weight: 700">Este número ha llamado 3 veces</h2>
+<section style="background: {{t.surface}}; border-radius: 20px; padding: 4px 20px; display: flex; flex-direction: column">
+<div style="padding: 14px 0; border-bottom: 1px solid {{t.divider}}; display: flex; justify-content: space-between; font-size: 18px">
+<span>Ayer, 17:02</span><span style="color: {{t.muted}}">No sonó</span>
+</div>
+<div style="padding: 14px 0; display: flex; justify-content: space-between; font-size: 18px">
+<span>Viernes, 10:20</span><span style="color: {{t.muted}}">No sonó</span>
+</div>
+</section>
+
+<sc-if value="{{ notReported }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ report }}" style="align-self: flex-start; min-height: 56px; padding: 0 20px; border-radius: 28px; border: 1.5px solid {{t.border}}; background: {{t.surface}}; color: {{t.ink}}; font-family: inherit; font-size: 18px; font-weight: 500; cursor: pointer">¿No era publicidad? Avísanos</button>
+</sc-if>
+<sc-if value="{{ reported }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 16px 18px; border-radius: 20px; background: {{t.okBg}}; color: {{t.okInk}}; font-size: 18px; line-height: 1.4">Gracias. No volveremos a silenciar este número.</p>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"oscuro":{"editor":"boolean","default":false},"accent":{"editor":"color","default":"#0B4F96","options":["#0B4F96","#155E46","#4A2F96"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { reported: false };
+  }
+  tema() {
+    const acc = this.props.accent ?? '#0B4F96';
+    if (this.props.oscuro) {
+      return { bg: '#111418', surface: '#1C2027', ink: '#ECEFF3', onInk: '#111418', body: '#D5DAE1', muted: '#B4BBC6', border: '#727A87', divider: '#2E343D', chip: '#2A3039', warnBg: '#3D2A17', warnInk: '#FFC48A', ok: '#8FD9B6', okBg: '#15322A', okInk: '#9FE2C2', control: '#9AA3AF', scrim: '#000000', accentSoft: '#22324A', accentText: '#9CC3F5', sel: '#9CC3F5' };
+    }
+    return { bg: '#F4F5F7', surface: '#FFFFFF', ink: '#15181D', onInk: '#FFFFFF', body: '#2C3139', muted: '#3B414B', border: '#868E9A', divider: '#E1E4E9', chip: '#E6E9EE', warnBg: '#FFE9D6', warnInk: '#8A3F00', ok: '#155E46', okBg: '#E3F1EA', okInk: '#0F4A37', control: '#5A6270', scrim: '#2B3038', accentSoft: '#E8EEF7', accentText: acc, sel: acc };
+  }
+  renderVals() {
+    const t = this.tema();
+    return { t: t, reported: this.state.reported, notReported: !this.state.reported, report: () => this.setState({ reported: true }) };
+  }
+}
+</script>
+</body>
+</html>

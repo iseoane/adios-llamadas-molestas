@@ -53,7 +53,14 @@ El icono se basa en los emojis Fluent Emoji de Microsoft (licencia MIT), que obl
 | Inyección de dependencias | Manual o Koin; sin Hilt (no es multiplataforma) |
 | Pruebas | `commonTest` con kotlin.test |
 
-Pedir confirmación antes de añadir cualquier dependencia que no esté en esta tabla.
+Dependencias añadidas a la tabla, aprobadas por el autor el 24/12/2026:
+
+- `kotlinx-coroutines` y `kotlinx-serialization-json`.
+- AndroidX: `core-ktx`, `activity-compose`, `lifecycle` con `viewmodel-compose` y `navigation-compose`.
+- Solo para pruebas: AndroidX Test y Compose UI Test.
+- Solo para desarrollo: ktlint (estilo) y detekt (código muerto y duplicado).
+
+Pedir confirmación antes de añadir cualquier otra dependencia.
 
 ## Módulo `shared`
 
@@ -149,6 +156,8 @@ Flujo en `onScreenCall(details)`:
 
 La app nunca bloquea un número que no sea 400 en esta fase.
 
+Las llamadas con número oculto quedan fuera del registro: Android [no las entrega](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) a `CallScreeningService`. Suenan con normalidad y no aparecen en el historial.
+
 ### Estados de la llamada (prueba técnica)
 
 Objetivo: registrar `timbre_ms` y `resultado`.
@@ -188,6 +197,6 @@ Si el usuario rechaza un permiso, la app sigue funcionando con lo que tenga y lo
 - [ ] Esa llamada aparece en el historial con hora, número, modo aplicado y motivo.
 - [ ] Una llamada de un número de la agenda suena con normalidad y no se registra.
 - [ ] Una llamada de un móvil desconocido suena con normalidad y se registra con categoría `NINGUNA`.
-- [ ] Una llamada con número oculto se registra como `OCULTO` sin errores.
+- [ ] El normalizador clasifica una entrada nula o vacía como `OCULTO` sin errores.
 - [ ] La app no declara el permiso `INTERNET`.
 - [ ] La prueba técnica de estados de llamada tiene sus conclusiones documentadas.
