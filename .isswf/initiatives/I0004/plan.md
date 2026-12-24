@@ -53,13 +53,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: dos pantallas con agrupación, resumen y estados vacíos.
 - Objective: El usuario ve qué números le han llamado, qué hizo la app y por qué.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
