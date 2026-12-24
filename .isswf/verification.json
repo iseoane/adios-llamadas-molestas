@@ -1,6 +1,11 @@
 {
   "schemaVersion": 1,
-  "derivedFrom": [],
+  "derivedFrom": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "d4332ec6a3a79efe27c456e3ac83aad435109e11602cfb237de268e8a4261fac"
+    }
+  ],
   "checks": [
     {
       "id": "compilacion",
