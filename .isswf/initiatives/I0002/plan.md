@@ -19,13 +19,13 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: S: función pura con una tabla de casos cerrada.
 - Objective: `NormalizadorTelefono` en `shared` limpia y clasifica los números españoles según la especificación.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -35,7 +35,8 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V001 pass; sello de ./gradlew build en la punta de la rama; merge risk: medium (V001)
+- merge risk: medium (V001)
 
 ## J002
 
