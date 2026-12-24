@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas.datos
+
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.seconds
+
+class RepositorioLlamadasTest {
+    private val driver = driverEnMemoria()
+    private val repositorio = RepositorioLlamadas(crearBaseDatos(driver), Dispatchers.Unconfined)
+
+    @Test
+    fun guardarDevuelveElIdYSeLeeIgual() = runBlocking {
+        val datos = datos("400123456", instanteMs = 1_000).copy(timbreMs = 27_000)
+
+        val id = repositorio.guardar(datos)
+
+        assertEquals(EventoLlamada(id, datos), repositorio.porId(id).first())
+        assertNull(repositorio.porId(id + 1).first())
+    }
+
+    @Test
+    fun losMotivosSeGuardanComoListaJsonSinPerdida() = runBlocking {
+        val motivos =
+            listOf(
+                "Número con tildes: añadió «él»",
+                "Dijo \"oferta\", con coma y \\ barra",
+                "Dos\nlíneas",
+                "",
+            )
+
+        val id = repositorio.guardar(datos("400123456").copy(motivos = motivos))
+        val sinMotivos = repositorio.guardar(datos("612345678").copy(motivos = emptyList()))
+
+        assertEquals(motivos, repositorio.porId(id).first()?.datos?.motivos)
+        assertEquals(emptyList(), repositorio.porId(sinMotivos).first()?.datos?.motivos)
+        val guardado = driver.filas("SELECT motivos FROM evento_llamada WHERE id = $sinMotivos") { it.getString(0) }
+        assertEquals(listOf<String?>("[]"), guardado)
+    }
+
+    @Test
+    fun unMotivoIlegibleNoImpideLeerElHistorial() = runBlocking {
+        repositorio.guardar(datos("400123456"))
+        for (ilegible in listOf("no es JSON", "{\"a\":1}", "[\"sin cerrar\"", "")) {
+            driver.execute(null, "UPDATE evento_llamada SET motivos = '$ilegible'", 0)
+
+            val historial = repositorio.recientes(10).first()
+
+            assertEquals(listOf(emptyList()), historial.map { it.datos.motivos }, ilegible)
+        }
+    }
+
+    @Test
+    fun actualizarCambiaSoloElTimbreYElResultadoDeEsaLlamada() = runBlocking {
+        val original = datos("400123456")
+        val id = repositorio.guardar(original)
+        val otra = repositorio.guardar(original)
+
+        repositorio.actualizarEstado(id, timbreMs = 12_000, resultado = ResultadoLlamada.PERDIDA)
+
+        assertEquals(
+            original.copy(timbreMs = 12_000, resultado = ResultadoLlamada.PERDIDA),
+            repositorio.porId(id).first()?.datos,
+        )
+        assertEquals(original, repositorio.porId(otra).first()?.datos)
+    }
+
+    @Test
+    fun lasLecturasVuelvenAEmitirAlCambiarElHistorial() = runBlocking {
+        val emisiones = Channel<List<ResultadoLlamada>>(Channel.UNLIMITED)
+        val observador =
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                repositorio.recientes(10).collect { historial -> emisiones.send(historial.map { it.datos.resultado }) }
+            }
+
+        suspend fun siguiente() = withTimeout(5.seconds) { emisiones.receive() }
+
+        assertEquals(emptyList(), siguiente())
+        val id = repositorio.guardar(datos("400123456"))
+        assertEquals(listOf(ResultadoLlamada.SILENCIADA), siguiente())
+        repositorio.actualizarEstado(id, timbreMs = null, resultado = ResultadoLlamada.PERDIDA)
+        assertEquals(listOf(ResultadoLlamada.PERDIDA), siguiente())
+        observador.cancel()
+    }
+
+    @Test
+    fun laBaseRechazaUnaPuntuacionFueraDeRango() {
+        for (puntuacion in listOf(-1, 101)) {
+            assertFailsWith<Exception> {
+                runBlocking { repositorio.guardar(datos("400123456").copy(puntuacion = puntuacion)) }
+            }
+        }
+    }
+}
