@@ -1,6 +1,6 @@
 # Configuración del proyecto
 
-Estado: **parcial** (2026-12-24). Las decisiones de configuración están tomadas. La CI llega con I0001 y falta observarla en su primer pull request.
+Estado: **completa** (2026-12-24). Las decisiones de configuración están tomadas, la CI está observada en el PR #3 (run 51576301378) y la vinculación de los worktrees, en los despachos de I0001.
 
 ## Seguimiento y entrega
 
@@ -30,7 +30,7 @@ Lo demás está denegado: publicar versiones, desplegar, auto-merge y cualquier 
 
 - Política: un worktree separado por cada encargo de escritura. Los roles de solo lectura no lo necesitan.
 - Ubicación: clave local de Git `isswf.worktreeRoot`, en cada clon.
-- Vinculación: `isswf dispatch` pasa a acpx el checkout asignado como `--cwd` y como directorio del proceso (leído en el código de isSWF 1.14.0). Falta observarlo en este proyecto, en el primer despacho.
+- Vinculación: `isswf dispatch` pasa a acpx el checkout asignado como `--cwd` y como directorio del proceso (leído en el código de isSWF 1.14.0). Observado en este proyecto en los despachos de I0001.
 
 ## Delegación
 
@@ -51,11 +51,7 @@ Instalado el 2026-12-24 con permiso del autor, sin `sudo`: Java 21 (Temurin, con
 
 Aprobadas por el autor el 2026-12-24.
 
-- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 con la huella de `.github/workflows/ci.yml`: `2cdfbec441aa5f21694f245e0eedf88cbf6c6cd4daf8d55c1ff5e9a6f0e4b72b`.
+- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 actual, con la huella de `.github/workflows/ci.yml` que añadió I0001/J002: `2cdfbec441aa5f21694f245e0eedf88cbf6c6cd4daf8d55c1ff5e9a6f0e4b72b`.
 - `.isswf/visual-surfaces.json`: los cambios de pantalla llevan capturas de antes y después, hechas en el emulador.
-- `.isswf/project-guards.json`: los cambios en la configuración de ktlint y detekt se señalan en la revisión.
+- `.isswf/project-guards.json`: los cambios en la configuración de ktlint y detekt, y en los `build.gradle.kts`, se señalan en la revisión.
 - La comprobación de cierre de cada iniciativa se ejecuta en este equipo, además de la CI del pull request.
-
-## Pendiente
-
-- CI en los pull requests: creada en I0001/J002 (`.github/workflows/ci.yml`). Falta observar su primera ejecución en GitHub.
