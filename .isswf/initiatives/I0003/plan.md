@@ -26,6 +26,7 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 - 2026-12-24: Número oculto (coordinador, con la aprobación previa). Si llega un número nulo, la llamada suena y no se registra ni se avisa. Mantiene la decisión del autor de dejarlo fuera de la fase 1.
 - 2026-12-24: División de J002 (coordinador). La medición del timbre y del resultado pasa a J004: necesita guardar estado entre procesos y se revisa mejor aparte.
 - 2026-12-24: Documentos (coordinador). J002 actualiza la especificación, el diseño general, las pantallas y el README del lienzo con estas decisiones.
+- Coordinator 2026-12-24: retrospective skipped at close (no answer). Se propone al autor en el informe final.
 
 ## J001
 
@@ -100,13 +101,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ## J004
 
-- Status: in-progress
+- Status: completed
 - Size: S: una máquina de estados pequeña sobre un receptor ya medido.
 - Objective: El historial sabe si cada llamada se contestó y cuánto sonó, sin asignar nunca el dato de otra llamada.
 - Depends on: J003
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -117,4 +118,5 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V002 pass sobre 1c9bda9; PR #5 integrado en `main` (bd0246b) con la CI en verde sobre dd925ad (run 51628516478); cierre comprobado en este equipo ([close-verification.json](close-verification.json)).
+- merge risk: medium (V002). Sin probar en un móvil real ni en Android 11 a 16; dos llamadas sonando a la vez no se han podido reproducir en el emulador (F4 de V001).
