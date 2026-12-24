@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "surfaces": [
+    {
+      "name": "Pantallas de la app",
+      "globs": [
+        "androidApp/src/main/kotlin/**/ui/**",
+        "androidApp/src/main/kotlin/**/notificaciones/**",
+        "androidApp/src/main/res/values/**",
+        "androidApp/src/main/res/drawable/**"
+      ],
+      "route": "Instalar la app en el emulador alm_api37 (y en alm_api29 si el cambio depende de la versión) y capturar con adb exec-out screencap -p; PNG reducidos a 360 px de ancho en capturas/ del trabajo"
+    }
+  ]
+}

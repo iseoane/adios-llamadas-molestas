@@ -1,6 +1,6 @@
 # Configuración del proyecto
 
-Estado: **parcial** (2026-12-24). Las decisiones de configuración están tomadas. Faltan la CI y las comprobaciones, que llegan con I0001.
+Estado: **parcial** (2026-12-24). Las decisiones de configuración están tomadas. Falta la CI, que llega con I0001.
 
 ## Seguimiento y entrega
 
@@ -47,9 +47,15 @@ Lo demás está denegado: publicar versiones, desplegar, auto-merge y cualquier 
 
 Instalado el 2026-12-24 con permiso del autor, sin `sudo`: Java 21 (Temurin, con `mise`), Android SDK 37.2 con build-tools 37.0.0, `adb` y los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17). `ANDROID_HOME` está en la configuración global de `mise`.
 
+## Comprobaciones
+
+Aprobadas por el autor el 2026-12-24.
+
+- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI.
+- `.isswf/visual-surfaces.json`: los cambios de pantalla llevan capturas de antes y después, hechas en el emulador.
+- `.isswf/project-guards.json`: los cambios en la configuración de ktlint y detekt se señalan en la revisión.
+- La comprobación de cierre de cada iniciativa se ejecuta en este equipo, además de la CI del pull request.
+
 ## Pendiente
 
 - CI en los pull requests: I0001, J002. Sin ella no se puede integrar ni cerrar una iniciativa.
-- `.isswf/verification.json` con su huella aprobada, y la regla de comprobaciones de `AGENTS.md`: se proponen en J002.
-- `.isswf/visual-surfaces.json` y `.isswf/project-guards.json`: se proponen en J002.
-- Dónde se ejecuta la suite de cierre, en local o en CI: se pregunta en J002.

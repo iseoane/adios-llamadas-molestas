@@ -21,6 +21,10 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - 2026-12-24: Entorno. El coordinador preguntó: "¿Puedo instalar el entorno de Android en este equipo?". El autor respondió "2 si claro!" y autorizó aceptar en su nombre las licencias del SDK ("Sí, acéptalas"). Quedaron instalados Java 21, el SDK 37.2, `adb` y dos emuladores (Android 10 y 17), que arrancan.
 - 2026-12-24: Copias de seguridad (coordinador). La app desactiva la copia automática de Android: por defecto está activa y subiría el historial a la nube, en contra de "Nada sale de tu móvil".
 - 2026-12-24: Alcance de J001 (coordinador). V001 señala que la especificación cita una tarea de pruebas que no existe; se corrige esa línea de `docs/02-fase1-especificacion.md` dentro de J001.
+- 2026-12-24: Preguntas al autor (pendientes). J001 pasa la revisión V002, pero integrarlo exige `.isswf/verification.json`, que solo se escribe con su aprobación. Se le pregunta en un solo mensaje: (1) comprobación obligatoria `./gradlew build`, superficies visuales, rutas de calidad y cierre en local, con recomendación de aprobarlas; (2) textos de la notificación al colgar y al avisar, para I0003; (3) qué muestra "Avisarme también de ellos", para I0003; (4) si mantiene el nombre corto "Adiós Llamadas", que los lanzadores de cinco columnas recortan, con recomendación de mantenerlo.
+- 2026-12-24: Aprobación previa. El autor escribió: "Si a las 4 y esta aprobada todas las iniciativas de la fase 1 y todo pre aprobado que es repo nuevo". El coordinador toma las decisiones abiertas de la fase 1 con la opción que recomienda y las anota aquí. No cubre gasto, publicar versiones ni salir de la fase 1.
+- 2026-12-24: Comprobaciones. A la pregunta 1 el autor respondió "Sí": `./gradlew build` es la comprobación obligatoria de cada trabajo, los cambios de pantalla llevan capturas del emulador, se vigilan las rutas de configuración de ktlint y detekt, y el cierre se comprueba en este equipo además de en la CI. Cubre las huellas que añada J002.
+- 2026-12-24: Nombre corto. A la pregunta 4 el autor respondió "Sí": se mantiene "Adiós Llamadas"; se mira en su móvil al final de la fase.
 
 ## J001
 
@@ -30,7 +34,7 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - Depends on: None
 - Brief: [brief-r2.md](jobs/J001/brief-r2.md)
 - Blocker: None.
-- Next step: Corrección A002 del coordinador (F1 y F2 de V001) y revisión V002.
+- Next step: Llevar `.isswf/verification.json` a `main`, sellar la punta de `feat/i0001-j001` e integrarla en `initiative/I0001`.
 
 ### Acceptance
 

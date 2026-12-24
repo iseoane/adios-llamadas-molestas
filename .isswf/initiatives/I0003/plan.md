@@ -16,11 +16,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 - 2026-12-24: Inicio. El autor escribió: "ok!, tienes autorizadas todas las iniciativas de la fase 1!". Inicia I0001, I0002, I0003 e I0004, en ese orden, y cubre integrarlas en `main` con la CI en verde.
 - 2026-12-24: Orden (coordinador). La prueba técnica de estados deja de ser el último hito y pasa a J001, antes del filtrado y de las pantallas, porque decide permisos, datos y textos de los dos.
 - 2026-12-24: Contactos. Según la documentación de Android, sin `READ_CONTACTS` el sistema no entrega a la app las llamadas de los contactos. El coordinador recomendó no pedir el permiso. El autor preguntó cómo se sabría entonces si la llamada es de un contacto y, tras la explicación, respondió: "si lo hace ya android lo de los contactos de la agenda entonces me parece bien tu propuesta!". J001 lo comprueba en el emulador; si no se cumple, se vuelve a pedir el permiso, como en la especificación original.
+- 2026-12-24: Aprobación previa. El autor escribió: "Si a las 4 y esta aprobada todas las iniciativas de la fase 1 y todo pre aprobado que es repo nuevo". El coordinador toma las decisiones abiertas de la fase 1 con la opción que recomienda y las anota aquí. No cubre gasto, publicar versiones ni salir de la fase 1.
+- 2026-12-24: Textos de la notificación. El autor respondió "Sí" a la propuesta. Colgar: "Llamada de publicidad colgada" y "400 123 456 · La app colgó por ti". Avisar: "Llamada de publicidad" y "400 123 456 · Puedes no cogerla", mientras suena. Los dos con el botón "Ver llamada".
+- 2026-12-24: "Avisarme también de ellos". El autor respondió "Sí": apagado por defecto; al activarlo, la llamada de un número que no está en la agenda suena con normalidad y muestra "Número desconocido" y "612 345 678 · No está en tus contactos".
 
 Decisiones que se presentarán al autor con una propuesta antes del trabajo que las necesita:
 
 - J002: en Android 10 la especificación da por no disponible silenciar, pero la documentación de Android ofrece `setSilenceCall` desde esa versión (API 29). Recomendación: silenciar también en Android 10 si J001 lo confirma.
-- J003: textos de la notificación al colgar y al avisar, y qué muestra "Avisarme también de ellos". El lienzo solo define la notificación de silenciar.
 
 ## J001
 
