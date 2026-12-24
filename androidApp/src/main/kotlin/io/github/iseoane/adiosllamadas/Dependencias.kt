@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas
+
+import android.content.Context
+import android.util.Log
+import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
+import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
+import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
+import io.github.iseoane.adiosllamadas.datos.crearDriver
+import io.github.iseoane.adiosllamadas.filtrado.Agenda
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+
+const val ETIQUETA_REGISTRO = "AdiosLlamadas"
+
+/** Objetos que comparte toda la app. */
+class Dependencias(
+    contexto: Context,
+) {
+    // Dura lo que el proceso: nadie lo cancela.
+    private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // La base se abre al usarla por primera vez, siempre desde una corrutina de entrada y salida.
+    private val baseDatos by lazy { crearBaseDatos(crearDriver(contexto)) }
+    private val repositorioAjustes by lazy { RepositorioAjustes(baseDatos, Dispatchers.IO) }
+    private val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
+
+    val filtroLlamadas =
+        FiltroLlamadas(
+            ambito = ambito,
+            despachadorLecturas = Dispatchers.IO,
+            estaEnAgenda = Agenda(contexto)::estaEnAgenda,
+            leerModo = { repositorioAjustes.leerModo400() },
+            guardar = { repositorioLlamadas.guardar(it) },
+            // Solo el tipo del error: su mensaje puede llevar un número.
+            alFallar = { Log.w(ETIQUETA_REGISTRO, "Fallo al filtrar: ${it.javaClass.name}") },
+        )
+}
