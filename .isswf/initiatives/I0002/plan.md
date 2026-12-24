@@ -17,6 +17,7 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 - 2026-12-24: Número oculto. El coordinador explicó que Android no entrega esas llamadas a `CallScreeningService` y preguntó qué hacer con el criterio. El autor eligió "Quitarlo de la fase 1".
 - 2026-12-24: Aprobación previa. El autor escribió: "Si a las 4 y esta aprobada todas las iniciativas de la fase 1 y todo pre aprobado que es repo nuevo". El coordinador toma las decisiones abiertas de la fase 1 con la opción que recomienda y las anota aquí. No cubre gasto, publicar versiones ni salir de la fase 1.
 - 2026-12-24: Dependencias de J003 (coordinador, con la aprobación previa). Se usa `coroutines-extensions`, módulo del propio SQLDelight (Apache 2.0), para leer como `Flow`. No hacen falta `kotlinx-datetime` ni el plugin de serialización.
+- Coordinator 2026-12-24: retrospective skipped at close (no answer). Se propone al autor en el informe final.
 
 ## J001
 
@@ -63,13 +64,13 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: M: define el esquema persistente que heredará la fase 2.
 - Objective: El historial y los ajustes se guardan en el móvil con SQLDelight, detrás de repositorios de `shared`.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -80,4 +81,5 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V001 pass sobre 62a717c; PR #4 integrado en `main` (53c8ec5) con la CI en verde sobre 56023cb (run 51582142415); cierre comprobado en este equipo ([close-verification.json](close-verification.json)).
+- merge risk: medium (V001); F1 se corrige en I0003/J002.
