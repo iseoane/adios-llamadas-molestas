@@ -8,6 +8,7 @@ import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
+import io.github.iseoane.adiosllamadas.notificaciones.Notificaciones
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,7 +33,9 @@ class Dependencias(
             despachadorLecturas = Dispatchers.IO,
             estaEnAgenda = Agenda(contexto)::estaEnAgenda,
             leerModo = { repositorioAjustes.leerModo400() },
+            leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             guardar = { repositorioLlamadas.guardar(it) },
+            avisador = Notificaciones(contexto),
             // Solo el tipo del error: su mensaje puede llevar un número.
             alFallar = { Log.w(ETIQUETA_REGISTRO, "Fallo al filtrar: ${it.javaClass.name}") },
         )

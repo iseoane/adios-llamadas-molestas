@@ -22,6 +22,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
+@Suppress("TooManyFunctions") // Una función por caso, más las que montan el filtro.
 class FiltroLlamadasTest {
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -30,6 +31,8 @@ class FiltroLlamadasTest {
     private val pasos = CopyOnWriteArrayList<String>()
     private val guardados = CopyOnWriteArrayList<DatosEvento>()
     private val fallos = CopyOnWriteArrayList<Throwable>()
+    private val avisos = CopyOnWriteArrayList<Aviso>()
+    private val enlaces = CopyOnWriteArrayList<Pair<Aviso, Long>>()
 
     @AfterTest
     fun soltar() {
@@ -94,6 +97,66 @@ class FiltroLlamadasTest {
         assertEquals(2, fallos.size)
     }
 
+    @Test
+    fun avisaDespuesDeResponderYEnlazaElAvisoConLaLlamadaGuardada() {
+        filtrar()
+
+        val aviso = Aviso(TipoAviso.SILENCIADA, "400 123 456", 0)
+        assertEquals(listOf(aviso), avisos)
+        assertEquals(listOf(aviso to ID_GUARDADO), enlaces)
+    }
+
+    @Test
+    fun conElGuardadoAtascadoElAvisoSaleIgual() {
+        val avisado = CountDownLatch(1)
+
+        // El guardado solo acaba cuando ya se ha avisado: si el aviso lo esperara, no llegaría.
+        filtrar(
+            guardar = {
+                if (avisado.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)) pasos.add("guardado")
+            },
+            alAvisar = { avisado.countDown() },
+        )
+
+        assertEquals(listOf("SILENCIAR", "guardado"), pasos)
+    }
+
+    @Test
+    fun siElGuardadoFallaAvisaSinEnlazar() {
+        filtrar(guardar = { error("base") })
+
+        assertEquals(listOf(TipoAviso.SILENCIADA), avisos.map { it.tipo })
+        assertEquals(emptyList(), enlaces)
+    }
+
+    @Test
+    fun siEl400AcabaSonandoElAvisoNoDiceQueSeFreno() {
+        filtrar(modo = { error("base") })
+        filtrar(responder = { error("sistema") })
+
+        assertEquals(listOf(TipoAviso.PUBLICIDAD, TipoAviso.PUBLICIDAD), avisos.map { it.tipo })
+    }
+
+    @Test
+    fun avisaDeUnDesconocidoSoloConElAjusteLeidoYActivo() {
+        filtrar(numero = "612345678")
+        filtrar(numero = "612345678", avisarDesconocidos = { error("base") })
+        filtrar(numero = "612345678", avisarDesconocidos = { !esperar() })
+        assertEquals(emptyList(), avisos)
+
+        filtrar(numero = "612345678", avisarDesconocidos = { true })
+        assertEquals(listOf(Aviso(TipoAviso.DESCONOCIDO, "612 345 678", 0)), avisos)
+    }
+
+    @Test
+    fun noAvisaDeContactosNiDeNumerosOcultosNiSinComprobarLaAgenda() {
+        filtrar(agenda = { true }, avisarDesconocidos = { true })
+        filtrar(numero = "", avisarDesconocidos = { true })
+        filtrar(numero = "612345678", agenda = { null }, avisarDesconocidos = { true })
+
+        assertEquals(emptyList(), avisos)
+    }
+
     private fun esperar(): Boolean {
         atasco.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)
         return false
@@ -109,6 +172,8 @@ class FiltroLlamadasTest {
             guardados.add(it)
         },
         responder: (RespuestaFiltrado) -> Unit = { pasos.add(it.name) },
+        avisarDesconocidos: () -> Boolean = { false },
+        alAvisar: () -> Unit = {},
         llegada: TimeMark = TimeSource.Monotonic.markNow(),
     ) {
         val filtro =
@@ -117,7 +182,12 @@ class FiltroLlamadasTest {
                 despachadorLecturas = Dispatchers.IO,
                 estaEnAgenda = agenda,
                 leerModo = { modo() },
-                guardar = { guardar(it) },
+                leerAvisarDesconocidos = { avisarDesconocidos() },
+                guardar = {
+                    guardar(it)
+                    ID_GUARDADO
+                },
+                avisador = avisador(alAvisar),
                 alFallar = { fallos.add(it) },
                 plazo = 200.milliseconds,
             )
@@ -128,7 +198,22 @@ class FiltroLlamadasTest {
         }
     }
 
+    private fun avisador(alAvisar: () -> Unit) = object : Avisador {
+        override fun mostrar(aviso: Aviso) {
+            avisos.add(aviso)
+            alAvisar()
+        }
+
+        override fun enlazar(
+            aviso: Aviso,
+            idLlamada: Long,
+        ) {
+            enlaces.add(aviso to idLlamada)
+        }
+    }
+
     private companion object {
+        const val ID_GUARDADO = 7L
         const val ESPERA_MAXIMA_S = 30L
     }
 }

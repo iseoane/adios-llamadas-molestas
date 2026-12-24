@@ -3,4 +3,15 @@
 <resources>
     <string name="app_name">Adiós Llamadas Molestas</string>
     <string name="nombre_corto">Adiós Llamadas</string>
+
+    <string name="canal_llamadas_comerciales">Llamadas comerciales</string>
+    <string name="aviso_silenciada_titulo">Llamada de publicidad silenciada</string>
+    <string name="aviso_silenciada_texto">%1$s · Tu móvil no sonó</string>
+    <string name="aviso_colgada_titulo">Llamada de publicidad colgada</string>
+    <string name="aviso_colgada_texto">%1$s · La app colgó por ti</string>
+    <string name="aviso_publicidad_titulo">Llamada de publicidad</string>
+    <string name="aviso_publicidad_texto">%1$s · Puedes no cogerla</string>
+    <string name="aviso_desconocido_titulo">Número desconocido</string>
+    <string name="aviso_desconocido_texto">%1$s · No está en tus contactos</string>
+    <string name="aviso_ver_llamada">Ver llamada</string>
 </resources>

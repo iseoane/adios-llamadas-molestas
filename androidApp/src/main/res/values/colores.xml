@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <!-- Tokens de la paleta de docs/03-pantallas-fase1.md que usan los recursos. -->
+    <color name="acento">#0B4F96</color>
+</resources>
