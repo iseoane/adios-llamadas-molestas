@@ -68,6 +68,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - Sin llamadas se muestra el texto de historial vacío.
 - No aparecen los elementos del lienzo que son de las fases 2 y 3.
 - Al tocar una notificación se abre el detalle de esa llamada.
+- Si el aviso no trae identificador, o esa llamada no existe en la base, la app se abre en el historial y no falla (F2 de la revisión V001 de I0003/J003).
 
 ### Evidence
 
@@ -108,7 +109,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 - Todos los criterios de aceptación de la fase 1 se comprueban en el emulador, en Android 10 y en la última versión, con su resultado anotado.
 - `docs/pruebas-manuales.md` permite repetir las pruebas y explica cómo instalar la app en un móvil real y hacer las dos semanas de uso.
-- Las pruebas en un móvil real incluyen medir cuánto tarda la respuesta en frío, también con perfil de trabajo si lo hay (límite F3 de la revisión V001 de I0003/J002: el plazo se queda en 500 ms).
+- Las pruebas en un móvil real incluyen medir cuánto tarda la respuesta en frío, también con perfil de trabajo si lo hay y con dos 400 seguidos y avisos activos (límite F3 de la revisión V001 de I0003/J002: el plazo se queda en 500 ms).
 - Las pantallas se recorren con TalkBack y con la letra al máximo, sin textos cortados ni acciones inaccesibles.
 - El `README.md` describe lo que la app hace realmente.
 
