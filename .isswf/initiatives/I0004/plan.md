@@ -30,13 +30,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: fija el tema, los componentes y la navegación que usan todas las pantallas.
 - Objective: El usuario entiende qué hace la app y activa el filtrado desde la bienvenida.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -48,7 +48,8 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V002 pass; ./gradlew build con sello; bienvenida probada en Android 10 y 17 con capturas
+- merge risk: medium (V002)
 
 ## J002
 
