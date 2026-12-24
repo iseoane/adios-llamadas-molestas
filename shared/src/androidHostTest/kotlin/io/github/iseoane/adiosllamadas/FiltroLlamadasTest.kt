@@ -4,6 +4,7 @@ package io.github.iseoane.adiosllamadas
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
+import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,6 +34,9 @@ class FiltroLlamadasTest {
     private val fallos = CopyOnWriteArrayList<Throwable>()
     private val avisos = CopyOnWriteArrayList<Aviso>()
     private val enlaces = CopyOnWriteArrayList<Pair<Aviso, Long>>()
+
+    @Volatile
+    private var seguido = Seguimiento()
 
     @AfterTest
     fun soltar() {
@@ -138,6 +142,16 @@ class FiltroLlamadasTest {
     }
 
     @Test
+    fun siResponderFallaSeGuardaYSeSigueComoUnaQueSono() {
+        filtrar(responder = { error("sistema") })
+
+        assertEquals(ResultadoLlamada.DESCONOCIDO, guardados.single().resultado)
+        assertEquals(ModoAplicado.NINGUNO, guardados.single().modoAplicado)
+        assertEquals(false, seguido.pendiente?.silenciada)
+        assertEquals(ID_GUARDADO, seguido.pendiente?.id)
+    }
+
+    @Test
     fun avisaDeUnDesconocidoSoloConElAjusteLeidoYActivo() {
         filtrar(numero = "612345678")
         filtrar(numero = "612345678", avisarDesconocidos = { error("base") })
@@ -176,6 +190,7 @@ class FiltroLlamadasTest {
         alAvisar: () -> Unit = {},
         llegada: TimeMark = TimeSource.Monotonic.markNow(),
     ) {
+        val seguimiento = seguimiento()
         val filtro =
             FiltroLlamadas(
                 ambito = ambito,
@@ -188,15 +203,29 @@ class FiltroLlamadasTest {
                     ID_GUARDADO
                 },
                 avisador = avisador(alAvisar),
+                seguimiento = seguimiento,
                 alFallar = { fallos.add(it) },
                 plazo = 200.milliseconds,
             )
         runBlocking {
             val trabajo = filtro.filtrar(numero, 0, llegada, responder)
             // Muy por debajo de la espera de las consultas atascadas: sin plazo, la prueba falla.
-            withTimeout(5.seconds) { trabajo.join() }
+            withTimeout(5.seconds) {
+                trabajo.join()
+                // Un paso más espera a los anteriores, porque se aplican en orden.
+                seguimiento.guardada(-1, 0).join()
+            }
         }
     }
+
+    private fun seguimiento() = SeguimientoLlamadas(
+        ambito = ambito,
+        despachador = Dispatchers.IO,
+        leer = { seguido },
+        guardar = { seguido = it },
+        actualizar = { _, _, _ -> },
+        alFallar = { fallos.add(it) },
+    )
 
     private fun avisador(alAvisar: () -> Unit) = object : Avisador {
         override fun mostrar(aviso: Aviso) {
