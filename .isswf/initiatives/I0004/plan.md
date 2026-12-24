@@ -116,6 +116,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - Las pruebas en un móvil real incluyen medir cuánto tarda la respuesta en frío, también con perfil de trabajo si lo hay y con dos 400 seguidos y avisos activos (límite F3 de la revisión V001 de I0003/J002: el plazo se queda en 500 ms).
 - Las pantallas se recorren con TalkBack y con la letra al máximo, sin textos cortados ni acciones inaccesibles.
 - El `README.md` describe lo que la app hace realmente.
+- "Base que falla", en `docs/pruebas-manuales.md`, comprueba también el mensaje del historial y del detalle, y cierra la app con `am force-stop` (F6 de la revisión V002 de J002).
 
 ### Evidence
 
