@@ -55,13 +55,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: dos pantallas con agrupación, resumen y estados vacíos.
 - Objective: El usuario ve qué números le han llamado, qué hizo la app y por qué.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Revisión V002 de la corrección A002.
+- Next step: None.
 
 ### Acceptance
 
@@ -76,7 +76,8 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V002 pass; ./gradlew build con sello; historial, detalle y avisos probados en Android 10 y 17 con capturas
+- merge risk: medium (V002)
 
 ## J003
 
