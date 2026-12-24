@@ -52,13 +52,13 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: S: configuración sin lógica de la app, comprobable con una ejecución de CI.
 - Objective: Cada pull request pasa en GitHub Actions por compilación, pruebas, ktlint, detekt y la comprobación de permisos.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
