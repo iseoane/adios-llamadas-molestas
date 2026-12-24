@@ -29,13 +29,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: el resultado es incierto y exige medir en dos versiones de Android.
 - Objective: Saber, con mediciones en el emulador, qué puede observar la app de cada llamada y con qué permisos.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -47,7 +47,8 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V002 pass tras corregir F1 a F7; sello de ./gradlew build en la punta de la rama; merge risk: medium (V002)
+- merge risk: medium (V002)
 
 ## J002
 
