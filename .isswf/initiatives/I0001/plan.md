@@ -28,13 +28,13 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: crea la estructura de compilación de la que depende todo lo demás y elige versiones compatibles entre sí.
 - Objective: Proyecto Kotlin Multiplatform con `shared` y `androidApp` que compila, se instala en el emulador y abre una pantalla mínima con el nombre y el icono de la app.
 - Depends on: None
 - Brief: [brief-r2.md](jobs/J001/brief-r2.md)
 - Blocker: None.
-- Next step: Llevar `.isswf/verification.json` a `main`, sellar la punta de `feat/i0001-j001` e integrarla en `initiative/I0001`.
+- Next step: None.
 
 ### Acceptance
 
@@ -47,7 +47,8 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 
 ### Evidence
 
-- None.
+- Integrado en initiative/I0001; V002 pass; sello de ./gradlew build en 5136a9f; app abierta en Android 10 y 17
+- merge risk: medium (V002)
 
 ## J002
 
