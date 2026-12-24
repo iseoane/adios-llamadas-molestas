@@ -61,7 +61,7 @@ Necesitas el JDK 17 o posterior y el Android SDK (lo más sencillo es instalar A
 ```bash
 git clone https://github.com/Iseoane/adios-llamadas-molestas.git
 cd adios-llamadas-molestas
-./gradlew build                      # compila y pasa las pruebas
+./gradlew build                      # compila, pasa las pruebas y comprueba el código
 ./gradlew :shared:allTests           # solo las pruebas de shared
 ./gradlew :androidApp:installDebug   # instala en el emulador o en un móvil conectado
 ```

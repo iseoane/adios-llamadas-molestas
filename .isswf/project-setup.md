@@ -1,6 +1,6 @@
 # Configuración del proyecto
 
-Estado: **parcial** (2026-12-24). Las decisiones de configuración están tomadas. Falta la CI, que llega con I0001.
+Estado: **parcial** (2026-12-24). Las decisiones de configuración están tomadas. La CI llega con I0001 y falta observarla en su primer pull request.
 
 ## Seguimiento y entrega
 
@@ -51,11 +51,11 @@ Instalado el 2026-12-24 con permiso del autor, sin `sudo`: Java 21 (Temurin, con
 
 Aprobadas por el autor el 2026-12-24.
 
-- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI.
+- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 con la huella de `.github/workflows/ci.yml`: `2cdfbec441aa5f21694f245e0eedf88cbf6c6cd4daf8d55c1ff5e9a6f0e4b72b`.
 - `.isswf/visual-surfaces.json`: los cambios de pantalla llevan capturas de antes y después, hechas en el emulador.
 - `.isswf/project-guards.json`: los cambios en la configuración de ktlint y detekt se señalan en la revisión.
 - La comprobación de cierre de cada iniciativa se ejecuta en este equipo, además de la CI del pull request.
 
 ## Pendiente
 
-- CI en los pull requests: I0001, J002. Sin ella no se puede integrar ni cerrar una iniciativa.
+- CI en los pull requests: creada en I0001/J002 (`.github/workflows/ci.yml`). Falta observar su primera ejecución en GitHub.

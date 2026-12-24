@@ -25,6 +25,7 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - 2026-12-24: Aprobación previa. El autor escribió: "Si a las 4 y esta aprobada todas las iniciativas de la fase 1 y todo pre aprobado que es repo nuevo". El coordinador toma las decisiones abiertas de la fase 1 con la opción que recomienda y las anota aquí. No cubre gasto, publicar versiones ni salir de la fase 1.
 - 2026-12-24: Comprobaciones. A la pregunta 1 el autor respondió "Sí": `./gradlew build` es la comprobación obligatoria de cada trabajo, los cambios de pantalla llevan capturas del emulador, se vigilan las rutas de configuración de ktlint y detekt, y el cierre se comprueba en este equipo además de en la CI. Cubre las huellas que añada J002.
 - 2026-12-24: Nombre corto. A la pregunta 4 el autor respondió "Sí": se mantiene "Adiós Llamadas"; se mira en su móvil al final de la fase.
+- 2026-12-24: Alcance de J002 (coordinador, con la aprobación previa). La corrección de V001 incluye el comentario de `./gradlew build` del `README.md` y añade los `build.gradle.kts` a `qualityPaths` de `.isswf/project-guards.json`, porque ahí viven las comprobaciones.
 
 ## J001
 
@@ -52,13 +53,13 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: S: configuración sin lógica de la app, comprobable con una ejecución de CI.
 - Objective: Cada pull request pasa en GitHub Actions por compilación, pruebas, ktlint, detekt y la comprobación de permisos.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 

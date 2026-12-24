@@ -1,4 +1,4 @@
 {
   "schemaVersion": 1,
-  "qualityPaths": [".editorconfig", "config/detekt/**", "config/ktlint/**"]
+  "qualityPaths": [".editorconfig", "config/detekt/**", "config/ktlint/**", "**/build.gradle.kts"]
 }
