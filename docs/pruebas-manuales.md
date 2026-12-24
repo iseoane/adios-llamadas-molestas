@@ -1,10 +1,33 @@
 # Pruebas manuales
 
-Cómo repetir en el emulador las llamadas de la fase 1. La app todavía no tiene pantallas para elegir el modo ni para pedir permisos: se hace con `adb`.
+Cómo repetir en el emulador las pruebas de la fase 1. El rol y los permisos se conceden en la bienvenida; para las pruebas de llamadas es más rápido hacerlo con `adb`. La app todavía no tiene pantalla para elegir el modo.
 
 Para el tiempo de timbre y el resultado hace falta además `adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_PHONE_STATE`.
 
 Las órdenes usan `adb` de `$ANDROID_HOME/platform-tools` y un emulador sin servicios de Google (imagen `default`), que permite `adb root`. No las ejecutes en un móvil con datos reales.
+
+## Bienvenida
+
+Las pruebas de pantalla necesitan un emulador conectado y desinstalan la app al terminar:
+
+```bash
+./gradlew :androidApp:connectedDebugAndroidTest
+```
+
+El resto se hace a mano, desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y `./gradlew :androidApp:installDebug`), en Android 10 y en la última versión.
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Primera vez | Abrir la app | Bienvenida. «Continuar» desactivado. En Android 10, «Avisos» ya está «Hecho» |
+| Conceder | Cada botón, y aceptar | El paso pasa a «Hecho». Con el rol, «Continuar» se activa |
+| Rechazar una vez | Rechazar un permiso o el rol | El botón sigue igual |
+| Rechazar dos veces | Rechazar otra vez | «Abrir ajustes». El botón abre los ajustes |
+| No volver a preguntar en el rol | En el segundo diálogo, marcar la casilla y confirmar «None» | «Abrir ajustes» |
+| Conceder en los ajustes | Concederlo allí y volver | «Hecho» sin reiniciar la app |
+| Avisos desactivados (Android 10) | Desactivarlos en los ajustes de la app y volver | «Avisos» muestra «Abrir ajustes» |
+| Terminar | «Continuar», cerrar y abrir la app | Se abre «Mis llamadas» |
+| Perder el rol | `adb shell cmd role remove-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas` y volver a la app | Bienvenida |
+| Letra grande | `adb shell settings put system font_scale 2.0` (al acabar, `1.0`) | La pantalla se desplaza y no se corta ningún texto |
 
 ## Preparación
 

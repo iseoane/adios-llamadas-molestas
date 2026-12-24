@@ -24,16 +24,19 @@ Los componentes usan estos tokens, nunca colores literales. La fase 1 solo neces
 | --- | --- | --- | --- |
 | `fondo` | Fondo de pantalla | `#F4F5F7` | `#111418` |
 | `superficie` | Tarjetas y botones con contorno | `#FFFFFF` | `#1C2027` |
-| `tinta` | Títulos y texto principal | `#15181D` | `#ECEFF3` |
+| `tinta` | Títulos, texto principal y botón que cierra una pantalla («Continuar») | `#15181D` | `#ECEFF3` |
+| `sobreTinta` | Texto del botón con fondo `tinta` | `#FFFFFF` | `#111418` |
 | `texto` | Párrafos | `#2C3139` | `#D5DAE1` |
 | `secundario` | Texto secundario | `#3B414B` | `#B4BBC6` |
 | `borde` | Contorno de botones | `#868E9A` | `#727A87` |
 | `separador` | Líneas entre filas | `#E1E4E9` | `#2E343D` |
 | `neutro` | Fondo de iconos neutros | `#E6E9EE` | `#2A3039` |
 | `publicidadFondo` / `publicidadTinta` | Icono y avisos de publicidad o estafa | `#FFE9D6` / `#8A3F00` | `#3D2A17` / `#FFC48A` |
+| `bien` | «Hecho» y su marca | `#155E46` | `#8FD9B6` |
 | `bienFondo` / `bienTinta` | Confirmaciones y "Protección activada" | `#E3F1EA` / `#0F4A37` | `#15322A` / `#9FE2C2` |
 | `control` | Interruptores y radios apagados | `#5A6270` | `#9AA3AF` |
-| `acento` | Botones rellenos (texto blanco) y resumen semanal | `#0B4F96` | `#0B4F96` |
+| `acento` | Botones rellenos y resumen semanal | `#0B4F96` | `#0B4F96` |
+| `sobreAcento` | Texto sobre `acento` | `#FFFFFF` | `#FFFFFF` |
 | `acentoSuave` / `acentoTexto` | Botones de notificación | `#E8EEF7` / `#0B4F96` | `#22324A` / `#9CC3F5` |
 
 Contraste medido: los textos superan 6,9:1 en los dos temas y los bordes de los botones, 3:1.
@@ -51,38 +54,45 @@ Historial ──▶ Detalle de llamada
 
 ## 1. Bienvenida y permisos
 
-Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la app con cada uno.
+Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la app con cada uno. Las medidas y el orden son los de [`Bienvenida.dc.html`](lienzo/Bienvenida.dc.html), con botones de al menos 56 dp; los textos están en [`docs/lienzo/README.md`](lienzo/README.md).
 
 ```
 ┌──────────────────────────────────────┐
-│  Adiós Llamadas Molestas             │
+│  Te protegemos de las llamadas       │
+│  de publicidad                       │
+│  Esta app reconoce las llamadas de   │
+│  publicidad y las silencia por ti.   │
 │                                      │
-│  Desde el 17/10/2026 las llamadas    │
-│  comerciales deben usar el prefijo   │
-│  400. Esta app las detecta y decide  │
-│  qué hacer con ellas.                │
+│  (1) Filtrar llamadas                │
+│      [          Activar           ]  │
+│  (2) Contactos                       │
+│      [          Permitir          ]  │
+│  (3) Avisos                          │
+│      ✓ Hecho                         │
+│  (4) Llamadas contestadas            │
+│      [          Permitir          ]  │
 │                                      │
-│  Todo se queda en tu móvil.          │
-│                                      │
-│  [✓] App de filtrado de llamadas     │
-│      Para ver cada llamada antes de  │
-│      que suene.         [Activar]    │
-│  [ ] Contactos                       │
-│      Tus contactos sonarán siempre.  │
-│                         [Permitir]   │
-│  [ ] Estado del teléfono             │
-│      Para medir cuánto suena.        │
-│                         [Permitir]   │
-│  [ ] Notificaciones     [Permitir]   │
-│                                      │
-│              [ Continuar ]           │
+│  Solo el primer paso es obligatorio. │
+│  No bloquees los números 400 …       │
+│  [            Continuar           ]  │
+│        Nada sale de tu móvil.        │
 └──────────────────────────────────────┘
 ```
 
-- Cada fila muestra su estado actual y su botón.
-- "Continuar" solo exige el rol de filtrado; el resto es recomendado.
-- El permiso de contactos sirve solo para saber si quien llama está en la agenda. El de estado del teléfono es opcional.
-- Incluir un aviso: "No bloquees los 400 en tu operadora ni en la lista de bloqueados del teléfono: si lo haces, la app no los verá."
+| Paso | Qué concede | Cuándo está «Hecho» |
+| --- | --- | --- |
+| 1. Filtrar llamadas | `ROLE_CALL_SCREENING` | La app tiene el rol |
+| 2. Contactos | `READ_CONTACTS` | Permiso concedido |
+| 3. Avisos | `POST_NOTIFICATIONS` (Android 13+) | Los avisos de la app están activados |
+| 4. Llamadas contestadas | `READ_PHONE_STATE` | Permiso concedido |
+
+- El estado se lee del sistema al abrir la pantalla y al volver a ella.
+- Cuando Android ya no deja preguntar, el paso dice «Permítelo en los ajustes del móvil.» y su botón es «Abrir ajustes». En Android 10 a 12, «Avisos» desactivados se muestra igual.
+- En el rol, Android no dice si volverá a preguntar: la app pasa a «Abrir ajustes» tras dos rechazos, o si la petición vuelve cancelada en menos de 2 segundos.
+- Si el móvil no ofrece el rol, el paso 1 dice «Tu móvil no permite filtrar llamadas.».
+- «Continuar» solo exige el rol de filtrado.
+- La bienvenida sale la primera vez y siempre que falte el rol, también con la app ya abierta.
+- TalkBack anuncia cada título como encabezado, con «Hecho», «Pendiente» o «No disponible».
 
 ## 2. Historial (pantalla principal)
 
