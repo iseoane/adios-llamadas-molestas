@@ -52,13 +52,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: une reglas, base de datos y sistema con un límite de tiempo estricto.
 - Objective: La app aplica a cada llamada 400 el modo elegido y registra las llamadas de desconocidos.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -73,7 +73,8 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V002 pass; ./gradlew build con sello; emuladores Android 10 y 17 en todos los modos; contacto del perfil de trabajo 3 de 3 sin registrar
+- merge risk: medium (V002)
 
 ## J003
 
