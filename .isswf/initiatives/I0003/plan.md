@@ -22,7 +22,7 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 - 2026-12-24: Contactos, tras medir J001. En Android 10 las llamadas de los contactos sí llegan a la app sin permiso (10 de 10); en Android 17 no (0 de 5). Se aplica lo que el autor ya aceptó para este caso: la app pide `READ_CONTACTS` y solo comprueba si el número está en la agenda. Lo pide en todas las versiones, porque Android 11 a 16 no se han medido.
 - 2026-12-24: Sin permiso de contactos (coordinador, con la aprobación previa). La app filtra, registra y avisa solo de los 400: no puede saber si otro número es de un contacto, y el proyecto prohíbe registrar contactos. Ajustes lo explica.
 - 2026-12-24: Android 10 (coordinador, con la aprobación previa). Silenciar funciona igual que en las demás versiones: J001 lo midió. Desaparece el caso especial de la especificación y de Ajustes.
-- 2026-12-24: Tiempo de timbre y resultado (coordinador, con la aprobación previa). Se miden con un receptor `PHONE_STATE` del manifiesto (10 de 10 en las dos versiones), no con la escucha registrada desde el servicio, que en Android 17 se congela. Usa `READ_PHONE_STATE`, opcional y pedido en la bienvenida. `READ_CALL_LOG` sigue sin usarse. El timbre empieza cuando llega `RINGING`; en Android 17 el valor es aproximado, con hasta 2,3 s de más, y la pantalla no debe presentarlo como exacto.
+- 2026-12-24: Tiempo de timbre y resultado (coordinador, con la aprobación previa). Se miden con un receptor `PHONE_STATE` del manifiesto (10 de 10 en las dos versiones), no con la escucha registrada desde el servicio, que en Android 17 se congela. Usa `READ_PHONE_STATE`, opcional y pedido en la bienvenida. `READ_CALL_LOG` sigue sin usarse. El timbre empieza cuando llega `RINGING`; en Android 17 el valor es aproximado (J004 midió hasta 2,6 s de más, sin que sea un máximo) y la pantalla no debe presentarlo como exacto.
 - 2026-12-24: Número oculto (coordinador, con la aprobación previa). Si llega un número nulo, la llamada suena y no se registra ni se avisa. Mantiene la decisión del autor de dejarlo fuera de la fase 1.
 - 2026-12-24: División de J002 (coordinador). La medición del timbre y del resultado pasa a J004: necesita guardar estado entre procesos y se revisa mejor aparte.
 - 2026-12-24: Documentos (coordinador). J002 actualiza la especificación, el diseño general, las pantallas y el README del lienzo con estas decisiones.
@@ -100,13 +100,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ## J004
 
-- Status: pending
+- Status: in-progress
 - Size: S: una máquina de estados pequeña sobre un receptor ya medido.
 - Objective: El historial sabe si cada llamada se contestó y cuánto sonó, sin asignar nunca el dato de otra llamada.
 - Depends on: J003
-- Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 

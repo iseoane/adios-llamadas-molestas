@@ -12,12 +12,16 @@ import kotlin.time.TimeSource
 /** Recibe de Android cada llamada antes de que suene y le responde lo que decide `shared`. */
 class ServicioFiltrado : CallScreeningService() {
     override fun onScreenCall(callDetails: Call.Details) {
+        // Lo primero: el plazo para responder incluye lo que tarde en crearse el resto.
+        val llegada = TimeSource.Monotonic.markNow()
+        val dependencias = (application as AplicacionAdiosLlamadas).dependencias
         if (callDetails.callDirection == Call.Details.DIRECTION_OUTGOING) {
             respondToCall(callDetails, CallResponse.Builder().build())
+            // Sus estados no son de la llamada que estuviera pendiente.
+            dependencias.seguimientoLlamadas.llegada(null)
             return
         }
-        val llegada = TimeSource.Monotonic.markNow()
-        val filtro = (application as AplicacionAdiosLlamadas).dependencias.filtroLlamadas
+        val filtro = dependencias.filtroLlamadas
         val numero = callDetails.handle?.schemeSpecificPart
         filtro.filtrar(numero, callDetails.creationTimeMillis, llegada) { respuesta ->
             respondToCall(callDetails, traducir(respuesta))

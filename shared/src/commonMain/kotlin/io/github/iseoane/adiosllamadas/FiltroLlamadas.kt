@@ -3,6 +3,8 @@ package io.github.iseoane.adiosllamadas
 
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.datos.ModoAplicado
+import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -29,6 +31,7 @@ class FiltroLlamadas(
     private val leerAvisarDesconocidos: suspend () -> Boolean,
     private val guardar: suspend (DatosEvento) -> Long,
     private val avisador: Avisador,
+    private val seguimiento: SeguimientoLlamadas,
     private val alFallar: (Throwable) -> Unit,
     private val plazo: Duration = PLAZO_LECTURAS,
 ) {
@@ -37,7 +40,7 @@ class FiltroLlamadas(
     /**
      * Llama a [responder] exactamente una vez, al vencer el plazo si las consultas no han acabado, y
      * avisa y guarda el evento después, sin que ninguna de las dos cosas espere a la otra. Ante
-     * cualquier fallo, la llamada suena.
+     * cualquier fallo, la llamada suena, y si el que falla es [responder], se guarda como sonada.
      *
      * El plazo cuenta desde [llegada], así que incluye lo que se tarde en empezar a consultar.
      */
@@ -51,16 +54,25 @@ class FiltroLlamadas(
             runCatching { decidir(numeroOriginal, instanteMs, llegada) }
                 .onFailure(alFallar)
                 .getOrDefault(Decision.SUENA_SIN_REGISTRO)
+        // Antes de responder: el teléfono puede sonar antes de que responder vuelva.
+        seguimiento.llegada(decidida.evento)
         val respondida = runCatching { responder(decidida.respuesta) }.onFailure(alFallar).isSuccess
-        val evento = decidida.evento ?: return@launch
-        // Sin respuesta, el sistema deja sonar la llamada.
+        // Sin respuesta, el sistema deja sonar la llamada, y así se cuenta y se guarda.
         val respuesta = if (respondida) decidida.respuesta else RespuestaFiltrado.PERMITIR
+        val evento = (if (respondida) decidida.evento else decidida.evento?.sinFrenar()) ?: return@launch
+        if (!respondida) seguimiento.llegada(evento)
         val mostrado = async { avisar(evento, respuesta) }
         val id = runCatching { guardar(evento) }.onFailure(alFallar).getOrNull()
+        id?.let { seguimiento.guardada(evento.instanteMs, it) }
         val aviso = mostrado.await()
         if (aviso != null && id != null) {
             runCatching { avisador.enlazar(aviso, id) }.onFailure(alFallar)
         }
+    }
+
+    private fun DatosEvento.sinFrenar(): DatosEvento {
+        val resultado = ResultadoLlamada.DESCONOCIDO
+        return copy(resultado = resultado, modoAplicado = ModoAplicado.NINGUNO)
     }
 
     /** Pide mostrar el aviso que toque y lo devuelve; nulo si no toca ninguno o si mostrarlo falla. */

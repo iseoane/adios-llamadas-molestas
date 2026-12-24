@@ -137,7 +137,7 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 ```
 
 - Si `timbre_ms` es nulo, mostrar "No disponible".
-- `timbre_ms` es aproximado (en Android 17, hasta 2,3 s de más): no se presenta como exacto.
+- `timbre_ms` es aproximado (en Android 17, a veces más de 2 s de más): no se presenta como exacto.
 
 ## 4. Ajustes
 

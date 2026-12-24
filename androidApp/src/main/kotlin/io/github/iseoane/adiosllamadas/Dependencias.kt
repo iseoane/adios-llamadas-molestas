@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
+import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
@@ -26,6 +27,22 @@ class Dependencias(
     private val baseDatos by lazy { crearBaseDatos(crearDriver(contexto)) }
     private val repositorioAjustes by lazy { RepositorioAjustes(baseDatos, Dispatchers.IO) }
     private val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
+    private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
+
+    // Solo el tipo del error: su mensaje puede llevar un número.
+    private val alFallar = { error: Throwable ->
+        Log.w(ETIQUETA_REGISTRO, "Fallo al filtrar: ${error.javaClass.name}")
+        Unit
+    }
+
+    val seguimientoLlamadas =
+        SeguimientoLlamadas(
+            ambito = ambito,
+            despachador = Dispatchers.IO,
+            leer = { repositorioSeguimiento.leer() },
+            guardar = { repositorioSeguimiento.guardar(it) },
+            alFallar = alFallar,
+        )
 
     val filtroLlamadas =
         FiltroLlamadas(
@@ -36,7 +53,7 @@ class Dependencias(
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             guardar = { repositorioLlamadas.guardar(it) },
             avisador = Notificaciones(contexto),
-            // Solo el tipo del error: su mensaje puede llevar un número.
-            alFallar = { Log.w(ETIQUETA_REGISTRO, "Fallo al filtrar: ${it.javaClass.name}") },
+            seguimiento = seguimientoLlamadas,
+            alFallar = alFallar,
         )
 }

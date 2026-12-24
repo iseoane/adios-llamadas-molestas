@@ -2,6 +2,8 @@
 
 Cómo repetir en el emulador las llamadas de la fase 1. La app todavía no tiene pantallas para elegir el modo ni para pedir permisos: se hace con `adb`.
 
+Para el tiempo de timbre y el resultado hace falta además `adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_PHONE_STATE`.
+
 Las órdenes usan `adb` de `$ANDROID_HOME/platform-tools` y un emulador sin servicios de Google (imagen `default`), que permite `adb root`. No las ejecutes en un móvil con datos reales.
 
 ## Preparación
@@ -95,6 +97,30 @@ Si mides el tiempo de respuesta con el proceso en frío, espera medio minuto ent
 | Dos llamadas seguidas | Dos avisos; cada uno abre su llamada |
 
 Para probar sin permiso, en Android 13+ usa `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.POST_NOTIFICATIONS`; en Android 10, desactiva los avisos de la app en los ajustes del sistema. La llamada se filtra y se registra igual, sin aviso.
+
+## Resultado y tiempo de timbre
+
+Con `READ_PHONE_STATE` concedido, la fila se completa al contestar o al terminar la llamada. Para comprobar que sobrevive a la muerte del proceso, mátalo con `adb shell am kill` unos segundos después de `gsm call`, mientras suena, y comprueba con `pidof` que no queda. `adb emu gsm accept <numero>` contesta y `adb emu gsm cancel <numero>` termina la llamada. Deja medio minuto entre llamadas.
+
+| Caso | `resultado` | `timbre_ms` |
+| --- | --- | --- |
+| Desconocida que nadie coge | `PERDIDA` | Lo que sonó |
+| Desconocida contestada | `CONTESTADA` | Hasta que se contesta |
+| 400 silenciada que nadie coge | `SILENCIADA` | Lo que duró |
+| 400 silenciada y contestada | `CONTESTADA` | Hasta que se contesta |
+| 400 colgada (modo `RECHAZAR`) | `RECHAZADA` | Nulo |
+| Contacto justo después de una desconocida | La fila de la desconocida no cambia y no hay fila del contacto | |
+| Llamada que entra mientras se habla | `DESCONOCIDO` | Nulo |
+| Una de 70 s | `PERDIDA` | Unos 70 000 |
+| Sin `READ_PHONE_STATE` | `DESCONOCIDO` o `SILENCIADA`, como al responder | Nulo |
+
+El receptor solo atiende al sistema. Sin `root` (`adb unroot`), esta orden debe fallar con `SecurityException`:
+
+```bash
+adb shell am broadcast -a android.intent.action.PHONE_STATE -n io.github.iseoane.adiosllamadas/.filtrado.ReceptorEstadoLlamada --es state OFFHOOK
+```
+
+En Android 17 el tiempo de timbre puede pasarse en más de 2 s (ver `docs/notas-estados-llamada.md`).
 
 ## Proceso en frío
 
