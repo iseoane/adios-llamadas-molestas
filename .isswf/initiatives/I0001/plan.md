@@ -26,6 +26,7 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - 2026-12-24: Comprobaciones. A la pregunta 1 el autor respondió "Sí": `./gradlew build` es la comprobación obligatoria de cada trabajo, los cambios de pantalla llevan capturas del emulador, se vigilan las rutas de configuración de ktlint y detekt, y el cierre se comprueba en este equipo además de en la CI. Cubre las huellas que añada J002.
 - 2026-12-24: Nombre corto. A la pregunta 4 el autor respondió "Sí": se mantiene "Adiós Llamadas"; se mira en su móvil al final de la fase.
 - 2026-12-24: Alcance de J002 (coordinador, con la aprobación previa). La corrección de V001 incluye el comentario de `./gradlew build` del `README.md` y añade los `build.gradle.kts` a `qualityPaths` de `.isswf/project-guards.json`, porque ahí viven las comprobaciones.
+- Coordinator 2026-12-24: retrospective skipped at close (no answer). Se propone al autor en el informe final.
 
 ## J001
 
@@ -53,13 +54,13 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: S: configuración sin lógica de la app, comprobable con una ejecución de CI.
 - Objective: Cada pull request pasa en GitHub Actions por compilación, pruebas, ktlint, detekt y la comprobación de permisos.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -71,4 +72,5 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 
 ### Evidence
 
-- None.
+- V002 pass sobre aa0ee85; PR #3 integrado en `main` (c172d80) con la CI en verde sobre 89dcb9e (run 51576301378); cierre comprobado en este equipo en c172d80 ([close-verification.json](close-verification.json)).
+- merge risk: medium (V002); F4 se corrige en I0002/J001.
