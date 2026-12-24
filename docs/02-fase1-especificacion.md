@@ -174,7 +174,8 @@ Objetivo: completar `timbre_ms` y `resultado`.
 
 - Se miden con un `BroadcastReceiver` del manifiesto para `android.intent.action.PHONE_STATE`, no con una escucha registrada desde el servicio, que en Android 17 se congela. Las mediciones están en `docs/notas-estados-llamada.md`.
 - `READ_PHONE_STATE` es opcional. Sin él, `timbre_ms` queda nulo y `resultado` es el que se guardó al responder: `SILENCIADA`, `RECHAZADA` o `DESCONOCIDO`.
-- El timbre empieza cuando llega `RINGING`. En Android 17 el valor es aproximado, con hasta 2,3 s de más, y no se presenta como exacto.
+- El timbre empieza cuando llega `RINGING`. En Android 17 el valor es aproximado, a veces con más de 2 s de más, y no se presenta como exacto.
+- Los estados son del teléfono, no de una llamada. Si no está claro que un estado sea de la llamada guardada (otra llamada empieza a sonar, o ya había una en curso), no se usa: `timbre_ms` queda nulo y `resultado`, como se guardó al responder.
 - No usar `READ_CALL_LOG` en esta fase.
 
 ### Notificaciones
