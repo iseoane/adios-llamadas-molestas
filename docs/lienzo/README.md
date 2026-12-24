@@ -72,7 +72,7 @@ Después: «Números desconocidos», con el interruptor «Avisarme también de e
 | No se pueden leer los ajustes | «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» |
 | No se puede guardar un cambio | «No se ha podido guardar el cambio.» |
 
-**Acerca de la app.** No está en el lienzo. Botón «Volver», título «Acerca de la app», «Adiós Llamadas Molestas», «Versión 0.1.0», «Es software libre, con la licencia GPLv3 o posterior.», la dirección del repositorio, botón «Ver el código en internet» (sin navegador: «No hay ningún navegador en este móvil.»), «Dibujos del icono» con el aviso de Fluent Emoji y «Programas de otros autores» con la licencia Apache 2.0. Los avisos legales van en inglés.
+**Acerca de la app.** No está en el lienzo. Botón «Volver», título «Acerca de la app», «Adiós Llamadas Molestas», «Versión 0.1.0», «Es software libre, con la licencia GPLv3 o posterior.», la dirección del repositorio, botón «Ver el código en internet» (sin navegador: «No hay ningún navegador en este móvil.»), «Dibujos del icono» con el aviso de Fluent Emoji, «Dibujos de los botones» con el de Feather, «Cálculo de fechas» con el de ThreeTen, «Programas de otros autores» con la licencia Apache 2.0 y «Licencia de esta app» con la GPLv3. Los avisos legales van en inglés.
 
 **Notificación (modo silenciar).** Título: «Llamada de publicidad silenciada». Texto: «400 123 456 · Tu móvil no sonó». Acción: «Ver llamada».
 

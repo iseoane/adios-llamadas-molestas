@@ -7,16 +7,21 @@ import android.content.Intent
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 
 private const val REPOSITORIO = "https://github.com/iseoane/adios-llamadas-molestas"
+private const val ENLACE = "Ver el código en internet"
 
 class PantallaAcercaTest {
     @get:Rule
@@ -35,21 +40,32 @@ class PantallaAcercaTest {
         }
     }
 
-    private fun ver(texto: String) = compose.onNodeWithText(texto, substring = true).performScrollTo()
-        .assertIsDisplayed()
+    private fun ver(texto: String) {
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText(texto, substring = true))
+        // Los dos avisos con licencia MIT comparten el texto.
+        compose.onAllNodesWithText(texto, substring = true).onFirst().assertIsDisplayed()
+    }
+
+    private fun pulsarElEnlace() {
+        ver(ENLACE)
+        compose.onNodeWithText(ENLACE).performClick()
+    }
 
     @Test
     fun diceLaVersionLaLicenciaYLosAvisos() {
         mostrar { abiertos += it.dataString }
 
         ver("Versión 0.1.0")
-        ver("GPLv3")
+        ver("con la licencia GPLv3 o posterior")
         ver(REPOSITORIO)
         ver("Copyright (c) Microsoft Corporation.")
         ver("The above copyright notice and this permission notice shall be included")
         ver("THE SOFTWARE IS PROVIDED \"AS IS\"")
-        ver("END OF TERMS AND CONDITIONS")
-        compose.onNodeWithText("Ver el código en internet").performScrollTo().performClick()
+        ver("Copyright (c) 2013-2023 Cole Bemis")
+        ver("Stephen Colebourne")
+        ver("kotlinx.coroutines library.")
+        ver("GNU GENERAL PUBLIC LICENSE")
+        pulsarElEnlace()
 
         assertEquals(listOf<String?>(REPOSITORIO), abiertos)
     }
@@ -58,7 +74,7 @@ class PantallaAcercaTest {
     fun sinNavegadorLoDiceYNoSeCierra() {
         mostrar { throw ActivityNotFoundException() }
 
-        compose.onNodeWithText("Ver el código en internet").performScrollTo().performClick()
+        pulsarElEnlace()
 
         ver("No hay ningún navegador en este móvil.")
     }

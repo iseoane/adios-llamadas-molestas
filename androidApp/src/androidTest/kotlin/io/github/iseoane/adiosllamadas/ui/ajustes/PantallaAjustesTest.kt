@@ -39,7 +39,7 @@ class PantallaAjustesTest {
     private fun mostrar(
         permisos: EstadoBienvenida = todoConcedido,
         ajustes: Lectura<Ajustes> = Lectura.Hecha(Ajustes(Modo400.RECHAZAR, avisarDesconocidos = false)),
-        sinGuardar: Ajuste? = null,
+        sinGuardar: Set<Ajuste> = emptySet(),
         escalaLetra: Float = 1f,
     ) = compose.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(escalaLetra)) {
@@ -134,7 +134,7 @@ class PantallaAjustesTest {
 
     @Test
     fun siUnCambioNoSeGuardaLoDice() {
-        mostrar(sinGuardar = Ajuste.MODO_400)
+        mostrar(sinGuardar = setOf(Ajuste.MODO_400))
 
         ver("No se ha podido guardar el cambio.")
     }

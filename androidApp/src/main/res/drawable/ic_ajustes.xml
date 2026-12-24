@@ -5,6 +5,7 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- Parte de Feather (MIT, Copyright (c) 2013-2023 Cole Bemis): res/raw/licencia_feather.txt. -->
     <!-- El color lo pone quien lo dibuja. -->
     <path
         android:pathData="M12,9a3,3 0,1 0,0 6a3,3 0,1 0,0 -6z"

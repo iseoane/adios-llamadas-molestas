@@ -30,6 +30,7 @@ import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.PantallaConVolver
+import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
@@ -38,7 +39,7 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 @Composable
 fun PantallaAjustes(
     ajustes: Lectura<Ajustes>?,
-    sinGuardar: Ajuste?,
+    sinGuardar: Set<Ajuste>,
     permisos: EstadoBienvenida,
     acciones: AccionesAjustes,
 ) {
@@ -46,9 +47,9 @@ fun PantallaAjustes(
         when (ajustes) {
             is Lectura.Hecha -> {
                 Modos(ajustes.valor.modo400, acciones.elegirModo)
-                if (sinGuardar == Ajuste.MODO_400) FalloAlGuardar()
+                if (Ajuste.MODO_400 in sinGuardar) FalloAlGuardar()
                 Desconocidos(ajustes.valor.avisarDesconocidos, permisos, acciones.avisarDeDesconocidos)
-                if (sinGuardar == Ajuste.AVISAR_DESCONOCIDOS) FalloAlGuardar()
+                if (Ajuste.AVISAR_DESCONOCIDOS in sinGuardar) FalloAlGuardar()
             }
 
             Lectura.Fallida -> Text(stringResource(R.string.ajustes_fallo_al_leer), style = Letra.dato)
@@ -74,7 +75,7 @@ fun PantallaAjustes(
 
 @Composable
 private fun FalloAlGuardar() {
-    Text(stringResource(R.string.ajustes_fallo_al_guardar), style = Letra.dato)
+    TextoDeFallo(stringResource(R.string.ajustes_fallo_al_guardar))
 }
 
 @Composable

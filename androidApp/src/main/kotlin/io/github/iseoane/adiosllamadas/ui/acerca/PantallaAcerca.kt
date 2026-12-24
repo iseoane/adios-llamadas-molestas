@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.acerca
 
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -13,67 +19,77 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonPrincipal
-import io.github.iseoane.adiosllamadas.ui.componentes.PantallaConVolver
+import io.github.iseoane.adiosllamadas.ui.componentes.BotonVolver
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
+import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
+import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-/**
- * «Acerca de la app». Los avisos legales llegan tal como están en sus ficheros. [alVerCodigo] dice si el
- * enlace se ha podido abrir.
- */
+/** «Acerca de la app». [alVerCodigo] dice si el enlace se ha podido abrir. */
 @Composable
 fun PantallaAcerca(
     version: String,
-    avisoFluentEmoji: String,
-    licenciaApache: String,
+    avisos: List<AvisoLegal>,
     alVerCodigo: () -> Boolean,
     alVolver: () -> Unit,
 ) {
     var sinNavegador by remember { mutableStateOf(false) }
-    PantallaConVolver(stringResource(R.string.acerca_titulo), alVolver) {
-        Tarjeta {
-            Text(stringResource(R.string.app_name), style = Letra.tituloTarjeta)
-            Text(stringResource(R.string.acerca_version, version), style = Letra.cuerpo)
-            Text(stringResource(R.string.acerca_licencia), style = Letra.cuerpo)
-            Text(stringResource(R.string.acerca_repositorio), style = Letra.cuerpo)
-            BotonPrincipal(
-                stringResource(R.string.acerca_ver_codigo),
-                alPulsar = { sinNavegador = !alVerCodigo() },
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            if (sinNavegador) Text(stringResource(R.string.acerca_sin_navegador), style = Letra.cuerpo)
+    Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
+        // Los avisos legales son muy largos: solo se dibuja lo que se ve.
+        LazyColumn(
+            modifier = Modifier.safeDrawingPadding(),
+            contentPadding = PaddingValues(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { BotonVolver(alVolver) }
+            item { Titulo(stringResource(R.string.acerca_titulo), Letra.tituloHistorial) }
+            item { EstaApp(version, sinNavegador, alVerCodigo = { sinNavegador = !alVerCodigo() }) }
+            avisos.forEach { aviso ->
+                item { Titulo(aviso.titulo, Letra.tituloTarjeta) }
+                item { Text(aviso.entrada, Modifier.padding(horizontal = 4.dp), style = Letra.cuerpo) }
+                items(parrafos(aviso.licencia)) { parrafo ->
+                    Text(
+                        parrafo,
+                        Modifier.padding(horizontal = 4.dp),
+                        color = Tema.colores.secundario,
+                        style = Letra.cuerpo,
+                    )
+                }
+            }
         }
-        Apartado(
-            titulo = stringResource(R.string.acerca_icono_titulo),
-            entrada = stringResource(R.string.acerca_icono),
-            licencia = avisoFluentEmoji,
-        )
-        Apartado(
-            titulo = stringResource(R.string.acerca_bibliotecas_titulo),
-            entrada = stringResource(R.string.acerca_bibliotecas),
-            licencia = licenciaApache,
-        )
     }
 }
 
 @Composable
-private fun Apartado(
-    titulo: String,
-    entrada: String,
-    licencia: String,
+private fun EstaApp(
+    version: String,
+    sinNavegador: Boolean,
+    alVerCodigo: () -> Unit,
 ) {
-    Text(
-        titulo,
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics { heading() },
-        style = Letra.tituloTarjeta,
-    )
-    Text(entrada, Modifier.padding(horizontal = 4.dp), style = Letra.cuerpo)
     Tarjeta {
-        parrafos(licencia).forEach { Text(it, style = Letra.cuerpo) }
+        Text(stringResource(R.string.app_name), style = Letra.tituloTarjeta)
+        Text(stringResource(R.string.acerca_version, version), style = Letra.cuerpo)
+        Text(stringResource(R.string.acerca_licencia), style = Letra.cuerpo)
+        Text(stringResource(R.string.acerca_repositorio), style = Letra.cuerpo)
+        BotonPrincipal(
+            stringResource(R.string.acerca_ver_codigo),
+            alPulsar = alVerCodigo,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        if (sinNavegador) TextoDeFallo(stringResource(R.string.acerca_sin_navegador))
     }
+}
+
+@Composable
+private fun Titulo(
+    texto: String,
+    estilo: TextStyle,
+) {
+    Text(texto, Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = estilo)
 }
 
 // Los saltos de línea del fichero cortarían los renglones a destiempo en una pantalla estrecha.

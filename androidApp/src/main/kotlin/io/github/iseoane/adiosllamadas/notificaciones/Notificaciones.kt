@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.net.Uri
+import android.provider.Settings
 import io.github.iseoane.adiosllamadas.ActividadPrincipal
 import io.github.iseoane.adiosllamadas.Avisador
 import io.github.iseoane.adiosllamadas.Aviso
@@ -25,6 +26,26 @@ class Notificaciones(
     private val contexto: Context,
 ) : Avisador {
     private val gestor = contexto.getSystemService(NotificationManager::class.java)
+
+    // Aunque la app tenga los avisos activados, el canal se puede bloquear aparte.
+    private val canalBloqueado: Boolean
+        get() = gestor.getNotificationChannel(CANAL)?.importance == NotificationManager.IMPORTANCE_NONE
+
+    /** Si los avisos llegan a verse. */
+    val seVen: Boolean
+        get() = gestor.areNotificationsEnabled() && !canalBloqueado
+
+    /** Los ajustes del sistema donde se activa lo que impide ver los avisos. */
+    fun ajustes(): Intent {
+        val soloElCanal = gestor.areNotificationsEnabled() && canalBloqueado
+        val intent =
+            if (soloElCanal) {
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_CHANNEL_ID, CANAL)
+            } else {
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            }
+        return intent.putExtra(Settings.EXTRA_APP_PACKAGE, contexto.packageName)
+    }
 
     override fun mostrar(aviso: Aviso) {
         // Falso sin el permiso o con los avisos de la app desactivados.

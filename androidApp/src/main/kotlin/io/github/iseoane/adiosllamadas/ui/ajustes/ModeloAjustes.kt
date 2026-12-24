@@ -18,6 +18,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Lo que hay guardado. */
@@ -46,9 +48,12 @@ class ModeloAjustes(
         leer { repositorio().let { combine(it.modo400, it.avisarDesconocidos, ::Ajustes) } }
             .enPantalla(viewModelScope)
 
-    /** El último cambio que no se pudo guardar, hasta que otro se guarde. */
-    var sinGuardar by mutableStateOf<Ajuste?>(null)
+    /** Los ajustes cuyo último cambio no se pudo guardar. */
+    var sinGuardar by mutableStateOf(emptySet<Ajuste>())
         private set
+
+    // Los cambios se guardan de uno en uno y en el orden en que se piden: gana el último.
+    private val turno = Mutex()
 
     fun elegirModo(modo: Modo400) = guardar(Ajuste.MODO_400) { guardarModo400(modo) }
 
@@ -61,16 +66,15 @@ class ModeloAjustes(
         cambio: suspend RepositorioAjustes.() -> Unit,
     ) {
         viewModelScope.launch {
-            sinGuardar =
+            turno.withLock {
                 runCatching { withContext(Dispatchers.IO) { repositorio().cambio() } }
-                    .fold(
-                        onSuccess = { null },
-                        onFailure = {
-                            // Solo el tipo del error.
-                            Log.w(ETIQUETA_REGISTRO, "Fallo al guardar un ajuste: ${it.javaClass.name}")
-                            ajuste
-                        },
-                    )
+                    .onSuccess { sinGuardar -= ajuste }
+                    .onFailure {
+                        // Solo el tipo del error.
+                        Log.w(ETIQUETA_REGISTRO, "Fallo al guardar un ajuste: ${it.javaClass.name}")
+                        sinGuardar += ajuste
+                    }
+            }
         }
     }
 }

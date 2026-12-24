@@ -83,7 +83,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 | --- | --- | --- |
 | 1. Filtrar llamadas | `ROLE_CALL_SCREENING` | La app tiene el rol |
 | 2. Contactos | `READ_CONTACTS` | Permiso concedido |
-| 3. Avisos | `POST_NOTIFICATIONS` (Android 13+) | Los avisos de la app están activados |
+| 3. Avisos | `POST_NOTIFICATIONS` (Android 13+) | Los avisos de la app y su canal «Llamadas comerciales» están activados |
 | 4. Llamadas contestadas | `READ_PHONE_STATE` | Permiso concedido |
 
 - El estado se lee del sistema al abrir la pantalla y al volver a ella.
@@ -194,7 +194,7 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 
 ### Acerca de la app
 
-Pantalla de texto fijo, sin conexión: nombre, versión, licencia GPLv3 o posterior con la dirección del repositorio y el botón «Ver el código en internet», el aviso de Fluent Emoji y, para las bibliotecas incluidas, el texto de la licencia Apache 2.0 (ver `docs/02-fase1-especificacion.md`, "Identidad de la app"). El enlace lo abre el navegador; si no hay ninguno, la pantalla lo dice.
+Pantalla de texto fijo, sin conexión: nombre, versión, licencia GPLv3 o posterior con la dirección del repositorio y el botón «Ver el código en internet», los avisos de Fluent Emoji (icono), Feather (engranaje y teléfono), ThreeTen (dentro de Kotlin) y las bibliotecas con licencia Apache 2.0, y el texto completo de la GPLv3 (ver `docs/02-fase1-especificacion.md`, "Identidad de la app"). El enlace lo abre el navegador; si no hay ninguno, la pantalla lo dice.
 
 ## Notificación
 

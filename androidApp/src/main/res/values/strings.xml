@@ -129,6 +129,12 @@
     <string name="acerca_sin_navegador">No hay ningún navegador en este móvil.</string>
     <string name="acerca_icono_titulo">Dibujos del icono</string>
     <string name="acerca_icono">El icono usa Fluent Emoji, de Microsoft, con licencia MIT. Este es su aviso, en inglés:</string>
+    <string name="acerca_botones_titulo">Dibujos de los botones</string>
+    <string name="acerca_botones">El engranaje de Ajustes y el teléfono del historial parten de Feather, de Cole Bemis, con licencia MIT. Este es su aviso, en inglés:</string>
+    <string name="acerca_threeten_titulo">Cálculo de fechas</string>
+    <string name="acerca_threeten">Kotlin y kotlinx-datetime incluyen partes de ThreeTen backport, con licencia BSD. Este es su aviso, en inglés:</string>
+    <string name="acerca_gpl_titulo">Licencia de esta app</string>
+    <string name="acerca_gpl">Este es el texto oficial de la GPLv3, en inglés:</string>
     <string name="acerca_bibliotecas_titulo">Programas de otros autores</string>
-    <string name="acerca_bibliotecas">La app incluye AndroidX y Jetpack Compose (The Android Open Source Project), Kotlin y sus bibliotecas (JetBrains), SQLDelight (Square), Guava (Google), JSpecify y las anotaciones de JetBrains. Todas tienen la licencia Apache 2.0. Este es su texto, en inglés:</string>
+    <string name="acerca_bibliotecas">La app incluye AndroidX y Jetpack Compose (The Android Open Source Project), Kotlin y sus bibliotecas (JetBrains), SQLDelight (Square), Guava (Google), JSpecify y las anotaciones de JetBrains. Tienen la licencia Apache 2.0. Estos son sus avisos y su texto, en inglés:</string>
 </resources>

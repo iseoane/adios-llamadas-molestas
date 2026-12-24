@@ -151,6 +151,7 @@ En Android 10, al abrir la app con el proceso parado, las barras del sistema se 
 | Cambiar de modo | Elegir cada modo y llamar desde un 400 | La llamada se trata con el modo elegido, también tras `adb shell am force-stop` |
 | Avisos de desconocidos | Activar «Avisarme también de ellos» y llamar desde `612345678` | Aviso «Número desconocido» |
 | Quitar un permiso | Con la app en segundo plano, `adb shell pm revoke … ` cada permiso, o desactivar los avisos en los ajustes del sistema (Android 10); volver y abrir Ajustes | «Falta algún permiso» con su efecto; no sale «Protección activada» |
+| Bloquear solo el canal | Tras un primer aviso, apagar «Llamadas comerciales» en los ajustes de avisos de la app y volver | Falta «Avisos», con «Abrir ajustes», que lleva a ese canal; no sale «Protección activada» |
 | Conceder | «Permitir»; rechazar dos veces; «Abrir ajustes», concederlo y volver | La fila desaparece sin reiniciar la app |
 | Perder el rol | Como en «Bienvenida» | Bienvenida |
 | No se puede guardar | `sqlite3 … "create trigger prueba before insert on ajustes begin select raise(abort,'x'); end"` y cambiar de modo (al acabar, `drop trigger prueba`) | «No se ha podido guardar el cambio.» y sigue marcado el modo anterior |
