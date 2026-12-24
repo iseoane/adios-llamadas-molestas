@@ -61,7 +61,8 @@ El repositorio será público en GitHub:
 ./gradlew comprobarPermisos            # permisos prohibidos en el manifiesto combinado
 ./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq y .sqm con seguimiento en Git
 ./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
-./gradlew :androidApp:installDebug     # instala en el emulador o el móvil conectado
+./gradlew :androidApp:installDebug     # instala en el emulador
+./gradlew :androidApp:installRelease   # instala en un móvil: la de depuración responde más despacio
 ./gradlew :androidApp:connectedDebugAndroidTest  # pruebas de pantalla; necesita un emulador y desinstala la app
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```

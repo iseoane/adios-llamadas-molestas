@@ -71,8 +71,11 @@ git clone https://github.com/Iseoane/adios-llamadas-molestas.git
 cd adios-llamadas-molestas
 ./gradlew build                      # compila, pasa las pruebas y comprueba el código
 ./gradlew :shared:allTests           # solo las pruebas de shared
-./gradlew :androidApp:installDebug   # instala en el emulador o en un móvil conectado
+./gradlew :androidApp:installDebug   # instala en el emulador
+./gradlew :androidApp:installRelease # instala en un móvil conectado, para usarla a diario
 ```
+
+En un móvil usa `installRelease`: la versión de depuración es más lenta y puede no llegar a tiempo de silenciar un 400. Se firma con la clave de depuración de tu equipo, así que no sirve para publicar.
 
 Para probar sin esperar a que te llamen, simula una llamada en el emulador:
 
