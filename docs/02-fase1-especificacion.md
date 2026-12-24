@@ -1,6 +1,6 @@
 # Fase 1 — Especificación: prototipo local (Android)
 
-Objetivo: una app Android que detecte las llamadas del prefijo 400, las silencie, rechace o etiquete según el modo elegido, y registre todas las llamadas de números desconocidos en una base local. Sin servidor, sin red y sin cuentas de pago.
+Objetivo: una app Android que detecte las llamadas del prefijo 400, las silencie, rechace o avise según el modo elegido, y registre en una base local las llamadas de números desconocidos. Sin servidor, sin red y sin cuentas de pago.
 
 Contexto completo: `docs/01-diseno-general.md`. Pantallas: `docs/03-pantallas-fase1.md`.
 
@@ -14,7 +14,7 @@ Incluido:
 - Base de datos local con SQLDelight (en `shared`).
 - `CallScreeningService` con tres modos para los 400: silenciar, rechazar, avisar.
 - Registro de los estados de la llamada (tiempo de timbre y resultado) cuando sea posible.
-- Notificación con el motivo.
+- Notificación de lo que la app hizo con la llamada.
 - Pantallas: bienvenida y permisos, historial, detalle de llamada, ajustes.
 
 Excluido (fases siguientes):
@@ -137,46 +137,67 @@ Tabla `ajustes` (clave/valor): `modo_400` (por defecto `SILENCIAR`), `avisar_des
 
 Flujo en `onScreenCall(details)`:
 
-1. Ignorar las llamadas salientes (`details.callDirection`, API 29+).
-2. Normalizar el número.
-3. No consultar la agenda: sin el permiso `READ_CONTACTS`, Android no entrega a la app las llamadas de los contactos (ver "Contactos").
+1. Ignorar las llamadas salientes (`details.callDirection`, API 29+) con una respuesta neutra.
+2. Normalizar el número. Si es nulo u oculto, la llamada suena y no se registra ni se avisa.
+3. Consultar la agenda y leer el modo, en paralelo, fuera del hilo principal y con un plazo común de 500 ms contado desde que llega la llamada. La llamada de un contacto se permite y no se registra (ver "Contactos").
 4. Evaluar el motor de reglas.
 5. Decidir la respuesta según la categoría y el modo:
 
 | Categoría | Modo | Respuesta |
 | --- | --- | --- |
-| `COMERCIAL` | `SILENCIAR` | `setSilenceCall(true)` en API 30+; en API 29, permitir y notificar |
+| `COMERCIAL` | `SILENCIAR` | `setSilenceCall(true)` |
 | `COMERCIAL` | `RECHAZAR` | `setDisallowCall(true)`, `setRejectCall(true)`, `setSkipCallLog(false)`, `setSkipNotification(false)` |
 | `COMERCIAL` | `AVISAR` | permitir y notificar |
 | `NINGUNA` | — | permitir |
 
+`SILENCIAR` funciona igual en Android 10 que en las versiones posteriores. Si el modo no se puede leer, por un fallo de la base o porque no llega a tiempo, la llamada suena; si después se puede guardar, queda con `modo_aplicado = NINGUNO`.
+
 6. Llamar a `respondToCall` **una sola vez** y en menos de 1 segundo.
-7. Guardar el evento en la base de datos en una corrutina, **sin retrasar la respuesta**.
-8. Mostrar la notificación si corresponde.
+7. Guardar el evento en la base de datos en una corrutina, **sin retrasar la respuesta**. `instante_ms` es `Call.Details.creationTimeMillis`, `timbre_ms` queda nulo y `resultado` es `SILENCIADA`, `RECHAZADA` o `DESCONOCIDO` (ver "Estados de la llamada").
+8. Mostrar la notificación si corresponde, sin esperar al guardado (ver "Notificaciones").
 
 La app nunca bloquea un número que no sea 400 en esta fase.
 
-Las llamadas con número oculto quedan fuera del registro: Android [no las entrega](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) a `CallScreeningService`. Suenan con normalidad y no aparecen en el historial.
+Las llamadas con número oculto quedan fuera del registro: suenan con normalidad y no aparecen en el historial. Android [documenta](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) que no las entrega a `CallScreeningService`, pero la app no lo da por hecho: un número nulo se trata como `OCULTO` (ver `docs/notas-estados-llamada.md`).
 
 ### Contactos
 
-La app no pide `READ_CONTACTS`. Según la [documentación de Android](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)), el sistema comprueba la agenda antes que la app: si el número es de un contacto, la llamada suena con normalidad y la app no la recibe. Así no puede silenciarla ni registrarla.
+La app pide `READ_CONTACTS` en todas las versiones y comprueba con `ContactsContract.PhoneLookup`, antes de decidir, si el número está en la agenda. No lee ni guarda ningún otro dato de los contactos. Mira también la agenda del perfil de trabajo, si lo hay y su administrador lo permite.
 
-Decisión del autor del 24/12/2026. Se comprueba en el emulador, en Android 10 y en la última versión, antes de construir el filtrado. Si no se cumple, la app pide el permiso y comprueba la agenda con `ContactsContract.PhoneLookup` antes de evaluar las reglas.
+Sin el permiso, o si la consulta falla o no llega a tiempo, la app no sabe si un número es de un contacto: trata, registra y avisa solo los 400, y el resto suena sin registro. Ajustes lo explica.
 
-### Estados de la llamada (prueba técnica)
+Android [documenta](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) que, sin ese permiso, las llamadas de los contactos no llegan a la app. No se cumple en el emulador de Android 10 (sí en el de Android 17), y Android 11 a 16 no se han medido. Las mediciones están en `docs/notas-estados-llamada.md`.
 
-Objetivo: registrar `timbre_ms` y `resultado`.
+### Estados de la llamada
 
-- API 31+: `TelephonyCallback.CallStateListener`. API 29–30: `PhoneStateListener`. Permiso: `READ_PHONE_STATE`.
-- Riesgo conocido: el callback solo funciona mientras el proceso de la app esté vivo. Hay que probar registrarlo desde el `CallScreeningService` y comprobar si el proceso sobrevive hasta que termina la llamada.
-- Si no es fiable, se deja `timbre_ms` nulo y `resultado` según la respuesta dada (`SILENCIADA`, `RECHAZADA`) o `DESCONOCIDO`, y se documentan las conclusiones en `docs/notas-estados-llamada.md`. No usar `READ_CALL_LOG` en esta fase.
+Objetivo: completar `timbre_ms` y `resultado`.
+
+- Se miden con un `BroadcastReceiver` del manifiesto para `android.intent.action.PHONE_STATE`, no con una escucha registrada desde el servicio, que en Android 17 se congela. Las mediciones están en `docs/notas-estados-llamada.md`.
+- `READ_PHONE_STATE` es opcional. Sin él, `timbre_ms` queda nulo y `resultado` es el que se guardó al responder: `SILENCIADA`, `RECHAZADA` o `DESCONOCIDO`.
+- El timbre empieza cuando llega `RINGING`. En Android 17 el valor es aproximado, a veces con más de 2 s de más, y no se presenta como exacto.
+- Los estados son del teléfono, no de una llamada. Si no está claro que un estado sea de la llamada guardada (otra llamada empieza a sonar, o ya había una en curso), no se usa: `timbre_ms` queda nulo y `resultado`, como se guardó al responder.
+- No usar `READ_CALL_LOG` en esta fase.
 
 ### Notificaciones
 
-- Canal "Llamadas comerciales", de importancia alta.
-- Título: "Llamada comercial (400)". Texto: número formateado y modo aplicado ("Silenciada", "Rechazada" o "Avisada").
-- Al tocarla se abre el detalle de la llamada.
+- Canal "Llamadas comerciales", de importancia alta y sin sonido ni vibración: una llamada silenciada o colgada no molesta con el aviso, y mientras suena ya se oye el timbre. Sirve para los cuatro avisos.
+- Textos, con el botón "Ver llamada":
+
+| Cuándo | Título | Texto |
+| --- | --- | --- |
+| 400 silenciada | Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó |
+| 400 colgada | Llamada de publicidad colgada | 400 123 456 · La app colgó por ti |
+| 400 que suena: «Solo avisarme», o la app no pudo frenarla | Llamada de publicidad | 400 123 456 · Puedes no cogerla |
+| Número que no está en la agenda, con «Avisarme también de ellos» | Número desconocido | 612 345 678 · No está en tus contactos |
+
+- El aviso dice lo que de verdad hizo la app: sale de la respuesta dada a Android, no del modo elegido.
+- Sale justo después de responder, sin retrasar la respuesta ni esperar a que se guarde la llamada.
+- El número español se muestra en grupos de tres; uno internacional, corto o no reconocido, completo.
+- «Avisarme también de ellos» (`avisar_desconocidos`) está apagado por defecto. La llamada suena con normalidad. Sin `READ_CONTACTS`, o si el ajuste o la agenda no se pueden comprobar a tiempo, no hay aviso de desconocidos.
+- Los contactos y los números ocultos no tienen aviso.
+- Cada llamada tiene su aviso. En la pantalla de bloqueo se respeta la preferencia de la persona.
+- Al tocar el aviso o el botón se abre la app con el identificador de la llamada, y el aviso se retira. El detalle de la llamada se abre cuando exista su pantalla.
+- Sin permiso de notificaciones, o con los avisos desactivados, la app no avisa y filtra y registra igual.
 - Pedir `POST_NOTIFICATIONS` en Android 13+.
 
 ### Permisos y rol
@@ -184,7 +205,8 @@ Objetivo: registrar `timbre_ms` y `resultado`.
 | Permiso / rol | Cuándo se pide |
 | --- | --- |
 | `ROLE_CALL_SCREENING` (`RoleManager`) | En la bienvenida |
-| `READ_PHONE_STATE` | En la bienvenida, para el tiempo de timbre |
+| `READ_PHONE_STATE` | En la bienvenida, opcional, para el tiempo de timbre y el resultado |
+| `READ_CONTACTS` | En la bienvenida, para no filtrar ni registrar contactos |
 | `POST_NOTIFICATIONS` | En la bienvenida (Android 13+) |
 
 Si el usuario rechaza un permiso, la app sigue funcionando con lo que tenga y lo indica en Ajustes.
@@ -200,7 +222,7 @@ Si el usuario rechaza un permiso, la app sigue funcionando con lo que tenga y lo
 - [ ] `./gradlew build` termina sin errores y las pruebas de `shared` pasan.
 - [ ] Una llamada simulada desde un 400 se silencia, rechaza o avisa según el modo elegido en Ajustes.
 - [ ] Esa llamada aparece en el historial con hora, número, modo aplicado y motivo.
-- [ ] Una llamada de un número de la agenda suena con normalidad y no se registra.
+- [ ] Con `READ_CONTACTS`, una llamada de un número de la agenda suena con normalidad y no se registra. Sin él, solo se tratan y registran los 400.
 - [ ] Una llamada de un móvil desconocido suena con normalidad y se registra con categoría `NINGUNA`.
 - [ ] El normalizador clasifica una entrada nula o vacía como `OCULTO` sin errores.
 - [ ] La app no declara el permiso `INTERNET`.

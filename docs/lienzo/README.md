@@ -43,8 +43,7 @@ Después: «Números desconocidos», con el interruptor «Avisarme también de e
 
 ## Diferencias con el lienzo y huecos
 
-- El paso 2 de la bienvenida, «Contactos», no se implementa: la app no pide ese permiso. Se conserva como información la frase «Tus contactos sonarán siempre.»
-- La fila «Número oculto» de «Mis llamadas» no se implementa: Android no entrega esas llamadas a la app (ver `docs/02-fase1-especificacion.md`).
-- Textos de la notificación y del detalle en los modos «Colgarlas» y «Solo avisarme».
-- Notificación de «Avisarme también de ellos».
-- Permiso de estado del teléfono en la bienvenida, estado de un permiso denegado en Ajustes, historial vacío y «Acerca de la app».
+- La fila «Número oculto» de «Mis llamadas» no se implementa: esas llamadas suenan y no se registran (ver `docs/02-fase1-especificacion.md`).
+- El lienzo solo dibuja la notificación del modo «Silenciarlas». Las de «Colgarlas», «Solo avisarme» y «Avisarme también de ellos», con el mismo botón «Ver llamada», están en `docs/02-fase1-especificacion.md`, «Notificaciones».
+- La forma de la notificación (colores del fondo, esquinas y botón) la pone Android: la app solo da el icono, el color `acento`, los textos y la acción.
+- El lienzo no tiene: el permiso de estado del teléfono en la bienvenida, el estado de un permiso denegado en Ajustes (incluida la explicación sin permiso de contactos), el historial vacío ni «Acerca de la app».

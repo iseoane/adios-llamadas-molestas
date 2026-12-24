@@ -43,16 +43,6 @@ class RepositorioLlamadas(
         }
     }
 
-    suspend fun actualizarEstado(
-        id: Long,
-        timbreMs: Long?,
-        resultado: ResultadoLlamada,
-    ) {
-        withContext(despachador) {
-            consultas.actualizarEstado(timbre_ms = timbreMs, resultado = resultado, id = id)
-        }
-    }
-
     fun recientes(limite: Int): Flow<List<EventoLlamada>> {
         val consulta = consultas.recientes(limite.toLong(), ::aEvento)
         return consulta.asFlow().mapToList(despachador)

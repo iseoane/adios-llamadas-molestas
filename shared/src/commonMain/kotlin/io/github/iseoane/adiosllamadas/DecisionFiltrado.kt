@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas
+
+import io.github.iseoane.adiosllamadas.datos.DatosEvento
+import io.github.iseoane.adiosllamadas.datos.Direccion
+import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.datos.ModoAplicado
+import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
+
+/** Lo que se sabe de un número respecto de la agenda. [SIN_COMPROBAR]: sin permiso, con error o sin tiempo. */
+enum class EstadoAgenda {
+    EN_AGENDA,
+    FUERA,
+    SIN_COMPROBAR,
+}
+
+enum class RespuestaFiltrado {
+    PERMITIR,
+    SILENCIAR,
+    COLGAR,
+}
+
+/** Qué se responde al sistema y qué se guarda; [evento] es nulo si la llamada no se registra. */
+data class Decision(
+    val respuesta: RespuestaFiltrado,
+    val evento: DatosEvento?,
+) {
+    companion object {
+        val SUENA_SIN_REGISTRO = Decision(RespuestaFiltrado.PERMITIR, null)
+    }
+}
+
+/** Decide qué hacer con una llamada entrante. */
+class DecisionFiltrado(
+    private val motor: MotorReglas = MotorReglas(listOf(ReglaPrefijoComercial)),
+    private val contexto: ContextoRegla = object : ContextoRegla {},
+) {
+    /**
+     * Las llamadas de la agenda y las de número oculto suenan y no se registran. Con la agenda
+     * [EstadoAgenda.SIN_COMPROBAR] solo se tratan y registran las comerciales, porque cualquier otra
+     * puede ser de un contacto. Con [modo] nulo, porque no se ha podido leer, ninguna se frena.
+     */
+    fun decidir(
+        llamada: LlamadaEntrante,
+        agenda: EstadoAgenda,
+        modo: Modo400?,
+    ): Decision {
+        if (llamada.numero.tipo == TipoNumero.OCULTO || agenda == EstadoAgenda.EN_AGENDA) {
+            return Decision.SUENA_SIN_REGISTRO
+        }
+        val resultado = motor.evaluar(llamada, contexto)
+        val comercial = resultado.categoria == Categoria.COMERCIAL
+        val aplicado = if (comercial) aplicar(modo) else ModoAplicado.NINGUNO
+        val respuesta =
+            when (aplicado) {
+                ModoAplicado.SILENCIAR -> RespuestaFiltrado.SILENCIAR
+                ModoAplicado.RECHAZAR -> RespuestaFiltrado.COLGAR
+                ModoAplicado.AVISAR, ModoAplicado.NINGUNO -> RespuestaFiltrado.PERMITIR
+            }
+        val seRegistra = agenda == EstadoAgenda.FUERA || comercial
+        return Decision(respuesta, evento(llamada, resultado, aplicado).takeIf { seRegistra })
+    }
+
+    private fun aplicar(modo: Modo400?) = when (modo) {
+        Modo400.SILENCIAR -> ModoAplicado.SILENCIAR
+        Modo400.RECHAZAR -> ModoAplicado.RECHAZAR
+        Modo400.AVISAR -> ModoAplicado.AVISAR
+        null -> ModoAplicado.NINGUNO
+    }
+
+    private fun evento(
+        llamada: LlamadaEntrante,
+        resultado: ResultadoRegla,
+        aplicado: ModoAplicado,
+    ) = DatosEvento(
+        numeroOriginal = llamada.numeroOriginal,
+        numeroNacional = llamada.numero.nacional,
+        tipoNumero = llamada.numero.tipo,
+        direccion = Direccion.ENTRANTE,
+        instanteMs = llamada.instanteMs,
+        timbreMs = null,
+        resultado =
+        when (aplicado) {
+            ModoAplicado.SILENCIAR -> ResultadoLlamada.SILENCIADA
+            ModoAplicado.RECHAZAR -> ResultadoLlamada.RECHAZADA
+            ModoAplicado.AVISAR, ModoAplicado.NINGUNO -> ResultadoLlamada.DESCONOCIDO
+        },
+        modoAplicado = aplicado,
+        puntuacion = resultado.puntuacion,
+        categoria = resultado.categoria,
+        motivos = resultado.motivos,
+    )
+}

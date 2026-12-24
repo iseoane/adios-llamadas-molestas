@@ -59,7 +59,7 @@ El repositorio será público en GitHub:
 ./gradlew ktlintCheck detekt           # solo estilo y análisis estático
 ./gradlew ktlintFormat                 # corrige el estilo
 ./gradlew comprobarPermisos            # permisos prohibidos en el manifiesto combinado
-./gradlew comprobarCabeceras           # cabecera SPDX en los .kt y .kts con seguimiento en Git
+./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq y .sqm con seguimiento en Git
 ./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador o el móvil conectado
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador

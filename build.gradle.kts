@@ -53,31 +53,35 @@ abstract class ComprobarCabeceras : DefaultTask() {
         val revisados = ficheros.files.filter { it.isFile }
         // Sin ficheros que mirar, la comprobación pasaría sin haber comprobado nada.
         if (revisados.isEmpty()) {
-            throw GradleException("comprobarCabeceras no ha encontrado ningún fichero .kt ni .kts con seguimiento en Git.")
+            throw GradleException("comprobarCabeceras no ha encontrado ningún fichero de código con seguimiento en Git.")
         }
         val sinCabecera =
             revisados
-                .filter { fichero -> fichero.useLines { it.firstOrNull() } != CABECERA }
-                .map { it.relativeTo(raiz.get().asFile).invariantSeparatorsPath }
-                .sorted()
+                .filter { fichero -> fichero.useLines { it.firstOrNull() } != cabecera(fichero) }
+                .sortedBy { it.path }
         if (sinCabecera.isNotEmpty()) {
             throw GradleException(
-                sinCabecera.joinToString("\n") { "$it: la primera línea no es «$CABECERA»." },
+                sinCabecera.joinToString("\n") {
+                    val ruta = it.relativeTo(raiz.get().asFile).invariantSeparatorsPath
+                    "$ruta: la primera línea no es «${cabecera(it)}»."
+                },
             )
         }
         informe.get().asFile.writeText("${revisados.size} ficheros con cabecera.\n")
     }
 
-    private companion object {
-        const val CABECERA = "// SPDX-License-Identifier: GPL-3.0-or-later"
+    // La cabecera es un comentario, y en SQL empieza por «--».
+    private fun cabecera(fichero: File): String {
+        val comentario = if (fichero.extension in setOf("sq", "sqm")) "--" else "//"
+        return "$comentario SPDX-License-Identifier: GPL-3.0-or-later"
     }
 }
 
-val ficherosKotlinConSeguimiento =
+val ficherosDeCodigoConSeguimiento =
     providers
         .exec {
             workingDir = rootDir
-            commandLine("git", "ls-files", "-z", "--", "*.kt", "*.kts")
+            commandLine("git", "ls-files", "-z", "--", "*.kt", "*.kts", "*.sq", "*.sqm")
         }.standardOutput
         .asText
         .map { salida -> salida.split('\u0000').filter { it.isNotEmpty() } }
@@ -85,10 +89,10 @@ val ficherosKotlinConSeguimiento =
 val comprobarCabeceras =
     tasks.register<ComprobarCabeceras>("comprobarCabeceras") {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
-        description = "Comprueba la cabecera SPDX de los ficheros Kotlin con seguimiento en Git."
+        description = "Comprueba la cabecera SPDX de los ficheros Kotlin y SQL con seguimiento en Git."
         val directorio = layout.projectDirectory
         raiz.set(directorio)
-        ficheros.from(ficherosKotlinConSeguimiento.map { rutas -> rutas.map { directorio.file(it) } })
+        ficheros.from(ficherosDeCodigoConSeguimiento.map { rutas -> rutas.map { directorio.file(it) } })
         informe.set(layout.buildDirectory.file("reports/cabeceras.txt"))
     }
 

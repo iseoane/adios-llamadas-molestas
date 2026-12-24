@@ -1,0 +1,143 @@
+# Pruebas manuales
+
+Cómo repetir en el emulador las llamadas de la fase 1. La app todavía no tiene pantallas para elegir el modo ni para pedir permisos: se hace con `adb`.
+
+Para el tiempo de timbre y el resultado hace falta además `adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_PHONE_STATE`.
+
+Las órdenes usan `adb` de `$ANDROID_HOME/platform-tools` y un emulador sin servicios de Google (imagen `default`), que permite `adb root`. No las ejecutes en un móvil con datos reales.
+
+## Preparación
+
+Espera a que el emulador termine de arrancar. Una llamada lanzada nada más arrancar puede no llegar a la app.
+
+```bash
+./gradlew :androidApp:installDebug
+adb shell cmd role add-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas
+adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS
+adb shell pm grant io.github.iseoane.adiosllamadas android.permission.POST_NOTIFICATIONS   # Android 13+
+adb root
+```
+
+No hace falta abrir la app.
+
+## Llamar y comprobar
+
+```bash
+adb logcat -c
+adb emu gsm call 400123456      # espera unos segundos
+adb emu gsm cancel 400123456
+
+adb logcat -d -s AdiosLlamadas  # respuesta y tiempo que tardó
+adb shell dumpsys telecom       # START_RINGER (suena), SKIP_RINGING (silenciada)
+adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db 'select * from evento_llamada'"
+```
+
+La app nunca escribe números en el registro del sistema.
+
+## Elegir el modo
+
+La base se crea con la primera llamada. Después:
+
+```bash
+adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
+  \"insert or replace into ajustes values('modo_400','RECHAZAR')\""   # SILENCIAR, RECHAZAR o AVISAR
+```
+
+## Contacto ficticio
+
+```bash
+adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:
+adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id   # anota el <id>
+adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:<id> --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:612345678
+```
+
+### En el perfil de trabajo
+
+```bash
+adb shell pm create-user --profileOf 0 --managed Trabajo   # anota el <perfil>
+adb shell am start-user -w <perfil>
+```
+
+Repite las tres órdenes del contacto ficticio con `--user <perfil>` y otro número. Al acabar, `adb shell pm remove-user <perfil>`.
+
+Si el administrador oculta esos contactos o el perfil está en pausa, la app puede no encontrarlos y tratarlos como desconocidos.
+
+## Casos
+
+| Caso | Preparación | Llamada | Estado en Telecom | Respuesta | Fila nueva |
+| --- | --- | --- | --- | --- | --- |
+| Silenciar (por defecto) | — | `400123456` | `SKIP_RINGING` | `SILENCIAR` | `SILENCIADA`, `SILENCIAR` |
+| Colgar | Modo `RECHAZAR` | `400123456` | Desconectada como `REJECTED`, sin sonar | `COLGAR` | `RECHAZADA`, `RECHAZAR` |
+| Solo avisar | Modo `AVISAR` | `400123456` | `START_RINGER` | `PERMITIR` | `DESCONOCIDO`, `AVISAR` |
+| Móvil desconocido | Cualquier modo | `600000000` | `START_RINGER` | `PERMITIR` | `DESCONOCIDO`, `NINGUNO`, categoría `NINGUNA` |
+| Contacto, con permiso | Contacto ficticio | `612345678` | `START_RINGER` | `PERMITIR` | Ninguna |
+| Contacto solo del perfil de trabajo | Contacto en ese perfil | `611111111` | `START_RINGER` | `PERMITIR` | Ninguna |
+| Contacto, sin permiso | `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS` | `612345678` | `START_RINGER` | `PERMITIR` en Android 10; en Android 17 la llamada no llega a la app | Ninguna |
+| 400 sin permiso | Permiso retirado, modo `SILENCIAR` | `400123456` | `SKIP_RINGING` | `SILENCIAR` | `SILENCIADA`, `SILENCIAR` |
+
+## Avisos
+
+```bash
+adb shell cmd statusbar expand-notifications
+adb shell dumpsys notification --noredact | grep -A40 'NotificationRecord.*adiosllamadas'   # textos; mSound y mVibration nulos
+adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
+  \"insert or replace into ajustes values('avisar_desconocidos','true')\""   # true o false
+adb logcat -s AdiosLlamadas   # al tocar un aviso: «Abierta desde el aviso de la llamada <id>»
+```
+
+Si mides el tiempo de respuesta con el proceso en frío, espera medio minuto entre llamadas. Con avisos y 5 segundos entre llamadas, el emulador de Android 17 responde más despacio y algún 400 llega a sonar; no se ha demostrado la causa. Con la app en marcha no pasa: 130 ms como máximo en 24 llamadas.
+
+| Caso | Aviso |
+| --- | --- |
+| `400123456`, modo `SILENCIAR` | «Llamada de publicidad silenciada», «400 123 456 · Tu móvil no sonó» |
+| `400123456`, modo `RECHAZAR` | «Llamada de publicidad colgada», «400 123 456 · La app colgó por ti» |
+| `400123456`, modo `AVISAR` o con la base que falla | «Llamada de publicidad», «400 123 456 · Puedes no cogerla», mientras suena |
+| `612345678` fuera de la agenda, con `avisar_desconocidos` | «Número desconocido», «612 345 678 · No está en tus contactos», mientras suena |
+| `612345678` sin `avisar_desconocidos`, o contacto | Ninguno |
+| Dos llamadas seguidas | Dos avisos; cada uno abre su llamada |
+
+Para probar sin permiso, en Android 13+ usa `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.POST_NOTIFICATIONS`; en Android 10, desactiva los avisos de la app en los ajustes del sistema. La llamada se filtra y se registra igual, sin aviso.
+
+## Resultado y tiempo de timbre
+
+Con `READ_PHONE_STATE` concedido, la fila se completa al contestar o al terminar la llamada. Para comprobar que sobrevive a la muerte del proceso, mátalo con `adb shell am kill` unos segundos después de `gsm call`, mientras suena, y comprueba con `pidof` que no queda. `adb emu gsm accept <numero>` contesta y `adb emu gsm cancel <numero>` termina la llamada. Deja medio minuto entre llamadas.
+
+| Caso | `resultado` | `timbre_ms` |
+| --- | --- | --- |
+| Desconocida que nadie coge | `PERDIDA` | Lo que sonó |
+| Desconocida contestada | `CONTESTADA` | Hasta que se contesta |
+| 400 silenciada que nadie coge | `SILENCIADA` | Lo que duró |
+| 400 silenciada y contestada | `CONTESTADA` | Hasta que se contesta |
+| 400 colgada (modo `RECHAZAR`) | `RECHAZADA` | Nulo |
+| Contacto justo después de una desconocida | La fila de la desconocida no cambia y no hay fila del contacto | |
+| Llamada que entra mientras se habla | `DESCONOCIDO` | Nulo |
+| Una de 70 s | `PERDIDA` | Unos 70 000 |
+| Sin `READ_PHONE_STATE` | `DESCONOCIDO` o `SILENCIADA`, como al responder | Nulo |
+
+El receptor solo atiende al sistema. Sin `root` (`adb unroot`), esta orden debe fallar con `SecurityException`:
+
+```bash
+adb shell am broadcast -a android.intent.action.PHONE_STATE -n io.github.iseoane.adiosllamadas/.filtrado.ReceptorEstadoLlamada --es state OFFHOOK
+```
+
+En Android 17 el tiempo de timbre puede pasarse en más de 2 s (ver `docs/notas-estados-llamada.md`).
+
+## Proceso en frío
+
+```bash
+adb shell am kill io.github.iseoane.adiosllamadas
+adb shell pidof io.github.iseoane.adiosllamadas   # no debe devolver nada
+```
+
+## Base que falla
+
+Con un directorio en el lugar de la base, cualquier llamada debe sonar, con `PERMITIR` en menos de 1 segundo, y la app no debe cerrarse.
+
+```bash
+B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
+adb shell am kill io.github.iseoane.adiosllamadas
+adb shell "mv $B $B.bien; mkdir $B"
+# llamar y comprobar como arriba
+adb shell am kill io.github.iseoane.adiosllamadas
+adb shell "rmdir $B; mv $B.bien $B"
+```
