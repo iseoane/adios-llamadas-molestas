@@ -122,6 +122,28 @@ Si mides el tiempo de respuesta con el proceso en frío, espera medio minuto ent
 
 Para probar sin permiso, en Android 13+ usa `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.POST_NOTIFICATIONS`; en Android 10, desactiva los avisos de la app en los ajustes del sistema. La llamada se filtra y se registra igual, sin aviso.
 
+## Historial y detalle
+
+Con llamadas de la tabla anterior guardadas. Para probar en otros días, adelanta o atrasa `instante_ms` de una fila con `sqlite3` y vuelve a abrir la app (`adb shell am force-stop …`): los cambios hechos desde fuera no actualizan la pantalla.
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Sin llamadas | Abrir la app recién instalada | «Aún no hay llamadas de números desconocidos.» |
+| Llega una llamada | Con «Mis llamadas» abierta, llamar | Aparece sola, arriba, y el resumen cambia |
+| Medianoche | `adb shell settings put global auto_time 0` y `adb shell date 122423592026.40` (mes, día, hora, minuto, año y segundos); esperar 30 s. Al acabar, `auto_time 1` | Lo de «Hoy» pasa a «Ayer» |
+| Volver | Bajar, abrir una llamada y pulsar «Volver» | La misma posición |
+| Girar | Girar en el historial y en el detalle | La misma pantalla y posición |
+| Letra grande | `font_scale 2.0` en historial y detalle | Se desplaza y no se corta ningún texto |
+| Aviso | Tocarlo con la app cerrada (`am kill`), en el historial y en otro detalle | El detalle de esa llamada; «Volver» lleva al historial |
+
+El aviso sin identificador válido se simula así, con la app cerrada y abierta; también sin el `--el`, con `--el id_llamada 0` o con `--es id_llamada siete`. Siempre se abre el historial:
+
+```bash
+adb shell am start -n io.github.iseoane.adiosllamadas/.ActividadPrincipal -d adiosllamadas://llamada/1 --el id_llamada 9999
+```
+
+En Android 10, al abrir la app con el proceso parado, las barras del sistema se ven claras y con iconos oscuros desde el primer momento.
+
 ## Resultado y tiempo de timbre
 
 Con `READ_PHONE_STATE` concedido, la fila se completa al contestar o al terminar la llamada. Para comprobar que sobrevive a la muerte del proceso, mátalo con `adb shell am kill` unos segundos después de `gsm call`, mientras suena, y comprueba con `pidof` que no queda. `adb emu gsm accept <numero>` contesta y `adb emu gsm cancel <numero>` termina la llamada. Deja medio minuto entre llamadas.

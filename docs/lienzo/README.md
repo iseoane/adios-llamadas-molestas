@@ -28,9 +28,30 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 
 El paso 4 no está en el lienzo. Bajo los pasos: «Solo el primer paso es obligatorio.» y el aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Un permiso que Android ya no deja preguntar: «Permítelo en los ajustes del móvil.», con el botón «Abrir ajustes». Un móvil sin filtrado de llamadas: «Tu móvil no permite filtrar llamadas.».
 
-**Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos no aparecen aquí y suenan siempre.»
+**Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos no aparecen aquí y suenan siempre.» Historial vacío: «Aún no hay llamadas de números desconocidos.»
+
+Resumen según los 400 de la semana:
+
+| Caso | Primera línea | Segunda línea |
+| --- | --- | --- |
+| Ninguno | Ninguna llamada de publicidad | — |
+| Todos frenados | 1 llamada de publicidad frenada / 5 llamadas de publicidad frenadas | No ha sonado ninguna. |
+| Frenados y sonados | 5 llamadas de publicidad frenadas | 1 sonó. / 2 sonaron. |
+| Ninguno frenado | Ninguna llamada de publicidad frenada | 1 sonó. / 2 sonaron. |
+
+Resultado de cada fila: «No sonó», «La app colgó», «Contestaste», «No contestaste» o «Sonó» (sin dato).
 
 **Detalle.** Botón: «Volver». Título: «Publicidad». Texto: «La app silenció esta llamada: tu móvil no sonó.» Apartados: «Número»; «Cuándo», con «Hoy, 20 de diciembre, a las 10:14»; «Por qué es publicidad», con «Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.»; y «Este número ha llamado 3 veces», con filas como «Ayer, 17:02 · No sonó».
+
+| Qué pasó | Texto del detalle |
+| --- | --- |
+| Silenciada | La app silenció esta llamada: **tu móvil no sonó**. |
+| Colgada | La app colgó esta llamada: **tu móvil no sonó**. |
+| «Solo avisarme» | La app te avisó y dejó sonar esta llamada. |
+| 400 que la app no pudo frenar | La app no pudo frenar esta llamada: **tu móvil sonó**. |
+| Desconocido | Este número no está en tus contactos. La app dejó sonar la llamada. |
+
+«Cuánto sonó»: «Unos 27 segundos», «Alrededor de 1 segundo» o «No disponible». Sin otras llamadas: «Es la primera vez que llama este número.».
 
 **Ajustes.** Botón: «Volver». Pregunta: «¿Qué hago con las llamadas de publicidad?»
 

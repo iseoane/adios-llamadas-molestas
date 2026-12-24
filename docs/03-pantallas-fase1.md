@@ -97,31 +97,39 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 
 ## 2. Historial (pantalla principal)
 
-Objetivo: ver de un vistazo qué ha llamado y qué hizo la app.
+Objetivo: ver de un vistazo qué ha llamado y qué hizo la app. Las medidas y el orden son los de [`Main.dc.html`](lienzo/Main.dc.html); los textos están en [`docs/lienzo/README.md`](lienzo/README.md).
 
 ```
 ┌──────────────────────────────────────┐
-│  Historial                      ⚙    │
+│  Mis llamadas                        │
 │  ┌────────────────────────────────┐  │
-│  │ Esta semana: 5 comerciales (400)│  │
-│  │ 3 silenciadas · 2 rechazadas    │  │
+│  │ Esta semana                    │  │
+│  │ 5 llamadas de publicidad       │  │
+│  │ frenadas                       │  │
+│  │ No ha sonado ninguna.          │  │
 │  └────────────────────────────────┘  │
 │  Hoy                                 │
-│  ● 400 123 456   10:14  Silenciada   │
-│    Llamada comercial (400)           │
-│  ○ 612 345 678   10:41  Sin acción   │
-│    Móvil desconocido                 │
+│  (📣) Publicidad               10:14 │
+│       400 123 456 · No sonó          │
+│  (📞) Número desconocido       10:41 │
+│       612 345 678 · Contestaste      │
 │  Ayer                                │
-│  ● 400 123 456   17:02  Silenciada   │
-│  ○ 912 345 678   12:30  Sin acción   │
+│  (📣) Publicidad               17:02 │
+│       400 123 456 · No sonó          │
+│  Las llamadas de tus contactos no …  │
 └──────────────────────────────────────┘
 ```
 
-- Lista agrupada por día, la más reciente arriba.
-- El icono o color indica la categoría: comercial o sin categoría.
-- La tarjeta resumen cuenta los 400 de los últimos 7 días.
-- Estado vacío: "Aún no hay llamadas de números desconocidos."
-- Al tocar una fila se abre el detalle.
+- Lista agrupada por día en la zona horaria del móvil, la más reciente arriba: «Hoy», «Ayer» y, para el resto, «Viernes, 18 de diciembre» (con el año si no es el actual). «Hoy» cambia al pasar la medianoche.
+- Cada fila lleva el icono y la palabra de su categoría: «Publicidad» o «Número desconocido». TalkBack la lee como una sola frase: categoría, número, resultado y hora.
+- El resumen cuenta los 400 de hoy y los seis días anteriores. «Frenadas» son las silenciadas y las colgadas.
+- Lo que dice cada fila sale de lo que pasó con la llamada, no del ajuste actual.
+- La lista se actualiza sola, carga las llamadas de 50 en 50 y conserva la posición al volver del detalle.
+- El pie va al final de la lista.
+- Estado vacío: «Aún no hay llamadas de números desconocidos.», sin resumen.
+- Con la letra del sistema al 150 % o más, la hora y el texto de cada fila pasan debajo del icono.
+- Las fechas y las horas van en castellano, aunque el móvil esté en otro idioma.
+- El botón «Ajustes» del lienzo llega con la pantalla de ajustes.
 
 ## 3. Detalle de llamada
 
@@ -129,26 +137,26 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 
 ```
 ┌──────────────────────────────────────┐
-│  ←  400 123 456                      │
-│                                      │
-│  Llamada comercial (400)             │
-│  20/12/2026 · 10:14                  │
-│                                      │
-│  Qué hizo la app: Silenciada         │
-│  Sonó durante: unos 27 s             │
-│  Resultado: Perdida                  │
-│                                      │
-│  Motivos                             │
-│  • Prefijo 400: llamada comercial    │
-│                                      │
-│  Otras llamadas de este número       │
-│  • 19/12 17:02 · Silenciada          │
-│  • 18/12 10:20 · Silenciada          │
+│  [< Volver]                          │
+│  (📣) Publicidad                     │
+│  La app silenció esta llamada: tu    │
+│  móvil no sonó.                      │
+│  Número      400 123 456             │
+│  Cuándo      Hoy, 20 de diciembre,   │
+│              a las 10:14             │
+│  Por qué es publicidad               │
+│              Empieza por 400. …      │
+│  Este número ha llamado 3 veces      │
+│  Ayer, 17:02                No sonó  │
+│  Viernes, 10:20             No sonó  │
 └──────────────────────────────────────┘
 ```
 
-- Si `timbre_ms` es nulo, mostrar "No disponible".
+- «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
 - `timbre_ms` es aproximado (en Android 17, a veces más de 2 s de más): no se presenta como exacto.
+- «Por qué es publicidad» solo aparece en los 400.
+- Las otras llamadas del número dicen «Hoy», «Ayer», el día de la semana (hasta seis días atrás) o la fecha, con la hora y el resultado. Si no hay otras: «Es la primera vez que llama este número.».
+- Si la llamada no existe, se vuelve al historial.
 
 ## 4. Ajustes
 
@@ -196,4 +204,4 @@ Los textos de cada caso, y cuándo sale cada uno, están en `docs/02-fase1-espec
 
 El aviso no suena ni vibra. Con la letra grande, el texto ocupa las líneas que necesite al desplegarlo.
 
-Al tocarla se abre el detalle de esa llamada.
+Al tocarla se abre el detalle de esa llamada, con la app cerrada, abierta o en otra pantalla, y «Volver» lleva al historial. Si el aviso no trae identificador (se tocó antes de guardar la llamada) o la llamada no existe, se abre el historial. Si falta el rol, sale la bienvenida.
