@@ -62,13 +62,13 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: M: define el esquema persistente que heredará la fase 2.
 - Objective: El historial y los ajustes se guardan en el móvil con SQLDelight, detrás de repositorios de `shared`.
 - Depends on: J002
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
