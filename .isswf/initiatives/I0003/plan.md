@@ -26,7 +26,7 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 - 2026-12-24: Número oculto (coordinador, con la aprobación previa). Si llega un número nulo, la llamada suena y no se registra ni se avisa. Mantiene la decisión del autor de dejarlo fuera de la fase 1.
 - 2026-12-24: División de J002 (coordinador). La medición del timbre y del resultado pasa a J004: necesita guardar estado entre procesos y se revisa mejor aparte.
 - 2026-12-24: Documentos (coordinador). J002 actualiza la especificación, el diseño general, las pantallas y el README del lienzo con estas decisiones.
-- Coordinator 2026-12-24: retrospective skipped at close (no answer). Se propone al autor en el informe final.
+- Operator 2026-12-24: retrospective accepted. Registro: `.isswf/retrospectives/fase-1.md`. Al cierre se había propuesto sin respuesta.
 
 ## J001
 

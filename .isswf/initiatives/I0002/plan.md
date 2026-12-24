@@ -17,7 +17,7 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 - 2026-12-24: Número oculto. El coordinador explicó que Android no entrega esas llamadas a `CallScreeningService` y preguntó qué hacer con el criterio. El autor eligió "Quitarlo de la fase 1".
 - 2026-12-24: Aprobación previa. El autor escribió: "Si a las 4 y esta aprobada todas las iniciativas de la fase 1 y todo pre aprobado que es repo nuevo". El coordinador toma las decisiones abiertas de la fase 1 con la opción que recomienda y las anota aquí. No cubre gasto, publicar versiones ni salir de la fase 1.
 - 2026-12-24: Dependencias de J003 (coordinador, con la aprobación previa). Se usa `coroutines-extensions`, módulo del propio SQLDelight (Apache 2.0), para leer como `Flow`. No hacen falta `kotlinx-datetime` ni el plugin de serialización.
-- Coordinator 2026-12-24: retrospective skipped at close (no answer). Se propone al autor en el informe final.
+- Operator 2026-12-24: retrospective accepted. Registro: `.isswf/retrospectives/fase-1.md`. Al cierre se había propuesto sin respuesta.
 
 ## J001
 

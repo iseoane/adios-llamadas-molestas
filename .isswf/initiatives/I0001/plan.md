@@ -26,7 +26,7 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - 2026-12-24: Comprobaciones. A la pregunta 1 el autor respondió "Sí": `./gradlew build` es la comprobación obligatoria de cada trabajo, los cambios de pantalla llevan capturas del emulador, se vigilan las rutas de configuración de ktlint y detekt, y el cierre se comprueba en este equipo además de en la CI. Cubre las huellas que añada J002.
 - 2026-12-24: Nombre corto. A la pregunta 4 el autor respondió "Sí": se mantiene "Adiós Llamadas"; se mira en su móvil al final de la fase.
 - 2026-12-24: Alcance de J002 (coordinador, con la aprobación previa). La corrección de V001 incluye el comentario de `./gradlew build` del `README.md` y añade los `build.gradle.kts` a `qualityPaths` de `.isswf/project-guards.json`, porque ahí viven las comprobaciones.
-- Coordinator 2026-12-24: retrospective skipped at close (no answer). Se propone al autor en el informe final.
+- Operator 2026-12-24: retrospective accepted. Registro: `.isswf/retrospectives/fase-1.md`. Al cierre se había propuesto sin respuesta.
 
 ## J001
 
