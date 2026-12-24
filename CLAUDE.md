@@ -1,0 +1,70 @@
+# Adiós Llamadas Molestas
+
+App gratuita y de código abierto que detecta llamadas comerciales en España: el prefijo 400 (obligatorio desde el 17/10/2026) y, en fases posteriores, los móviles que llaman después de un 400 sin contestar. La decisión se toma siempre en el móvil.
+
+## Documentación
+
+- `docs/01-diseno-general.md`: diseño completo (contexto legal, arquitectura, motor de puntuación, backend, privacidad, plan por fases).
+- `docs/02-fase1-especificacion.md`: **lo que hay que construir ahora** y sus criterios de aceptación.
+- `docs/03-pantallas-fase1.md`: pantallas de la fase 1, principios de accesibilidad y paleta de colores.
+- `docs/04-fase2-especificacion.md`: la fase siguiente. **No se empieza hasta que el autor lo pida**, cuando la fase 1 cumpla su criterio de salida.
+
+Si algo de la especificación es ambiguo o choca con el diseño general, pregunta antes de decidir.
+
+## Fase actual: 1 (prototipo local Android)
+
+Solo lo que está en `docs/02-fase1-especificacion.md`. No implementes nada de fases posteriores (correlación con móviles, backend, iOS), aunque el diseño general lo describa. Sí deja preparadas las interfaces que la especificación pide (por ejemplo, `ContextoRegla`). Usa los tokens de color de la paleta, nunca colores literales, para que el tema oscuro de la fase 2 no obligue a tocar las pantallas.
+
+## Estructura
+
+```
+shared/       Kotlin Multiplatform: normalización, reglas, modelos, SQLDelight
+androidApp/   Android: CallScreeningService, notificaciones, UI en Compose
+docs/         diseño y especificaciones
+recursos/     icono de la app ya generado (ver recursos/icono/README.md)
+```
+
+`iosApp/` y `backend/` llegarán en fases posteriores. La lógica de negocio va siempre en `shared`, nunca en `androidApp`.
+
+## Reglas del proyecto
+
+- **Privacidad**: en fase 1 la app no declara el permiso `INTERNET`. Nunca se leen ni se guardan datos de los contactos más allá de comprobar si un número está en la agenda. Nunca se registran las llamadas de contactos.
+- **Nunca bloquear automáticamente** números que no sean 400. La única excepción, desde la fase 2: los números que el propio usuario marcó como publicidad o estafa, o silenció a mano, no suenan, y él puede dejarlos sonar. Los desconocidos suenan por defecto.
+- `CallScreeningService` debe responder en menos de 1 segundo y una sola vez. Nada de E/S que bloquee el hilo antes de `respondToCall`.
+- Sin `READ_CALL_LOG` ni `SYSTEM_ALERT_WINDOW` (la fase 2 permite `READ_CALL_LOG` como opcional, según su especificación).
+- Pide confirmación antes de añadir dependencias que no estén en la especificación.
+- **Todo en castellano**: la app es solo para el mercado español. Nombres de clases, funciones, variables, tablas y columnas, comentarios, mensajes de commit, documentación y textos de interfaz, en castellano y sin tildes ni eñes en los identificadores (`numeroNacional`, `TipoNumero.MOVIL`). Solo quedan en inglés las palabras del lenguaje, las APIs de Android y las librerías.
+- Los nombres de `docs/02-fase1-especificacion.md` prevalecen sobre los del diseño general, que conserva algunos nombres en inglés.
+- Textos de interfaz en `strings.xml`, nunca escritos en el código.
+- **Accesibilidad para personas mayores**: es el público principal. Sigue los principios de `docs/03-pantallas-fase1.md` (letra grande en `sp`, contraste alto, zonas táctiles de 56 dp, lenguaje llano, nada que dependa solo del color).
+
+## Código abierto
+
+El repositorio será público en GitHub:
+
+- Nada de secretos en el repositorio: ni claves, ni `keystore`, ni `local.properties`, ni `google-services.json`. Todo eso va en `.gitignore`.
+- No subir datos reales de llamadas, ni números reales en las pruebas salvo los de ejemplo (`400123456`, `612345678`...).
+- Licencia: GPLv3 o posterior (fichero `LICENSE`, que se queda en inglés porque es el texto oficial). Cada fichero de código empieza con la cabecera:
+  ```kotlin
+  // SPDX-License-Identifier: GPL-3.0-or-later
+  ```
+- Solo se añaden dependencias con licencia compatible con la GPLv3 (Apache 2.0, MIT, BSD, LGPL, GPL).
+- Evita dependencias propietarias de Google en la fase 1, para no cerrar la puerta a F-Droid.
+
+## Comandos
+
+```bash
+./gradlew build                        # compila todo y pasa las pruebas
+./gradlew :shared:allTests             # pruebas de shared (en Linux/Windows: :shared:testDebugUnitTest)
+./gradlew :androidApp:installDebug     # instala en el emulador o el móvil conectado
+adb emu gsm call 400123456             # simula una llamada entrante en el emulador
+```
+
+Actualiza esta sección si los comandos cambian.
+
+## Forma de trabajar
+
+1. Antes de escribir código, propón un plan por hitos y espera la aprobación.
+2. Avanza por hitos pequeños y comprobables, con un commit por hito.
+3. Las pruebas de `shared` se escriben a la vez que el código.
+4. Al terminar cada hito, di qué has probado y cómo, y qué queda pendiente.

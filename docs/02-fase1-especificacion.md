@@ -1,0 +1,193 @@
+# Fase 1 — Especificación: prototipo local (Android)
+
+Objetivo: una app Android que detecte las llamadas del prefijo 400, las silencie, rechace o etiquete según el modo elegido, y registre todas las llamadas de números desconocidos en una base local. Sin servidor, sin red y sin cuentas de pago.
+
+Contexto completo: `docs/01-diseno-general.md`. Pantallas: `docs/03-pantallas-fase1.md`.
+
+## Alcance
+
+Incluido:
+
+- Proyecto Kotlin Multiplatform con módulo `shared` y app `androidApp`.
+- Normalización y clasificación de números españoles (en `shared`).
+- Regla del prefijo 400 sobre un motor de reglas extensible (en `shared`).
+- Base de datos local con SQLDelight (en `shared`).
+- `CallScreeningService` con tres modos para los 400: silenciar, rechazar, avisar.
+- Registro de los estados de la llamada (tiempo de timbre y resultado) cuando sea posible.
+- Notificación con el motivo.
+- Pantallas: bienvenida y permisos, historial, detalle de llamada, ajustes.
+
+Excluido (fases siguientes):
+
+- Motor de correlación 400 → móvil y puntuación de móviles (fase 2).
+- Pregunta "¿Quién era?", modo oscuro y exportación para denunciar (fase 2, ver `docs/04-fase2-especificacion.md`).
+- Seguimiento de llamadas salientes (fase 2).
+- Cualquier comunicación con un servidor (fase 3). **La app no declara el permiso `INTERNET` en esta fase.**
+- iOS (fase 5). Los targets de iOS pueden declararse en `shared`, pero no hace falta compilarlos.
+
+## Identidad de la app
+
+| Aspecto | Valor |
+| --- | --- |
+| Nombre (`app_name`, ficha de la tienda) | Adiós Llamadas Molestas |
+| Nombre corto (etiqueta del icono en el lanzador) | Adiós Llamadas |
+| `applicationId` y paquete raíz | `io.github.iseoane.adiosllamadas` |
+| Proyecto Gradle (`rootProject.name`) y repositorio | `adios-llamadas-molestas` |
+| Icono del lanzador y de las notificaciones | Ya generados en `recursos/icono/`: copia `recursos/icono/android/res/` en `androidApp/src/main/res/` y sigue su README |
+
+El nombre se escribe siempre con tildes y con mayúscula en cada palabra: "Adiós Llamadas Molestas". En los textos de interfaz se usa "la app" cuando no hace falta el nombre.
+
+El icono se basa en los emojis Fluent Emoji de Microsoft (licencia MIT), que obliga a incluir su aviso de copyright con la app. Por eso Ajustes termina con una entrada «Acerca de la app» que muestra la versión, la licencia GPLv3 con enlace al repositorio y el aviso de Fluent Emoji (`recursos/icono/fuente/LICENSE-fluent-emoji.txt`). Es texto fijo, sin conexión a internet.
+
+## Requisitos técnicos
+
+| Aspecto | Valor |
+| --- | --- |
+| Lenguaje | Kotlin (versión estable más reciente) |
+| Build | Gradle con Kotlin DSL y catálogo de versiones (`libs.versions.toml`) |
+| `minSdk` | 29 (Android 10: rol de filtrado de llamadas) |
+| `targetSdk` / `compileSdk` | La última versión estable |
+| UI | Jetpack Compose con Material 3 |
+| Base de datos | SQLDelight (driver Android en `androidMain`) |
+| Fechas | kotlinx-datetime |
+| Inyección de dependencias | Manual o Koin; sin Hilt (no es multiplataforma) |
+| Pruebas | `commonTest` con kotlin.test |
+
+Pedir confirmación antes de añadir cualquier dependencia que no esté en esta tabla.
+
+## Módulo `shared`
+
+### Normalización (`NormalizadorTelefono`)
+
+Entrada: la cadena que da Android (`Call.Details.handle.schemeSpecificPart`), que puede ser nula o vacía si el número está oculto.
+
+Salida: `NumeroNormalizado(nacional: String?, e164: String?, tipo: TipoNumero)`.
+
+Reglas:
+
+1. Quitar espacios, guiones, puntos y paréntesis.
+2. Quitar el prefijo internacional español: `+34`, `0034`, o `34` cuando quedan 11 dígitos.
+3. Si queda otro prefijo internacional (`+` o `00` distinto de 34), el tipo es `INTERNACIONAL` y se conserva el número completo.
+4. Clasificar los números nacionales de 9 dígitos:
+
+| Patrón nacional | Tipo |
+| --- | --- |
+| `400` + 6 dígitos | `COMERCIAL_400` |
+| `6` + 8 dígitos | `MOVIL` |
+| `71`–`74` + 7 dígitos | `MOVIL` |
+| `800`, `900` + 6 dígitos | `GRATUITO` |
+| `80x`, `90x` (resto) + 6 dígitos | `TARIFA_ESPECIAL` |
+| `8` o `9` + 8 dígitos (resto) | `GEOGRAFICO` |
+| Vacío o nulo | `OCULTO` |
+| Cualquier otro | `DESCONOCIDO` |
+
+Pruebas obligatorias: una tabla de casos que cubra cada fila, con y sin prefijo internacional, con separadores, y entradas nulas, vacías o con letras.
+
+### Motor de reglas
+
+```kotlin
+interface Regla {
+    val id: String
+    fun evaluar(llamada: LlamadaEntrante, contexto: ContextoRegla): ResultadoRegla?
+}
+
+data class ResultadoRegla(val puntuacion: Int, val motivos: List<String>, val categoria: Categoria)
+
+enum class Categoria { COMERCIAL, SOSPECHOSA, NINGUNA }
+```
+
+- `ContextoRegla` da acceso de solo lectura al historial; en fase 1 no se usa, pero existe para la fase 2.
+- `MotorReglas` evalúa todas las reglas, suma las puntuaciones (máximo 100) y junta los motivos.
+- Fase 1 implementa una sola regla, `ReglaPrefijoComercial`: si el tipo es `COMERCIAL_400`, la puntuación es 100, la categoría `COMERCIAL` y el motivo "Prefijo 400: llamada comercial".
+- Los textos de los motivos se definen en `shared` y están en español.
+
+### Base de datos (SQLDelight)
+
+Tabla `evento_llamada`:
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | INTEGER PK | autoincremental |
+| `numero_original` | TEXT | tal como llega; nulo si está oculto |
+| `numero_nacional` | TEXT | nulo si no aplica |
+| `tipo_numero` | TEXT | valor de `TipoNumero` |
+| `direccion` | TEXT | `ENTRANTE` (en fase 1, solo entrantes) |
+| `instante_ms` | INTEGER | momento en que llega la llamada |
+| `timbre_ms` | INTEGER | nulo si no se pudo medir |
+| `resultado` | TEXT | `CONTESTADA`, `PERDIDA`, `SILENCIADA`, `RECHAZADA`, `DESCONOCIDO` |
+| `modo_aplicado` | TEXT | `SILENCIAR`, `RECHAZAR`, `AVISAR`, `NINGUNO` |
+| `puntuacion` | INTEGER | 0–100 |
+| `categoria` | TEXT | valor de `Categoria` |
+| `motivos` | TEXT | lista de motivos codificada en JSON |
+
+Tabla `ajustes` (clave/valor): `modo_400` (por defecto `SILENCIAR`), `avisar_desconocidos` (por defecto falso).
+
+Índices: por `instante_ms` y por `numero_nacional`.
+
+## App Android
+
+### Filtrado de llamadas (`CallScreeningService`)
+
+Flujo en `onScreenCall(details)`:
+
+1. Ignorar las llamadas salientes (`details.callDirection`, API 29+).
+2. Normalizar el número.
+3. Si el número está en la agenda (`ContactsContract.PhoneLookup`), responder "permitir" y no registrar nada.
+4. Evaluar el motor de reglas.
+5. Decidir la respuesta según la categoría y el modo:
+
+| Categoría | Modo | Respuesta |
+| --- | --- | --- |
+| `COMERCIAL` | `SILENCIAR` | `setSilenceCall(true)` en API 30+; en API 29, permitir y notificar |
+| `COMERCIAL` | `RECHAZAR` | `setDisallowCall(true)`, `setRejectCall(true)`, `setSkipCallLog(false)`, `setSkipNotification(false)` |
+| `COMERCIAL` | `AVISAR` | permitir y notificar |
+| `NINGUNA` | — | permitir |
+
+6. Llamar a `respondToCall` **una sola vez** y en menos de 1 segundo.
+7. Guardar el evento en la base de datos en una corrutina, **sin retrasar la respuesta**.
+8. Mostrar la notificación si corresponde.
+
+La app nunca bloquea un número que no sea 400 en esta fase.
+
+### Estados de la llamada (prueba técnica)
+
+Objetivo: registrar `timbre_ms` y `resultado`.
+
+- API 31+: `TelephonyCallback.CallStateListener`. API 29–30: `PhoneStateListener`. Permiso: `READ_PHONE_STATE`.
+- Riesgo conocido: el callback solo funciona mientras el proceso de la app esté vivo. Hay que probar registrarlo desde el `CallScreeningService` y comprobar si el proceso sobrevive hasta que termina la llamada.
+- Si no es fiable, se deja `timbre_ms` nulo y `resultado` según la respuesta dada (`SILENCIADA`, `RECHAZADA`) o `DESCONOCIDO`, y se documentan las conclusiones en `docs/notas-estados-llamada.md`. No usar `READ_CALL_LOG` en esta fase.
+
+### Notificaciones
+
+- Canal "Llamadas comerciales", de importancia alta.
+- Título: "Llamada comercial (400)". Texto: número formateado y modo aplicado ("Silenciada", "Rechazada" o "Avisada").
+- Al tocarla se abre el detalle de la llamada.
+- Pedir `POST_NOTIFICATIONS` en Android 13+.
+
+### Permisos y rol
+
+| Permiso / rol | Cuándo se pide |
+| --- | --- |
+| `ROLE_CALL_SCREENING` (`RoleManager`) | En la bienvenida |
+| `READ_CONTACTS` | En la bienvenida, explicando que no sale del móvil |
+| `READ_PHONE_STATE` | En la bienvenida, para el tiempo de timbre |
+| `POST_NOTIFICATIONS` | En la bienvenida (Android 13+) |
+
+Si el usuario rechaza un permiso, la app sigue funcionando con lo que tenga y lo indica en Ajustes.
+
+## Pruebas
+
+- Pruebas unitarias en `commonTest` para la normalización y el motor de reglas. Deben pasar con `./gradlew :shared:allTests` (o `:shared:testDebugUnitTest` si no hay Mac).
+- Prueba manual en el emulador: con la consola del emulador se simulan llamadas entrantes, por ejemplo `adb emu gsm call 400123456` y `adb emu gsm call 612345678`. Documentar los pasos en `docs/pruebas-manuales.md`.
+- Prueba real en el móvil del autor durante dos semanas.
+
+## Criterios de aceptación
+
+- [ ] `./gradlew build` termina sin errores y las pruebas de `shared` pasan.
+- [ ] Una llamada simulada desde un 400 se silencia, rechaza o avisa según el modo elegido en Ajustes.
+- [ ] Esa llamada aparece en el historial con hora, número, modo aplicado y motivo.
+- [ ] Una llamada de un número de la agenda suena con normalidad y no se registra.
+- [ ] Una llamada de un móvil desconocido suena con normalidad y se registra con categoría `NINGUNA`.
+- [ ] Una llamada con número oculto se registra como `OCULTO` sin errores.
+- [ ] La app no declara el permiso `INTERNET`.
+- [ ] La prueba técnica de estados de llamada tiene sus conclusiones documentadas.

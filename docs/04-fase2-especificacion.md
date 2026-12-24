@@ -1,0 +1,248 @@
+# Fase 2 — Especificación: correlación local y respuesta del usuario
+
+Objetivo: que la app avise de los móviles desconocidos que probablemente pertenecen a la misma campaña que un 400 reciente, que el usuario pueda decir quién le llamó, y que pueda exportar sus llamadas para denunciarlas. Todo sigue ocurriendo en el móvil: **la app sigue sin el permiso `INTERNET`**.
+
+Requisito previo: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
+
+Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo.
+
+## Alcance
+
+Incluido:
+
+- Motor de puntuación 400 → móvil (`ReglaCorrelacion400`) y las señales generales, sobre `ContextoRegla`.
+- Medición de la duración de la conversación en llamadas entrantes (para saber si se contestó).
+- Respuesta del usuario "¿Quién era?" con sus cuatro opciones, sus reglas y sus plazos.
+- Botón "¿No era publicidad? Avísanos" en el detalle de las llamadas 400.
+- Silenciar los números que el usuario marcó como publicidad o estafa, con opción de volver a dejarlos sonar.
+- Botón "Silenciar este número" en el detalle de cualquier número desconocido, lo haya contestado o no.
+- Notificación "¿Quién te ha llamado?" con acciones, y caducidad de todas las notificaciones.
+- Seguimiento de las llamadas salientes a números sospechosos (prueba técnica previa).
+- Exportación para denunciar: CSV y PDF compartidos con el selector del sistema.
+- Tema claro y oscuro según el sistema.
+
+Excluido (fases siguientes):
+
+- Cualquier envío al servidor, el interruptor "Ayudar a otras personas" y el paso de la bienvenida que lo explica (fase 3; diseño en el lienzo, "Bienvenida: ayudar"). Colaborar viene siempre desactivado y solo se activa con "Sí, quiero ayudar" o con el interruptor. En esta fase solo se crea el ajuste `colaborar` (falso) y la columna `enviada`, para no migrar después.
+- Bloquear o silenciar automáticamente números que no sean 400. **La app nunca silencia ni rechaza un móvil por su puntuación: solo avisa.** La única excepción la provoca el usuario: los números que marcó como publicidad o estafa, o que silenció con el botón (ver "Silenciar un número"). Los desconocidos suenan por defecto.
+- iOS (fase 5).
+
+## Plazos
+
+Todos los plazos viven en un único objeto de `shared`, para poder ajustarlos sin buscar por el código:
+
+```kotlin
+object Plazos {
+    val CONTESTADA_MINIMO = 5.seconds          // conectada al menos esto = "contestada"
+    val CONVERSACION_REAL = 60.seconds         // señal en contra del motor
+    val NOTIFICACION_PREGUNTA = 30.minutes     // "¿Quién te ha llamado?"
+    val NOTIFICACION_SILENCIADA = 2.hours      // "Llamada de publicidad silenciada"
+    val RESPUESTA = 24.hours                   // para responder o cambiar la respuesta
+    val VENTANA_CORRELACION = 72.hours         // 400 previo que cuenta para la correlación
+}
+```
+
+Las notificaciones caducan con `NotificationCompat.Builder.setTimeoutAfter()`. El plazo de respuesta se comprueba en `shared` con la hora de la llamada guardada, nunca con la hora en que se abrió la pantalla.
+
+## Módulo `shared`
+
+### Contexto de las reglas
+
+`ContextoRegla` (creado vacío en la fase 1) pasa a dar acceso de solo lectura al historial:
+
+```kotlin
+interface ContextoRegla {
+    val ahora: Instant
+    fun eventosDesde(desde: Instant): List<EventoLlamada>
+    fun respuestaPara(numeroNacional: String): EtiquetaUsuario?   // la más reciente
+}
+```
+
+La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; las reglas no acceden a la base de datos directamente.
+
+### Reglas nuevas
+
+| Regla | Qué hace |
+| --- | --- |
+| `ReglaCorrelacion400` | Señales a favor 1–10 y señales en contra del diseño general, con sus pesos iniciales. Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION` no puntúa |
+| `ReglaGeneral` | Señales que no dependen de un 400: horario de *call center*, repetición a intervalos regulares, devoluciones sin tono |
+| `ReglaRespuestaUsuario` | `PUBLICIDAD` o `ESTAFA` del propio usuario: puntuación 100 y motivo "Marcaste este número como …". `CONOCIDO`: descarta el número (puntuación 0, sin aviso) |
+
+- Los pesos son constantes con nombre en un objeto `PesosCorrelacion`; se recalibrarán en la fase 4.
+- Umbrales: menos de 30, sin aviso; de 30 a 60, aviso amarillo; más de 60, aviso rojo. El rojo exige al menos tres señales a favor (o, desde la fase 3, confirmación del servidor).
+- `Categoria` añade `ESTAFA`. Una respuesta `ESTAFA` del usuario da categoría `ESTAFA`; el motor nunca la deduce por sí solo.
+- Los motivos se escriben en lenguaje llano y se muestran tal cual: "Recibiste una llamada 400 ayer a una hora parecida", no "Señal 3".
+
+### Respuesta del usuario
+
+```kotlin
+enum class Respuesta { PUBLICIDAD, ESTAFA, CONOCIDO, NO_LO_SE }
+
+class ValidadorRespuesta(private val plazos: Plazos) {
+    /** Opciones que la pantalla puede ofrecer para este evento en este momento. Vacía = caducada. */
+    fun opcionesPermitidas(evento: EventoLlamada, ahora: Instant): Set<Respuesta>
+}
+```
+
+Reglas de `opcionesPermitidas`:
+
+| Situación | Opciones |
+| --- | --- |
+| Llamada 400 | Ninguna (va por "¿No era publicidad?") |
+| Han pasado más de `RESPUESTA` desde la llamada | Ninguna: caducada |
+| Contestada (`duracion_ms` ≥ `CONTESTADA_MINIMO`) | Las cuatro |
+| No contestada, o duración desconocida | Solo `CONOCIDO` |
+
+- Cambiar la respuesta sigue las mismas reglas: dentro del plazo se sobrescribe la anterior de ese evento.
+- `NO_LO_SE` no cuenta para el motor; si el número vuelve a llamar, se vuelve a preguntar.
+- `CONOCIDO` sobre una llamada no contestada queda marcada como `solo_local` y nunca se enviará al servidor.
+- "¿No era publicidad? Avísanos" en un 400 guarda `CONOCIDO` con `solo_local`, sin plazo, y deja de silenciar ese número. Es la única excepción a la regla del 400.
+
+### Silenciar un número
+
+Dos caminos, los dos decididos por el usuario:
+
+| Origen | Cuándo | Se comparte (fase 3) |
+| --- | --- | --- |
+| `MARCADO` | Al responder `PUBLICIDAD` o `ESTAFA`, por defecto | La respuesta sí, con sus reglas |
+| `MANUAL` | Botón "Silenciar este número" en el detalle de cualquier desconocido, sin plazo y sin haber contestado | Nunca: no dice nada de quién llamaba |
+
+
+- Responder `PUBLICIDAD` o `ESTAFA` silencia el número **por defecto**, también cuando la respuesta llega desde la notificación. La confirmación lo dice ("Silenciado: tu móvil no sonará cuando llame.") y ofrece "Dejar de silenciar"; tras pulsarlo, "Este número volverá a sonar cuando llame." y "Volver a silenciar".
+- Solo se silencian números por esos dos caminos. Nunca por puntuación ni, en fases posteriores, por listas del servidor.
+- No se pueden silenciar los números ocultos (no hay número que guardar) ni los de la agenda.
+- En el detalle, sin silenciar: botón "Silenciar este número". Silenciado: fila "Silenciado" con el botón "Dejar de silenciar".
+- Silenciar usa `setSilenceCall(true)`, nunca rechazar: la llamada se sigue registrando (con `modo_aplicado = SILENCIAR` y el motivo "Lo marcaste como publicidad" o "Lo marcaste como posible estafa") y sigue sirviendo para la correlación.
+- No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en la lista "Números que silencias". Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
+- La notificación de llamada silenciada de estos números dice "Llamada silenciada: lo marcaste como publicidad" (o "como posible estafa"), para que el usuario sepa por qué no sonó.
+- `MotorReglas` no decide el silencio: lo decide `CallScreeningService` consultando `numero_silenciado` antes de evaluar las reglas, para responder en menos de 1 s.
+
+### Base de datos
+
+Migración `1.sqm` sobre el esquema de la fase 1.
+
+Cambios en `evento_llamada`:
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `duracion_ms` | INTEGER | tiempo conectado; nulo si no se pudo medir o no se contestó |
+| `direccion` | TEXT | añade `SALIENTE` |
+| `resultado_saliente` | TEXT | `CONVERSACION`, `SIN_RESPUESTA`, `SIN_TONO`, `DESCONOCIDO`; solo salientes |
+| `notificacion_pregunta` | INTEGER | 1 si se mostró "¿Quién te ha llamado?", para no repetirla |
+
+Tabla nueva `etiqueta_usuario`:
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | INTEGER PK | autoincremental |
+| `evento_id` | INTEGER | referencia a `evento_llamada`; único (una respuesta por llamada) |
+| `numero_nacional` | TEXT | para consultar por número |
+| `respuesta` | TEXT | valor de `Respuesta` |
+| `instante_llamada_ms` | INTEGER | copia de la hora de la llamada |
+| `instante_respuesta_ms` | INTEGER | cuándo respondió (o cambió la respuesta) |
+| `solo_local` | INTEGER | 1 = nunca se envía |
+| `enviada` | INTEGER | 0 en esta fase; la usará la fase 3 |
+
+Tabla nueva `numero_silenciado`:
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `numero_nacional` | TEXT PK | |
+| `origen` | TEXT | `MARCADO` o `MANUAL` |
+| `etiqueta_id` | INTEGER | la respuesta `PUBLICIDAD` o `ESTAFA` que lo justifica; nulo si es `MANUAL` |
+| `desde_ms` | INTEGER | cuándo se silenció |
+| `activo` | INTEGER | 0 si el usuario pulsó "Dejar de silenciar"; no se vuelve a silenciar solo |
+
+Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
+
+## App Android
+
+### Duración de la llamada entrante
+
+- Con el seguimiento de estados de la fase 1: `duracion_ms` = tiempo entre `OFFHOOK` e `IDLE` tras un `RINGING`.
+- Si la prueba técnica de la fase 1 concluyó que no es fiable, se ofrece `READ_CALL_LOG` como permiso **opcional**, pedido solo al activar la pregunta y explicando para qué. La política de Google Play limita este permiso; la detección de spam figura entre sus excepciones admitidas, pero hay que comprobar la política vigente antes de usarlo y declararlo en la ficha. Sin el permiso ni estados fiables, `duracion_ms` queda nulo y solo se ofrece `CONOCIDO`.
+
+### Avisos de móviles sospechosos
+
+- En `CallScreeningService` se evalúa el motor completo. Con aviso amarillo o rojo, la llamada **se permite** y se muestra una notificación con el nivel y el primer motivo. Sigue valiendo el límite de 1 s para `respondToCall`: si el cálculo no está a tiempo, se permite la llamada y el aviso sale después.
+- Canal "Avisos de llamadas" (importancia alta).
+
+### Notificación "¿Quién te ha llamado?"
+
+- Se muestra al terminar una llamada entrante de un número desconocido (ni agenda, ni 400, ni oculto) con `duracion_ms` ≥ `CONTESTADA_MINIMO`, una sola vez por llamada.
+- Canal "Preguntas sobre llamadas" (importancia por defecto, sin sonido).
+- Título "¿Quién te ha llamado?"; texto "612 345 678 · hablaste 1 min".
+- Acciones: "Publicidad", "Alguien conocido", "Otra respuesta". Las dos primeras guardan la respuesta con un `BroadcastReceiver` sin abrir la app, sustituyen la notificación por "Gracias" (con "Publicidad": "Gracias. Lo hemos silenciado.") y la quitan a los 4 s. "Otra respuesta" abre el detalle de la llamada (ahí están Estafa y No lo sé, que necesitan explicación).
+- `setTimeoutAfter(NOTIFICACION_PREGUNTA)`. Al caducar, la pregunta sigue disponible en el detalle hasta que venza `RESPUESTA`.
+
+### Notificación "Llamada de publicidad silenciada"
+
+- La de la fase 1 pasa a tener `setTimeoutAfter(NOTIFICACION_SILENCIADA)`.
+- Varias se agrupan con `setGroup` y una notificación resumen ("3 llamadas de publicidad silenciadas").
+
+### Pantallas
+
+| Pantalla | Cambio |
+| --- | --- |
+| Historial | Las filas de móviles con aviso muestran el nivel con icono y texto, nunca solo color. Fila de desconocido contestado: "Contestaste" |
+| Detalle de desconocido | Nueva. Pregunta "¿Quién era?" con las opciones de `opcionesPermitidas`, línea "Puedes responder hasta …", confirmación por respuesta, "Cambiar respuesta", estado "Ya no se puede responder" y, siempre, "Silenciar este número" o "Silenciado · Dejar de silenciar" |
+| Detalle de 400 | Botón "¿No era publicidad? Avísanos" y su confirmación |
+| Detalle de móvil con aviso | Lista de motivos del motor, en frases completas |
+| Ajustes | Lista "Números que silencias", con "Dejar de silenciar" en cada uno. El interruptor de colaborar llega en la fase 3 |
+| Exportar | Nueva, desde el historial: periodo y formato, y botón "Compartir" |
+
+Textos de confirmación (del lienzo):
+
+| Respuesta | Mensaje |
+| --- | --- |
+| Publicidad | "Si vuelve a llamar, te avisaremos." + bloque "Esto no está permitido" (las empresas no pueden llamar con publicidad desde un móvil; la app guarda fecha y hora por si quiere denunciarlo) y bloque de silencio (ver "Silenciar un número marcado") |
+| Estafa | "Si vuelve a llamar, te avisaremos de que puede ser una estafa." + bloque con "No des ninguna información y cuelga" y el 017, y bloque de silencio |
+| Conocido | "No te avisaremos de este número. Puedes guardarlo en tus contactos." |
+| No lo sé | "Si vuelve a llamar, te lo volveremos a preguntar." |
+
+### Llamadas salientes (prueba técnica)
+
+Objetivo: saber si el usuario devolvió la llamada a un número sospechoso y qué pasó.
+
+- `CallScreeningService` no ve las salientes y `TelephonyCallback` no da el número sin `READ_CALL_LOG`. Opciones a probar: `CallRedirectionService` (rol `ROLE_CALL_REDIRECTION`, API 29+, recibe el número marcado sin redirigir nada) o el permiso opcional `READ_CALL_LOG`.
+- Solo se registran salientes a números que ya están en el historial con aviso; las demás se ignoran sin guardar nada.
+- `resultado_saliente` con la medición de tiempo del diseño general: menos de 5 s entre marcar y colgar = `SIN_TONO`; con `READ_CALL_LOG`, duración 0 = `SIN_RESPUESTA`.
+- Conclusiones en `docs/notas-salientes.md` antes de implementar la señal 10.
+
+### Exportación para denunciar
+
+- CSV (UTF-8 con BOM, separador `;` para que Excel en español lo abra bien) y PDF generado con `android.graphics.pdf.PdfDocument`, sin dependencias nuevas.
+- Contenido: fecha, hora, número, tipo, resultado, modo aplicado y la respuesta del usuario. Nunca contactos.
+- Se comparte con `Intent.ACTION_SEND` y un `FileProvider`; la app no sube nada.
+- El PDF incluye un encabezado con el periodo y una línea que explica que la AEPD acepta denuncias en su sede electrónica.
+
+### Tema claro y oscuro
+
+- `MaterialTheme` con dos esquemas fijos (claro y oscuro) que siguen `isSystemInDarkTheme()`. Sin color dinámico (Material You), para garantizar el contraste.
+- Los colores vienen de los tokens de `docs/03-pantallas-fase1.md` ("Paleta"); ningún componente usa un color literal.
+
+## Pruebas
+
+- `commonTest`:
+    - `ReglaCorrelacion400`: cada señal por separado, la suma limitada a 100, el decaimiento temporal y el caso sin 400 previo.
+    - `ValidadorRespuesta`: contestada / no contestada / duración nula / justo antes y justo después de 24 h / llamada 400.
+    - `ReglaRespuestaUsuario`: publicidad, estafa, conocido y no lo sé.
+    - Usar un reloj falso (`Clock` inyectado) en todas las pruebas con plazos.
+- Prueba manual en el emulador: `adb emu gsm call 400123456`, colgar, y a los pocos minutos `adb emu gsm call 612345678`; contestar más de 5 s (`adb emu gsm accept 612345678`) y comprobar la notificación y el aviso. Pasos en `docs/pruebas-manuales.md`.
+- Comprobar las pantallas con TalkBack, letra al 200 % y tema oscuro.
+
+## Criterios de aceptación
+
+- [ ] Un móvil que llama tras un 400 perdido en la misma franja horaria recibe aviso con motivos, y **suena**.
+- [ ] Tras una llamada contestada de 5 s o más aparece "¿Quién te ha llamado?" y desaparece sola a los 30 minutos.
+- [ ] Desde la notificación, "Publicidad" guarda la respuesta sin abrir la app.
+- [ ] En una llamada no contestada, el detalle solo ofrece "Alguien que conozco".
+- [ ] Pasadas 24 h, el detalle muestra "Ya no se puede responder" (probado con reloj falso).
+- [ ] Un número marcado como "Alguien que conozco" no vuelve a generar avisos.
+- [ ] Un móvil marcado como publicidad o estafa no suena en su siguiente llamada, que aparece en el historial como silenciada; tras "Dejar de silenciar", vuelve a sonar y no se vuelve a silenciar solo.
+- [ ] Un móvil con aviso rojo que el usuario no ha marcado **suena**.
+- [ ] Un desconocido no contestado se puede silenciar desde su detalle, y su siguiente llamada no suena.
+- [ ] "¿No era publicidad?" en un 400 hace que la siguiente llamada de ese número suene.
+- [ ] El CSV exportado se abre bien en una hoja de cálculo en español.
+- [ ] Todas las pantallas se leen bien en tema oscuro y con TalkBack.
+- [ ] El manifiesto sigue sin el permiso `INTERNET`.
