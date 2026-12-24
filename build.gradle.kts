@@ -22,6 +22,12 @@ allprojects {
 subprojects {
     apply(plugin = "io.gitlab.arturbosch.detekt")
 
+    // allTests pone ignoreFailures en las tareas de prueba: con fallos quedarían como correctas y
+    // Gradle las recuperaría de la caché, sin volver a fallar. Así cada tarea falla por sí misma.
+    tasks.withType<AbstractTestTask>().configureEach {
+        doFirst { (this as AbstractTestTask).ignoreFailures = false }
+    }
+
     configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
         buildUponDefaultConfig = true
         config.setFrom(rootProject.file("config/detekt/detekt.yml"))
