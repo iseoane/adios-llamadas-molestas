@@ -28,7 +28,7 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 
 El paso 4 no está en el lienzo. Bajo los pasos: «Solo el primer paso es obligatorio.» y el aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Un permiso que Android ya no deja preguntar: «Permítelo en los ajustes del móvil.», con el botón «Abrir ajustes». Un móvil sin filtrado de llamadas: «Tu móvil no permite filtrar llamadas.».
 
-**Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos no aparecen aquí y suenan siempre.» Historial vacío: «Aún no hay llamadas de números desconocidos.»
+**Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos no aparecen aquí y suenan siempre.» Historial vacío: «Aún no hay llamadas de números desconocidos.» Sin poder leer la base: «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.»
 
 Resumen según los 400 de la semana:
 
@@ -47,11 +47,11 @@ Resultado de cada fila: «No sonó», «La app colgó», «Contestaste», «No c
 | --- | --- |
 | Silenciada | La app silenció esta llamada: **tu móvil no sonó**. |
 | Colgada | La app colgó esta llamada: **tu móvil no sonó**. |
-| «Solo avisarme» | La app te avisó y dejó sonar esta llamada. |
+| «Solo avisarme» | La app dejó sonar esta llamada, como elegiste. |
 | 400 que la app no pudo frenar | La app no pudo frenar esta llamada: **tu móvil sonó**. |
-| Desconocido | Este número no está en tus contactos. La app dejó sonar la llamada. |
+| Desconocido | Este número no estaba en tus contactos. La app dejó sonar la llamada. |
 
-«Cuánto sonó»: «Unos 27 segundos», «Alrededor de 1 segundo» o «No disponible». Sin otras llamadas: «Es la primera vez que llama este número.».
+«Cuánto sonó»: «Unos 27 segundos», «Alrededor de 1 segundo» o «No disponible». Sin otras llamadas: «No hay más llamadas de este número en la app.».
 
 **Ajustes.** Botón: «Volver». Pregunta: «¿Qué hago con las llamadas de publicidad?»
 

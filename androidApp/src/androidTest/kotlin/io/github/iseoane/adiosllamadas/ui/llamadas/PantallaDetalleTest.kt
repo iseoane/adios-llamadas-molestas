@@ -24,7 +24,7 @@ class PantallaDetalleTest {
         otras: List<EventoLlamada> = emptyList(),
     ) = compose.setContent {
         TemaAdiosLlamadas {
-            PantallaDetalle(CALENDARIO, Detalle(llamada, otras), alVolver = {})
+            PantallaDetalle(EstadoDetalle.Cargado(CALENDARIO, Detalle(llamada, otras)), alVolver = {})
         }
     }
 
@@ -60,11 +60,21 @@ class PantallaDetalleTest {
     fun unDesconocidoSinMedidaDiceQueNoEstaDisponible() {
         mostrar(desconocida(1, "2026-12-18T01:05:00"))
 
-        ver("Este número no está en tus contactos. La app dejó sonar la llamada.")
+        ver("Este número no estaba en tus contactos. La app dejó sonar la llamada.")
         ver("Viernes, 18 de diciembre, a la 1:05")
         ver("No disponible")
-        ver("Es la primera vez que llama este número.")
+        ver("No hay más llamadas de este número en la app.")
         compose.onNodeWithText("Por qué es publicidad").assertDoesNotExist()
         compose.onNodeWithText("¿Quién era?", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun siNoSePuedeLeerLoDiceYSePuedeVolver() {
+        compose.setContent {
+            TemaAdiosLlamadas { PantallaDetalle(EstadoDetalle.NoSePuedeLeer, alVolver = {}) }
+        }
+
+        ver("No se han podido leer tus llamadas.")
+        compose.onNodeWithText("Volver").assertIsDisplayed()
     }
 }

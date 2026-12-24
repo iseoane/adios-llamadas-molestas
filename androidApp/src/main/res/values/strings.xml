@@ -39,6 +39,7 @@
     <string name="volver">Volver</string>
     <string name="historial_titulo">Mis llamadas</string>
     <string name="historial_vacio">Aún no hay llamadas de números desconocidos.</string>
+    <string name="fallo_al_leer">No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.</string>
     <string name="historial_pie">Las llamadas de tus contactos no aparecen aquí y suenan siempre.</string>
     <string name="resumen_titulo">Esta semana</string>
     <string name="resumen_sin_publicidad">Ninguna llamada de publicidad</string>
@@ -78,9 +79,9 @@
 
     <string name="detalle_silencio"><![CDATA[La app silenció esta llamada: <b>tu móvil no sonó</b>.]]></string>
     <string name="detalle_colgo"><![CDATA[La app colgó esta llamada: <b>tu móvil no sonó</b>.]]></string>
-    <string name="detalle_aviso">La app te avisó y dejó sonar esta llamada.</string>
+    <string name="detalle_aviso">La app dejó sonar esta llamada, como elegiste.</string>
     <string name="detalle_no_pudo_frenar"><![CDATA[La app no pudo frenar esta llamada: <b>tu móvil sonó</b>.]]></string>
-    <string name="detalle_dejo_sonar">Este número no está en tus contactos. La app dejó sonar la llamada.</string>
+    <string name="detalle_dejo_sonar">Este número no estaba en tus contactos. La app dejó sonar la llamada.</string>
     <string name="detalle_numero">Número</string>
     <string name="detalle_cuando">Cuándo</string>
     <string name="detalle_cuanto_sono">Cuánto sonó</string>
@@ -90,7 +91,7 @@
     </plurals>
     <string name="detalle_por_que">Por qué es publicidad</string>
     <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.</string>
-    <string name="detalle_primera_vez">Es la primera vez que llama este número.</string>
+    <string name="detalle_sin_otras">No hay más llamadas de este número en la app.</string>
     <plurals name="detalle_veces">
         <item quantity="one">Este número ha llamado %1$d vez</item>
         <item quantity="other">Este número ha llamado %1$d veces</item>

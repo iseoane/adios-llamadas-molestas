@@ -36,7 +36,6 @@ import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.historial.Actuacion
 import io.github.iseoane.adiosllamadas.historial.Calendario
-import io.github.iseoane.adiosllamadas.historial.Detalle
 import io.github.iseoane.adiosllamadas.historial.Timbre
 import io.github.iseoane.adiosllamadas.historial.actuacion
 import io.github.iseoane.adiosllamadas.historial.desenlace
@@ -47,17 +46,18 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
 private val ESQUINA = 20.dp
 
-/** El detalle de una llamada. Con [detalle] nulo, porque aún se está leyendo, solo sale «Volver». */
+/** El detalle de una llamada. Con [estado] nulo, porque aún se está leyendo, solo sale «Volver». */
 @Composable
 fun PantallaDetalle(
-    calendario: Calendario?,
-    detalle: Detalle?,
+    estado: EstadoDetalle?,
     alVolver: () -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(20.dp)) {
             item(key = "volver") { BotonVolver(alVolver) }
-            if (calendario == null || detalle == null) return@LazyColumn
+            if (estado == EstadoDetalle.NoSePuedeLeer) item(key = "fallo") { AvisoFalloLectura() }
+            if (estado !is EstadoDetalle.Cargado) return@LazyColumn
+            val (calendario, detalle) = estado
             val datos = detalle.llamada.datos
             item(key = "cabecera") { Cabecera(datos.categoria) }
             item(key = "actuacion") { TextoActuacion(datos.actuacion) }
@@ -163,7 +163,7 @@ private fun LazyListScope.otrasLlamadas(
     item(key = "titulo-otras") {
         val titulo =
             if (otras.isEmpty()) {
-                stringResource(R.string.detalle_primera_vez)
+                stringResource(R.string.detalle_sin_otras)
             } else {
                 pluralStringResource(R.plurals.detalle_veces, otras.size + 1, otras.size + 1)
             }

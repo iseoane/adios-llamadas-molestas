@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 private const val LLAMADAS_POR_TANDA = 50
@@ -31,6 +32,15 @@ private const val CLAVE_LIMITE = "limite"
 
 // Lo que tarda de sobra en recrearse la actividad al girar el móvil, sin volver a leer.
 private const val ESPERA_SIN_PANTALLA_MS = 5_000L
+
+/** Lo que da una lectura de la base. */
+sealed interface Lectura<out T> {
+    data class Hecha<T>(
+        val valor: T,
+    ) : Lectura<T>
+
+    data object Fallida : Lectura<Nothing>
+}
 
 /** Conserva lo cargado mientras el historial siga en la pila, para volver a la misma posición. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,20 +52,22 @@ class ModeloHistorial(
     private val limite = guardado.getStateFlow(CLAVE_LIMITE, LLAMADAS_POR_TANDA)
 
     /** Nulo mientras no se ha leído. */
-    val historial: StateFlow<Historial?> =
+    val historial: StateFlow<Lectura<Historial>?> =
         combine(calendario, limite, ::Pair)
             .flatMapLatest { (dia, cuantas) -> leer { repositorio().historial(dia, cuantas) } }
             .enPantalla(viewModelScope)
 
     fun cargarMas() {
-        val cargadas = historial.value?.cargadas ?: return
-        guardado[CLAVE_LIMITE] = cargadas + LLAMADAS_POR_TANDA
+        val leido = historial.value as? Lectura.Hecha ?: return
+        guardado[CLAVE_LIMITE] = leido.valor.cargadas + LLAMADAS_POR_TANDA
     }
 }
 
 /** Lo que se sabe de la llamada que se está viendo. */
 sealed interface EstadoDetalle {
     data object NoExiste : EstadoDetalle
+
+    data object NoSePuedeLeer : EstadoDetalle
 
     data class Cargado(
         val calendario: Calendario,
@@ -70,17 +82,24 @@ class ModeloDetalle(
 ) : ViewModel() {
     /** Nulo mientras no se ha leído. */
     val estado: StateFlow<EstadoDetalle?> =
-        combine(calendario, leer { repositorio().detalle(id) }) { dia, detalle ->
-            if (detalle == null) EstadoDetalle.NoExiste else EstadoDetalle.Cargado(dia, detalle)
+        combine(calendario, leer { repositorio().detalle(id) }) { dia, lectura ->
+            when (lectura) {
+                is Lectura.Hecha -> lectura.valor?.let { EstadoDetalle.Cargado(dia, it) } ?: EstadoDetalle.NoExiste
+                Lectura.Fallida -> EstadoDetalle.NoSePuedeLeer
+            }
         }.enPantalla(viewModelScope)
 }
 
 // La base se abre al pedir el repositorio, así que se pide fuera del hilo principal. Si no se puede
-// leer, la pantalla se queda cargando en vez de cerrarse la app o dar el historial por vacío.
-private fun <T> leer(consulta: () -> Flow<T>): Flow<T> = flow { emitAll(consulta()) }
+// leer, la pantalla lo dice en vez de cerrarse la app o dar el historial por vacío.
+private fun <T> leer(consulta: () -> Flow<T>): Flow<Lectura<T>> = flow { emitAll(consulta()) }
+    .map<T, Lectura<T>> { Lectura.Hecha(it) }
     .flowOn(Dispatchers.IO)
     // Solo el tipo del error: su mensaje puede llevar un número.
-    .catch { Log.w(ETIQUETA_REGISTRO, "Fallo al leer el historial: ${it.javaClass.name}") }
+    .catch {
+        Log.w(ETIQUETA_REGISTRO, "Fallo al leer el historial: ${it.javaClass.name}")
+        emit(Lectura.Fallida)
+    }
 
 private fun <T> Flow<T>.enPantalla(ambito: CoroutineScope): StateFlow<T?> {
     val mientrasSeMira = SharingStarted.WhileSubscribed(ESPERA_SIN_PANTALLA_MS)

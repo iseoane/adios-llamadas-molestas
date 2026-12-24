@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +45,7 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 /** La pantalla «Mis llamadas». Con [historial] nulo, porque aún se está leyendo, solo sale el título. */
 @Composable
 fun PantallaHistorial(
-    historial: Historial?,
+    historial: Lectura<Historial>?,
     alAbrir: (Long) -> Unit,
     alLlegarAlFinal: () -> Unit,
 ) {
@@ -55,7 +57,15 @@ fun PantallaHistorial(
                 style = Letra.tituloHistorial,
             )
             // La lista se crea ya con datos: vacía, perdería la posición guardada.
-            if (historial != null) Lista(historial, alAbrir, alLlegarAlFinal)
+            when (historial) {
+                is Lectura.Hecha -> Lista(historial.valor, alAbrir, alLlegarAlFinal)
+
+                Lectura.Fallida -> {
+                    AvisoFalloLectura(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp))
+                }
+
+                null -> Unit
+            }
         }
     }
 }

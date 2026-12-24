@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
+import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.historial.Historial
 import io.github.iseoane.adiosllamadas.historial.ResumenSemanal
 import io.github.iseoane.adiosllamadas.historial.agruparPorDia
@@ -37,7 +38,7 @@ class PantallaHistorialTest {
         )
 
     private fun mostrar(
-        historial: Historial,
+        historial: Lectura<Historial>,
         escalaLetra: Float = 1f,
     ) = compose.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(escalaLetra)) {
@@ -47,12 +48,15 @@ class PantallaHistorialTest {
         }
     }
 
-    private fun historial(resumen: ResumenSemanal = ResumenSemanal(frenadas = 2, sonaron = 0)) = Historial(
-        calendario = CALENDARIO,
-        dias = CALENDARIO.agruparPorDia(llamadas),
-        resumen = resumen,
-        cargadas = llamadas.size,
-        hayMas = false,
+    private fun historial(
+        resumen: ResumenSemanal = ResumenSemanal(frenadas = 2, sonaron = 0),
+    ) = leido(llamadas, resumen)
+
+    private fun leido(
+        llamadas: List<EventoLlamada>,
+        resumen: ResumenSemanal,
+    ) = Lectura.Hecha(
+        Historial(CALENDARIO, CALENDARIO.agruparPorDia(llamadas), resumen, llamadas.size, hayMas = false),
     )
 
     private fun verEnLaLista(texto: String) = compose.onNode(hasScrollAction()).performScrollToNode(hasText(texto))
@@ -92,10 +96,18 @@ class PantallaHistorialTest {
 
     @Test
     fun sinLlamadasSaleElTextoDeHistorialVacio() {
-        mostrar(Historial(CALENDARIO, emptyList(), ResumenSemanal(0, 0), cargadas = 0, hayMas = false))
+        mostrar(leido(emptyList(), ResumenSemanal(0, 0)))
 
         compose.onNodeWithText("Aún no hay llamadas de números desconocidos.").assertIsDisplayed()
         compose.onNodeWithText("Esta semana", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun siNoSePuedeLeerLoDiceYNoDaElHistorialPorVacio() {
+        mostrar(Lectura.Fallida)
+
+        compose.onNodeWithText("No se han podido leer tus llamadas.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Aún no hay llamadas", substring = true).assertDoesNotExist()
     }
 
     @Test

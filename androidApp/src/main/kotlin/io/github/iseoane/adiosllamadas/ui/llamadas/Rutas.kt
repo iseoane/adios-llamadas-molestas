@@ -42,8 +42,7 @@ fun RutaDetalle(
             )
         }
     val estado by modelo.estado.collectAsStateWithLifecycle()
-    val cargado = estado as? EstadoDetalle.Cargado
-    PantallaDetalle(cargado?.calendario, cargado?.detalle, alVolver)
+    PantallaDetalle(estado, alVolver)
     LaunchedEffect(estado) {
         if (estado == EstadoDetalle.NoExiste) alVolver()
     }

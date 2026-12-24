@@ -129,6 +129,7 @@ Objetivo: ver de un vistazo qué ha llamado y qué hizo la app. Las medidas y el
 - Estado vacío: «Aún no hay llamadas de números desconocidos.», sin resumen.
 - Con la letra del sistema al 150 % o más, la hora y el texto de cada fila pasan debajo del icono.
 - Las fechas y las horas van en castellano, aunque el móvil esté en otro idioma.
+- Si la base no se puede leer, sale «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.» en lugar de la lista; en el detalle, bajo «Volver».
 - El botón «Ajustes» del lienzo llega con la pantalla de ajustes.
 
 ## 3. Detalle de llamada
@@ -155,8 +156,9 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 - «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
 - `timbre_ms` es aproximado (en Android 17, a veces más de 2 s de más): no se presenta como exacto.
 - «Por qué es publicidad» solo aparece en los 400.
-- Las otras llamadas del número dicen «Hoy», «Ayer», el día de la semana (hasta seis días atrás) o la fecha, con la hora y el resultado. Si no hay otras: «Es la primera vez que llama este número.».
+- Las otras llamadas del número dicen «Hoy», «Ayer», el día de la semana (hasta seis días atrás) o la fecha, con la hora y el resultado. Si no hay otras: «No hay más llamadas de este número en la app.».
 - Si la llamada no existe, se vuelve al historial.
+- Lo que se dice se sostiene con lo guardado: la app no sabe qué llamadas hubo antes de instalarla ni si el número está ahora en la agenda.
 
 ## 4. Ajustes
 
