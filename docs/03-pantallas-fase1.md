@@ -181,6 +181,8 @@ Llamada de publicidad silenciada
 [Ver llamada]
 ```
 
-Los textos de cada caso están en `docs/02-fase1-especificacion.md`, "Notificaciones".
+Los textos de cada caso, y cuándo sale cada uno, están en `docs/02-fase1-especificacion.md`, "Notificaciones".
+
+El aviso no suena ni vibra. Con la letra grande, el texto ocupa las líneas que necesite al desplegarlo.
 
 Al tocarla se abre el detalle de esa llamada.

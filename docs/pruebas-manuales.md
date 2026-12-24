@@ -12,6 +12,7 @@ Espera a que el emulador termine de arrancar. Una llamada lanzada nada más arra
 ./gradlew :androidApp:installDebug
 adb shell cmd role add-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas
 adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS
+adb shell pm grant io.github.iseoane.adiosllamadas android.permission.POST_NOTIFICATIONS   # Android 13+
 adb root
 ```
 
@@ -71,6 +72,29 @@ Si el administrador oculta esos contactos o el perfil está en pausa, la app pue
 | Contacto solo del perfil de trabajo | Contacto en ese perfil | `611111111` | `START_RINGER` | `PERMITIR` | Ninguna |
 | Contacto, sin permiso | `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS` | `612345678` | `START_RINGER` | `PERMITIR` en Android 10; en Android 17 la llamada no llega a la app | Ninguna |
 | 400 sin permiso | Permiso retirado, modo `SILENCIAR` | `400123456` | `SKIP_RINGING` | `SILENCIAR` | `SILENCIADA`, `SILENCIAR` |
+
+## Avisos
+
+```bash
+adb shell cmd statusbar expand-notifications
+adb shell dumpsys notification --noredact | grep -A40 'NotificationRecord.*adiosllamadas'   # textos; mSound y mVibration nulos
+adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
+  \"insert or replace into ajustes values('avisar_desconocidos','true')\""   # true o false
+adb logcat -s AdiosLlamadas   # al tocar un aviso: «Abierta desde el aviso de la llamada <id>»
+```
+
+Espera medio minuto entre llamadas si mides el tiempo de respuesta: mientras el emulador pinta el aviso de la anterior, la respuesta tarda varias veces más.
+
+| Caso | Aviso |
+| --- | --- |
+| `400123456`, modo `SILENCIAR` | «Llamada de publicidad silenciada», «400 123 456 · Tu móvil no sonó» |
+| `400123456`, modo `RECHAZAR` | «Llamada de publicidad colgada», «400 123 456 · La app colgó por ti» |
+| `400123456`, modo `AVISAR` o con la base que falla | «Llamada de publicidad», «400 123 456 · Puedes no cogerla», mientras suena |
+| `612345678` fuera de la agenda, con `avisar_desconocidos` | «Número desconocido», «612 345 678 · No está en tus contactos», mientras suena |
+| `612345678` sin `avisar_desconocidos`, o contacto | Ninguno |
+| Dos llamadas seguidas | Dos avisos; cada uno abre su llamada |
+
+Para probar sin permiso, en Android 13+ usa `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.POST_NOTIFICATIONS`; en Android 10, desactiva los avisos de la app en los ajustes del sistema. La llamada se filtra y se registra igual, sin aviso.
 
 ## Proceso en frío
 
