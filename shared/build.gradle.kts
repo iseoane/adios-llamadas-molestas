@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -23,8 +24,38 @@ kotlin {
     }
 
     sourceSets {
+        commonMain.dependencies {
+            // Los tipos SqlDriver, Flow y CoroutineDispatcher forman parte de la interfaz pública.
+            api(libs.sqldelight.runtime)
+            api(libs.corrutinas.core)
+            implementation(libs.sqldelight.corrutinas)
+            implementation(libs.serializacion.json)
+        }
+        androidMain.dependencies {
+            implementation(libs.sqldelight.android)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.sqldelight.jvm)
+        }
+    }
+}
+
+// El código que genera SQLDelight no sigue el estilo del proyecto. La exclusión va en las tareas
+// porque el filtro de la extensión no alcanza a las de formato.
+tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().configureEach {
+    val generado = layout.buildDirectory.get().asFile
+    exclude { elemento -> elemento.file.startsWith(generado) }
+}
+
+sqldelight {
+    databases {
+        create("BaseDatos") {
+            packageName.set("io.github.iseoane.adiosllamadas.datos")
+            schemaOutputDirectory.set(file("src/commonMain/sqldelight/esquemas"))
+            verifyMigrations.set(true)
         }
     }
 }

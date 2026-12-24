@@ -1,0 +1,68 @@
+import io.github.iseoane.adiosllamadas.Categoria;
+import io.github.iseoane.adiosllamadas.TipoNumero;
+import io.github.iseoane.adiosllamadas.datos.Direccion;
+import io.github.iseoane.adiosllamadas.datos.ModoAplicado;
+import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada;
+
+-- Los valores de los enumerados no llevan CHECK: SQLite no permite cambiarlo sin rehacer la tabla,
+-- y la fase 2 añade valores.
+CREATE TABLE evento_llamada (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    numero_original TEXT,
+    numero_nacional TEXT,
+    tipo_numero TEXT AS TipoNumero NOT NULL,
+    direccion TEXT AS Direccion NOT NULL,
+    instante_ms INTEGER NOT NULL,
+    timbre_ms INTEGER,
+    resultado TEXT AS ResultadoLlamada NOT NULL,
+    modo_aplicado TEXT AS ModoAplicado NOT NULL,
+    puntuacion INTEGER NOT NULL CHECK (puntuacion BETWEEN 0 AND 100),
+    categoria TEXT AS Categoria NOT NULL,
+    motivos TEXT AS kotlin.collections.List<kotlin.String> NOT NULL
+);
+
+CREATE INDEX evento_llamada_instante_ms ON evento_llamada (instante_ms);
+CREATE INDEX evento_llamada_numero_nacional ON evento_llamada (numero_nacional);
+
+insertar:
+INSERT INTO evento_llamada (
+    numero_original, numero_nacional, tipo_numero, direccion, instante_ms, timbre_ms,
+    resultado, modo_aplicado, puntuacion, categoria, motivos
+)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+ultimoId:
+SELECT last_insert_rowid();
+
+actualizarEstado:
+UPDATE evento_llamada
+SET timbre_ms = :timbre_ms, resultado = :resultado
+WHERE id = :id;
+
+recientes:
+SELECT *
+FROM evento_llamada
+ORDER BY instante_ms DESC, id DESC
+LIMIT :limite;
+
+porId:
+SELECT *
+FROM evento_llamada
+WHERE id = :id;
+
+otrasPorNumeroNacional:
+SELECT *
+FROM evento_llamada
+WHERE numero_nacional = :numero_nacional AND id != :id
+ORDER BY instante_ms DESC, id DESC;
+
+otrasPorNumeroOriginal:
+SELECT *
+FROM evento_llamada
+WHERE numero_nacional IS NULL AND numero_original = :numero_original AND id != :id
+ORDER BY instante_ms DESC, id DESC;
+
+contarPorTipoDesde:
+SELECT count(*)
+FROM evento_llamada
+WHERE tipo_numero = :tipo_numero AND instante_ms >= :desde_ms;

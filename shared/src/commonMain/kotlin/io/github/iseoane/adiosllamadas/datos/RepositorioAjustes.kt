@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas.datos
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOneOrNull
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+
+/** Qué hace la app con las llamadas de números 400. */
+enum class Modo400 {
+    SILENCIAR,
+    RECHAZAR,
+    AVISAR,
+}
+
+/** Ajustes del usuario. Lo que no está guardado, o no se entiende, vale lo que valga por defecto. */
+class RepositorioAjustes(
+    baseDatos: BaseDatos,
+    private val despachador: CoroutineDispatcher,
+) {
+    private val consultas = baseDatos.ajustesQueries
+
+    val modo400: Flow<Modo400> = observar(CLAVE_MODO_400, ::aModo400)
+
+    val avisarDesconocidos: Flow<Boolean> = observar(CLAVE_AVISAR_DESCONOCIDOS, ::aAvisarDesconocidos)
+
+    suspend fun leerModo400(): Modo400 = aModo400(leer(CLAVE_MODO_400))
+
+    suspend fun leerAvisarDesconocidos(): Boolean = aAvisarDesconocidos(leer(CLAVE_AVISAR_DESCONOCIDOS))
+
+    suspend fun guardarModo400(modo: Modo400) = guardar(CLAVE_MODO_400, modo.name)
+
+    suspend fun guardarAvisarDesconocidos(avisar: Boolean) = guardar(CLAVE_AVISAR_DESCONOCIDOS, avisar.toString())
+
+    private fun aModo400(valor: String?) = Modo400.entries.firstOrNull { it.name == valor } ?: Modo400.SILENCIAR
+
+    private fun aAvisarDesconocidos(valor: String?) = valor?.toBooleanStrictOrNull() ?: false
+
+    // La consulta se repite con cualquier cambio de la tabla, también el de otra clave.
+    private fun <T> observar(
+        clave: String,
+        convertir: (String?) -> T,
+    ): Flow<T> = consultas
+        .leer(clave)
+        .asFlow()
+        .mapToOneOrNull(despachador)
+        .map(convertir)
+        .distinctUntilChanged()
+
+    private suspend fun leer(clave: String) = withContext(despachador) { consultas.leer(clave).executeAsOneOrNull() }
+
+    private suspend fun guardar(
+        clave: String,
+        valor: String,
+    ) {
+        withContext(despachador) { consultas.guardar(clave, valor) }
+    }
+
+    private companion object {
+        const val CLAVE_MODO_400 = "modo_400"
+        const val CLAVE_AVISAR_DESCONOCIDOS = "avisar_desconocidos"
+    }
+}

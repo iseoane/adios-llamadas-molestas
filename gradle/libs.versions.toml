@@ -4,6 +4,9 @@
 agp = "9.4.1"
 kotlin = "2.5.0"
 composeBom = "2026.12.00"
+corrutinas = "1.11.0"
+serializacion = "1.13.0"
+sqldelight = "2.4.1"
 activityCompose = "1.13.1"
 compileSdk = "37"
 compileSdkMenor = "2"
@@ -21,7 +24,13 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-ui = { module = "androidx.compose.ui:ui" }
+corrutinas-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "corrutinas" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+serializacion-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serializacion" }
+sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
+sqldelight-corrutinas = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }
+sqldelight-jvm = { module = "app.cash.sqldelight:sqlite-driver", version.ref = "sqldelight" }
+sqldelight-runtime = { module = "app.cash.sqldelight:runtime", version.ref = "sqldelight" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -30,3 +39,4 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
+sqldelight = { id = "app.cash.sqldelight", version.ref = "sqldelight" }
