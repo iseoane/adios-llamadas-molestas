@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas
+
+import io.github.iseoane.adiosllamadas.datos.DatosEvento
+import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.datos.ModoAplicado
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+class FiltroLlamadasTest {
+    private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // Retiene las consultas «lentas» hasta que acaba la prueba, como una consulta que no vuelve.
+    private val atasco = CountDownLatch(1)
+    private val pasos = CopyOnWriteArrayList<String>()
+    private val guardados = CopyOnWriteArrayList<DatosEvento>()
+    private val fallos = CopyOnWriteArrayList<Throwable>()
+
+    @AfterTest
+    fun soltar() {
+        atasco.countDown()
+        ambito.cancel()
+    }
+
+    @Test
+    fun respondeAntesDeGuardar() {
+        filtrar()
+
+        assertEquals(listOf("SILENCIAR", "guardado"), pasos)
+        assertEquals(ModoAplicado.SILENCIAR, guardados.single().modoAplicado)
+    }
+
+    @Test
+    fun conLaAgendaRotaSoloSeTrataEl400() {
+        filtrar(agenda = { error("agenda") })
+        filtrar(numero = "612345678", agenda = { error("agenda") })
+
+        assertEquals(listOf("SILENCIAR", "guardado", "PERMITIR"), pasos)
+        assertEquals(2, fallos.size)
+    }
+
+    @Test
+    fun conLaAgendaAtascadaRespondeAlVencerElPlazoConElModoLeido() {
+        filtrar(numero = "612345678", agenda = { esperar() })
+        filtrar(agenda = { esperar() })
+
+        assertEquals(listOf("PERMITIR", "SILENCIAR", "guardado"), pasos)
+    }
+
+    @Test
+    fun conElModoAtascadoOConErrorElNumeroSuena() {
+        filtrar(modo = {
+            esperar()
+            Modo400.RECHAZAR
+        })
+        filtrar(modo = { error("base") })
+
+        assertEquals(listOf("PERMITIR", "guardado", "PERMITIR", "guardado"), pasos)
+        assertEquals(listOf(ModoAplicado.NINGUNO, ModoAplicado.NINGUNO), guardados.map { it.modoAplicado })
+    }
+
+    @Test
+    fun unFalloAlGuardarOAlResponderNoRepiteLaRespuestaNiSale() {
+        filtrar(guardar = { error("base") })
+        filtrar(responder = {
+            pasos.add(it.name)
+            error("sistema")
+        })
+
+        assertEquals(listOf("SILENCIAR", "SILENCIAR", "guardado"), pasos)
+        assertEquals(2, fallos.size)
+    }
+
+    private fun esperar(): Boolean {
+        atasco.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)
+        return false
+    }
+
+    private fun filtrar(
+        numero: String = "400123456",
+        agenda: (String) -> Boolean? = { false },
+        modo: () -> Modo400 = { Modo400.SILENCIAR },
+        guardar: (DatosEvento) -> Unit = {
+            pasos.add("guardado")
+            guardados.add(it)
+        },
+        responder: (RespuestaFiltrado) -> Unit = { pasos.add(it.name) },
+    ) {
+        val filtro =
+            FiltroLlamadas(
+                ambito = ambito,
+                despachadorLecturas = Dispatchers.IO,
+                estaEnAgenda = agenda,
+                leerModo = { modo() },
+                guardar = { guardar(it) },
+                alFallar = { fallos.add(it) },
+                plazo = 200.milliseconds,
+            )
+        runBlocking {
+            val trabajo = filtro.filtrar(numero, 0, responder)
+            // Muy por debajo de la espera de las consultas atascadas: sin plazo, la prueba falla.
+            withTimeout(5.seconds) { trabajo.join() }
+        }
+    }
+
+    private companion object {
+        const val ESPERA_MAXIMA_S = 30L
+    }
+}
