@@ -81,13 +81,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: S: una pantalla de opciones sobre repositorios ya existentes y otra de texto fijo.
 - Objective: El usuario cambia el modo, revisa sus permisos y consulta la licencia de la app.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
