@@ -8,6 +8,10 @@ corrutinas = "1.11.0"
 serializacion = "1.13.0"
 sqldelight = "2.4.1"
 activityCompose = "1.13.1"
+lifecycle = "2.11.1"
+navegacion = "2.10.2"
+pruebasExtJunit = "1.3.0"
+pruebasRunner = "1.7.0"
 compileSdk = "37"
 compileSdkMenor = "2"
 targetSdk = "37"
@@ -24,8 +28,15 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 androidx-compose-ui = { module = "androidx.compose.ui:ui" }
+androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
+androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navegacion" }
+androidx-test-ext-junit = { module = "androidx.test.ext:junit", version.ref = "pruebasExtJunit" }
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "pruebasRunner" }
 corrutinas-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "corrutinas" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 serializacion-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serializacion" }
 sqldelight-android = { module = "app.cash.sqldelight:android-driver", version.ref = "sqldelight" }
 sqldelight-corrutinas = { module = "app.cash.sqldelight:coroutines-extensions", version.ref = "sqldelight" }

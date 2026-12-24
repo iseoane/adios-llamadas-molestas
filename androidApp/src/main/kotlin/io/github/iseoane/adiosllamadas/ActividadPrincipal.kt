@@ -10,7 +10,7 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.github.iseoane.adiosllamadas.notificaciones.Notificaciones
-import io.github.iseoane.adiosllamadas.ui.PantallaInicio
+import io.github.iseoane.adiosllamadas.ui.Navegacion
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 
 class ActividadPrincipal : ComponentActivity() {
@@ -21,9 +21,10 @@ class ActividadPrincipal : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // Al recrearse la actividad llega el mismo intent, que ya está atendido.
         if (savedInstanceState == null) atenderAviso(intent)
+        val preferencias = (application as AplicacionAdiosLlamadas).dependencias.preferenciasBienvenida
         setContent {
             TemaAdiosLlamadas {
-                PantallaInicio()
+                Navegacion(preferencias)
             }
         }
     }

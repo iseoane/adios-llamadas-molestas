@@ -10,6 +10,7 @@ import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
 import io.github.iseoane.adiosllamadas.notificaciones.Notificaciones
+import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +29,8 @@ class Dependencias(
     private val repositorioAjustes by lazy { RepositorioAjustes(baseDatos, Dispatchers.IO) }
     private val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
+
+    val preferenciasBienvenida by lazy { PreferenciasBienvenida(contexto) }
 
     // Solo el tipo del error: su mensaje puede llevar un número.
     private val alFallar = { error: Throwable ->
