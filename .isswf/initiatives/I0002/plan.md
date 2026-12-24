@@ -40,13 +40,13 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: S: contratos pequeños y una sola regla, sin entrada ni salida.
 - Objective: `MotorReglas` evalúa reglas extensibles y `ReglaPrefijoComercial` reconoce los 400.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -57,7 +57,8 @@ Empieza cuando [I0001](../I0001/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V001 pass sin hallazgos; sello de ./gradlew build en la punta de la rama; merge risk: low (V001)
+- merge risk: low (V001)
 
 ## J003
 
