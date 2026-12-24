@@ -67,6 +67,9 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 │  [✓] App de filtrado de llamadas     │
 │      Para ver cada llamada antes de  │
 │      que suene.         [Activar]    │
+│  [ ] Contactos                       │
+│      Tus contactos sonarán siempre.  │
+│                         [Permitir]   │
 │  [ ] Estado del teléfono             │
 │      Para medir cuánto suena.        │
 │                         [Permitir]   │
@@ -78,7 +81,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 
 - Cada fila muestra su estado actual y su botón.
 - "Continuar" solo exige el rol de filtrado; el resto es recomendado.
-- No se pide permiso de contactos: Android deja sonar sus llamadas sin pasarlas a la app. La pantalla lo explica con "Tus contactos sonarán siempre."
+- El permiso de contactos sirve solo para saber si quien llama está en la agenda. El de estado del teléfono es opcional.
 - Incluir un aviso: "No bloquees los 400 en tu operadora ni en la lista de bloqueados del teléfono: si lo haces, la app no los verá."
 
 ## 2. Historial (pantalla principal)
@@ -99,7 +102,7 @@ Objetivo: ver de un vistazo qué ha llamado y qué hizo la app.
 │    Móvil desconocido                 │
 │  Ayer                                │
 │  ● 400 123 456   17:02  Silenciada   │
-│  ○ Número oculto 12:30  Sin acción   │
+│  ○ 912 345 678   12:30  Sin acción   │
 └──────────────────────────────────────┘
 ```
 
@@ -121,7 +124,7 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 │  20/12/2026 · 10:14                  │
 │                                      │
 │  Qué hizo la app: Silenciada         │
-│  Sonó durante: 27 s                  │
+│  Sonó durante: unos 27 s             │
 │  Resultado: Perdida                  │
 │                                      │
 │  Motivos                             │
@@ -134,6 +137,7 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 ```
 
 - Si `timbre_ms` es nulo, mostrar "No disponible".
+- `timbre_ms` es aproximado (en Android 17, hasta 2,3 s de más): no se presenta como exacto.
 
 ## 4. Ajustes
 
@@ -165,13 +169,18 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 ```
 
 - "Acerca de la app" abre una pantalla de texto fijo: versión, licencia GPLv3 con enlace al repositorio y el aviso de licencia de los emojis del icono (ver `docs/02-fase1-especificacion.md`, "Identidad de la app").
-- En Android 10 (API 29), la opción "Silenciar" indica que no está disponible y se comporta como "Solo avisar".
+- "Silenciar" funciona igual en todas las versiones, también en Android 10.
+- Sin permiso de contactos, Ajustes explica que la app solo filtra, registra y avisa de los números 400.
+- "Avisar también" está apagado por defecto.
 
 ## Notificación
 
 ```
-Llamada comercial (400)
-400 123 456 · Silenciada
+Llamada de publicidad silenciada
+400 123 456 · Tu móvil no sonó
+[Ver llamada]
 ```
+
+Los textos de cada caso están en `docs/02-fase1-especificacion.md`, "Notificaciones".
 
 Al tocarla se abre el detalle de esa llamada.

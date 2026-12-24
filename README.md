@@ -27,10 +27,10 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
 - Tres modos para los 400:
   - **Silenciar y registrar**: suena sin sonido y queda como perdida (recomendado).
   - **Rechazar y registrar**: corta la llamada al instante.
-  - **Solo avisar**: suena con la etiqueta "Llamada comercial".
-- Registra en el móvil todas las llamadas de números desconocidos, con hora, número y qué hizo la app.
+  - **Solo avisar**: suena y te avisa de que es publicidad.
+- Registra en el móvil las llamadas de números que no están en tu agenda, con hora, número y qué hizo la app. Las de número oculto no se registran.
 - Explica siempre por qué ha actuado.
-- No toca nunca las llamadas de tus contactos.
+- No toca las llamadas de tus contactos si le das permiso para comprobarlo.
 
 **Próximas fases:**
 
@@ -43,13 +43,14 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
 ## Privacidad
 
 - La versión actual **no tiene permiso de internet**: no puede enviar nada fuera del móvil. Puedes comprobarlo en el [manifiesto](androidApp/src/main/AndroidManifest.xml).
-- La app no pide acceso a tu agenda. Android deja sonar las llamadas de tus contactos sin pasarlas a la app.
+- La app pide permiso de contactos solo para saber si quien llama está en tu agenda. No lee nombres ni guarda nada de ella.
 - Las llamadas de tus contactos no se registran.
+- Sin ese permiso, la app solo filtra, registra y avisa de los números 400, porque no puede saber si otro número es de un contacto.
 - La app nunca bloquea automáticamente un número que no sea 400.
 
 ## Requisitos
 
-- Android 10 o posterior. La opción de silenciar necesita Android 11 o posterior.
+- Android 10 o posterior.
 - Elegir la app como **app de identificación de llamadas y spam** del teléfono.
 
 Consejo: no bloquees los 400 en tu operadora ni en la lista de bloqueados del teléfono. Si lo haces, las llamadas no llegan a la app y no puede registrarlas.
@@ -87,6 +88,7 @@ La lógica está en Kotlin Multiplatform para poder reutilizarla en la versión 
 - [Diseño general](docs/01-diseno-general.md): contexto legal, arquitectura, motor de puntuación, privacidad y plan por fases.
 - [Especificación de la fase 1](docs/02-fase1-especificacion.md)
 - [Pantallas de la fase 1](docs/03-pantallas-fase1.md)
+- [Pruebas manuales](docs/pruebas-manuales.md)
 
 ## Hoja de ruta
 

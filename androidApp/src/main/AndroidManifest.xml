@@ -2,11 +2,15 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Solo para saber si quien llama está en la agenda: no se lee ni se guarda nada más. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
     <!--
         Nada sale del móvil: allowBackup desactiva la copia, y las reglas excluyen además los datos
         de la transferencia entre dispositivos, que algunos fabricantes hacen aunque allowBackup sea falso.
     -->
     <application
+        android:name=".AplicacionAdiosLlamadas"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/reglas_extraccion_datos"
         android:fullBackupContent="@xml/reglas_copia_completa"
@@ -25,5 +29,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".filtrado.ServicioFiltrado"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
