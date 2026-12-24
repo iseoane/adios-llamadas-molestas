@@ -196,7 +196,7 @@ Objetivo: completar `timbre_ms` y `resultado`.
 - «Avisarme también de ellos» (`avisar_desconocidos`) está apagado por defecto. La llamada suena con normalidad. Sin `READ_CONTACTS`, o si el ajuste o la agenda no se pueden comprobar a tiempo, no hay aviso de desconocidos.
 - Los contactos y los números ocultos no tienen aviso.
 - Cada llamada tiene su aviso. En la pantalla de bloqueo se respeta la preferencia de la persona.
-- Al tocar el aviso o el botón se abre la app con el identificador de la llamada, y el aviso se retira. El detalle de la llamada se abre cuando exista su pantalla.
+- Al tocar el aviso o el botón se abre la app con el identificador de la llamada, y el aviso se retira. Qué pantalla sale está en [Notificación](03-pantallas-fase1.md#notificación).
 - Sin permiso de notificaciones, o con los avisos desactivados, la app no avisa y filtra y registra igual.
 - Pedir `POST_NOTIFICATIONS` en Android 13+.
 

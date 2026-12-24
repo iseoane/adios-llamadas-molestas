@@ -63,15 +63,19 @@ class ConsultasHistorialTest {
     }
 
     @Test
-    fun cuentaLos400DeLosUltimosSieteDias() = runBlocking {
+    fun cuentaLos400DesdeUnInstantePorModoAplicado() = runBlocking {
         val ahora = 30.days.inWholeMilliseconds
         val desde = ahora - 7.days.inWholeMilliseconds
         repositorio.guardar(datos("400123456", instanteMs = desde - 1))
         repositorio.guardar(datos("400123456", instanteMs = desde))
         repositorio.guardar(datos("400654321", instanteMs = ahora))
+        val avisada = datos("400654321", instanteMs = ahora).copy(modoAplicado = ModoAplicado.AVISAR)
+        repositorio.guardar(avisada)
         repositorio.guardar(datos("612345678", instanteMs = ahora))
 
-        assertEquals(2, repositorio.contarComercialesDesde(desde).first())
+        val cuenta = repositorio.comercialesPorModoDesde(desde).first()
+
+        assertEquals(mapOf(ModoAplicado.SILENCIAR to 2, ModoAplicado.AVISAR to 1), cuenta)
     }
 
     private suspend fun guardarYLeer(numero: String?): EventoLlamada {

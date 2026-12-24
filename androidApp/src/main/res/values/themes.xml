@@ -2,7 +2,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <style name="Tema.AdiosLlamadas" parent="android:Theme.Material.Light.NoActionBar">
-        <!-- Los iconos del sistema se ven oscuros también mientras arranca la app. -->
+        <!-- Mientras arranca la app, el fondo y las barras ya son claros, con los iconos oscuros. -->
+        <item name="android:windowBackground">@color/fondo</item>
+        <item name="android:statusBarColor">@color/fondo</item>
+        <item name="android:navigationBarColor">@color/fondo</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>

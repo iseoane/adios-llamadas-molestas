@@ -2,22 +2,37 @@
 package io.github.iseoane.adiosllamadas.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import io.github.iseoane.adiosllamadas.notificaciones.AvisoAbierto
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.RutaBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.tieneRolDeFiltrado
+import io.github.iseoane.adiosllamadas.ui.llamadas.RutaDetalle
+import io.github.iseoane.adiosllamadas.ui.llamadas.RutaHistorial
 
 private const val BIENVENIDA = "bienvenida"
 private const val HISTORIAL = "historial"
+private const val ARGUMENTO_ID = "id"
+private const val DETALLE = "llamada/{$ARGUMENTO_ID}"
 
+private fun rutaDeDetalle(id: Long) = "llamada/$id"
+
+/** [aviso] es el que acaba de abrir la app; [alAtenderAviso] se llama cuando ya se ha usado. */
 @Composable
-fun Navegacion(preferencias: PreferenciasBienvenida) {
+fun Navegacion(
+    preferencias: PreferenciasBienvenida,
+    aviso: AvisoAbierto?,
+    alAtenderAviso: () -> Unit,
+) {
     val navegador = rememberNavController()
     val contexto = LocalContext.current
     val inicio =
@@ -29,7 +44,24 @@ fun Navegacion(preferencias: PreferenciasBienvenida) {
         composable(BIENVENIDA) {
             RutaBienvenida(preferencias, alContinuar = { navegador.sustituirPor(HISTORIAL) })
         }
-        composable(HISTORIAL) { PantallaHistorialProvisional() }
+        composable(HISTORIAL) {
+            RutaHistorial(alAbrir = { navegador.navigate(rutaDeDetalle(it)) { launchSingleTop = true } })
+        }
+        composable(DETALLE, listOf(navArgument(ARGUMENTO_ID) { type = NavType.LongType })) { entrada ->
+            val id = checkNotNull(entrada.arguments).getLong(ARGUMENTO_ID)
+            // Hasta el historial y no un paso atrás: dos pulsaciones seguidas no vacían la pila.
+            RutaDetalle(id, alVolver = { navegador.popBackStack(HISTORIAL, inclusive = false) })
+        }
+    }
+
+    // Va detrás del NavHost, que es quien crea las pantallas. Sin el rol manda la bienvenida.
+    LaunchedEffect(aviso) {
+        if (aviso == null) return@LaunchedEffect
+        if (navegador.currentDestination?.route != BIENVENIDA && tieneRolDeFiltrado(contexto)) {
+            navegador.popBackStack(HISTORIAL, inclusive = false)
+            aviso.idLlamada?.let { navegador.navigate(rutaDeDetalle(it)) }
+        }
+        alAtenderAviso()
     }
 
     // Sin el rol la app no ve las llamadas: se vuelve a la bienvenida desde cualquier pantalla.
