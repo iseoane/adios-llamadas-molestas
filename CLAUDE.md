@@ -55,10 +55,12 @@ El repositorio será público en GitHub:
 
 ```bash
 ./gradlew build                        # compila todo y pasa las pruebas
-./gradlew :shared:allTests             # pruebas de shared (en Linux/Windows: :shared:testDebugUnitTest)
+./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador o el móvil conectado
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```
+
+Requieren JDK 17 o posterior y `ANDROID_HOME` (o `local.properties`). Si la shell no carga `mise`, antepón `mise exec --`. `adb` está en `$ANDROID_HOME/platform-tools/`.
 
 Actualiza esta sección si los comandos cambian.
 

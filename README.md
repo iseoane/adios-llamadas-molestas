@@ -56,12 +56,13 @@ Consejo: no bloquees los 400 en tu operadora ni en la lista de bloqueados del te
 
 ## Compilar
 
-Necesitas el JDK 17 o posterior y el Android SDK (lo más sencillo es instalar Android Studio).
+Necesitas el JDK 17 o posterior y el Android SDK (lo más sencillo es instalar Android Studio), con la plataforma 37.2 y las Build-Tools 37.0.0. Indica dónde está el SDK con la variable `ANDROID_HOME` o con un fichero `local.properties`.
 
 ```bash
 git clone https://github.com/Iseoane/adios-llamadas-molestas.git
 cd adios-llamadas-molestas
 ./gradlew build                      # compila y pasa las pruebas
+./gradlew :shared:allTests           # solo las pruebas de shared
 ./gradlew :androidApp:installDebug   # instala en el emulador o en un móvil conectado
 ```
 
