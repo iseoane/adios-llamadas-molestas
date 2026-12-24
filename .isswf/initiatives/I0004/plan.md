@@ -27,6 +27,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
   - Detalle, otras llamadas: "Es la primera vez que llama este número." si no hay más.
   - Historial vacío: "Aún no hay llamadas de números desconocidos."
   - Ajustes: "Protección desactivada", "La app no puede frenar llamadas.", botón "Activar", sin el rol; "Falta algún permiso", con una fila por cada uno y su efecto: Contactos, "Solo se guardan las llamadas 400."; Avisos, "No verás lo que frena la app."; Llamadas contestadas, "No sabrás si contestaste."
+- 2026-12-24: Detalles del historial (coordinador, con la aprobación previa), propuestos en el intento A001 de J002. Con 400 que sonaron y ninguno frenado, el resumen dice "Ninguna llamada de publicidad frenada". Sin ningún 400 no hay segunda línea y con el historial vacío no hay resumen. "Esta semana" son hoy y los seis días anteriores. El pie va al final de la lista. Un segundo se escribe "Alrededor de 1 segundo". El botón "Ajustes" llega con J003.
 
 ## J001
 
@@ -59,7 +60,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: Revisión independiente V001 del candidato de A001.
 
 ### Acceptance
 
