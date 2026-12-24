@@ -13,7 +13,7 @@ Mediciones del 24/12/2026 en los emuladores `alm_api29` (Android 10) y `alm_api3
 | Escucha registrada desde el servicio: ¿vive el proceso hasta el final? | Sí en lo medido, sin garantía | **No**: el sistema lo congela unos 10 s después de dejarlo en caché |
 | Con esa escucha, ¿son fiables `timbre_ms` y `resultado`? | Sí mientras el proceso viva | **No** |
 | Receptor `PHONE_STATE` del manifiesto: ¿es fiable `resultado`? | Sí (10 de 10) | Sí (10 de 10) |
-| Con ese receptor, ¿es fiable `timbre_ms`? | Sí, con un exceso de 0,5 s como mucho | Solo aproximado: hasta 2,3 s de más |
+| Con ese receptor, ¿es fiable `timbre_ms`? | Sí: el exceso observado no pasó de 0,5 s | Solo aproximado: se ha observado un exceso de más de 2,3 s (ver [Medición con la app](#medición-con-la-app)) |
 | Al colgar la llamada (rechazar), ¿llega el estado de fin? | No | No |
 | Sin `READ_PHONE_STATE` | La escucha funciona; el receptor no recibe nada | No hay estados: la escucha lanza `SecurityException` y el receptor no recibe nada |
 
@@ -48,7 +48,7 @@ Condiciones para el filtrado, si se aceptan las recomendaciones:
 - El receptor recibe los estados de todas las llamadas, también de las de contactos. Solo debe actuar si hay un evento propio pendiente.
 - El inicio del timbre es la hora en que llega `RINGING`. `Call.Details.creationTimeMillis` marca la entrada de la llamada, antes de que la app la filtre y antes de que suene: en Android 17 fue hasta 2,3 s anterior a `RINGING`, y en una llamada la app la recibió 4,6 s después de crearse.
 - El proceso puede morir entre dos estados. El evento pendiente y la hora de `RINGING` se guardan en el móvil, y el receptor los lee de ahí. En la prueba se unieron a partir de los registros.
-- `timbre_ms` lleva un exceso de hasta unos 2 s en Android 17. Una regla que compare tiempos de timbre, como la de la fase 2, debe contar con ello.
+- `timbre_ms` es aproximado en Android 17: se han observado excesos de entre 0,6 y 2,6 s sobre el tiempo entre órdenes, sin que eso sea un máximo. Una regla que compare tiempos de timbre, como la de la fase 2, debe contar con ello.
 
 ## Contactos
 
@@ -163,11 +163,11 @@ La especificación no contempla esta vía. Se midió porque la anterior falló e
 
 `timbre_ms` es la hora de `OFFHOOK` o `IDLE` menos la de `RINGING`. En las 20 llamadas, `RINGING` llegó después de que la app respondiera.
 
-El exceso es lo que va desde la orden `adb` de contestar o colgar hasta que el receptor recibe el estado. Incluye el retardo de la propia orden, que no se midió por separado: es un máximo, no el error exacto. Calculado desde `creationTimeMillis`, al exceso se suma la columna «De la creación a `RINGING`».
+El exceso es lo que va desde la orden `adb` de contestar o colgar hasta que el receptor recibe el estado. Incluye el retardo de la propia orden, que no se midió por separado. Solo mide el final del timbre, así que no es un máximo del error de `timbre_ms`. Calculado desde `creationTimeMillis`, al exceso se suma la columna «De la creación a `RINGING`».
 
 La duración de la conversación, de `OFFHOOK` a `IDLE`, tuvo un error de menos de 0,1 s en Android 10 y de hasta 1,5 s en Android 17.
 
-No se comparó la hora de `RINGING` con la del tono (`START_RINGER` de `dumpsys telecom`) en la misma llamada.
+La hora de `RINGING` frente a la del tono se comparó después, con la app (ver [Medición con la app](#medición-con-la-app)).
 
 - Sin `READ_CALL_LOG`, el aviso no trae el número (`incoming_number` ausente): hay que asociarlo con la llamada filtrada por el momento.
 - Al silenciar llegan `RINGING` e `IDLE` (3 de 3 en cada versión).
@@ -175,6 +175,32 @@ No se comparó la hora de `RINGING` con la del tono (`START_RINGER` de `dumpsys 
 - Sin `READ_PHONE_STATE`, en una llamada que suena, no llega nada (3 de 3 en cada versión).
 
 Para repetirlo: las mismas órdenes que en la escucha, con el receptor añadido al manifiesto. En las perdidas, un segundo `adb shell am kill` 3 s después de la llamada; en esas 5, `pidof` confirmó que el proceso había muerto. En las contestadas no se mató mientras sonaban.
+
+## Medición con la app
+
+Con el receptor de la app, el 24/12/2026, en los mismos emuladores.
+
+`RINGING` frente al tono (`START_RINGER` de `dumpsys telecom`) en la misma llamada, 6 llamadas por versión:
+
+| Versión | `RINGING` respecto de `START_RINGER` |
+| --- | --- |
+| Android 10 | Entre 21 y 142 ms antes |
+| Android 17 | De 25 a 46 ms antes en 5 llamadas y 27 ms después en 1 |
+
+Así, el inicio del timbre coincide con el tono con un error de décimas. El exceso sale sobre todo del final. Diferencia entre `timbre_ms` y el tiempo entre las órdenes `adb` de llamar y de contestar o colgar, en 5 llamadas por versión con el proceso muerto mientras sonaba:
+
+| Versión | `timbre_ms` menos el tiempo entre órdenes |
+| --- | --- |
+| Android 10 | Entre −0,01 y 0,21 s |
+| Android 17 | Entre 0,65 y 2,62 s |
+
+`RINGING` llega después de la primera orden, así que el exceso real es algo mayor que esa diferencia. La app toma la hora al recibir cada estado, porque el aviso no la trae: la causa probable del exceso en Android 17 es lo que tarda en arrancar el proceso para el estado final, pero no se ha aislado.
+
+Además:
+
+- Una llamada que entra mientras el teléfono está descolgado genera sus propios `RINGING` y `OFFHOOK`. Por eso la app no sigue las llamadas que llegan estando en otra.
+- Una segunda llamada mientras otra suena sin contestar (`adb emu gsm call` dos veces) no generó un segundo `RINGING` ni llegó a la app.
+- Desde `adb shell`, sin `root`, el sistema rechaza el envío de `PHONE_STATE` con `SecurityException`.
 
 ## Lo que falta por saber
 
@@ -189,9 +215,8 @@ Se puede medir en un emulador, pero no se hizo:
 
 - Android 11 a 16.
 - Una llamada rechazada por el usuario.
-- Dos llamadas a la vez (llamada en espera), una llamada saliente simultánea, dos SIM y el modo No molestar. Los estados son del teléfono, no de una llamada concreta.
+- Contestar una de dos llamadas que suenan a la vez, una llamada saliente simultánea, dos SIM y el modo No molestar. Los estados son del teléfono, no de una llamada concreta.
 - La app tras «forzar detención» o tras reiniciar el móvil sin abrirla.
-- Matar el proceso mientras suena una llamada que después se contesta, con el receptor.
 
 ## Preparación
 
