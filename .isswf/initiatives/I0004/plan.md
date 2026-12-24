@@ -30,13 +30,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: fija el tema, los componentes y la navegación que usan todas las pantallas.
 - Objective: El usuario entiende qué hace la app y activa el filtrado desde la bienvenida.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -48,7 +48,8 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V002 pass; ./gradlew build con sello; bienvenida probada en Android 10 y 17 con capturas
+- merge risk: medium (V002)
 
 ## J002
 
@@ -69,6 +70,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - No aparecen los elementos del lienzo que son de las fases 2 y 3.
 - Al tocar una notificación se abre el detalle de esa llamada.
 - Si el aviso no trae identificador, o esa llamada no existe en la base, la app se abre en el historial y no falla (F2 de la revisión V001 de I0003/J003).
+- Al abrir la app en Android 10, las barras del sistema se ven claras y con iconos oscuros desde el primer momento (F4 de la revisión V002 de J001).
 
 ### Evidence
 
