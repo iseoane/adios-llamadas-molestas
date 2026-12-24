@@ -15,6 +15,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 1 pasa a cuatro iniciativas, cada una con un resultado que se puede probar e integrar por separado.
 - 2026-12-24: Inicio. El autor escribió: "ok!, tienes autorizadas todas las iniciativas de la fase 1!". Inicia I0001, I0002, I0003 e I0004, en ese orden, y cubre integrarlas en `main` con la CI en verde.
 - 2026-12-24: Lienzo. El autor eligió incorporar al repositorio público "Textos y pantallas". Sus textos prevalecen sobre los bocetos de `docs/03-pantallas-fase1.md`.
+- 2026-12-24: Aprobación previa. El autor escribió: "Si a las 4 y esta aprobada todas las iniciativas de la fase 1 y todo pre aprobado que es repo nuevo". El coordinador toma las decisiones abiertas de la fase 1 con la opción que recomienda y las anota aquí. No cubre gasto, publicar versiones ni salir de la fase 1.
 
 Decisión que se presentará al autor con una propuesta antes de J001:
 
