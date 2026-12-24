@@ -83,13 +83,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: S: una pantalla de opciones sobre repositorios ya existentes y otra de texto fijo.
 - Objective: El usuario cambia el modo, revisa sus permisos y consulta la licencia de la app.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Revisión V002 de la corrección A002.
+- Next step: None.
 
 ### Acceptance
 
@@ -100,7 +100,8 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V002 pass; ./gradlew build con sello; 30 pruebas de pantalla en Android 10 y 17; ajustes y permisos recorridos con capturas
+- merge risk: medium (V002)
 
 ## J004
 
