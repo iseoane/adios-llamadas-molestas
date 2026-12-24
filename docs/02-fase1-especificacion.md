@@ -162,7 +162,7 @@ Las llamadas con número oculto quedan fuera del registro: suenan con normalidad
 
 La app pide `READ_CONTACTS` y comprueba la agenda con `ContactsContract.PhoneLookup` antes de evaluar las reglas.
 
-Android [documenta](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) que, sin ese permiso, las llamadas de los contactos no llegan a la app. El autor decidió el 24/12/2026 no pedirlo si se comprobaba en el emulador. No se cumple en Android 10 (sí en Android 17), así que se aplica la alternativa prevista. Las mediciones están en `docs/notas-estados-llamada.md`.
+Android [documenta](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) que, sin ese permiso, las llamadas de los contactos no llegan a la app. El autor decidió el 24/12/2026 no pedirlo si se comprobaba en el emulador. No se cumple en el emulador de Android 10 (sí en el de Android 17), así que se aplica la alternativa prevista. Las mediciones están en `docs/notas-estados-llamada.md`.
 
 ### Estados de la llamada (prueba técnica)
 

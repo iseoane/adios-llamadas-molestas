@@ -4,15 +4,16 @@ Mediciones del 24/12/2026 en los emuladores `alm_api29` (Android 10) y `alm_api3
 
 ## Conclusiones
 
-| Pregunta | Android 10 | Android 17 |
+| Pregunta | Emulador de Android 10 | Emulador de Android 17 |
 | --- | --- | --- |
-| Sin `READ_CONTACTS`, ¿llega a la app la llamada de un contacto? | **Sí llega** (10 de 10). Desmiente la documentación y la especificación anterior | No llega y suena (0 de 5 llegan) |
+| Sin `READ_CONTACTS`, ¿llega a la app la llamada de un contacto? | **Sí llega** (10 de 10), al contrario de lo que dice la documentación | No llega y suena (0 de 5 llegan) |
 | Con `READ_CONTACTS` | Llega y `PhoneLookup` la reconoce (5 de 5) | Llega y `PhoneLookup` la reconoce (5 de 5) |
 | ¿Llega una llamada con número oculto? | Sí, con número nulo, por una vía de prueba | Sí, con número nulo, por una vía de prueba |
 | ¿`setSilenceCall(true)` deja la llamada sin sonar? | **Sí** | Sí |
-| Escucha registrada desde el servicio: ¿vive el proceso hasta el final? | Sí en lo medido, sin garantía | **No**: el sistema lo congela a los 10 s |
+| Escucha registrada desde el servicio: ¿vive el proceso hasta el final? | Sí en lo medido, sin garantía | **No**: el sistema lo congela unos 10 s después de dejarlo en caché |
 | Con esa escucha, ¿son fiables `timbre_ms` y `resultado`? | Sí mientras el proceso viva | **No** |
-| Receptor `PHONE_STATE` del manifiesto: ¿son fiables `timbre_ms` y `resultado`? | Sí (10 de 10) | Sí (10 de 10) |
+| Receptor `PHONE_STATE` del manifiesto: ¿es fiable `resultado`? | Sí (10 de 10) | Sí (10 de 10) |
+| Con ese receptor, ¿es fiable `timbre_ms`? | Sí, con un exceso de 0,5 s como mucho | Solo aproximado: hasta 2,3 s de más |
 | Al colgar la llamada (rechazar), ¿llega el estado de fin? | No | No |
 | Sin `READ_PHONE_STATE` | La escucha funciona; el receptor no recibe nada | No hay estados: la escucha lanza `SecurityException` y el receptor no recibe nada |
 
@@ -23,8 +24,8 @@ Mediciones del 24/12/2026 en los emuladores `alm_api29` (Android 10) y `alm_api3
 | `setSilenceCall` en Android 10 | Silenciar también en Android 10, sin caso especial | Silenció en todas las llamadas medidas |
 | `READ_CONTACTS` | Pedirlo en la bienvenida, en todas las versiones | La especificación ya preveía este caso. En Android 11 a 16 no se ha medido; pedirlo siempre evita registrar contactos |
 | Si el usuario rechaza `READ_CONTACTS` | Registrar y avisar solo de las llamadas 400 | En Android 10 llegan los contactos, y el proyecto prohíbe registrarlos. El aviso «No está en tus contactos» podría ser falso |
-| `READ_PHONE_STATE` en la bienvenida | Mantenerlo, como opcional | Sin él, desde una versión posterior a Android 10 no hay tiempo de timbre ni resultado |
-| Cómo medir `timbre_ms` | Sustituir la escucha por un receptor `PHONE_STATE` declarado en el manifiesto | Es lo único que funcionó en las dos versiones, incluso con el proceso muerto. No usa `READ_CALL_LOG` |
+| `READ_PHONE_STATE` en la bienvenida | Mantenerlo, como opcional | Sin él, el receptor no recibe nada: no se sabe cuánto sonó ni si se contestó. Que la app silenció o colgó se sabe igual |
+| Cómo medir `timbre_ms` | Sustituir la escucha por un receptor `PHONE_STATE` declarado en el manifiesto | Es lo único que funcionó en las dos versiones: Android entrega los estados aunque el proceso haya muerto. No usa `READ_CALL_LOG` |
 | Número oculto | Tratar el número nulo como `OCULTO`: suena y no se registra | Es lo que ya pide la especificación, sin suponer que Android no lo entrega |
 
 Valores recomendados si se acepta el receptor:
@@ -32,10 +33,12 @@ Valores recomendados si se acepta el receptor:
 | Situación | `resultado` | `timbre_ms` |
 | --- | --- | --- |
 | La app la cuelga | `RECHAZADA` | nulo: no llega ningún estado |
-| Llega `OFFHOOK` | `CONTESTADA` | `OFFHOOK` menos `creationTimeMillis` |
-| Llega `IDLE` sin `OFFHOOK`, llamada silenciada | `SILENCIADA` | `IDLE` menos `creationTimeMillis` |
-| Llega `IDLE` sin `OFFHOOK`, resto | `PERDIDA` | `IDLE` menos `creationTimeMillis` |
-| No llega ningún estado final | `SILENCIADA` si se silenció; si no, `DESCONOCIDO` | nulo |
+| Llega `OFFHOOK` | `CONTESTADA` | `OFFHOOK` menos `RINGING` |
+| Llega `IDLE` sin `OFFHOOK`, llamada silenciada | `SILENCIADA` | `IDLE` menos `RINGING` |
+| Llega `IDLE` sin `OFFHOOK`, resto | `PERDIDA` | `IDLE` menos `RINGING` |
+| No llega `RINGING` o no llega ningún estado final | `SILENCIADA` si se silenció; si no, `DESCONOCIDO` | nulo |
+
+`PERDIDA` puede incluir las llamadas que la persona rechaza a mano: los estados no las distinguen y no se ha medido.
 
 Si no se acepta el receptor, se aplica lo que dice la especificación para una medición no fiable: `timbre_ms` nulo y `resultado` `SILENCIADA`, `RECHAZADA` o `DESCONOCIDO`.
 
@@ -43,7 +46,9 @@ Condiciones para el filtrado, si se aceptan las recomendaciones:
 
 - `PhoneLookup` es entrada y salida: se hace fuera del hilo principal, con un límite de tiempo, antes de `respondToCall`. Tardó entre 4 y 23 ms en Android 10 y entre 7 y 123 ms en Android 17.
 - El receptor recibe los estados de todas las llamadas, también de las de contactos. Solo debe actuar si hay un evento propio pendiente.
-- El inicio del timbre es `Call.Details.creationTimeMillis`, no el momento de `onScreenCall`: en Android 17 la app llegó a recibir la llamada 4,6 s después de crearse.
+- El inicio del timbre es la hora en que llega `RINGING`. `Call.Details.creationTimeMillis` marca la entrada de la llamada, antes de que la app la filtre y antes de que suene: en Android 17 fue hasta 2,3 s anterior a `RINGING`, y en una llamada la app la recibió 4,6 s después de crearse.
+- El proceso puede morir entre dos estados. El evento pendiente y la hora de `RINGING` se guardan en el móvil, y el receptor los lee de ahí. En la prueba se unieron a partir de los registros.
+- `timbre_ms` lleva un exceso de hasta unos 2 s en Android 17. Una regla que compare tiempos de timbre, como la de la fase 2, debe contar con ello.
 
 ## Contactos
 
@@ -56,15 +61,15 @@ Contacto ficticio `612345678` con nombre; control, `600000000`, que no está en 
 | Contacto con `READ_CONTACTS` | 5 de 5, `enAgenda=true` | 5 de 5, `enAgenda=true` |
 | Control con `READ_CONTACTS` | 5 de 5, `enAgenda=false` | 5 de 5, `enAgenda=false` |
 
-Todas las llamadas sonaron (`START_RINGER`). En las dos versiones, el registro de llamadas o la notificación del sistema mostraron el nombre del contacto, así que Android lo reconocía. La app de prueba sin permiso ni siquiera lo declaraba en el manifiesto.
+Todas las llamadas sonaron (`START_RINGER`). Con el contacto con nombre, el registro de llamadas o la notificación del sistema lo mostraron en las dos versiones, así que Android lo reconocía. En las 5 llamadas de Android 10 con el contacto sin nombre no hay esa señal. La app de prueba sin permiso ni siquiera lo declaraba en el manifiesto.
 
-La [documentación de `onScreenCall`](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) dice que solo se entregan las llamadas que no son de contactos, salvo con `READ_CONTACTS` (o `MANAGE_CONTACTS` en las versiones más nuevas). Android 17 lo cumplió; el emulador de Android 10, no.
+La [documentación de `onScreenCall`](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) dice que solo se entregan las llamadas que no son de contactos, salvo con `READ_CONTACTS` (o `MANAGE_CONTACTS` en las versiones más nuevas). El emulador de Android 17 lo cumplió; el de Android 10, no.
 
 Para repetirlo: crear el contacto (ver [Preparación](#preparación)), llamar con `adb emu gsm call 612345678` y buscar `onScreenCall` en logcat.
 
 ## Número oculto
 
-La documentación dice que las llamadas con presentación `RESTRICTED`, `UNKNOWN`, `UNAVAILABLE` o `PAYPHONE` no se entregan. La consola del emulador no sabe marcar una llamada como oculta, así que se usó una segunda app de prueba con una cuenta de llamadas propia, que añade la llamada directamente a Telecom.
+La documentación dice que las llamadas con presentación `RESTRICTED`, `UNKNOWN`, `UNAVAILABLE` o `PAYPHONE` no se entregan. `UNAVAILABLE` no se midió. La consola del emulador no sabe marcar una llamada como oculta, así que se usó una segunda app de prueba con una cuenta de llamadas propia, que añade la llamada directamente a Telecom.
 
 | Presentación | Android 10: llega / número | Android 17: llega / número |
 | --- | --- | --- |
@@ -123,39 +128,74 @@ La app de prueba registraba `PhoneStateListener` (Android 10) o `TelephonyCallba
 
 El error de −5,9 s fue la primera llamada tras arrancar, en la que la app recibió la llamada 4,6 s tarde.
 
-Causa en Android 17: el registro de eventos anota `am_freeze` del proceso unos 10 s después de quedar en caché. Congelado, no ejecuta la escucha. En una comprobación dirigida, el estado 0 llegó 16 s tarde, cuando la llamada siguiente descongeló el proceso; si el sistema lo mata antes, se pierde. En segundo plano la app aguanta más como proceso anterior (`prev`) y se congela al pasar a `cch`.
+Causa más probable en Android 17: el registro de eventos anota `am_freeze` del proceso unos 10 s después de quedar en caché. Congelado, no ejecuta la escucha. En una sola comprobación dirigida, el estado 0 llegó 16 s tarde, cuando la llamada siguiente descongeló el proceso; si el sistema lo mata antes, se pierde. No se repitió con la congelación desactivada, que sería el control. En segundo plano la app aguanta más como proceso anterior (`prev`) y se congela al pasar a `cch`.
 
 En Android 10 el proceso quedó en caché (`cch-empty`) y siguió vivo. No está garantizado: al matarlo con `am kill` mientras sonaba, se perdieron los estados de contestar y colgar (3 de 3).
 
 Sin `READ_PHONE_STATE`: en Android 10 la escucha recibió todos los estados (5 de 5); en Android 17 el registro lanzó `SecurityException` (5 de 5), que hay que capturar.
 
+Para repetirlo, por cada llamada:
+
+```bash
+# En frío: matar el proceso antes. En segundo plano: abrir la app una vez y pulsar inicio.
+adb shell am kill io.github.iseoane.pruebaestados
+adb shell am start -W -n io.github.iseoane.pruebaestados/p.Inicio && adb shell input keyevent HOME
+
+adb shell date +%s%3N           # hora de la orden, con el reloj del dispositivo
+adb emu gsm call 400123450      # esperar el tiempo de timbre
+adb shell date +%s%3N
+adb emu gsm accept 400123450    # solo en las contestadas; esperar la conversación
+adb shell date +%s%3N
+adb emu gsm cancel 400123450
+adb logcat -d -s ALMPRUEBA:I    # hora de onScreenCall y de cada estado
+
+adb shell pm revoke io.github.iseoane.pruebaestados android.permission.READ_PHONE_STATE   # caso sin permiso
+```
+
 ## Estados de la llamada con un receptor del manifiesto
 
 La especificación no contempla esta vía. Se midió porque la anterior falló en Android 17. Un `BroadcastReceiver` declarado para `android.intent.action.PHONE_STATE` registró cada estado. 10 llamadas por versión, desde una instalación nueva y nunca abierta, con timbres de 5 a 70 s y conversaciones de hasta 70 s. El proceso se mató antes de cada llamada y, en las 5 perdidas, otra vez mientras sonaba.
 
-| Versión | Secuencia completa | Error de `timbre_ms` | Error de la duración de la conversación |
-| --- | --- | --- | --- |
-| Android 10 | 10 de 10 | entre 0,0 y 0,5 s | menos de 0,1 s |
-| Android 17 | 10 de 10 | entre 0,1 y 2,2 s | hasta 1,5 s |
+| Versión | Secuencia completa | De la creación a `RINGING` | De la respuesta de la app a `RINGING` | Exceso de `timbre_ms` |
+| --- | --- | --- | --- | --- |
+| Android 10 | 10 de 10 | 0,10 a 0,39 s | 0,01 a 0,06 s | 0,02 a 0,54 s |
+| Android 17 | 10 de 10 | 0,32 a 2,29 s | 0,06 a 0,50 s | 0,13 a 2,29 s |
 
-`timbre_ms` se calculó desde `creationTimeMillis`. Las órdenes `adb` del emulador de Android 17 tienen más retardo, así que parte de su error es de la propia medición.
+`timbre_ms` es la hora de `OFFHOOK` o `IDLE` menos la de `RINGING`. En las 20 llamadas, `RINGING` llegó después de que la app respondiera.
+
+El exceso es lo que va desde la orden `adb` de contestar o colgar hasta que el receptor recibe el estado. Incluye el retardo de la propia orden, que no se midió por separado: es un máximo, no el error exacto. Calculado desde `creationTimeMillis`, al exceso se suma la columna «De la creación a `RINGING`».
+
+La duración de la conversación, de `OFFHOOK` a `IDLE`, tuvo un error de menos de 0,1 s en Android 10 y de hasta 1,5 s en Android 17.
+
+No se comparó la hora de `RINGING` con la del tono (`START_RINGER` de `dumpsys telecom`) en la misma llamada.
 
 - Sin `READ_CALL_LOG`, el aviso no trae el número (`incoming_number` ausente): hay que asociarlo con la llamada filtrada por el momento.
 - Al silenciar llegan `RINGING` e `IDLE` (3 de 3 en cada versión).
-- Al colgar y sin `READ_PHONE_STATE` no llega nada (3 de 3 en cada versión).
+- Al colgar, con el permiso concedido, no llega nada (3 de 3 en cada versión).
+- Sin `READ_PHONE_STATE`, en una llamada que suena, no llega nada (3 de 3 en cada versión).
 
-## Lo que el emulador no demuestra
+Para repetirlo: las mismas órdenes que en la escucha, con el receptor añadido al manifiesto. En las perdidas, un segundo `adb shell am kill` 3 s después de la llamada; en esas 5, `pidof` confirmó que el proceso había muerto. En las contestadas no se mató mientras sonaban.
+
+## Lo que falta por saber
+
+El emulador no lo demuestra:
 
 - El ahorro de energía de los fabricantes, que puede matar procesos o impedir que un receptor despierte la app.
 - Lo que envía una operadora real: números ocultos, VoLTE, verificación del número que llama.
-- Android 11 a 16, y los móviles con marcador, notificaciones o filtros propios del fabricante.
-- La app tras «forzar detención» o tras reiniciar el móvil sin abrirla.
-- Una llamada rechazada por el usuario: `PERDIDA` probablemente la incluya, porque los estados no la distinguen.
+- Los móviles con marcador, notificaciones o filtros propios del fabricante.
+- Un móvil real con Android 10 puede cumplir la documentación y no entregar las llamadas de contactos. Solo se midió una imagen.
+
+Se puede medir en un emulador, pero no se hizo:
+
+- Android 11 a 16.
+- Una llamada rechazada por el usuario.
 - Dos llamadas a la vez (llamada en espera), una llamada saliente simultánea, dos SIM y el modo No molestar. Los estados son del teléfono, no de una llamada concreta.
+- La app tras «forzar detención» o tras reiniciar el móvil sin abrirla.
+- Matar el proceso mientras suena una llamada que después se contesta, con el receptor.
 
 ## Preparación
 
-Con `adb` y `emulator` de `$ANDROID_HOME`:
+Imágenes sin servicios de Google (`default`, `x86_64`): `system-images/android-29` y `system-images/android-37.2`, con la versión 37.3.10 del emulador. Con `adb` y `emulator` de `$ANDROID_HOME`:
 
 ```bash
 emulator -avd alm_api29 -no-window -no-audio -no-boot-anim -read-only -no-snapshot
@@ -224,7 +264,8 @@ try (Cursor c = getContentResolver().query(uri, new String[] {ContactsContract.P
   boolean enAgenda = c != null && c.moveToFirst();
 }
 
-// Emisora.onReceive
+// Emisora.onReceive: anota la hora y el estado.
+long hora = System.currentTimeMillis();
 String estado = intent.getStringExtra("state");
 ```
 
@@ -242,6 +283,13 @@ telecomManager.addNewIncomingCall(h, extras);  // extras indica la presentación
 conexion.setAddress(presentacion == TelecomManager.PRESENTATION_ALLOWED
     ? Uri.fromParts("tel", "400123450", null) : null, presentacion);
 conexion.setRinging();
+```
+
+La actividad lee la presentación de `--ei presentacion`: 1 permitida, 2 restringida, 3 desconocida y 4 cabina.
+
+```bash
+adb shell am start -n io.github.iseoane.pruebacuenta/c.Llamar                       # registra la cuenta
+adb shell am start -n io.github.iseoane.pruebacuenta/c.Llamar --ei presentacion 2   # añade la llamada
 ```
 
 La cuenta se activa con `adb shell telecom set-phone-account-enabled io.github.iseoane.pruebacuenta/c.Cuenta cuenta1 0`.
