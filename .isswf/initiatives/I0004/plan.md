@@ -32,6 +32,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - 2026-12-24: Detalles de Ajustes (coordinador, con la aprobación previa), propuestos en el intento A001 de J003. Al volver a la app sin el rol sigue mandando la bienvenida, que ya explica cómo activarlo; "Protección desactivada" queda para cuando el rol se pierde con Ajustes delante. "No te avisará: …" explica qué falta para avisar de desconocidos. Si los ajustes no se pueden leer: "No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla."; si un cambio no se guarda: "No se ha podido guardar el cambio."
 - 2026-12-24: Avisos y licencias (coordinador, con la aprobación previa; revisión V001 de J003). "Avisos" cuenta como pendiente también si está bloqueado su canal, en Ajustes y en la bienvenida. "Acerca de la app" muestra además los avisos de Feather (de donde parten el engranaje y el teléfono del lienzo), de ThreeTen (dentro de Kotlin) y el texto completo de la GPLv3.
 - 2026-12-24: Número oculto en Android 17 (coordinador, con la aprobación previa). El emulador de Android 17 entrega el texto `#` en lugar de un número nulo y la app lo guarda como desconocido, como dice la tabla de la especificación. No se cambia: hay que ver antes qué entrega un móvil real, y la guía lo incluye.
+- Coordinator 2026-12-24: retrospective skipped at close (no answer). Se propone al autor en el informe final.
 
 ## J001
 
@@ -106,13 +107,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J004
 
-- Status: in-progress
+- Status: completed
 - Size: M: recorre todos los criterios de la fase en dos versiones de Android.
 - Objective: Demostrar que la fase 1 cumple su especificación y dejarla lista para el móvil del autor.
 - Depends on: J002, J003
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Revisión independiente V001 del candidato de A001.
+- Next step: None.
 
 ### Acceptance
 
@@ -125,4 +126,5 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V003 pass sobre 191af0c; PR #6 integrado en `main` (53692d8) con la CI en verde sobre d20c615 (run 51670743389); cierre comprobado en este equipo ([close-verification.json](close-verification.json)); criterios de la fase 1 comprobados en Android 10 y 17; 31 pruebas de pantalla
+- merge risk: low (V003). Sin probar en un móvil real, ni en Android 11 a 16, ni con TalkBack: queda para el autor, con la guía de `docs/pruebas-manuales.md`.
