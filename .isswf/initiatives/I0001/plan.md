@@ -27,9 +27,9 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - Size: M: crea la estructura de compilación de la que depende todo lo demás y elige versiones compatibles entre sí.
 - Objective: Proyecto Kotlin Multiplatform con `shared` y `androidApp` que compila, se instala en el emulador y abre una pantalla mínima con el nombre y el icono de la app.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Brief: [brief-r2.md](jobs/J001/brief-r2.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 en su worktree y, con su candidato, preparar la revisión.
+- Next step: Revisión independiente V001 del candidato de A001.
 
 ### Acceptance
 
