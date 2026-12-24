@@ -19,10 +19,12 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 - 2026-12-24: Aprobación previa. El autor escribió: "Si a las 4 y esta aprobada todas las iniciativas de la fase 1 y todo pre aprobado que es repo nuevo". El coordinador toma las decisiones abiertas de la fase 1 con la opción que recomienda y las anota aquí. No cubre gasto, publicar versiones ni salir de la fase 1.
 - 2026-12-24: Textos de la notificación. El autor respondió "Sí" a la propuesta. Colgar: "Llamada de publicidad colgada" y "400 123 456 · La app colgó por ti". Avisar: "Llamada de publicidad" y "400 123 456 · Puedes no cogerla", mientras suena. Los dos con el botón "Ver llamada".
 - 2026-12-24: "Avisarme también de ellos". El autor respondió "Sí": apagado por defecto; al activarlo, la llamada de un número que no está en la agenda suena con normalidad y muestra "Número desconocido" y "612 345 678 · No está en tus contactos".
-
-Decisiones que se presentarán al autor con una propuesta antes del trabajo que las necesita:
-
-- J002: en Android 10 la especificación da por no disponible silenciar, pero la documentación de Android ofrece `setSilenceCall` desde esa versión (API 29). Recomendación: silenciar también en Android 10 si J001 lo confirma.
+- 2026-12-24: Contactos, tras medir J001. En Android 10 las llamadas de los contactos sí llegan a la app sin permiso (10 de 10); en Android 17 no (0 de 5). Se aplica lo que el autor ya aceptó para este caso: la app pide `READ_CONTACTS` y solo comprueba si el número está en la agenda. Lo pide en todas las versiones, porque Android 11 a 16 no se han medido.
+- 2026-12-24: Sin permiso de contactos (coordinador, con la aprobación previa). La app filtra, registra y avisa solo de los 400: no puede saber si otro número es de un contacto, y el proyecto prohíbe registrar contactos. Ajustes lo explica.
+- 2026-12-24: Android 10 (coordinador, con la aprobación previa). Silenciar funciona igual que en las demás versiones: J001 lo midió. Desaparece el caso especial de la especificación y de Ajustes.
+- 2026-12-24: Tiempo de timbre y resultado (coordinador, con la aprobación previa). Se miden con un receptor `PHONE_STATE` del manifiesto (10 de 10 en las dos versiones), no con la escucha registrada desde el servicio, que en Android 17 se congela. Usa `READ_PHONE_STATE`, opcional y pedido en la bienvenida. `READ_CALL_LOG` sigue sin usarse.
+- 2026-12-24: Número oculto (coordinador, con la aprobación previa). Si llega un número nulo, la llamada suena y no se registra ni se avisa. Mantiene la decisión del autor de dejarlo fuera de la fase 1.
+- 2026-12-24: Documentos (coordinador). J002 actualiza la especificación, el diseño general, las pantallas y el README del lienzo con estas decisiones.
 
 ## J001
 
