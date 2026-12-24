@@ -16,10 +16,17 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 - 2026-12-24: Inicio. El autor escribió: "ok!, tienes autorizadas todas las iniciativas de la fase 1!". Inicia I0001, I0002, I0003 e I0004, en ese orden, y cubre integrarlas en `main` con la CI en verde.
 - 2026-12-24: Lienzo. El autor eligió incorporar al repositorio público "Textos y pantallas". Sus textos prevalecen sobre los bocetos de `docs/03-pantallas-fase1.md`.
 - 2026-12-24: Aprobación previa. El autor escribió: "Si a las 4 y esta aprobada todas las iniciativas de la fase 1 y todo pre aprobado que es repo nuevo". El coordinador toma las decisiones abiertas de la fase 1 con la opción que recomienda y las anota aquí. No cubre gasto, publicar versiones ni salir de la fase 1.
-
-Decisión que se presentará al autor con una propuesta antes de J001:
-
-- La especificación añade a la bienvenida el permiso de estado del teléfono, que no está en el lienzo. Recomendación: pedirlo solo si la prueba técnica de I0003 demuestra que la medición es fiable.
+- 2026-12-24: Permisos de la bienvenida (coordinador, con la aprobación previa). Las mediciones de I0003 cambian dos cosas: vuelve el paso "Contactos" del lienzo y se añade un cuarto, el estado del teléfono, porque saber si se contestó es fiable. Solo el primer paso es obligatorio.
+- 2026-12-24: Textos que faltan en el lienzo (coordinador, con la aprobación previa). El autor los verá en su móvil al final de la fase y puede cambiarlos.
+  - Bienvenida, paso 4: "Llamadas contestadas", "Para saber si contestaste. La app nunca llama por ti.", botón "Permitir". Bajo los pasos: "Solo el primer paso es obligatorio." Aviso: "No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos."
+  - Permiso que Android ya no deja preguntar: "Permítelo en los ajustes del móvil.", botón "Abrir ajustes".
+  - Resultado en las filas: "No sonó" (silenciada), "La app colgó" (rechazada), "Contestaste", "No contestaste" (perdida) y "Sonó" (sin dato).
+  - Resumen semanal: "1 llamada de publicidad frenada" en singular; "Ninguna llamada de publicidad" si no hubo; la segunda línea es "No ha sonado ninguna." solo si es verdad y, si alguna sonó, "1 sonó." o "2 sonaron."
+  - Detalle: "La app colgó esta llamada: tu móvil no sonó.", "La app te avisó y dejó sonar esta llamada.", "La app no pudo frenar esta llamada: tu móvil sonó." y, para un desconocido, "Este número no está en tus contactos. La app dejó sonar la llamada."
+  - Detalle, "Cuánto sonó": "Unos 27 segundos" o "No disponible"; no aparece si el móvil no sonó. El valor es aproximado y el texto lo dice.
+  - Detalle, otras llamadas: "Es la primera vez que llama este número." si no hay más.
+  - Historial vacío: "Aún no hay llamadas de números desconocidos."
+  - Ajustes: "Protección desactivada", "La app no puede frenar llamadas.", botón "Activar", sin el rol; "Falta algún permiso", con una fila por cada uno y su efecto: Contactos, "Solo se guardan las llamadas 400."; Avisos, "No verás lo que frena la app."; Llamadas contestadas, "No sabrás si contestaste."
 
 ## J001
 
@@ -33,7 +40,7 @@ Decisión que se presentará al autor con una propuesta antes de J001:
 
 ### Acceptance
 
-- La bienvenida sigue el lienzo, sin el paso de contactos, y cada paso muestra su estado real, también al volver de los ajustes del sistema.
+- La bienvenida sigue el lienzo, con un cuarto paso para el estado del teléfono, y cada paso muestra su estado real, también al volver de los ajustes del sistema.
 - "Continuar" solo exige el rol de filtrado; la bienvenida reaparece si se pierde el rol.
 - Se muestra el aviso de no bloquear los 400 en la operadora ni en el teléfono.
 - Los colores salen de los tokens de la paleta y los textos de `strings.xml`.
@@ -57,7 +64,7 @@ Decisión que se presentará al autor con una propuesta antes de J001:
 
 - El historial agrupa por día, con la llamada más reciente arriba, y resume los 400 de los últimos siete días.
 - Cada fila distingue la categoría con icono y palabra, no solo con color.
-- El detalle muestra número, momento, qué hizo la app, por qué y otras llamadas del mismo número; un tiempo de timbre nulo dice "No disponible".
+- El detalle muestra número, momento, qué hizo la app, por qué y otras llamadas del mismo número; si sonó y no se pudo medir cuánto, dice "No disponible".
 - Sin llamadas se muestra el texto de historial vacío.
 - No aparecen los elementos del lienzo que son de las fases 2 y 3.
 - Al tocar una notificación se abre el detalle de esa llamada.
