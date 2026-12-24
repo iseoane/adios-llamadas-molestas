@@ -143,7 +143,30 @@ Para probar sin avisos, en Android 17 usa `adb shell pm revoke io.github.iseoane
 
 `am force-stop` borra los avisos pendientes de la app. Para tocar un aviso con la app cerrada usa `am kill`. Si los avisos salen agrupados, despliega antes el grupo.
 
-Si mides el tiempo de respuesta con el proceso en frío, espera medio minuto entre llamadas. Con avisos y 5 segundos entre llamadas, el emulador de Android 17 responde más despacio y algún 400 llega a sonar; no se ha demostrado la causa.
+### Tiempo de respuesta
+
+Mídelo con la versión que se usa a diario, `./gradlew :androidApp:installRelease`. Se instala encima de la de depuración.
+
+```bash
+adb logcat -c
+# repetir cada 4 segundos, unas 24 veces
+adb shell am kill io.github.iseoane.adiosllamadas
+adb emu gsm call 400123456; sleep 2; adb emu gsm cancel 400123456
+# al acabar
+adb logcat -d -s AdiosLlamadas   # «Respuesta SILENCIAR en N ms»; «PERMITIR» quiere decir que sonó
+```
+
+Medido el 24/12/2026 con avisos activos:
+
+| Versión | Emulador | Llamadas | Sonaron | Respuesta más lenta |
+| --- | --- | --- | --- | --- |
+| Depuración (`installDebug`) | Android 17 | 14 | 2 | 971 ms |
+| De uso diario (`installRelease`) | Android 17 | 30 | 0 | 401 ms |
+| De uso diario (`installRelease`) | Android 10 | 12 | 0 | 97 ms |
+
+La app espera como mucho 500 ms a leer qué quieres hacer con los 400; si no lo sabe para entonces, la llamada suena. Con la app parada tiene que preparar y abrir la base de datos, y con la versión de depuración eso a veces tarda más. Con el equipo cargado, la propia respuesta también se retrasa: por eso hay tiempos por encima de 500 ms.
+
+Ocurrió con avisos activos y llamadas muy seguidas. Es probable que influya el aviso de la llamada anterior, pero no se ha medido por separado. Falta medirlo todo en un móvil real.
 
 ### Historial y detalle
 
@@ -271,10 +294,10 @@ Necesitas un ordenador con este repositorio, el JDK 17 o posterior y el Android 
 1. En el móvil, entra en Ajustes → «Información del teléfono» y pulsa siete veces «Número de compilación». Se activan las «Opciones para desarrolladores».
 2. En esas opciones, activa «Depuración por USB».
 3. Conecta el móvil al ordenador y acepta el mensaje que sale en el móvil.
-4. En el ordenador, ejecuta `./gradlew :androidApp:installDebug`.
+4. En el ordenador, ejecuta `./gradlew :androidApp:installRelease`. No uses `installDebug` en el móvil: esa versión es para desarrollar, va más lenta y puede no llegar a tiempo de silenciar un 400. Si ya la tenías, instala esta encima: no se pierde el historial.
 5. Puedes desactivar «Depuración por USB» si no vas a medir nada.
 
-Instálala siempre desde el mismo ordenador. Desde otro, Android la rechaza y habría que desinstalarla, con lo que se borra el historial.
+Instálala siempre desde el mismo ordenador. Desde otro, Android la rechaza y habría que desinstalarla, con lo que se borra el historial. Lo mismo pasará el día que se publique una versión oficial, porque llevará otra firma.
 
 Los nombres de los menús cambian de un móvil a otro.
 

@@ -26,6 +26,14 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildTypes {
+        release {
+            // La clave de depuración de cada equipo: permite instalar esta variante en un móvil propio,
+            // encima de la de depuración. No vale para publicar.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     buildFeatures {
         compose = true
     }

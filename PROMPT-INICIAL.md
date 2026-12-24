@@ -25,5 +25,5 @@ No empieces a programar hasta que apruebe el plan.
 ## Consejos
 
 - Revisa cada hito antes de aprobar el siguiente; el agente lo agradece y tú controlas el rumbo.
-- Para la prueba real, instala la app en tu móvil con `./gradlew :androidApp:installDebug` (con depuración USB activada) y asígnale el rol de filtrado de llamadas.
+- Para la prueba real, instala la app en tu móvil con `./gradlew :androidApp:installRelease` (con depuración USB activada) y asígnale el rol de filtrado de llamadas.
 - Si el agente propone algo que contradice `CLAUDE.md`, recuérdale que lo lea; ese fichero es la fuente de reglas del proyecto.
