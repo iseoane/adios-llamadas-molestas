@@ -88,7 +88,7 @@ La lógica se escribe una vez en Kotlin Multiplatform (KMP) y la usan Android, i
 shared/        Kotlin Multiplatform
                normalización, regla del 400, motor de puntuación, modelos,
                SQLDelight, cliente de la API, sincronización de listas
-androidApp/    Kotlin: CallScreeningService, TelephonyCallback, notificaciones, UI
+androidApp/    Kotlin: CallScreeningService, receptor PHONE_STATE, notificaciones, UI
 iosApp/        Swift: app + Call Directory Extension (lee la lista de un App Group)
 backend/       Kotlin (Ktor): API, agregación; reutiliza shared/
 ```
@@ -112,17 +112,17 @@ Idioma: todo en castellano, porque la app es solo para el mercado español. Clas
 
 ## App Android: filtrado, modos y registro
 
-La app usa `CallScreeningService` (Android 10+, rol `ROLE_CALL_SCREENING`): recibe cada llamada entrante antes de que suene, la registra y después decide si avisar, silenciar o rechazar. La app bloquea sin dejar de observar.
+La app usa `CallScreeningService` (Android 10+, rol `ROLE_CALL_SCREENING`): recibe cada llamada entrante antes de que suene, decide si avisar, silenciar o rechazar y la registra. La app bloquea sin dejar de observar.
 
 ### Flujo de una llamada entrante
 
-1. Normalizar el número: quitar +34 / 0034, espacios y guiones.
-2. Si está en la agenda, dejarla pasar sin registrar.
-3. Registrar el evento en la base local (SQLDelight): número, hora y prefijo.
-4. Calcular la puntuación local y consultar la lista sincronizada del backend.
-5. Si no está en la lista local, consultar al backend con un tiempo máximo de 500 ms.
-6. Responder al sistema y mostrar la notificación con los motivos.
-7. Con `TelephonyCallback` (`READ_PHONE_STATE`), registrar el tiempo de timbre y el resultado: contestada, perdida, silenciada o rechazada.
+1. Normalizar el número: quitar +34 / 0034, espacios y guiones. Si es nulo u oculto, dejarla pasar sin registrar.
+2. Si está en la agenda (`READ_CONTACTS`), dejarla pasar sin registrar. Si no se puede comprobar, tratar y registrar solo los 400.
+3. Calcular la puntuación local y, desde la fase 3, consultar la lista sincronizada del backend.
+4. Desde la fase 3, si no está en la lista local, consultar al backend con un tiempo máximo de 500 ms.
+5. Responder al sistema en menos de 1 segundo.
+6. Guardar el evento en la base local (SQLDelight), sin retrasar la respuesta, y mostrar la notificación con los motivos.
+7. Con un receptor `PHONE_STATE` del manifiesto (`READ_PHONE_STATE`, opcional), completar el tiempo de timbre y el resultado: contestada, perdida, silenciada o rechazada.
 
 El sistema concede pocos segundos para responder: la decisión se basa en datos locales y el backend es solo un apoyo.
 
@@ -130,9 +130,9 @@ El sistema concede pocos segundos para responder: la decisión se basa en datos 
 
 | Modo | Qué hace | Qué datos se conservan |
 | --- | --- | --- |
-| Silenciar y registrar (por defecto) | `setSilenceCall`: suena sin sonido y queda como perdida (Android 11+) | Todo, incluido el tiempo de timbre |
+| Silenciar y registrar (por defecto) | `setSilenceCall`: suena sin sonido y queda como perdida | Todo, incluido el tiempo de timbre |
 | Rechazar y registrar | `setRejectCall`: corta al instante | Todo salvo el tiempo de timbre |
-| Avisar | Suena con la etiqueta “Llamada comercial” | Todo |
+| Avisar | Suena y muestra la notificación “Llamada de publicidad” | Todo |
 
 Los móviles desconocidos solo se avisan, nunca se bloquean automáticamente.
 
@@ -152,9 +152,9 @@ Recomendación al usuario: no bloquear el 400 en la operadora ni en el teléfono
 | Permiso | Uso | Obligatorio |
 | --- | --- | --- |
 | Rol de filtrado de llamadas | Recibir las llamadas entrantes | Sí |
-| `READ_CONTACTS` | Excluir los números de la agenda | Sí |
-| `READ_PHONE_STATE` | Estados de la llamada: timbre y resultado | Sí |
-| `POST_NOTIFICATIONS` | Avisos | Sí |
+| `READ_CONTACTS` | Comprobar si el número está en la agenda | No: sin él solo se tratan y registran los 400 |
+| `READ_PHONE_STATE` | Estados de la llamada: timbre y resultado | No |
+| `POST_NOTIFICATIONS` | Avisos | No: sin él filtra y registra igual |
 | `READ_CALL_LOG` | Duración real de las llamadas salientes | Opcional; Google Play pide justificarlo |
 
 ### Avisos
