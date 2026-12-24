@@ -41,46 +41,43 @@ fun permisoDe(paso: Paso): String? = when (paso) {
     Paso.LLAMADAS -> Manifest.permission.READ_PHONE_STATE
 }
 
-/** Lee del sistema el estado de cada paso y olvida los bloqueos que ya no lo son. */
+/** Lee del sistema el estado de cada paso y olvida las negativas que ya no cuentan. */
 fun leerEstado(
     actividad: Activity,
     preferencias: PreferenciasBienvenida,
 ): EstadoBienvenida {
-    fun concedido(permiso: String) = actividad.checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED
+    val avisosActivados = actividad.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
 
-    fun bloqueado(permiso: String): Boolean {
-        if (concedido(permiso) || actividad.shouldShowRequestPermissionRationale(permiso)) {
-            preferencias.recordarBloqueo(permiso, false)
-        }
-        return preferencias.bloqueado(permiso)
-    }
+    fun concedido(permiso: String) = actividad.checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED
 
     fun estado(paso: Paso): EstadoPaso {
         val permiso = checkNotNull(permisoDe(paso))
-        return estadoPermiso(concedido(permiso), bloqueado(permiso))
+        if (concedido(permiso) || actividad.shouldShowRequestPermissionRationale(permiso)) {
+            preferencias.recordarNegativas(paso, 0)
+        }
+        return estadoPaso(concedido(permiso), preferencias.negativas(paso))
     }
 
-    val roles = actividad.getSystemService(RoleManager::class.java)
-    val rolConcedido = tieneRolDeFiltrado(actividad)
-    if (rolConcedido) preferencias.rechazosRol = 0
+    fun estadoFiltrar(): EstadoPaso {
+        val roles = actividad.getSystemService(RoleManager::class.java)
+        if (!roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) return EstadoPaso.NO_DISPONIBLE
+        val concedido = tieneRolDeFiltrado(actividad)
+        if (concedido) preferencias.recordarNegativas(Paso.FILTRAR, 0)
+        return estadoPaso(concedido, preferencias.negativas(Paso.FILTRAR))
+    }
 
-    // Con el permiso concedido, los avisos pueden seguir desactivados.
-    val avisos = permisoDe(Paso.AVISOS)
-    val avisosEnAjustes = avisos == null || bloqueado(avisos) || concedido(avisos)
+    fun estadoAvisos(): EstadoPaso {
+        val permiso = permisoDe(Paso.AVISOS)
+        if (permiso != null && !concedido(permiso)) return estado(Paso.AVISOS)
+        // Con el permiso concedido, los avisos pueden seguir desactivados en los ajustes.
+        preferencias.recordarNegativas(Paso.AVISOS, 0)
+        return estadoSoloEnAjustes(avisosActivados)
+    }
 
     return EstadoBienvenida(
-        filtrar =
-        estadoRol(
-            disponible = roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING),
-            concedido = rolConcedido,
-            rechazos = preferencias.rechazosRol,
-        ),
+        filtrar = estadoFiltrar(),
         contactos = estado(Paso.CONTACTOS),
-        avisos =
-        estadoPermiso(
-            actividad.getSystemService(NotificationManager::class.java).areNotificationsEnabled(),
-            avisosEnAjustes,
-        ),
+        avisos = estadoAvisos(),
         llamadas = estado(Paso.LLAMADAS),
     )
 }

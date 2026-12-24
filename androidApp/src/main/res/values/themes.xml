@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
-    <style name="Tema.AdiosLlamadas" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Tema.AdiosLlamadas" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- Los iconos del sistema se ven oscuros también mientras arranca la app. -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
 </resources>

@@ -39,7 +39,7 @@ Los componentes usan estos tokens, nunca colores literales. La fase 1 solo neces
 | `sobreAcento` | Texto sobre `acento` | `#FFFFFF` | `#FFFFFF` |
 | `acentoSuave` / `acentoTexto` | Botones de notificación | `#E8EEF7` / `#0B4F96` | `#22324A` / `#9CC3F5` |
 
-Contraste medido: los textos superan 6,9:1 en los dos temas y los bordes de los botones, 3:1.
+Contraste medido: los textos superan 6,3:1 en los dos temas y los bordes de los botones, 3:1.
 
 ## Navegación
 
@@ -88,6 +88,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 
 - El estado se lee del sistema al abrir la pantalla y al volver a ella.
 - Cuando Android ya no deja preguntar, el paso dice «Permítelo en los ajustes del móvil.» y su botón es «Abrir ajustes». En Android 10 a 12, «Avisos» desactivados se muestra igual.
+- Cerrar el diálogo de un permiso sin contestar no es un rechazo: el paso sigue igual y se puede volver a pedir. Tras dos cierres seguidos, o si la petición vuelve en menos de medio segundo, pasa a «Abrir ajustes», porque Android no dice si el permiso ya estaba bloqueado.
 - En el rol, Android no dice si volverá a preguntar: la app pasa a «Abrir ajustes» tras dos rechazos, o si la petición vuelve cancelada en menos de 2 segundos.
 - Si el móvil no ofrece el rol, el paso 1 dice «Tu móvil no permite filtrar llamadas.».
 - «Continuar» solo exige el rol de filtrado.

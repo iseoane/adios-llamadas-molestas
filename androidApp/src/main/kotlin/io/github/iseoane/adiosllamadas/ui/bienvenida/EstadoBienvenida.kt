@@ -31,31 +31,46 @@ data class EstadoBienvenida(
     }
 }
 
-fun estadoPermiso(
+// Android no dice si volverá a mostrar un diálogo. Tras dos negativas seguidas se va a los ajustes: con el
+// rol, desde la segunda se puede marcar «No volver a preguntar»; con un permiso, dos cierres seguidos
+// sin contestar pueden ser en realidad un bloqueo que no se ha notado.
+private const val NEGATIVAS_PARA_AJUSTES = 2
+
+// Por debajo de este tiempo la petición se da por devuelta sin diálogo. El del rol tarda en frío cerca de
+// un segundo y pide leer y elegir; el de un permiso sale antes y se puede cerrar enseguida. Equivocarse
+// solo lleva antes a los ajustes.
+private const val MINIMO_DIALOGO_ROL_MS = 2_000L
+private const val MINIMO_DIALOGO_PERMISO_MS = 500L
+
+fun negativasTrasCancelarRol(
+    negativas: Int,
+    esperaMs: Long,
+) = if (esperaMs < MINIMO_DIALOGO_ROL_MS) NEGATIVAS_PARA_AJUSTES else negativas + 1
+
+/**
+ * Las negativas que constan de un permiso después de otra más. [explicaba] y [explica] dicen si Android
+ * pedía explicar el permiso antes y después: lo pide tras un rechazo mientras aún deja preguntar, y no
+ * cuenta como rechazo cerrar el diálogo sin contestar.
+ */
+fun negativasTrasNegarPermiso(
+    negativas: Int,
+    explicaba: Boolean,
+    explica: Boolean,
+    esperaMs: Long,
+) = when {
+    explica -> 0
+    explicaba || esperaMs < MINIMO_DIALOGO_PERMISO_MS -> NEGATIVAS_PARA_AJUSTES
+    else -> negativas + 1
+}
+
+fun estadoPaso(
     concedido: Boolean,
-    bloqueado: Boolean,
+    negativas: Int,
 ) = when {
     concedido -> EstadoPaso.HECHO
-    bloqueado -> EstadoPaso.EN_AJUSTES
+    negativas >= NEGATIVAS_PARA_AJUSTES -> EstadoPaso.EN_AJUSTES
     else -> EstadoPaso.PENDIENTE
 }
 
-// Android no dice si volverá a mostrar el diálogo del rol. Desde el segundo ofrece «No volver a
-// preguntar», así que tras dos rechazos la petición puede volver sin mostrar nada.
-private const val RECHAZOS_DEL_ROL = 2
-
-// Una petición cancelada antes de este tiempo se toma como vuelta sin diálogo: en frío tarda cerca de un
-// segundo, y leerlo y contestarlo, más. Cubre los rechazos que la app no tiene contados (datos borrados,
-// o rol concedido en los ajustes y retirado después). Equivocarse solo lleva antes a los ajustes.
-private const val MINIMO_PARA_CONTESTAR_MS = 2_000L
-
-fun rechazosTrasCancelar(
-    rechazos: Int,
-    esperaMs: Long,
-) = if (esperaMs < MINIMO_PARA_CONTESTAR_MS) RECHAZOS_DEL_ROL else rechazos + 1
-
-fun estadoRol(
-    disponible: Boolean,
-    concedido: Boolean,
-    rechazos: Int,
-) = if (disponible) estadoPermiso(concedido, rechazos >= RECHAZOS_DEL_ROL) else EstadoPaso.NO_DISPONIBLE
+/** Un paso que en esta versión de Android solo se cambia en los ajustes. */
+fun estadoSoloEnAjustes(concedido: Boolean) = if (concedido) EstadoPaso.HECHO else EstadoPaso.EN_AJUSTES

@@ -8,25 +8,52 @@ import kotlin.test.assertTrue
 
 class EstadoBienvenidaTest {
     @Test
-    fun unPermisoConcedidoEstaHechoAunqueConsteBloqueado() {
-        assertEquals(EstadoPaso.HECHO, estadoPermiso(concedido = true, bloqueado = true))
-        assertEquals(EstadoPaso.EN_AJUSTES, estadoPermiso(concedido = false, bloqueado = true))
-        assertEquals(EstadoPaso.PENDIENTE, estadoPermiso(concedido = false, bloqueado = false))
+    fun loConcedidoEstaHechoAunqueConstenNegativas() {
+        assertEquals(EstadoPaso.HECHO, estadoPaso(concedido = true, negativas = 2))
+        assertEquals(EstadoPaso.PENDIENTE, estadoPaso(concedido = false, negativas = 1))
+        assertEquals(EstadoPaso.EN_AJUSTES, estadoPaso(concedido = false, negativas = 2))
     }
 
     @Test
-    fun elRolVaALosAjustesAlSegundoRechazo() {
-        assertEquals(EstadoPaso.PENDIENTE, estadoRol(disponible = true, concedido = false, rechazos = 1))
-        assertEquals(EstadoPaso.EN_AJUSTES, estadoRol(disponible = true, concedido = false, rechazos = 2))
-        assertEquals(EstadoPaso.HECHO, estadoRol(disponible = true, concedido = true, rechazos = 2))
-        assertEquals(EstadoPaso.NO_DISPONIBLE, estadoRol(disponible = false, concedido = false, rechazos = 0))
+    fun unaCancelacionDelRolSinDialogoVaDirectaALosAjustes() {
+        assertEquals(1, negativasTrasCancelarRol(negativas = 0, esperaMs = 3_000))
+        assertEquals(2, negativasTrasCancelarRol(negativas = 0, esperaMs = 120))
     }
 
     @Test
-    fun unaCancelacionSinDialogoVaDirectaALosAjustes() {
-        assertEquals(1, rechazosTrasCancelar(rechazos = 0, esperaMs = 3_000))
-        assertEquals(2, rechazosTrasCancelar(rechazos = 0, esperaMs = 120))
+    fun cerrarUnaVezElDialogoDeUnPermisoDejaVolverAPedirlo() {
+        val trasCerrar = negarPermiso(explicaba = false, explica = false)
+
+        assertEquals(EstadoPaso.PENDIENTE, estadoPaso(concedido = false, trasCerrar))
+        // Un segundo cierre seguido puede ser un bloqueo que no se ha notado.
+        val otroCierre = negarPermiso(negativas = trasCerrar, explicaba = false, explica = false)
+        assertEquals(EstadoPaso.EN_AJUSTES, estadoPaso(concedido = false, otroCierre))
     }
+
+    @Test
+    fun unPermisoSeBloqueaAlSegundoRechazo() {
+        val primerRechazo = negarPermiso(negativas = 1, explicaba = false, explica = true)
+        val cierreTrasRechazo = negarPermiso(negativas = primerRechazo, explicaba = true, explica = true)
+        val segundoRechazo = negarPermiso(negativas = cierreTrasRechazo, explicaba = true, explica = false)
+
+        assertEquals(EstadoPaso.PENDIENTE, estadoPaso(concedido = false, primerRechazo))
+        assertEquals(EstadoPaso.PENDIENTE, estadoPaso(concedido = false, cierreTrasRechazo))
+        assertEquals(EstadoPaso.EN_AJUSTES, estadoPaso(concedido = false, segundoRechazo))
+    }
+
+    @Test
+    fun unPermisoYaBloqueadoVuelveSinDialogoYVaALosAjustes() {
+        val negativas = negarPermiso(explicaba = false, explica = false, esperaMs = 100)
+
+        assertEquals(EstadoPaso.EN_AJUSTES, estadoPaso(concedido = false, negativas))
+    }
+
+    private fun negarPermiso(
+        negativas: Int = 0,
+        explicaba: Boolean,
+        explica: Boolean,
+        esperaMs: Long = 3_000,
+    ) = negativasTrasNegarPermiso(negativas, explicaba, explica, esperaMs)
 
     @Test
     fun continuarSoloExigeElRol() {

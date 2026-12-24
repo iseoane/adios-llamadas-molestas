@@ -30,22 +30,29 @@ fun RutaBienvenida(
         onPauseOrDispose {}
     }
 
-    var rolPedidoMs by rememberSaveable { mutableLongStateOf(0L) }
+    // Sobreviven a que la actividad se recree con un diálogo abierto.
+    var pedidoMs by rememberSaveable { mutableLongStateOf(0L) }
+    var explicaba by rememberSaveable { mutableStateOf(false) }
     val pedirRol =
         rememberLauncherForActivityResult(StartActivityForResult()) { resultado ->
             if (resultado.resultCode != Activity.RESULT_OK) {
-                val esperaMs = SystemClock.elapsedRealtime() - rolPedidoMs
-                preferencias.rechazosRol = rechazosTrasCancelar(preferencias.rechazosRol, esperaMs)
+                val esperaMs = SystemClock.elapsedRealtime() - pedidoMs
+                val negativas = negativasTrasCancelarRol(preferencias.negativas(Paso.FILTRAR), esperaMs)
+                preferencias.recordarNegativas(Paso.FILTRAR, negativas)
             }
             estado = leerEstado(actividad, preferencias)
         }
     val pedirPermiso =
         rememberLauncherForActivityResult(RequestMultiplePermissions()) { resultados ->
-            resultados
-                .filter { (permiso, concedido) ->
-                    !concedido && !actividad.shouldShowRequestPermissionRationale(permiso)
-                }.keys
-                .forEach { preferencias.recordarBloqueo(it, true) }
+            val esperaMs = SystemClock.elapsedRealtime() - pedidoMs
+            for (paso in Paso.entries) {
+                val permiso = permisoDe(paso)
+                if (permiso == null || resultados[permiso] != false) continue
+                val explica = actividad.shouldShowRequestPermissionRationale(permiso)
+                val negativas =
+                    negativasTrasNegarPermiso(preferencias.negativas(paso), explicaba, explica, esperaMs)
+                preferencias.recordarNegativas(paso, negativas)
+            }
             estado = leerEstado(actividad, preferencias)
         }
 
@@ -53,15 +60,16 @@ fun RutaBienvenida(
         estado = estado,
         alPulsar = { paso ->
             val permiso = permisoDe(paso)
+            pedidoMs = SystemClock.elapsedRealtime()
             when {
                 estado[paso] == EstadoPaso.EN_AJUSTES -> abrirAjustes(actividad, paso)
 
-                paso == Paso.FILTRAR -> {
-                    rolPedidoMs = SystemClock.elapsedRealtime()
-                    pedirRol.launch(pedirRolDeFiltrado(actividad))
-                }
+                paso == Paso.FILTRAR -> pedirRol.launch(pedirRolDeFiltrado(actividad))
 
-                permiso != null -> pedirPermiso.launch(arrayOf(permiso))
+                permiso != null -> {
+                    explicaba = actividad.shouldShowRequestPermissionRationale(permiso)
+                    pedirPermiso.launch(arrayOf(permiso))
+                }
             }
         },
         alContinuar = {

@@ -21,6 +21,7 @@ El resto se hace a mano, desde una instalación limpia (`adb uninstall io.github
 | Primera vez | Abrir la app | Bienvenida. «Continuar» desactivado. En Android 10, «Avisos» ya está «Hecho» |
 | Conceder | Cada botón, y aceptar | El paso pasa a «Hecho». Con el rol, «Continuar» se activa |
 | Rechazar una vez | Rechazar un permiso o el rol | El botón sigue igual |
+| Cerrar sin contestar (Android 17) | «Atrás» en el primer diálogo de un permiso. En Android 10 el diálogo no se cierra así | El botón sigue igual y vuelve a preguntar. Al segundo cierre seguido, «Abrir ajustes» |
 | Rechazar dos veces | Rechazar otra vez | «Abrir ajustes». El botón abre los ajustes |
 | No volver a preguntar en el rol | En el segundo diálogo, marcar la casilla y confirmar «None» | «Abrir ajustes» |
 | Conceder en los ajustes | Concederlo allí y volver | «Hecho» sin reiniciar la app |

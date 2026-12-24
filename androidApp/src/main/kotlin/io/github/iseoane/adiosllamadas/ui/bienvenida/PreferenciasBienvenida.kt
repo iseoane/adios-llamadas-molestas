@@ -13,19 +13,17 @@ class PreferenciasBienvenida(
         get() = preferencias.getBoolean(TERMINADA, false)
         set(valor) = preferencias.edit().putBoolean(TERMINADA, valor).apply()
 
-    var rechazosRol: Int
-        get() = preferencias.getInt(RECHAZOS_ROL, 0)
-        set(valor) = preferencias.edit().putInt(RECHAZOS_ROL, valor).apply()
+    /** Cuántas veces seguidas se ha negado lo que pide [paso] sin que Android diga si dejará repetir. */
+    fun negativas(paso: Paso) = preferencias.getInt(clave(paso), 0)
 
-    fun bloqueado(permiso: String) = preferencias.getBoolean(permiso, false)
+    fun recordarNegativas(
+        paso: Paso,
+        negativas: Int,
+    ) = preferencias.edit().putInt(clave(paso), negativas).apply()
 
-    fun recordarBloqueo(
-        permiso: String,
-        bloqueado: Boolean,
-    ) = preferencias.edit().putBoolean(permiso, bloqueado).apply()
+    private fun clave(paso: Paso) = "negativas_${paso.name}"
 
     private companion object {
         const val TERMINADA = "terminada"
-        const val RECHAZOS_ROL = "rechazos_rol"
     }
 }
