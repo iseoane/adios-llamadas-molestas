@@ -15,6 +15,11 @@ import io.github.iseoane.adiosllamadas.Aviso
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.TipoAviso
 
+/** La app se ha abierto desde un aviso. [idLlamada] es nulo si el aviso no lo traía. */
+data class AvisoAbierto(
+    val idLlamada: Long?,
+)
+
 /** Muestra un aviso por llamada. Tocarlo abre la app con el identificador de la llamada. */
 class Notificaciones(
     private val contexto: Context,
@@ -76,7 +81,7 @@ class Notificaciones(
     }
 
     // Distingue el aviso, y su PendingIntent, de los de otras llamadas: los extras no cuentan para eso.
-    private fun datos(instanteMs: Long) = Uri.parse("adiosllamadas://llamada/$instanteMs")
+    private fun datos(instanteMs: Long) = Uri.parse("$ESQUEMA://llamada/$instanteMs")
 
     private fun abrir(
         datos: Uri,
@@ -100,15 +105,22 @@ class Notificaciones(
 
     companion object {
         private const val CANAL = "llamadas_comerciales"
+        private const val ESQUEMA = "adiosllamadas"
 
         // Cada aviso se distingue por su etiqueta.
         private const val ID_AVISO = 1
         private const val EXTRA_ID_LLAMADA = "id_llamada"
 
-        /** El identificador de la llamada con cuyo aviso se ha abierto [intent], o nulo. */
-        fun idLlamada(intent: Intent): Long? {
-            if (!intent.hasExtra(EXTRA_ID_LLAMADA)) return null
-            return intent.getLongExtra(EXTRA_ID_LLAMADA, 0)
+        /**
+         * El aviso con el que se ha abierto [intent], o nulo si no se ha abierto con ninguno. La
+         * actividad está exportada, así que los extras pueden venir de otra app y no ser lo esperado.
+         */
+        fun avisoAbierto(intent: Intent): AvisoAbierto? {
+            val deUnAviso = intent.data?.scheme == ESQUEMA
+            // Leer un extra de una clase que la app no conoce lanza una excepción en Android 10 a 12.
+            val id = runCatching { intent.getLongExtra(EXTRA_ID_LLAMADA, 0) }.getOrDefault(0)
+            if (!deUnAviso && id <= 0) return null
+            return AvisoAbierto(id.takeIf { it > 0 })
         }
     }
 }

@@ -38,4 +38,61 @@
     <string name="nada_sale_del_movil">Nada sale de tu móvil.</string>
     <string name="volver">Volver</string>
     <string name="historial_titulo">Mis llamadas</string>
+    <string name="historial_vacio">Aún no hay llamadas de números desconocidos.</string>
+    <string name="historial_pie">Las llamadas de tus contactos no aparecen aquí y suenan siempre.</string>
+    <string name="resumen_titulo">Esta semana</string>
+    <string name="resumen_sin_publicidad">Ninguna llamada de publicidad</string>
+    <string name="resumen_ninguna_frenada">Ninguna llamada de publicidad frenada</string>
+    <plurals name="resumen_frenadas">
+        <item quantity="one">%1$d llamada de publicidad frenada</item>
+        <item quantity="other">%1$d llamadas de publicidad frenadas</item>
+    </plurals>
+    <string name="resumen_no_sono_ninguna">No ha sonado ninguna.</string>
+    <plurals name="resumen_sonaron">
+        <item quantity="one">%1$d sonó.</item>
+        <item quantity="other">%1$d sonaron.</item>
+    </plurals>
+
+    <string name="categoria_publicidad">Publicidad</string>
+    <string name="categoria_desconocido">Número desconocido</string>
+    <string name="desenlace_no_sono">No sonó</string>
+    <string name="desenlace_colgada">La app colgó</string>
+    <string name="desenlace_contestada">Contestaste</string>
+    <string name="desenlace_no_contestada">No contestaste</string>
+    <string name="desenlace_sono">Sonó</string>
+    <string name="fila_subtitulo">%1$s · %2$s</string>
+    <!-- Lo que lee TalkBack de una fila: categoría, número, resultado y hora. -->
+    <string name="fila_frase">%1$s, %2$s, %3$s, %4$s.</string>
+
+    <string name="dia_hoy">Hoy</string>
+    <string name="dia_ayer">Ayer</string>
+    <string name="formato_hora">H:mm</string>
+    <string name="formato_dia_semana">EEEE</string>
+    <string name="formato_dia">d \'de\' MMMM</string>
+    <string name="formato_dia_de_otro_anio">d \'de\' MMMM \'de\' yyyy</string>
+    <string name="formato_dia_con_semana">EEEE, d \'de\' MMMM</string>
+    <string name="formato_dia_con_semana_de_otro_anio">EEEE, d \'de\' MMMM \'de\' yyyy</string>
+    <string name="dia_y_hora">%1$s, %2$s</string>
+    <string name="cuando_a_las">%1$s, a las %2$s</string>
+    <string name="cuando_a_la">%1$s, a la %2$s</string>
+
+    <string name="detalle_silencio"><![CDATA[La app silenció esta llamada: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_colgo"><![CDATA[La app colgó esta llamada: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_aviso">La app te avisó y dejó sonar esta llamada.</string>
+    <string name="detalle_no_pudo_frenar"><![CDATA[La app no pudo frenar esta llamada: <b>tu móvil sonó</b>.]]></string>
+    <string name="detalle_dejo_sonar">Este número no está en tus contactos. La app dejó sonar la llamada.</string>
+    <string name="detalle_numero">Número</string>
+    <string name="detalle_cuando">Cuándo</string>
+    <string name="detalle_cuanto_sono">Cuánto sonó</string>
+    <plurals name="detalle_segundos">
+        <item quantity="one">Alrededor de %1$d segundo</item>
+        <item quantity="other">Unos %1$d segundos</item>
+    </plurals>
+    <string name="detalle_por_que">Por qué es publicidad</string>
+    <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.</string>
+    <string name="detalle_primera_vez">Es la primera vez que llama este número.</string>
+    <plurals name="detalle_veces">
+        <item quantity="one">Este número ha llamado %1$d vez</item>
+        <item quantity="other">Este número ha llamado %1$d veces</item>
+    </plurals>
 </resources>

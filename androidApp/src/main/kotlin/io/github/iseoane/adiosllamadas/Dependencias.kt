@@ -27,7 +27,7 @@ class Dependencias(
     // La base se abre al usarla por primera vez, siempre desde una corrutina de entrada y salida.
     private val baseDatos by lazy { crearBaseDatos(crearDriver(contexto)) }
     private val repositorioAjustes by lazy { RepositorioAjustes(baseDatos, Dispatchers.IO) }
-    private val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
+    val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
 
     val preferenciasBienvenida by lazy { PreferenciasBienvenida(contexto) }
