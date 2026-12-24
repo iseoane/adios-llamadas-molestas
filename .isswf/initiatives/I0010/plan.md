@@ -23,7 +23,7 @@ Resultado: el autor empieza las dos semanas de uso con una versión que responde
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Hacer el cambio (coordinador, A001) y preparar la revisión.
+- Next step: Integrar en la rama de la iniciativa y abrir el pull request.
 
 ### Acceptance
 
