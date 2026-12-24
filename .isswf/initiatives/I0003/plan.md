@@ -52,13 +52,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: une reglas, base de datos y sistema con un límite de tiempo estricto.
 - Objective: La app aplica a cada llamada 400 el modo elegido y registra las llamadas de desconocidos.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
