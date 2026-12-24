@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Ejecuta código de pull requests de cualquiera: el token es de solo lectura y no hay secretos.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    paths-ignore:
+      - ".isswf/initiatives/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    name: Compilar y comprobar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Instalar el SDK de Android del catálogo
+        run: |
+          version() { sed -n "s/^$1 = \"\([^\"]*\)\"$/\1/p" gradle/libs.versions.toml; }
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-$(version compileSdk).$(version compileSdkMenor)" \
+            "build-tools;$(version buildTools)"
+
+      # build incluye las pruebas, ktlint, detekt, Android Lint, los permisos y las cabeceras.
+      - name: Compilar y comprobar
+        run: ./gradlew build --continue --console=plain
+
+      - name: Subir los informes
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: informes
+          path: "**/build/reports/"
+          retention-days: 7

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+root = true
+
+[*.{kt,kts}]
+ktlint_code_style = intellij_idea
+# Las funciones @Composable se nombran en mayúscula, como pide la guía de Compose.
+ktlint_function_naming_ignore_when_annotated_with = Composable

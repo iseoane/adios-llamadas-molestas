@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Se aplica sobre la configuración por defecto de detekt: aquí solo van las excepciones y su motivo.
+naming:
+  FunctionNaming:
+    # Las funciones @Composable se nombran en mayúscula, como pide la guía de Compose.
+    ignoreAnnotated:
+      - 'Composable'
+
+style:
+  MagicNumber:
+    # La paleta define ahí cada color con su valor hexadecimal: es el sitio donde se les pone nombre.
+    excludes:
+      - '**/ui/tema/**'
