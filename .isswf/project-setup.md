@@ -1,6 +1,6 @@
 # Configuración del proyecto
 
-Estado: **parcial** (2026-12-24). Las decisiones de configuración están tomadas. Faltan el entorno de Android, la CI y las comprobaciones, que llegan con los primeros trabajos de I0001.
+Estado: **parcial** (2026-12-24). Las decisiones de configuración están tomadas. Faltan la CI y las comprobaciones, que llegan con I0001.
 
 ## Seguimiento y entrega
 
@@ -43,9 +43,12 @@ Lo demás está denegado: publicar versiones, desplegar, auto-merge y cualquier 
 - Engram: en uso. Identidad `adios-llamadas-molestas`, de `.engram/config.json`, aprobada por el autor el 2026-12-24.
 - Codegraph: conectado e inicializado con permiso del autor el 2026-12-24. El índice es local y todavía no contiene código.
 
+## Entorno de Android
+
+Instalado el 2026-12-24 con permiso del autor, sin `sudo`: Java 21 (Temurin, con `mise`), Android SDK 37.2 con build-tools 37.0.0, `adb` y los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17). `ANDROID_HOME` está en la configuración global de `mise`.
+
 ## Pendiente
 
-- Entorno de Android: faltan JDK, Android SDK, emulador y `adb`. Instalarlos necesita el permiso del autor (I0001, J001).
 - CI en los pull requests: I0001, J002. Sin ella no se puede integrar ni cerrar una iniciativa.
 - `.isswf/verification.json` con su huella aprobada, y la regla de comprobaciones de `AGENTS.md`: se proponen en J002.
 - `.isswf/visual-surfaces.json` y `.isswf/project-guards.json`: se proponen en J002.

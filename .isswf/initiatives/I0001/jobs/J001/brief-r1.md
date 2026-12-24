@@ -4,11 +4,11 @@
 
 - Job ID and brief revision: I0001 / J001, r1.
 - Source issue or request: el autor pidió el 2026-12-24 "¿preparas el proyecto y sus iniciativas?"; hito 1 de `PROMPT-INICIAL.md`.
-- Trusted authorization reference: plan de I0001, `## Decisions`, 2026-12-24. **Falta la instrucción de inicio.**
-- Request mode: prepare-only.
-- Repository and permitted side effects: `iseoane/adios-llamadas-molestas`; ninguno hasta que se inicie el trabajo.
-- Current explicit start or other authorization source: ninguna. Faltan "inicia I0001" (o J001) y el permiso para instalar el entorno de Android.
-- Operation ownership: el coordinador instala el entorno autorizado y se encarga de push, PR y CI; el worker edita y hace commits en su rama.
+- Trusted authorization reference: plan de I0001, `## Decisions`, 2026-12-24 ("Inicio").
+- Request mode: inicio de iniciativa.
+- Repository and permitted side effects: `iseoane/adios-llamadas-molestas`; commits en la rama del trabajo; el push, el PR y la integración son del coordinador.
+- Current explicit start or other authorization source: "tienes autorizadas todas las iniciativas de la fase 1!" (2026-12-24). El permiso para instalar el entorno de Android está concedido.
+- Operation ownership: el coordinador se encarga de push, PR y CI; el worker edita y hace commits en su rama.
 - Profile path and applicable skills: `.agents/roles/worker.md` de isSWF.
 - Coordinator-assigned ID; do not reuse it: A001 para el primer intento.
 - Memory and index: Engram project `adios-llamadas-molestas`; Engram available: yes; Codegraph available: yes, con índice vacío porque aún no hay código.
@@ -42,7 +42,7 @@
   - isswf-writing: not selected: solo se corrigen comandos en documentos existentes
   - isswf-interview: not selected: la especificación fija identidad, versiones y estructura, y las dudas se resolvieron en Decisions 2026-12-24
   - researcher: not selected: las versiones vigentes se consultan en la documentación oficial durante el propio trabajo
-  - planner: not selected: el plan de I0001 ya divide la fase
+  - planner: not selected: las iniciativas I0001 a I0004 ya dividen la fase
   - design principles: not selected: la estructura de módulos viene dada por la especificación
   - execution principles: not selected: trigger does not apply
   - verification principles: not selected: trigger does not apply
@@ -73,11 +73,11 @@
   - El plugin oficial para el módulo compartido es `com.android.kotlin.multiplatform.library`; `com.android.library` con KMP está obsoleto (https://developer.android.com/kotlin/multiplatform/plugin, leído el 2026-12-24). Por eso el comando `:shared:testDebugUnitTest` de `CLAUDE.md` puede no existir.
   - La copia automática está activa por defecto, y desde Android 12 `allowBackup="false"` no evita por sí solo la transferencia entre dispositivos en algunos fabricantes (https://developer.android.com/guide/topics/data/autobackup, leído el 2026-12-24).
 - Pending decisions: None.
-- Context gaps, when relevant: en este equipo no hay JDK, Android SDK, emulador ni `adb` (comprobado el 2026-12-24). `/dev/kvm` es accesible, así que el emulador puede usar aceleración.
+- Context gaps, when relevant: ninguna. Entorno comprobado el 2026-12-24: Java 21 (Temurin, con `mise`), `ANDROID_HOME` definido en la configuración global de `mise`, plataforma `android-37.2`, build-tools 37.0.0, y los emuladores `alm_api29` y `alm_api37`. Si la shell no carga `mise`, usar `mise exec -- ./gradlew …`.
 
 ## Dependencies and ownership
 
-- Dependencies: entorno de Android instalado.
+- Dependencies: None; el entorno de Android ya está instalado.
 - Unblock condition for each dependency: `java -version` da 17 o posterior, y `adb`, el SDK y una imagen de emulador responden.
 - Exclusive writable checkout or worktree: un worktree propio en la ubicación de `isswf.worktreeRoot`.
 - Coordinator owns the plan and this brief revision. The worker owns its attempt artifact.
@@ -91,6 +91,6 @@
 - Delivery destination: rama del trabajo hacia `initiative/I0001`, y esta hacia `main` por pull request.
 - Finite cumulative actor/correction-call and cost limits: 3 review rounds y 2 ciclos de corrección como máximo; un worker y un reviewer por ronda; sin gasto de pago adicional.
 - Commit policy and required checkpoint evidence: mensajes en castellano y sin líneas de atribución a herramientas.
-- Concrete wait: `awaiting-human`: inicio de I0001 y permiso para instalar el entorno.
+- Concrete wait: None.
 - Integration decision: el inicio de I0001 cubre integrar en `main` con CI en verde; el de J001 por sí solo, no.
 - Return artifact paths, changed paths, checks and observed results, risks, and blockers.
