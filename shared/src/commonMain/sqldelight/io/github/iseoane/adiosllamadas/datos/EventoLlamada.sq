@@ -63,7 +63,8 @@ FROM evento_llamada
 WHERE numero_nacional IS NULL AND numero_original = :numero_original AND id != :id
 ORDER BY instante_ms DESC, id DESC;
 
-contarPorTipoDesde:
-SELECT count(*)
+contarPorModoDesde:
+SELECT modo_aplicado, count(*) AS total
 FROM evento_llamada
-WHERE tipo_numero = :tipo_numero AND instante_ms >= :desde_ms;
+WHERE tipo_numero = :tipo_numero AND instante_ms >= :desde_ms
+GROUP BY modo_aplicado;

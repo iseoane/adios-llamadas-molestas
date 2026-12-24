@@ -3,7 +3,6 @@ package io.github.iseoane.adiosllamadas.datos
 
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
-import app.cash.sqldelight.coroutines.mapToOne
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.TipoNumero
@@ -70,12 +69,12 @@ class RepositorioLlamadas(
         return consulta.asFlow().mapToList(despachador)
     }
 
-    /** Cuántas llamadas de números 400 hay desde [desdeMs], incluido. */
-    fun contarComercialesDesde(desdeMs: Long): Flow<Int> = consultas
-        .contarPorTipoDesde(TipoNumero.COMERCIAL_400, desdeMs)
+    /** Cuántas llamadas de números 400 hay desde [desdeMs], incluido, con cada modo aplicado. */
+    fun comercialesPorModoDesde(desdeMs: Long): Flow<Map<ModoAplicado, Int>> = consultas
+        .contarPorModoDesde(TipoNumero.COMERCIAL_400, desdeMs)
         .asFlow()
-        .mapToOne(despachador)
-        .map { it.toInt() }
+        .mapToList(despachador)
+        .map { filas -> filas.associate { it.modo_aplicado to it.total.toInt() } }
 
     @Suppress("LongParameterList") // Una columna por parámetro, como las entrega la consulta.
     private fun aEvento(
