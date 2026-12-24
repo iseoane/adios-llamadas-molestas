@@ -43,7 +43,7 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
 ## Privacidad
 
 - La versión actual **no tiene permiso de internet**: no puede enviar nada fuera del móvil. Puedes comprobarlo en el [manifiesto](androidApp/src/main/AndroidManifest.xml).
-- La agenda solo se usa para comprobar si un número es de un contacto. No se guarda ni se copia.
+- La app no pide acceso a tu agenda. Android deja sonar las llamadas de tus contactos sin pasarlas a la app.
 - Las llamadas de tus contactos no se registran.
 - La app nunca bloquea automáticamente un número que no sea 400.
 

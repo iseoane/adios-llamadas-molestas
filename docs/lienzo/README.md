@@ -41,8 +41,9 @@ Después: «Números desconocidos», con el interruptor «Avisarme también de e
 
 **Notificación (modo silenciar).** Título: «Llamada de publicidad silenciada». Texto: «400 123 456 · Tu móvil no sonó». Acción: «Ver llamada».
 
-## Lo que el lienzo no define
+## Diferencias con el lienzo y huecos
 
+- El paso 2 de la bienvenida, «Contactos», no se implementa: la app no pide ese permiso. Se conserva como información la frase «Tus contactos sonarán siempre.»
 - La fila «Número oculto» de «Mis llamadas» no se implementa: Android no entrega esas llamadas a la app (ver `docs/02-fase1-especificacion.md`).
 - Textos de la notificación y del detalle en los modos «Colgarlas» y «Solo avisarme».
 - Notificación de «Avisarme también de ellos».

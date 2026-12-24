@@ -67,9 +67,6 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 │  [✓] App de filtrado de llamadas     │
 │      Para ver cada llamada antes de  │
 │      que suene.         [Activar]    │
-│  [ ] Contactos                       │
-│      Para no tocar nunca a tus       │
-│      contactos.         [Permitir]   │
 │  [ ] Estado del teléfono             │
 │      Para medir cuánto suena.        │
 │                         [Permitir]   │
@@ -81,6 +78,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 
 - Cada fila muestra su estado actual y su botón.
 - "Continuar" solo exige el rol de filtrado; el resto es recomendado.
+- No se pide permiso de contactos: Android deja sonar sus llamadas sin pasarlas a la app. La pantalla lo explica con "Tus contactos sonarán siempre."
 - Incluir un aviso: "No bloquees los 400 en tu operadora ni en la lista de bloqueados del teléfono: si lo haces, la app no los verá."
 
 ## 2. Historial (pantalla principal)
@@ -155,7 +153,6 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 │                                      │
 │  Permisos                            │
 │  App de filtrado        Activada     │
-│  Contactos              Permitido    │
 │  Estado del teléfono    Denegado  >  │
 │                                      │
 │  Privacidad                          │

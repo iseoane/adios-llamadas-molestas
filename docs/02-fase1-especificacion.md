@@ -139,7 +139,7 @@ Flujo en `onScreenCall(details)`:
 
 1. Ignorar las llamadas salientes (`details.callDirection`, API 29+).
 2. Normalizar el número.
-3. Si el número está en la agenda (`ContactsContract.PhoneLookup`), responder "permitir" y no registrar nada.
+3. No consultar la agenda: sin el permiso `READ_CONTACTS`, Android no entrega a la app las llamadas de los contactos (ver "Contactos").
 4. Evaluar el motor de reglas.
 5. Decidir la respuesta según la categoría y el modo:
 
@@ -157,6 +157,12 @@ Flujo en `onScreenCall(details)`:
 La app nunca bloquea un número que no sea 400 en esta fase.
 
 Las llamadas con número oculto quedan fuera del registro: Android [no las entrega](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) a `CallScreeningService`. Suenan con normalidad y no aparecen en el historial.
+
+### Contactos
+
+La app no pide `READ_CONTACTS`. Según la [documentación de Android](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)), el sistema comprueba la agenda antes que la app: si el número es de un contacto, la llamada suena con normalidad y la app no la recibe. Así no puede silenciarla ni registrarla.
+
+Decisión del autor del 24/12/2026. Se comprueba en el emulador, en Android 10 y en la última versión, antes de construir el filtrado. Si no se cumple, la app pide el permiso y comprueba la agenda con `ContactsContract.PhoneLookup` antes de evaluar las reglas.
 
 ### Estados de la llamada (prueba técnica)
 
@@ -178,7 +184,6 @@ Objetivo: registrar `timbre_ms` y `resultado`.
 | Permiso / rol | Cuándo se pide |
 | --- | --- |
 | `ROLE_CALL_SCREENING` (`RoleManager`) | En la bienvenida |
-| `READ_CONTACTS` | En la bienvenida, explicando que no sale del móvil |
 | `READ_PHONE_STATE` | En la bienvenida, para el tiempo de timbre |
 | `POST_NOTIFICATIONS` | En la bienvenida (Android 13+) |
 
