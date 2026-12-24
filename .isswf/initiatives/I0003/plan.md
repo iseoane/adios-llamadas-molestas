@@ -22,8 +22,9 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 - 2026-12-24: Contactos, tras medir J001. En Android 10 las llamadas de los contactos sí llegan a la app sin permiso (10 de 10); en Android 17 no (0 de 5). Se aplica lo que el autor ya aceptó para este caso: la app pide `READ_CONTACTS` y solo comprueba si el número está en la agenda. Lo pide en todas las versiones, porque Android 11 a 16 no se han medido.
 - 2026-12-24: Sin permiso de contactos (coordinador, con la aprobación previa). La app filtra, registra y avisa solo de los 400: no puede saber si otro número es de un contacto, y el proyecto prohíbe registrar contactos. Ajustes lo explica.
 - 2026-12-24: Android 10 (coordinador, con la aprobación previa). Silenciar funciona igual que en las demás versiones: J001 lo midió. Desaparece el caso especial de la especificación y de Ajustes.
-- 2026-12-24: Tiempo de timbre y resultado (coordinador, con la aprobación previa). Se miden con un receptor `PHONE_STATE` del manifiesto (10 de 10 en las dos versiones), no con la escucha registrada desde el servicio, que en Android 17 se congela. Usa `READ_PHONE_STATE`, opcional y pedido en la bienvenida. `READ_CALL_LOG` sigue sin usarse.
+- 2026-12-24: Tiempo de timbre y resultado (coordinador, con la aprobación previa). Se miden con un receptor `PHONE_STATE` del manifiesto (10 de 10 en las dos versiones), no con la escucha registrada desde el servicio, que en Android 17 se congela. Usa `READ_PHONE_STATE`, opcional y pedido en la bienvenida. `READ_CALL_LOG` sigue sin usarse. El timbre empieza cuando llega `RINGING`; en Android 17 el valor es aproximado, con hasta 2,3 s de más, y la pantalla no debe presentarlo como exacto.
 - 2026-12-24: Número oculto (coordinador, con la aprobación previa). Si llega un número nulo, la llamada suena y no se registra ni se avisa. Mantiene la decisión del autor de dejarlo fuera de la fase 1.
+- 2026-12-24: División de J002 (coordinador). La medición del timbre y del resultado pasa a J004: necesita guardar estado entre procesos y se revisa mejor aparte.
 - 2026-12-24: Documentos (coordinador). J002 actualiza la especificación, el diseño general, las pantallas y el README del lienzo con estas decisiones.
 
 ## J001
@@ -62,10 +63,11 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 - Una llamada simulada desde un 400 se silencia, se rechaza o suena según el modo, con la respuesta de la especificación.
 - Un móvil desconocido suena con normalidad y se registra con categoría `NINGUNA`.
-- Una llamada de un contacto suena con normalidad y no se registra, sin que la app declare `READ_CONTACTS` (salvo que J001 lo desmienta).
+- Una llamada de un contacto suena con normalidad y no se registra, con el permiso `READ_CONTACTS` concedido. Sin él, solo se tratan y registran los 400.
+- La especificación, el diseño general, las pantallas y el README dicen lo mismo que las decisiones de este plan.
 - `respondToCall` se llama una sola vez y en menos de 1 segundo, también si falla la base de datos; ante un fallo, la llamada suena.
 - El evento se guarda después de responder y sin bloquear la respuesta.
-- `timbre_ms` y `resultado` siguen las conclusiones de J001.
+- El evento guarda `SILENCIADA`, `RECHAZADA` o `DESCONOCIDO` y `timbre_ms` nulo; J004 los completa.
 - Los ficheros `.sq` llevan la cabecera SPDX y `comprobarCabeceras` falla si falta (F1 de la revisión V001 de I0002/J003).
 
 ### Evidence
@@ -88,6 +90,26 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 - Sin permiso de notificaciones, la app sigue filtrando y registrando.
 - "Avisarme también de ellos" cambia los avisos de desconocidos según la decisión del autor.
 - Al tocarla se abre la app; el detalle de la llamada llega en I0004.
+
+### Evidence
+
+- None.
+
+## J004
+
+- Status: pending
+- Size: S: una máquina de estados pequeña sobre un receptor ya medido.
+- Objective: El historial sabe si cada llamada se contestó y cuánto sonó, sin asignar nunca el dato de otra llamada.
+- Depends on: J003
+- Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- `timbre_ms` y `resultado` se completan con el receptor `PHONE_STATE`, en Android 10 y 17, también si el proceso muere mientras suena.
+- Un estado de otra llamada, incluida la de un contacto, nunca cambia un evento guardado.
+- Sin `READ_PHONE_STATE`, la app filtra, registra y avisa igual, con `timbre_ms` nulo.
 
 ### Evidence
 
