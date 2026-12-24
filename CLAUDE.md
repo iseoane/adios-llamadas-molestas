@@ -54,11 +54,18 @@ El repositorio será público en GitHub:
 ## Comandos
 
 ```bash
-./gradlew build                        # compila todo y pasa las pruebas
-./gradlew :shared:allTests             # pruebas de shared (en Linux/Windows: :shared:testDebugUnitTest)
+./gradlew build                        # compila, prueba y comprueba todo; es lo que ejecuta la CI
+./gradlew check                        # pruebas, ktlint, detekt, Android Lint, permisos y cabeceras
+./gradlew ktlintCheck detekt           # solo estilo y análisis estático
+./gradlew ktlintFormat                 # corrige el estilo
+./gradlew comprobarPermisos            # permisos prohibidos en el manifiesto combinado
+./gradlew comprobarCabeceras           # cabecera SPDX en los .kt y .kts con seguimiento en Git
+./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador o el móvil conectado
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```
+
+Requieren JDK 17 o posterior y `ANDROID_HOME` (o `local.properties`). Si la shell no carga `mise`, antepón `mise exec --`. `adb` está en `$ANDROID_HOME/platform-tools/`.
 
 Actualiza esta sección si los comandos cambian.
 
