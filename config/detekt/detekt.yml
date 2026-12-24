@@ -8,6 +8,14 @@ naming:
 
 style:
   MagicNumber:
-    # La paleta define ahí cada color con su valor hexadecimal: es el sitio donde se les pone nombre.
     excludes:
+      # La paleta define ahí cada color con su valor hexadecimal: es el sitio donde se les pone nombre.
       - '**/ui/tema/**'
+      # Esta lista sustituye a la de serie de detekt, que excluye las pruebas y los scripts de Gradle.
+      - '**/*.kts'
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      # El plugin multiplataforma de Android llama así a sus conjuntos de pruebas, y detekt no los conoce.
+      - '**/androidHostTest/**'
+      - '**/androidDeviceTest/**'
