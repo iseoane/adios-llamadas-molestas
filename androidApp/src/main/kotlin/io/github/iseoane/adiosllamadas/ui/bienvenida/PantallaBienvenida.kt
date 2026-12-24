@@ -173,13 +173,13 @@ private fun Hecho(modifier: Modifier) {
     }
 }
 
-private class TextosPaso(
+internal class TextosPaso(
     @get:StringRes val titulo: Int,
     @get:StringRes val explicacion: Int,
     @get:StringRes val boton: Int,
 )
 
-private fun textos(paso: Paso) = when (paso) {
+internal fun textos(paso: Paso) = when (paso) {
     Paso.FILTRAR ->
         TextosPaso(R.string.paso_filtrar_titulo, R.string.paso_filtrar_explicacion, R.string.activar)
 

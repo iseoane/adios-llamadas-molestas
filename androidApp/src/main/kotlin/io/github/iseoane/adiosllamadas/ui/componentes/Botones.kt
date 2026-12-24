@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.componentes
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -81,6 +82,15 @@ fun BotonPrincipal(
 fun BotonVolver(
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier,
+) = BotonContorno(stringResource(R.string.volver), R.drawable.ic_volver, alPulsar, modifier)
+
+/** Botón con contorno, con un icono delante de la palabra que dice lo que hace. */
+@Composable
+fun BotonContorno(
+    texto: String,
+    @DrawableRes icono: Int,
+    alPulsar: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     OutlinedButton(
         onClick = alPulsar,
@@ -94,8 +104,8 @@ fun BotonVolver(
         ),
         contentPadding = PaddingValues(start = 14.dp, end = 20.dp),
     ) {
-        Icon(painterResource(R.drawable.ic_volver), contentDescription = null, Modifier.size(24.dp))
+        Icon(painterResource(icono), contentDescription = null, Modifier.size(24.dp))
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.volver), style = Letra.boton)
+        Text(texto, style = Letra.boton)
     }
 }

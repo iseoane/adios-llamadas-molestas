@@ -3,7 +3,6 @@ package io.github.iseoane.adiosllamadas.ui.bienvenida
 
 import android.Manifest
 import android.app.Activity
-import android.app.NotificationManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -12,6 +11,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import io.github.iseoane.adiosllamadas.notificaciones.Notificaciones
 
 fun tieneRolDeFiltrado(contexto: Context): Boolean {
     val roles = contexto.getSystemService(RoleManager::class.java)
@@ -46,7 +46,7 @@ fun leerEstado(
     actividad: Activity,
     preferencias: PreferenciasBienvenida,
 ): EstadoBienvenida {
-    val avisosActivados = actividad.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+    val avisosActivados = Notificaciones(actividad).seVen
 
     fun concedido(permiso: String) = actividad.checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED
 
@@ -92,11 +92,7 @@ fun abrirAjustes(
     val intent =
         when (paso) {
             Paso.FILTRAR -> Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
-
-            Paso.AVISOS ->
-                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, contexto.packageName)
-
+            Paso.AVISOS -> Notificaciones(contexto).ajustes()
             Paso.CONTACTOS, Paso.LLAMADAS -> deLaApp
         }
     try {

@@ -83,7 +83,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 | --- | --- | --- |
 | 1. Filtrar llamadas | `ROLE_CALL_SCREENING` | La app tiene el rol |
 | 2. Contactos | `READ_CONTACTS` | Permiso concedido |
-| 3. Avisos | `POST_NOTIFICATIONS` (Android 13+) | Los avisos de la app están activados |
+| 3. Avisos | `POST_NOTIFICATIONS` (Android 13+) | Los avisos de la app y su canal «Llamadas comerciales» están activados |
 | 4. Llamadas contestadas | `READ_PHONE_STATE` | Permiso concedido |
 
 - El estado se lee del sistema al abrir la pantalla y al volver a ella.
@@ -130,7 +130,7 @@ Objetivo: ver de un vistazo qué ha llamado y qué hizo la app. Las medidas y el
 - Con la letra del sistema al 150 % o más, la hora y el texto de cada fila pasan debajo del icono.
 - Las fechas y las horas van en castellano, aunque el móvil esté en otro idioma.
 - Si la base no se puede leer, sale «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.» en lugar de la lista; en el detalle, bajo «Volver».
-- El botón «Ajustes» del lienzo llega con la pantalla de ajustes.
+- El botón «Ajustes» va a la derecha del título; si no caben juntos, debajo.
 
 ## 3. Detalle de llamada
 
@@ -162,37 +162,39 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 
 ## 4. Ajustes
 
+Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de proteger. Las medidas y el orden son los de [`Ajustes.dc.html`](lienzo/Ajustes.dc.html), sin «Ayudar a otras personas», que es de la fase 3; los textos están en [`docs/lienzo/README.md`](lienzo/README.md).
+
 ```
 ┌──────────────────────────────────────┐
-│  ←  Ajustes                          │
-│                                      │
-│  Llamadas comerciales (400)          │
-│  (•) Silenciar y registrar           │
-│      Suena sin sonido y queda como   │
-│      perdida. Recomendado.           │
-│  ( ) Rechazar y registrar            │
-│  ( ) Solo avisar                     │
-│                                      │
-│  Otros números desconocidos          │
-│  [ ] Avisar también                  │
-│                                      │
-│  Permisos                            │
-│  App de filtrado        Activada     │
-│  Estado del teléfono    Denegado  >  │
-│                                      │
-│  Privacidad                          │
-│  Esta versión no se conecta a        │
-│  internet. Los datos no salen del    │
-│  móvil.                              │
-│                                      │
-│  Acerca de la app                 >  │
+│  [< Volver]                          │
+│  Ajustes                             │
+│  ¿Qué hago con las llamadas de       │
+│  publicidad?                         │
+│  (•) Silenciarlas                    │
+│      Recomendado. El móvil no suena. │
+│  ( ) Colgarlas                       │
+│  ( ) Solo avisarme                   │
+│  Números desconocidos         (  ○)  │
+│  Avisarme también de ellos           │
+│  ┌ Protección activada ───────────┐  │
+│  │ Todos los permisos están bien. │  │
+│  └────────────────────────────────┘  │
+│  Nada sale de tu móvil.              │
+│  [       Acerca de la app         ]  │
 └──────────────────────────────────────┘
 ```
 
-- "Acerca de la app" abre una pantalla de texto fijo: versión, licencia GPLv3 con enlace al repositorio y el aviso de licencia de los emojis del icono (ver `docs/02-fase1-especificacion.md`, "Identidad de la app").
-- "Silenciar" funciona igual en todas las versiones, también en Android 10.
-- Sin permiso de contactos, Ajustes explica que la app solo filtra, registra y avisa de los números 400.
-- "Avisar también" está apagado por defecto.
+- Cada cambio se guarda al momento y vale para la siguiente llamada. La pantalla enseña lo guardado; si no se puede guardar, dice «No se ha podido guardar el cambio.».
+- Si los ajustes no se pueden leer, sale «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» en lugar de los modos y del interruptor, y no sale «Protección activada».
+- «Avisarme también de ellos» está apagado por defecto y toda su tarjeta es el interruptor. Si faltan los avisos o el permiso de contactos, la tarjeta dice que no avisará.
+- «Protección activada» solo sale con el rol y todos los permisos. El estado se lee al abrir la pantalla y al volver a la app.
+- Cada permiso que falta sale en «Falta algún permiso» con su efecto y un botón «Permitir», o «Abrir ajustes» cuando Android ya no deja preguntar, igual que en la bienvenida.
+- Sin el rol, la pantalla dice «Protección desactivada» con el botón «Activar». Al volver a la app sin el rol sale la bienvenida, así que este estado solo se vería si el rol se perdiera con la pantalla delante.
+- «Silenciar» funciona igual en todas las versiones, también en Android 10.
+
+### Acerca de la app
+
+Pantalla de texto fijo, sin conexión: nombre, versión, licencia GPLv3 o posterior con la dirección del repositorio y el botón «Ver el código en internet», los avisos de Fluent Emoji (icono), Feather (engranaje y teléfono), ThreeTen (dentro de Kotlin) y las bibliotecas con licencia Apache 2.0, y el texto completo de la GPLv3 (ver `docs/02-fase1-especificacion.md`, "Identidad de la app"). El enlace lo abre el navegador; si no hay ninguno, la pantalla lo dice.
 
 ## Notificación
 

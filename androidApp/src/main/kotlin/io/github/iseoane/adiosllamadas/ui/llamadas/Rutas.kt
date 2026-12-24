@@ -12,7 +12,10 @@ import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
 
 /** Une el historial con la base y el reloj del móvil. */
 @Composable
-fun RutaHistorial(alAbrir: (Long) -> Unit) {
+fun RutaHistorial(
+    alAbrir: (Long) -> Unit,
+    alAjustes: () -> Unit,
+) {
     val aplicacion = LocalContext.current.applicationContext as AplicacionAdiosLlamadas
     val modelo =
         viewModel {
@@ -23,7 +26,7 @@ fun RutaHistorial(alAbrir: (Long) -> Unit) {
             )
         }
     val historial by modelo.historial.collectAsStateWithLifecycle()
-    PantallaHistorial(historial, alAbrir, alLlegarAlFinal = modelo::cargarMas)
+    PantallaHistorial(historial, alAbrir, alLlegarAlFinal = modelo::cargarMas, alAjustes = alAjustes)
 }
 
 /** Une el detalle de la llamada [id] con la base. [alVolver] se llama también si la llamada no existe. */

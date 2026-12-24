@@ -61,7 +61,18 @@ Resultado de cada fila: «No sonó», «La app colgó», «Contestaste», «No c
 | `RECHAZAR` | Colgarlas | Se cortan al momento. |
 | `AVISAR` | Solo avisarme | Suenan con un aviso. |
 
-Después: «Números desconocidos», con el interruptor «Avisarme también de ellos»; «Protección activada», con «Todos los permisos están bien.»; y «Nada sale de tu móvil.»
+Después: «Números desconocidos», con el interruptor «Avisarme también de ellos»; «Protección activada», con «Todos los permisos están bien.»; «Nada sale de tu móvil.»; y el botón «Acerca de la app», que no está en el lienzo.
+
+| Caso | Texto en Ajustes |
+| --- | --- |
+| Sin el rol | «Protección desactivada», «La app no puede frenar llamadas.», botón «Activar» |
+| Falta un permiso | «Falta algún permiso», con «Contactos»: «Solo se guardan las llamadas 400.»; «Avisos»: «No verás lo que frena la app.»; «Llamadas contestadas»: «No sabrás si contestaste.» |
+| Permiso que Android ya no deja preguntar | «Permítelo en los ajustes del móvil.», botón «Abrir ajustes» |
+| Avisos de desconocidos imposibles | «No te avisará: falta el permiso de contactos.», «No te avisará: faltan los avisos.» o «No te avisará: faltan los avisos y el permiso de contactos.» |
+| No se pueden leer los ajustes | «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» |
+| No se puede guardar un cambio | «No se ha podido guardar el cambio.» |
+
+**Acerca de la app.** No está en el lienzo. Botón «Volver», título «Acerca de la app», «Adiós Llamadas Molestas», «Versión 0.1.0», «Es software libre, con la licencia GPLv3 o posterior.», la dirección del repositorio, botón «Ver el código en internet» (sin navegador: «No hay ningún navegador en este móvil.»), «Dibujos del icono» con el aviso de Fluent Emoji, «Dibujos de los botones» con el de Feather, «Cálculo de fechas» con el de ThreeTen, «Programas de otros autores» con la licencia Apache 2.0 y «Licencia de esta app» con la GPLv3. Los avisos legales van en inglés.
 
 **Notificación (modo silenciar).** Título: «Llamada de publicidad silenciada». Texto: «400 123 456 · Tu móvil no sonó». Acción: «Ver llamada».
 
