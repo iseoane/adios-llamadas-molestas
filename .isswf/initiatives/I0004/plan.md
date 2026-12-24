@@ -108,6 +108,7 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 - Todos los criterios de aceptación de la fase 1 se comprueban en el emulador, en Android 10 y en la última versión, con su resultado anotado.
 - `docs/pruebas-manuales.md` permite repetir las pruebas y explica cómo instalar la app en un móvil real y hacer las dos semanas de uso.
+- Las pruebas en un móvil real incluyen medir cuánto tarda la respuesta en frío (límite F3 de la revisión V001 de I0003/J002: el plazo se queda en 500 ms).
 - Las pantallas se recorren con TalkBack y con la letra al máximo, sin textos cortados ni acciones inaccesibles.
 - El `README.md` describe lo que la app hace realmente.
 
