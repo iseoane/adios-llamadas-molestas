@@ -21,16 +21,17 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - 2026-12-24: Entorno. El coordinador preguntó: "¿Puedo instalar el entorno de Android en este equipo?". El autor respondió "2 si claro!" y autorizó aceptar en su nombre las licencias del SDK ("Sí, acéptalas"). Quedaron instalados Java 21, el SDK 37.2, `adb` y dos emuladores (Android 10 y 17), que arrancan.
 - 2026-12-24: Copias de seguridad (coordinador). La app desactiva la copia automática de Android: por defecto está activa y subiría el historial a la nube, en contra de "Nada sale de tu móvil".
 - 2026-12-24: Alcance de J001 (coordinador). V001 señala que la especificación cita una tarea de pruebas que no existe; se corrige esa línea de `docs/02-fase1-especificacion.md` dentro de J001.
+- 2026-12-24: Preguntas al autor (pendientes). J001 pasa la revisión V002, pero integrarlo exige `.isswf/verification.json`, que solo se escribe con su aprobación. Se le pregunta en un solo mensaje: (1) comprobación obligatoria `./gradlew build`, superficies visuales, rutas de calidad y cierre en local, con recomendación de aprobarlas; (2) textos de la notificación al colgar y al avisar, para I0003; (3) qué muestra "Avisarme también de ellos", para I0003; (4) si mantiene el nombre corto "Adiós Llamadas", que los lanzadores de cinco columnas recortan, con recomendación de mantenerlo.
 
 ## J001
 
-- Status: in-progress
+- Status: awaiting-human
 - Size: M: crea la estructura de compilación de la que depende todo lo demás y elige versiones compatibles entre sí.
 - Objective: Proyecto Kotlin Multiplatform con `shared` y `androidApp` que compila, se instala en el emulador y abre una pantalla mínima con el nombre y el icono de la app.
 - Depends on: None
 - Brief: [brief-r2.md](jobs/J001/brief-r2.md)
-- Blocker: None.
-- Next step: Corrección A002 del coordinador (F1 y F2 de V001) y revisión V002.
+- Blocker: Falta que el autor apruebe `.isswf/verification.json`; sin él no hay sello y la integración se rechaza.
+- Next step: Con la aprobación, escribir la configuración, sellar la punta de `feat/i0001-j001` e integrarla en `initiative/I0001`.
 
 ### Acceptance
 
