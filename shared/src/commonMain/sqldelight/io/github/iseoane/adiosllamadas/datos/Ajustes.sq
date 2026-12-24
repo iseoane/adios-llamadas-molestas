@@ -1,0 +1,13 @@
+CREATE TABLE ajustes (
+    clave TEXT NOT NULL PRIMARY KEY,
+    valor TEXT NOT NULL
+);
+
+guardar:
+INSERT OR REPLACE INTO ajustes (clave, valor)
+VALUES (?, ?);
+
+leer:
+SELECT valor
+FROM ajustes
+WHERE clave = ?;
