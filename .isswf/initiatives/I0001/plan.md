@@ -20,6 +20,7 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - 2026-12-24: Dependencias. El autor aprobó los cuatro grupos propuestos: corrutinas y serialización, AndroidX básicas, pruebas de Android y calidad de código (ktlint y detekt). Están en la especificación de la fase 1.
 - 2026-12-24: Entorno. El coordinador preguntó: "¿Puedo instalar el entorno de Android en este equipo?". El autor respondió "2 si claro!" y autorizó aceptar en su nombre las licencias del SDK ("Sí, acéptalas"). Quedaron instalados Java 21, el SDK 37.2, `adb` y dos emuladores (Android 10 y 17), que arrancan.
 - 2026-12-24: Copias de seguridad (coordinador). La app desactiva la copia automática de Android: por defecto está activa y subiría el historial a la nube, en contra de "Nada sale de tu móvil".
+- 2026-12-24: Alcance de J001 (coordinador). V001 señala que la especificación cita una tarea de pruebas que no existe; se corrige esa línea de `docs/02-fase1-especificacion.md` dentro de J001.
 
 ## J001
 
@@ -29,7 +30,7 @@ La fase 1 se reparte en cuatro iniciativas, en este orden: I0001 (base del proye
 - Depends on: None
 - Brief: [brief-r2.md](jobs/J001/brief-r2.md)
 - Blocker: None.
-- Next step: Revisión independiente V001 del candidato de A001.
+- Next step: Corrección A002 del coordinador (F1 y F2 de V001) y revisión V002.
 
 ### Acceptance
 
