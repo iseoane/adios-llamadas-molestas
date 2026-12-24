@@ -318,7 +318,7 @@ El repositorio es público. **No subas números reales, nombres ni capturas con 
 
 Son cosas que el emulador no puede demostrar o que conviene repetir en un móvil real. Haz las que puedas y apunta el resultado.
 
-Las tres primeras miden cuánto tarda la app en responder. Para ellas necesitas el móvil conectado con «Depuración por USB» y estas dos órdenes, que solo leen. `adb` está en la carpeta del Android SDK:
+Las tres primeras miden cuánto tarda la app en responder. Para ellas necesitas el móvil conectado con «Depuración por USB» y estas dos órdenes, que solo leen. `adb` está en la carpeta del Android SDK; si no tienes definida `ANDROID_HOME`, escribe esa carpeta en su lugar:
 
 ```bash
 # ¿Está parada la app? Si no devuelve nada, lo está. Si devuelve un número, sigue en marcha
@@ -334,7 +334,7 @@ Lee los tiempos cuanto antes: el móvil borra las líneas antiguas a medida que 
 | --- | --- | --- |
 | Tiempo de respuesta en frío | Cierra la app desde las recientes y deja el móvil un rato sin usar. Comprueba con la primera orden que está parada; si no lo está, espera más. Llama desde un número que no tengas guardado y ejecuta la segunda orden. Repítelo tres veces en días distintos | «Respuesta PERMITIR en N ms». Anota N: la app decide con un plazo de 500 ms y debe responder antes de 1000 |
 | Lo mismo con perfil de trabajo | Solo si tu móvil lo tiene: lo mismo, con el perfil activado | Igual; anota N |
-| Dos 400 seguidos, con avisos activos | No se puede provocar. Si te ocurre, mira si alguno sonó y qué dice cada aviso. En cuanto puedas, conecta el móvil y ejecuta la segunda orden | Con «Silenciarlas», ninguno suena y cada uno tiene su aviso. Anota la respuesta y N de las dos llamadas: «SILENCIAR» y menos de 500 ms. «PERMITIR» quiere decir que la app no pudo leer a tiempo lo que elegiste |
+| Dos 400 seguidos, con avisos activos | No se puede provocar. Si te ocurre, mira si alguno sonó y qué dice cada aviso. En cuanto puedas, conecta el móvil y ejecuta la segunda orden | Con «Silenciarlas», ninguno suena y cada uno tiene su aviso. Anota la respuesta y N de las dos llamadas: «SILENCIAR» y menos de 1000 ms. «PERMITIR» quiere decir que la app no pudo leer a tiempo lo que elegiste |
 | Nombre bajo el icono | Mira la pantalla de inicio | «Adiós Llamadas» se lee entero |
 | Avisos con el móvil bloqueado | Con el móvil bloqueado, llama desde un número no guardado con «Avisarme también de ellos» activado | Llega el aviso, según lo que permitas ver en la pantalla de bloqueo |
 | Contestar y no contestar | Desde un número no guardado, llama una vez y contesta; llama otra y no contestes | «Contestaste» y «No contestaste», y en el detalle «Cuánto sonó» parecido al real |
