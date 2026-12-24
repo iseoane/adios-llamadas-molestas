@@ -64,6 +64,7 @@ Decisiones que se presentarán al autor con una propuesta antes del trabajo que 
 - `respondToCall` se llama una sola vez y en menos de 1 segundo, también si falla la base de datos; ante un fallo, la llamada suena.
 - El evento se guarda después de responder y sin bloquear la respuesta.
 - `timbre_ms` y `resultado` siguen las conclusiones de J001.
+- Los ficheros `.sq` llevan la cabecera SPDX y `comprobarCabeceras` falla si falta (F1 de la revisión V001 de I0002/J003).
 
 ### Evidence
 
