@@ -28,6 +28,7 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
   - **Silenciarlas** (recomendada): el móvil no suena y la llamada queda como perdida.
   - **Colgarlas**: se cortan al momento.
   - **Solo avisarme**: suenan y sale un aviso de que es publicidad.
+- Si alguna vez no llega a tiempo de frenar un 400, la llamada suena y la app te lo dice.
 - Te cuenta con un aviso lo que ha hecho. Si quieres, también avisa cuando llama un número que no está en tus contactos.
 - Guarda en el móvil las llamadas de publicidad y las de números que no están en tu agenda, y las muestra por días, con un resumen de la semana. Las de número oculto no se guardan.
 - Explica en cada llamada qué hizo y, en los 400, por qué es publicidad.

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -14,6 +16,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
@@ -22,6 +28,7 @@ import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -41,8 +48,11 @@ class PantallaAjustesTest {
         ajustes: Lectura<Ajustes> = Lectura.Hecha(Ajustes(Modo400.RECHAZAR, avisarDesconocidos = false)),
         sinGuardar: Set<Ajuste> = emptySet(),
         escalaLetra: Float = 1f,
+        pantalla: DpSize? = null,
     ) = compose.setContent {
-        DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(escalaLetra)) {
+        val letra = DeviceConfigurationOverride.FontScale(escalaLetra)
+        val aparato = pantalla?.let { DeviceConfigurationOverride.ForcedSize(it) then letra } ?: letra
+        DeviceConfigurationOverride(aparato) {
             TemaAdiosLlamadas {
                 PantallaAjustes(
                     ajustes,
@@ -148,5 +158,21 @@ class PantallaAjustesTest {
         ver("Abrir ajustes")
         ver("Nada sale de tu móvil.")
         compose.onNode(hasText("Acerca de la app")).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun conLaLetraAl200EnPantallaEstrechaElTituloDeDesconocidosNoSeParte() {
+        mostrar(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
+
+        val medidas = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithText("Números desconocidos", useUnmergedTree = true).performScrollTo()
+            .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(medidas) }
+        val medida = medidas.single()
+        val texto = medida.layoutInput.text.text
+        val lineas = (0 until medida.lineCount).map { texto.substring(medida.getLineStart(it), medida.getLineEnd(it)) }
+        assertTrue("Palabra partida: $lineas", lineas.dropLast(1).all { it.endsWith(' ') })
+
+        compose.onNodeWithText("Números desconocidos").assertHeightIsAtLeast(56.dp).assertIsOff().performClick()
+        assertEquals(listOf(true), interruptor)
     }
 }

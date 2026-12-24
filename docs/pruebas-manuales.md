@@ -314,15 +314,27 @@ Apunta cada fallo en una nota de tu móvil o en papel: día, hora aproximada, qu
 
 El repositorio es público. **No subas números reales, nombres ni capturas con datos de llamadas.** Si abres una incidencia en GitHub, escribe `400 XXX XXX` o `6XX XXX XXX` en lugar del número, y tapa los números de las capturas.
 
-### Comprobaciones que solo se pueden hacer en un móvil
+### Comprobaciones en el móvil
 
-El emulador no demuestra nada de esta lista. Haz las que puedas y apunta el resultado.
+Son cosas que el emulador no puede demostrar o que conviene repetir en un móvil real. Haz las que puedas y apunta el resultado.
+
+Las tres primeras miden cuánto tarda la app en responder. Para ellas necesitas el móvil conectado con «Depuración por USB» y estas dos órdenes, que solo leen. `adb` está en la carpeta del Android SDK:
+
+```bash
+# ¿Está parada la app? Si no devuelve nada, lo está. Si devuelve un número, sigue en marcha
+$ANDROID_HOME/platform-tools/adb shell pidof io.github.iseoane.adiosllamadas
+
+# ¿Cuánto tardó? Una línea por llamada, con la hora: «Respuesta PERMITIR en N ms»
+$ANDROID_HOME/platform-tools/adb logcat -d -v time -s AdiosLlamadas
+```
+
+Lee los tiempos cuanto antes: el móvil borra las líneas antiguas a medida que escribe otras.
 
 | Comprobación | Pasos | Qué esperar |
 | --- | --- | --- |
-| Tiempo de respuesta en frío | Cierra la app desde las recientes y deja el móvil un rato sin usar. Llama desde un número que no tengas guardado. Conecta el móvil con «Depuración por USB» y ejecuta `adb logcat -d -s AdiosLlamadas`. Repítelo tres veces en días distintos | «Respuesta PERMITIR en N ms». Anota N: la app decide con un plazo de 500 ms y debe responder antes de 1000 |
+| Tiempo de respuesta en frío | Cierra la app desde las recientes y deja el móvil un rato sin usar. Comprueba con la primera orden que está parada; si no lo está, espera más. Llama desde un número que no tengas guardado y ejecuta la segunda orden. Repítelo tres veces en días distintos | «Respuesta PERMITIR en N ms». Anota N: la app decide con un plazo de 500 ms y debe responder antes de 1000 |
 | Lo mismo con perfil de trabajo | Solo si tu móvil lo tiene: lo mismo, con el perfil activado | Igual; anota N |
-| Dos 400 seguidos, con avisos activos | No se puede provocar. Si te ocurre, mira si el segundo sonó y qué dice cada aviso | Con «Silenciarlas», ninguno suena y cada uno tiene su aviso |
+| Dos 400 seguidos, con avisos activos | No se puede provocar. Si te ocurre, mira si alguno sonó y qué dice cada aviso. En cuanto puedas, conecta el móvil y ejecuta la segunda orden | Con «Silenciarlas», ninguno suena y cada uno tiene su aviso. Anota la respuesta y N de las dos llamadas: «SILENCIAR» y menos de 500 ms. «PERMITIR» quiere decir que la app no pudo leer a tiempo lo que elegiste |
 | Nombre bajo el icono | Mira la pantalla de inicio | «Adiós Llamadas» se lee entero |
 | Avisos con el móvil bloqueado | Con el móvil bloqueado, llama desde un número no guardado con «Avisarme también de ellos» activado | Llega el aviso, según lo que permitas ver en la pantalla de bloqueo |
 | Contestar y no contestar | Desde un número no guardado, llama una vez y contesta; llama otra y no contestes | «Contestaste» y «No contestaste», y en el detalle «Cuánto sonó» parecido al real |
@@ -330,7 +342,7 @@ El emulador no demuestra nada de esta lista. Haz las que puedas y apunta el resu
 | Contacto | Que te llame un contacto | Suena y no aparece en «Mis llamadas» |
 | Número oculto | Que alguien te llame ocultando su número | Suena y no aparece en «Mis llamadas» |
 | Segunda llamada mientras hablas | Que te llamen desde un número no guardado durante otra llamada | La llamada en curso no cambia; anota si aparece la segunda |
-| Después de reiniciar | Reinicia el móvil, no abras la app y haz que te llamen | La llamada aparece igual en «Mis llamadas» |
+| Después de reiniciar | Reinicia el móvil, desbloquéalo una vez, no abras la app y haz que te llamen desde un número no guardado. Hasta ese primer desbloqueo, Android puede no arrancar la app: las llamadas sonarían, también las de los 400, y no se apuntarían | La llamada aparece igual en «Mis llamadas» |
 | TalkBack | Actívalo (Ajustes → Accesibilidad) y recorre la bienvenida, el historial, un detalle, Ajustes y «Acerca de la app» | Se llega a todos los botones; cada fila se lee como una frase; los títulos, como encabezados; los pasos dicen «Hecho» o «Pendiente»; el interruptor dice si está activado |
 | TalkBack y un fallo al guardar | No se puede provocar. Si alguna vez ves «No se ha podido guardar el cambio.», fíjate en si TalkBack lo lee | Lo lee solo |
 | Letra muy grande | Pon la letra del móvil al máximo y recorre las pantallas | Nada cortado y todos los botones se pueden pulsar |
