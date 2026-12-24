@@ -30,13 +30,13 @@ Empieza cuando [I0003](../I0003/plan.md) esté cerrada.
 
 ## J001
 
-- Status: blocked
+- Status: in-progress
 - Size: M: fija el tema, los componentes y la navegación que usan todas las pantallas.
 - Objective: El usuario entiende qué hace la app y activa el filtrado desde la bienvenida.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
-- Blocker: Falta cerrar I0003.
-- Next step: Cuando I0003 esté cerrada, preparar el brief.
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: None.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
