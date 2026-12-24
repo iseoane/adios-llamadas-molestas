@@ -14,11 +14,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 
 /**
- * Filtra las llamadas entrantes: consulta la agenda y el modo, responde y guarda el evento.
+ * Filtra las llamadas entrantes: consulta la agenda y el modo, responde, avisa y guarda el evento.
  *
  * [ambito] debe vivir tanto como la app, para que el guardado no se corte al destruirse quien pide el
  * filtrado. [estaEnAgenda] puede bloquear; devuelve nulo si no puede comprobarlo. [alFallar] recibe
- * los errores de las consultas, de la respuesta y del guardado, que no salen de aquí.
+ * los errores de las consultas, de la respuesta, del aviso y del guardado, que no salen de aquí.
  */
 @Suppress("LongParameterList") // Son sus dependencias, y las pruebas sustituyen cada una.
 class FiltroLlamadas(
@@ -26,7 +26,9 @@ class FiltroLlamadas(
     private val despachadorLecturas: CoroutineDispatcher,
     private val estaEnAgenda: (String) -> Boolean?,
     private val leerModo: suspend () -> Modo400,
-    private val guardar: suspend (DatosEvento) -> Unit,
+    private val leerAvisarDesconocidos: suspend () -> Boolean,
+    private val guardar: suspend (DatosEvento) -> Long,
+    private val avisador: Avisador,
     private val alFallar: (Throwable) -> Unit,
     private val plazo: Duration = PLAZO_LECTURAS,
 ) {
@@ -34,7 +36,8 @@ class FiltroLlamadas(
 
     /**
      * Llama a [responder] exactamente una vez, al vencer el plazo si las consultas no han acabado, y
-     * guarda el evento después. Ante cualquier fallo, la llamada suena.
+     * avisa y guarda el evento después, sin que ninguna de las dos cosas espere a la otra. Ante
+     * cualquier fallo, la llamada suena.
      *
      * El plazo cuenta desde [llegada], así que incluye lo que se tarde en empezar a consultar.
      */
@@ -48,8 +51,33 @@ class FiltroLlamadas(
             runCatching { decidir(numeroOriginal, instanteMs, llegada) }
                 .onFailure(alFallar)
                 .getOrDefault(Decision.SUENA_SIN_REGISTRO)
-        runCatching { responder(decidida.respuesta) }.onFailure(alFallar)
-        decidida.evento?.let { evento -> runCatching { guardar(evento) }.onFailure(alFallar) }
+        val respondida = runCatching { responder(decidida.respuesta) }.onFailure(alFallar).isSuccess
+        val evento = decidida.evento ?: return@launch
+        // Sin respuesta, el sistema deja sonar la llamada.
+        val respuesta = if (respondida) decidida.respuesta else RespuestaFiltrado.PERMITIR
+        val mostrado = async { avisar(evento, respuesta) }
+        val id = runCatching { guardar(evento) }.onFailure(alFallar).getOrNull()
+        val aviso = mostrado.await()
+        if (aviso != null && id != null) {
+            runCatching { avisador.enlazar(aviso, id) }.onFailure(alFallar)
+        }
+    }
+
+    /** Pide mostrar el aviso que toque y lo devuelve; nulo si no toca ninguno o si mostrarlo falla. */
+    private suspend fun avisar(
+        evento: DatosEvento,
+        respuesta: RespuestaFiltrado,
+    ): Aviso? {
+        // El ajuste solo importa en las llamadas que no son de publicidad. Si no llega a tiempo, no se
+        // avisa: el aviso es para mientras suena.
+        val avisarDesconocidos =
+            evento.categoria != Categoria.COMERCIAL &&
+                withTimeoutOrNull(plazo) { leer { leerAvisarDesconocidos() }.await() } == true
+        val tipo = tipoDeAviso(evento, respuesta, avisarDesconocidos)
+        val numero = formatearNumero(evento.numeroOriginal, evento.numeroNacional)
+        if (tipo == null || numero == null) return null
+        val aviso = Aviso(tipo, numero, evento.instanteMs)
+        return runCatching { avisador.mostrar(aviso) }.onFailure(alFallar).map { aviso }.getOrNull()
     }
 
     private suspend fun decidir(

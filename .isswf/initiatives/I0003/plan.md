@@ -78,13 +78,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: S: una notificación sobre un flujo ya resuelto.
 - Objective: El usuario recibe un aviso claro de lo que hizo la app con cada llamada de publicidad.
 - Depends on: J002
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
@@ -112,6 +112,7 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 - `timbre_ms` y `resultado` se completan con el receptor `PHONE_STATE`, en Android 10 y 17, también si el proceso muere mientras suena.
 - Un estado de otra llamada, incluida la de un contacto, nunca cambia un evento guardado.
 - Sin `READ_PHONE_STATE`, la app filtra, registra y avisa igual, con `timbre_ms` nulo.
+- Si la respuesta al sistema falla, la llamada se guarda como una que sonó, igual que dice el aviso (F4 de la revisión V001 de J003).
 
 ### Evidence
 

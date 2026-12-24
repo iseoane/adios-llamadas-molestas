@@ -5,6 +5,9 @@
     <!-- Solo para saber si quien llama está en la agenda: no se lee ni se guarda nada más. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
+    <!-- Para contar qué se ha hecho con cada llamada; sin él, la app filtra y registra igual. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!--
         Nada sale del móvil: allowBackup desactiva la copia, y las reglas excluyen además los datos
         de la transferencia entre dispositivos, que algunos fabricantes hacen aunque allowBackup sea falso.
@@ -23,6 +26,7 @@
         <activity
             android:name=".ActividadPrincipal"
             android:exported="true"
+            android:launchMode="singleTop"
             android:label="@string/nombre_corto">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
