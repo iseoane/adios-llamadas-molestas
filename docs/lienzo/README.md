@@ -24,6 +24,9 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | 1 | Filtrar llamadas | Para revisar cada llamada. | Activar | Hecho |
 | 2 | Contactos | Tus contactos sonarán siempre. | Permitir | Hecho |
 | 3 | Avisos | Para contarte lo que ha frenado. | Permitir | Hecho |
+| 4 | Llamadas contestadas | Para saber si contestaste. La app nunca llama por ti. | Permitir | Hecho |
+
+El paso 4 no está en el lienzo. Bajo los pasos: «Solo el primer paso es obligatorio.» y el aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Un permiso que Android ya no deja preguntar: «Permítelo en los ajustes del móvil.», con el botón «Abrir ajustes». Un móvil sin filtrado de llamadas: «Tu móvil no permite filtrar llamadas.».
 
 **Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos no aparecen aquí y suenan siempre.»
 
@@ -46,4 +49,4 @@ Después: «Números desconocidos», con el interruptor «Avisarme también de e
 - La fila «Número oculto» de «Mis llamadas» no se implementa: esas llamadas suenan y no se registran (ver `docs/02-fase1-especificacion.md`).
 - El lienzo solo dibuja la notificación del modo «Silenciarlas». Las de «Colgarlas», «Solo avisarme» y «Avisarme también de ellos», con el mismo botón «Ver llamada», están en `docs/02-fase1-especificacion.md`, «Notificaciones».
 - La forma de la notificación (colores del fondo, esquinas y botón) la pone Android: la app solo da el icono, el color `acento`, los textos y la acción.
-- El lienzo no tiene: el permiso de estado del teléfono en la bienvenida, el estado de un permiso denegado en Ajustes (incluida la explicación sin permiso de contactos), el historial vacío ni «Acerca de la app».
+- El lienzo no tiene: el cuarto paso de la bienvenida ni sus permisos denegados, el estado de un permiso denegado en Ajustes (incluida la explicación sin permiso de contactos), el historial vacío ni «Acerca de la app».
