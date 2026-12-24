@@ -78,13 +78,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: S: una notificación sobre un flujo ya resuelto.
 - Objective: El usuario recibe un aviso claro de lo que hizo la app con cada llamada de publicidad.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -95,7 +95,8 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V002 pass; ./gradlew build con sello; avisos comprobados en Android 10 y 17 con capturas
+- merge risk: medium (V002)
 
 ## J004
 
