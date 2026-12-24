@@ -83,7 +83,7 @@ adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-ll
 adb logcat -s AdiosLlamadas   # al tocar un aviso: «Abierta desde el aviso de la llamada <id>»
 ```
 
-Espera medio minuto entre llamadas si mides el tiempo de respuesta: mientras el emulador pinta el aviso de la anterior, la respuesta tarda varias veces más.
+Si mides el tiempo de respuesta con el proceso en frío, espera medio minuto entre llamadas. Con avisos y 5 segundos entre llamadas, el emulador de Android 17 responde más despacio y algún 400 llega a sonar; no se ha demostrado la causa. Con la app en marcha no pasa: 130 ms como máximo en 24 llamadas.
 
 | Caso | Aviso |
 | --- | --- |

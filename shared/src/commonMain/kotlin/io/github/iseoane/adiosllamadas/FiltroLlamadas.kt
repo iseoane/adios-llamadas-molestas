@@ -63,7 +63,7 @@ class FiltroLlamadas(
         }
     }
 
-    /** Muestra el aviso que toque y lo devuelve; nulo si no toca ninguno o no se ha podido mostrar. */
+    /** Pide mostrar el aviso que toque y lo devuelve; nulo si no toca ninguno o si mostrarlo falla. */
     private suspend fun avisar(
         evento: DatosEvento,
         respuesta: RespuestaFiltrado,
