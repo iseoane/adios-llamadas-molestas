@@ -100,13 +100,13 @@ Empieza cuando [I0002](../I0002/plan.md) esté cerrada.
 
 ## J004
 
-- Status: pending
+- Status: in-progress
 - Size: S: una máquina de estados pequeña sobre un receptor ya medido.
 - Objective: El historial sabe si cada llamada se contestó y cuánto sonó, sin asignar nunca el dato de otra llamada.
 - Depends on: J003
-- Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
