@@ -51,7 +51,7 @@ Los demás números suenan siempre.
 - El permiso del estado del teléfono es opcional y solo sirve para saber si contestaste y cuánto sonó. La app no lee tu registro de llamadas ni puede llamar.
 - Las llamadas de tus contactos no se registran.
 - El historial se queda en el móvil: la app pide a Android que no lo incluya en las copias de seguridad.
-- Sin ese permiso, la app solo filtra, registra y avisa de los números 400, porque no puede saber si otro número es de un contacto.
+- Sin el permiso de contactos, la app solo filtra, registra y avisa de los números 400, porque no puede saber si otro número es de un contacto.
 - La app nunca bloquea automáticamente un número que no sea 400.
 
 ## Requisitos
