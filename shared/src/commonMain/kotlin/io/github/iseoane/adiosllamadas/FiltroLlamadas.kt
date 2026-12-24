@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
 
 /**
  * Filtra las llamadas entrantes: consulta la agenda y el modo, responde y guarda el evento.
@@ -32,16 +33,19 @@ class FiltroLlamadas(
     private val decision = DecisionFiltrado()
 
     /**
-     * Llama a [responder] exactamente una vez, como tarde al vencer el plazo, y guarda el evento
-     * después. Ante cualquier fallo, la llamada suena.
+     * Llama a [responder] exactamente una vez, al vencer el plazo si las consultas no han acabado, y
+     * guarda el evento después. Ante cualquier fallo, la llamada suena.
+     *
+     * El plazo cuenta desde [llegada], así que incluye lo que se tarde en empezar a consultar.
      */
     fun filtrar(
         numeroOriginal: String?,
         instanteMs: Long,
+        llegada: TimeMark,
         responder: (RespuestaFiltrado) -> Unit,
     ): Job = ambito.launch {
         val decidida =
-            runCatching { decidir(numeroOriginal, instanteMs) }
+            runCatching { decidir(numeroOriginal, instanteMs, llegada) }
                 .onFailure(alFallar)
                 .getOrDefault(Decision.SUENA_SIN_REGISTRO)
         runCatching { responder(decidida.respuesta) }.onFailure(alFallar)
@@ -51,6 +55,7 @@ class FiltroLlamadas(
     private suspend fun decidir(
         numeroOriginal: String?,
         instanteMs: Long,
+        llegada: TimeMark,
     ): Decision {
         val numero = NormalizadorTelefono.normalizar(numeroOriginal)
         val llamada = LlamadaEntrante(numeroOriginal, numero, instanteMs)
@@ -61,7 +66,7 @@ class FiltroLlamadas(
 
         var enAgenda: Boolean? = null
         var modo: Modo400? = null
-        withTimeoutOrNull(plazo) {
+        withTimeoutOrNull(plazo - llegada.elapsedNow()) {
             launch { enAgenda = lecturaAgenda.await() }
             launch { modo = lecturaModo.await() }
         }

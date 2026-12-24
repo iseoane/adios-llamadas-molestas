@@ -17,7 +17,10 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 class FiltroLlamadasTest {
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -60,6 +63,14 @@ class FiltroLlamadasTest {
     }
 
     @Test
+    fun elPlazoCuentaDesdeQueLlegaLaLlamada() {
+        // Con el plazo ya gastado antes de empezar, no espera a las consultas.
+        filtrar(agenda = { esperar() }, llegada = TimeSource.Monotonic.markNow() - 1.minutes)
+
+        assertEquals("PERMITIR", pasos.first())
+    }
+
+    @Test
     fun conElModoAtascadoOConErrorElNumeroSuena() {
         filtrar(modo = {
             esperar()
@@ -88,6 +99,7 @@ class FiltroLlamadasTest {
         return false
     }
 
+    @Suppress("LongParameterList") // Cada prueba cambia solo lo que le interesa.
     private fun filtrar(
         numero: String = "400123456",
         agenda: (String) -> Boolean? = { false },
@@ -97,6 +109,7 @@ class FiltroLlamadasTest {
             guardados.add(it)
         },
         responder: (RespuestaFiltrado) -> Unit = { pasos.add(it.name) },
+        llegada: TimeMark = TimeSource.Monotonic.markNow(),
     ) {
         val filtro =
             FiltroLlamadas(
@@ -109,7 +122,7 @@ class FiltroLlamadasTest {
                 plazo = 200.milliseconds,
             )
         runBlocking {
-            val trabajo = filtro.filtrar(numero, 0, responder)
+            val trabajo = filtro.filtrar(numero, 0, llegada, responder)
             // Muy por debajo de la espera de las consultas atascadas: sin plazo, la prueba falla.
             withTimeout(5.seconds) { trabajo.join() }
         }

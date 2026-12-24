@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.filtrado
 
-import android.os.SystemClock
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.util.Log
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
 import io.github.iseoane.adiosllamadas.ETIQUETA_REGISTRO
 import io.github.iseoane.adiosllamadas.RespuestaFiltrado
+import kotlin.time.TimeSource
 
 /** Recibe de Android cada llamada antes de que suene y le responde lo que decide `shared`. */
 class ServicioFiltrado : CallScreeningService() {
@@ -16,11 +16,12 @@ class ServicioFiltrado : CallScreeningService() {
             respondToCall(callDetails, CallResponse.Builder().build())
             return
         }
-        val inicio = SystemClock.elapsedRealtime()
+        val llegada = TimeSource.Monotonic.markNow()
         val filtro = (application as AplicacionAdiosLlamadas).dependencias.filtroLlamadas
-        filtro.filtrar(callDetails.handle?.schemeSpecificPart, callDetails.creationTimeMillis) { respuesta ->
+        val numero = callDetails.handle?.schemeSpecificPart
+        filtro.filtrar(numero, callDetails.creationTimeMillis, llegada) { respuesta ->
             respondToCall(callDetails, traducir(respuesta))
-            Log.i(ETIQUETA_REGISTRO, "Respuesta $respuesta en ${SystemClock.elapsedRealtime() - inicio} ms")
+            Log.i(ETIQUETA_REGISTRO, "Respuesta $respuesta en ${llegada.elapsedNow().inWholeMilliseconds} ms")
         }
     }
 
