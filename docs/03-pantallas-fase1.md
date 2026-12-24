@@ -24,19 +24,22 @@ Los componentes usan estos tokens, nunca colores literales. La fase 1 solo neces
 | --- | --- | --- | --- |
 | `fondo` | Fondo de pantalla | `#F4F5F7` | `#111418` |
 | `superficie` | Tarjetas y botones con contorno | `#FFFFFF` | `#1C2027` |
-| `tinta` | Títulos y texto principal | `#15181D` | `#ECEFF3` |
+| `tinta` | Títulos, texto principal y botón que cierra una pantalla («Continuar») | `#15181D` | `#ECEFF3` |
+| `sobreTinta` | Texto del botón con fondo `tinta` | `#FFFFFF` | `#111418` |
 | `texto` | Párrafos | `#2C3139` | `#D5DAE1` |
 | `secundario` | Texto secundario | `#3B414B` | `#B4BBC6` |
 | `borde` | Contorno de botones | `#868E9A` | `#727A87` |
 | `separador` | Líneas entre filas | `#E1E4E9` | `#2E343D` |
 | `neutro` | Fondo de iconos neutros | `#E6E9EE` | `#2A3039` |
 | `publicidadFondo` / `publicidadTinta` | Icono y avisos de publicidad o estafa | `#FFE9D6` / `#8A3F00` | `#3D2A17` / `#FFC48A` |
+| `bien` | «Hecho» y su marca | `#155E46` | `#8FD9B6` |
 | `bienFondo` / `bienTinta` | Confirmaciones y "Protección activada" | `#E3F1EA` / `#0F4A37` | `#15322A` / `#9FE2C2` |
 | `control` | Interruptores y radios apagados | `#5A6270` | `#9AA3AF` |
-| `acento` | Botones rellenos (texto blanco) y resumen semanal | `#0B4F96` | `#0B4F96` |
+| `acento` | Botones rellenos y resumen semanal | `#0B4F96` | `#0B4F96` |
+| `sobreAcento` | Texto sobre `acento` | `#FFFFFF` | `#FFFFFF` |
 | `acentoSuave` / `acentoTexto` | Botones de notificación | `#E8EEF7` / `#0B4F96` | `#22324A` / `#9CC3F5` |
 
-Contraste medido: los textos superan 6,9:1 en los dos temas y los bordes de los botones, 3:1.
+Contraste medido: los textos superan 6,3:1 en los dos temas y los bordes de los botones, 3:1.
 
 ## Navegación
 
@@ -51,66 +54,83 @@ Historial ──▶ Detalle de llamada
 
 ## 1. Bienvenida y permisos
 
-Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la app con cada uno.
+Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la app con cada uno. Las medidas y el orden son los de [`Bienvenida.dc.html`](lienzo/Bienvenida.dc.html), con botones de al menos 56 dp; los textos están en [`docs/lienzo/README.md`](lienzo/README.md).
 
 ```
 ┌──────────────────────────────────────┐
-│  Adiós Llamadas Molestas             │
+│  Te protegemos de las llamadas       │
+│  de publicidad                       │
+│  Esta app reconoce las llamadas de   │
+│  publicidad y las silencia por ti.   │
 │                                      │
-│  Desde el 17/10/2026 las llamadas    │
-│  comerciales deben usar el prefijo   │
-│  400. Esta app las detecta y decide  │
-│  qué hacer con ellas.                │
+│  (1) Filtrar llamadas                │
+│      [          Activar           ]  │
+│  (2) Contactos                       │
+│      [          Permitir          ]  │
+│  (3) Avisos                          │
+│      ✓ Hecho                         │
+│  (4) Llamadas contestadas            │
+│      [          Permitir          ]  │
 │                                      │
-│  Todo se queda en tu móvil.          │
-│                                      │
-│  [✓] App de filtrado de llamadas     │
-│      Para ver cada llamada antes de  │
-│      que suene.         [Activar]    │
-│  [ ] Contactos                       │
-│      Tus contactos sonarán siempre.  │
-│                         [Permitir]   │
-│  [ ] Estado del teléfono             │
-│      Para medir cuánto suena.        │
-│                         [Permitir]   │
-│  [ ] Notificaciones     [Permitir]   │
-│                                      │
-│              [ Continuar ]           │
+│  Solo el primer paso es obligatorio. │
+│  No bloquees los números 400 …       │
+│  [            Continuar           ]  │
+│        Nada sale de tu móvil.        │
 └──────────────────────────────────────┘
 ```
 
-- Cada fila muestra su estado actual y su botón.
-- "Continuar" solo exige el rol de filtrado; el resto es recomendado.
-- El permiso de contactos sirve solo para saber si quien llama está en la agenda. El de estado del teléfono es opcional.
-- Incluir un aviso: "No bloquees los 400 en tu operadora ni en la lista de bloqueados del teléfono: si lo haces, la app no los verá."
+| Paso | Qué concede | Cuándo está «Hecho» |
+| --- | --- | --- |
+| 1. Filtrar llamadas | `ROLE_CALL_SCREENING` | La app tiene el rol |
+| 2. Contactos | `READ_CONTACTS` | Permiso concedido |
+| 3. Avisos | `POST_NOTIFICATIONS` (Android 13+) | Los avisos de la app y su canal «Llamadas comerciales» están activados |
+| 4. Llamadas contestadas | `READ_PHONE_STATE` | Permiso concedido |
+
+- El estado se lee del sistema al abrir la pantalla y al volver a ella.
+- Cuando Android ya no deja preguntar, el paso dice «Permítelo en los ajustes del móvil.» y su botón es «Abrir ajustes». En Android 10 a 12, «Avisos» desactivados se muestra igual.
+- Cerrar el diálogo de un permiso sin contestar no es un rechazo: el paso sigue igual y se puede volver a pedir. Tras dos cierres seguidos, o si la petición vuelve en menos de medio segundo, pasa a «Abrir ajustes», porque Android no dice si el permiso ya estaba bloqueado.
+- En el rol, Android no dice si volverá a preguntar: la app pasa a «Abrir ajustes» tras dos rechazos, o si la petición vuelve cancelada en menos de 2 segundos.
+- Si el móvil no ofrece el rol, el paso 1 dice «Tu móvil no permite filtrar llamadas.».
+- «Continuar» solo exige el rol de filtrado.
+- La bienvenida sale la primera vez y siempre que falte el rol, también con la app ya abierta.
+- TalkBack anuncia cada título como encabezado, con «Hecho», «Pendiente» o «No disponible».
 
 ## 2. Historial (pantalla principal)
 
-Objetivo: ver de un vistazo qué ha llamado y qué hizo la app.
+Objetivo: ver de un vistazo qué ha llamado y qué hizo la app. Las medidas y el orden son los de [`Main.dc.html`](lienzo/Main.dc.html); los textos están en [`docs/lienzo/README.md`](lienzo/README.md).
 
 ```
 ┌──────────────────────────────────────┐
-│  Historial                      ⚙    │
+│  Mis llamadas                        │
 │  ┌────────────────────────────────┐  │
-│  │ Esta semana: 5 comerciales (400)│  │
-│  │ 3 silenciadas · 2 rechazadas    │  │
+│  │ Esta semana                    │  │
+│  │ 5 llamadas de publicidad       │  │
+│  │ frenadas                       │  │
+│  │ No ha sonado ninguna.          │  │
 │  └────────────────────────────────┘  │
 │  Hoy                                 │
-│  ● 400 123 456   10:14  Silenciada   │
-│    Llamada comercial (400)           │
-│  ○ 612 345 678   10:41  Sin acción   │
-│    Móvil desconocido                 │
+│  (📣) Publicidad               10:14 │
+│       400 123 456 · No sonó          │
+│  (📞) Número desconocido       10:41 │
+│       612 345 678 · Contestaste      │
 │  Ayer                                │
-│  ● 400 123 456   17:02  Silenciada   │
-│  ○ 912 345 678   12:30  Sin acción   │
+│  (📣) Publicidad               17:02 │
+│       400 123 456 · No sonó          │
+│  Las llamadas de tus contactos no …  │
 └──────────────────────────────────────┘
 ```
 
-- Lista agrupada por día, la más reciente arriba.
-- El icono o color indica la categoría: comercial o sin categoría.
-- La tarjeta resumen cuenta los 400 de los últimos 7 días.
-- Estado vacío: "Aún no hay llamadas de números desconocidos."
-- Al tocar una fila se abre el detalle.
+- Lista agrupada por día en la zona horaria del móvil, la más reciente arriba: «Hoy», «Ayer» y, para el resto, «Viernes, 18 de diciembre» (con el año si no es el actual). «Hoy» cambia al pasar la medianoche.
+- Cada fila lleva el icono y la palabra de su categoría: «Publicidad» o «Número desconocido». TalkBack la lee como una sola frase: categoría, número, resultado y hora.
+- El resumen cuenta los 400 de hoy y los seis días anteriores. «Frenadas» son las silenciadas y las colgadas.
+- Lo que dice cada fila sale de lo que pasó con la llamada, no del ajuste actual.
+- La lista se actualiza sola, carga las llamadas de 50 en 50 y conserva la posición al volver del detalle.
+- El pie va al final de la lista.
+- Estado vacío: «Aún no hay llamadas de números desconocidos.», sin resumen.
+- Con la letra del sistema al 150 % o más, la hora y el texto de cada fila pasan debajo del icono.
+- Las fechas y las horas van en castellano, aunque el móvil esté en otro idioma.
+- Si la base no se puede leer, sale «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.» en lugar de la lista; en el detalle, bajo «Volver».
+- El botón «Ajustes» va a la derecha del título; si no caben juntos, debajo.
 
 ## 3. Detalle de llamada
 
@@ -118,60 +138,63 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 
 ```
 ┌──────────────────────────────────────┐
-│  ←  400 123 456                      │
-│                                      │
-│  Llamada comercial (400)             │
-│  20/12/2026 · 10:14                  │
-│                                      │
-│  Qué hizo la app: Silenciada         │
-│  Sonó durante: unos 27 s             │
-│  Resultado: Perdida                  │
-│                                      │
-│  Motivos                             │
-│  • Prefijo 400: llamada comercial    │
-│                                      │
-│  Otras llamadas de este número       │
-│  • 19/12 17:02 · Silenciada          │
-│  • 18/12 10:20 · Silenciada          │
+│  [< Volver]                          │
+│  (📣) Publicidad                     │
+│  La app silenció esta llamada: tu    │
+│  móvil no sonó.                      │
+│  Número      400 123 456             │
+│  Cuándo      Hoy, 20 de diciembre,   │
+│              a las 10:14             │
+│  Por qué es publicidad               │
+│              Empieza por 400. …      │
+│  Este número ha llamado 3 veces      │
+│  Ayer, 17:02                No sonó  │
+│  Viernes, 10:20             No sonó  │
 └──────────────────────────────────────┘
 ```
 
-- Si `timbre_ms` es nulo, mostrar "No disponible".
+- «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
 - `timbre_ms` es aproximado (en Android 17, a veces más de 2 s de más): no se presenta como exacto.
+- «Por qué es publicidad» solo aparece en los 400.
+- Las otras llamadas del número dicen «Hoy», «Ayer», el día de la semana (hasta seis días atrás) o la fecha, con la hora y el resultado. Si no hay otras: «No hay más llamadas de este número en la app.».
+- Si la llamada no existe, se vuelve al historial.
+- Lo que se dice se sostiene con lo guardado: la app no sabe qué llamadas hubo antes de instalarla ni si el número está ahora en la agenda.
 
 ## 4. Ajustes
 
+Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de proteger. Las medidas y el orden son los de [`Ajustes.dc.html`](lienzo/Ajustes.dc.html), sin «Ayudar a otras personas», que es de la fase 3; los textos están en [`docs/lienzo/README.md`](lienzo/README.md).
+
 ```
 ┌──────────────────────────────────────┐
-│  ←  Ajustes                          │
-│                                      │
-│  Llamadas comerciales (400)          │
-│  (•) Silenciar y registrar           │
-│      Suena sin sonido y queda como   │
-│      perdida. Recomendado.           │
-│  ( ) Rechazar y registrar            │
-│  ( ) Solo avisar                     │
-│                                      │
-│  Otros números desconocidos          │
-│  [ ] Avisar también                  │
-│                                      │
-│  Permisos                            │
-│  App de filtrado        Activada     │
-│  Estado del teléfono    Denegado  >  │
-│                                      │
-│  Privacidad                          │
-│  Esta versión no se conecta a        │
-│  internet. Los datos no salen del    │
-│  móvil.                              │
-│                                      │
-│  Acerca de la app                 >  │
+│  [< Volver]                          │
+│  Ajustes                             │
+│  ¿Qué hago con las llamadas de       │
+│  publicidad?                         │
+│  (•) Silenciarlas                    │
+│      Recomendado. El móvil no suena. │
+│  ( ) Colgarlas                       │
+│  ( ) Solo avisarme                   │
+│  Números desconocidos         (  ○)  │
+│  Avisarme también de ellos           │
+│  ┌ Protección activada ───────────┐  │
+│  │ Todos los permisos están bien. │  │
+│  └────────────────────────────────┘  │
+│  Nada sale de tu móvil.              │
+│  [       Acerca de la app         ]  │
 └──────────────────────────────────────┘
 ```
 
-- "Acerca de la app" abre una pantalla de texto fijo: versión, licencia GPLv3 con enlace al repositorio y el aviso de licencia de los emojis del icono (ver `docs/02-fase1-especificacion.md`, "Identidad de la app").
-- "Silenciar" funciona igual en todas las versiones, también en Android 10.
-- Sin permiso de contactos, Ajustes explica que la app solo filtra, registra y avisa de los números 400.
-- "Avisar también" está apagado por defecto.
+- Cada cambio se guarda al momento y vale para la siguiente llamada. La pantalla enseña lo guardado; si no se puede guardar, dice «No se ha podido guardar el cambio.».
+- Si los ajustes no se pueden leer, sale «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» en lugar de los modos y del interruptor, y no sale «Protección activada».
+- «Avisarme también de ellos» está apagado por defecto y toda su tarjeta es el interruptor. Si faltan los avisos o el permiso de contactos, la tarjeta dice que no avisará.
+- «Protección activada» solo sale con el rol y todos los permisos. El estado se lee al abrir la pantalla y al volver a la app.
+- Cada permiso que falta sale en «Falta algún permiso» con su efecto y un botón «Permitir», o «Abrir ajustes» cuando Android ya no deja preguntar, igual que en la bienvenida.
+- Sin el rol, la pantalla dice «Protección desactivada» con el botón «Activar». Al volver a la app sin el rol sale la bienvenida, así que este estado solo se vería si el rol se perdiera con la pantalla delante.
+- «Silenciar» funciona igual en todas las versiones, también en Android 10.
+
+### Acerca de la app
+
+Pantalla de texto fijo, sin conexión: nombre, versión, licencia GPLv3 o posterior con la dirección del repositorio y el botón «Ver el código en internet», los avisos de Fluent Emoji (icono), Feather (engranaje y teléfono), ThreeTen (dentro de Kotlin) y las bibliotecas con licencia Apache 2.0, y el texto completo de la GPLv3 (ver `docs/02-fase1-especificacion.md`, "Identidad de la app"). El enlace lo abre el navegador; si no hay ninguno, la pantalla lo dice.
 
 ## Notificación
 
@@ -185,4 +208,4 @@ Los textos de cada caso, y cuándo sale cada uno, están en `docs/02-fase1-espec
 
 El aviso no suena ni vibra. Con la letra grande, el texto ocupa las líneas que necesite al desplegarlo.
 
-Al tocarla se abre el detalle de esa llamada.
+Al tocarla se abre el detalle de esa llamada, con la app cerrada, abierta o en otra pantalla, y «Volver» lleva al historial. Si el aviso no trae identificador (se tocó antes de guardar la llamada) o la llamada no existe, se abre el historial. Si falta el rol, sale la bienvenida.

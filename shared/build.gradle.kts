@@ -25,9 +25,10 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // Los tipos SqlDriver, Flow y CoroutineDispatcher forman parte de la interfaz pública.
+            // Los tipos SqlDriver, Flow, CoroutineDispatcher, LocalDate y TimeZone forman parte de la interfaz pública.
             api(libs.sqldelight.runtime)
             api(libs.corrutinas.core)
+            api(libs.fechas)
             implementation(libs.sqldelight.corrutinas)
             implementation(libs.serializacion.json)
         }

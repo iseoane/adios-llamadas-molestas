@@ -3,4 +3,5 @@
 <resources>
     <!-- Tokens de la paleta de docs/03-pantallas-fase1.md que usan los recursos. -->
     <color name="acento">#0B4F96</color>
+    <color name="fondo">#F4F5F7</color>
 </resources>

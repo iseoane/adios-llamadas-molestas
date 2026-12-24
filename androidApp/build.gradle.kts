@@ -23,6 +23,7 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildFeatures {
@@ -47,6 +48,15 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+    testImplementation(libs.kotlin.test.junit)
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 abstract class ComprobarPermisos : DefaultTask() {
@@ -98,8 +108,9 @@ val comprobarPermisos =
         description = "Comprueba los permisos del manifiesto combinado de todas las variantes."
     }
 
+// Las pruebas de pantalla necesitan un emulador, así que check no las ejecuta: al menos las compila.
 tasks.named("check") {
-    dependsOn(comprobarPermisos)
+    dependsOn(comprobarPermisos, "assembleDebugAndroidTest")
 }
 
 androidComponents {

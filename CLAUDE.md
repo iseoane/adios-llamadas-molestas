@@ -62,6 +62,7 @@ El repositorio será público en GitHub:
 ./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq y .sqm con seguimiento en Git
 ./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador o el móvil conectado
+./gradlew :androidApp:connectedDebugAndroidTest  # pruebas de pantalla; necesita un emulador y desinstala la app
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```
 

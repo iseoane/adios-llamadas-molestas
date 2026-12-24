@@ -14,4 +14,127 @@
     <string name="aviso_desconocido_titulo">Número desconocido</string>
     <string name="aviso_desconocido_texto">%1$s · No está en tus contactos</string>
     <string name="aviso_ver_llamada">Ver llamada</string>
+    <string name="bienvenida_titulo">Te protegemos de las llamadas de publicidad</string>
+    <string name="bienvenida_entrada">Esta app reconoce las llamadas de publicidad y las silencia por ti.</string>
+    <string name="paso_filtrar_titulo">Filtrar llamadas</string>
+    <string name="paso_filtrar_explicacion">Para revisar cada llamada.</string>
+    <string name="paso_contactos_titulo">Contactos</string>
+    <string name="paso_contactos_explicacion">Tus contactos sonarán siempre.</string>
+    <string name="paso_avisos_titulo">Avisos</string>
+    <string name="paso_avisos_explicacion">Para contarte lo que ha frenado.</string>
+    <string name="paso_llamadas_titulo">Llamadas contestadas</string>
+    <string name="paso_llamadas_explicacion">Para saber si contestaste. La app nunca llama por ti.</string>
+    <string name="activar">Activar</string>
+    <string name="permitir">Permitir</string>
+    <string name="abrir_ajustes">Abrir ajustes</string>
+    <string name="hecho">Hecho</string>
+    <string name="pendiente">Pendiente</string>
+    <string name="no_disponible">No disponible</string>
+    <string name="bienvenida_en_ajustes">Permítelo en los ajustes del móvil.</string>
+    <string name="bienvenida_sin_filtrado">Tu móvil no permite filtrar llamadas.</string>
+    <string name="bienvenida_obligatorio">Solo el primer paso es obligatorio.</string>
+    <string name="bienvenida_aviso_bloqueo">No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.</string>
+    <string name="continuar">Continuar</string>
+    <string name="nada_sale_del_movil">Nada sale de tu móvil.</string>
+    <string name="volver">Volver</string>
+    <string name="historial_titulo">Mis llamadas</string>
+    <string name="historial_vacio">Aún no hay llamadas de números desconocidos.</string>
+    <string name="fallo_al_leer">No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.</string>
+    <string name="historial_pie">Las llamadas de tus contactos no aparecen aquí y suenan siempre.</string>
+    <string name="resumen_titulo">Esta semana</string>
+    <string name="resumen_sin_publicidad">Ninguna llamada de publicidad</string>
+    <string name="resumen_ninguna_frenada">Ninguna llamada de publicidad frenada</string>
+    <plurals name="resumen_frenadas">
+        <item quantity="one">%1$d llamada de publicidad frenada</item>
+        <item quantity="other">%1$d llamadas de publicidad frenadas</item>
+    </plurals>
+    <string name="resumen_no_sono_ninguna">No ha sonado ninguna.</string>
+    <plurals name="resumen_sonaron">
+        <item quantity="one">%1$d sonó.</item>
+        <item quantity="other">%1$d sonaron.</item>
+    </plurals>
+
+    <string name="categoria_publicidad">Publicidad</string>
+    <string name="categoria_desconocido">Número desconocido</string>
+    <string name="desenlace_no_sono">No sonó</string>
+    <string name="desenlace_colgada">La app colgó</string>
+    <string name="desenlace_contestada">Contestaste</string>
+    <string name="desenlace_no_contestada">No contestaste</string>
+    <string name="desenlace_sono">Sonó</string>
+    <string name="fila_subtitulo">%1$s · %2$s</string>
+    <!-- Lo que lee TalkBack de una fila: categoría, número, resultado y hora. -->
+    <string name="fila_frase">%1$s, %2$s, %3$s, %4$s.</string>
+
+    <string name="dia_hoy">Hoy</string>
+    <string name="dia_ayer">Ayer</string>
+    <string name="formato_hora">H:mm</string>
+    <string name="formato_dia_semana">EEEE</string>
+    <string name="formato_dia">d \'de\' MMMM</string>
+    <string name="formato_dia_de_otro_anio">d \'de\' MMMM \'de\' yyyy</string>
+    <string name="formato_dia_con_semana">EEEE, d \'de\' MMMM</string>
+    <string name="formato_dia_con_semana_de_otro_anio">EEEE, d \'de\' MMMM \'de\' yyyy</string>
+    <string name="dia_y_hora">%1$s, %2$s</string>
+    <string name="cuando_a_las">%1$s, a las %2$s</string>
+    <string name="cuando_a_la">%1$s, a la %2$s</string>
+
+    <string name="detalle_silencio"><![CDATA[La app silenció esta llamada: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_colgo"><![CDATA[La app colgó esta llamada: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_aviso">La app dejó sonar esta llamada, como elegiste.</string>
+    <string name="detalle_no_pudo_frenar"><![CDATA[La app no pudo frenar esta llamada: <b>tu móvil sonó</b>.]]></string>
+    <string name="detalle_dejo_sonar">Este número no estaba en tus contactos. La app dejó sonar la llamada.</string>
+    <string name="detalle_numero">Número</string>
+    <string name="detalle_cuando">Cuándo</string>
+    <string name="detalle_cuanto_sono">Cuánto sonó</string>
+    <plurals name="detalle_segundos">
+        <item quantity="one">Alrededor de %1$d segundo</item>
+        <item quantity="other">Unos %1$d segundos</item>
+    </plurals>
+    <string name="detalle_por_que">Por qué es publicidad</string>
+    <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.</string>
+    <string name="detalle_sin_otras">No hay más llamadas de este número en la app.</string>
+    <plurals name="detalle_veces">
+        <item quantity="one">Este número ha llamado %1$d vez</item>
+        <item quantity="other">Este número ha llamado %1$d veces</item>
+    </plurals>
+
+    <string name="ajustes">Ajustes</string>
+    <string name="ajustes_pregunta">¿Qué hago con las llamadas de publicidad?</string>
+    <string name="modo_silenciar_titulo">Silenciarlas</string>
+    <string name="modo_silenciar_explicacion">Recomendado. El móvil no suena.</string>
+    <string name="modo_rechazar_titulo">Colgarlas</string>
+    <string name="modo_rechazar_explicacion">Se cortan al momento.</string>
+    <string name="modo_avisar_titulo">Solo avisarme</string>
+    <string name="modo_avisar_explicacion">Suenan con un aviso.</string>
+    <string name="ajustes_desconocidos_titulo">Números desconocidos</string>
+    <string name="ajustes_desconocidos_interruptor">Avisarme también de ellos</string>
+    <string name="desconocidos_sin_contactos">No te avisará: falta el permiso de contactos.</string>
+    <string name="desconocidos_sin_avisos">No te avisará: faltan los avisos.</string>
+    <string name="desconocidos_sin_nada">No te avisará: faltan los avisos y el permiso de contactos.</string>
+    <string name="ajustes_fallo_al_leer">No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.</string>
+    <string name="ajustes_fallo_al_guardar">No se ha podido guardar el cambio.</string>
+    <string name="proteccion_activada">Protección activada</string>
+    <string name="proteccion_activada_explicacion">Todos los permisos están bien.</string>
+    <string name="proteccion_desactivada">Protección desactivada</string>
+    <string name="proteccion_desactivada_explicacion">La app no puede frenar llamadas.</string>
+    <string name="falta_permiso">Falta algún permiso</string>
+    <string name="sin_contactos_efecto">Solo se guardan las llamadas 400.</string>
+    <string name="sin_avisos_efecto">No verás lo que frena la app.</string>
+    <string name="sin_llamadas_efecto">No sabrás si contestaste.</string>
+
+    <string name="acerca_titulo">Acerca de la app</string>
+    <string name="acerca_version">Versión %1$s</string>
+    <string name="acerca_licencia">Es software libre, con la licencia GPLv3 o posterior.</string>
+    <string name="acerca_repositorio" translatable="false">https://github.com/iseoane/adios-llamadas-molestas</string>
+    <string name="acerca_ver_codigo">Ver el código en internet</string>
+    <string name="acerca_sin_navegador">No hay ningún navegador en este móvil.</string>
+    <string name="acerca_icono_titulo">Dibujos del icono</string>
+    <string name="acerca_icono">El icono usa Fluent Emoji, de Microsoft, con licencia MIT. Este es su aviso, en inglés:</string>
+    <string name="acerca_botones_titulo">Dibujos de los botones</string>
+    <string name="acerca_botones">El engranaje de Ajustes y el teléfono del historial parten de Feather, de Cole Bemis, con licencia MIT. Este es su aviso, en inglés:</string>
+    <string name="acerca_threeten_titulo">Cálculo de fechas</string>
+    <string name="acerca_threeten">Kotlin y kotlinx-datetime incluyen partes de ThreeTen backport, con licencia BSD. Este es su aviso, en inglés:</string>
+    <string name="acerca_gpl_titulo">Licencia de esta app</string>
+    <string name="acerca_gpl">Este es el texto oficial de la GPLv3, en inglés:</string>
+    <string name="acerca_bibliotecas_titulo">Programas de otros autores</string>
+    <string name="acerca_bibliotecas">La app incluye AndroidX y Jetpack Compose (The Android Open Source Project), Kotlin y sus bibliotecas (JetBrains), SQLDelight (Square), Guava (Google), JSpecify y las anotaciones de JetBrains. Tienen la licencia Apache 2.0. Estos son sus avisos y su texto, en inglés:</string>
 </resources>

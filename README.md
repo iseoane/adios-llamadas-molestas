@@ -6,9 +6,9 @@
 ![Estado: en desarrollo](https://img.shields.io/badge/estado-fase%201%20en%20desarrollo-orange.svg)
 ![Plataforma: Android](https://img.shields.io/badge/plataforma-Android%2010%2B-green.svg)
 
-App Android gratuita y de código abierto que detecta las llamadas comerciales en España y te avisa, las silencia o las rechaza. Todo se decide en tu móvil: la app no sube tu agenda ni tus llamadas a ningún sitio.
+App Android gratuita y de código abierto que reconoce las llamadas comerciales en España por el prefijo 400 y las silencia, las cuelga o te avisa. Todo se decide en tu móvil: la app no sube tu agenda ni tus llamadas a ningún sitio.
 
-> **Estado:** en desarrollo (fase 1). Todavía no hay versión publicada.
+> **Estado:** en desarrollo (fase 1). Todavía no hay versión publicada. Se ha probado en emuladores de Android 10 y 17; falta probarla en un móvil real.
 
 ## Por qué
 
@@ -23,14 +23,19 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
 
 **Fase 1 (en desarrollo):**
 
-- Detecta las llamadas del prefijo 400 antes de que suenen.
-- Tres modos para los 400:
-  - **Silenciar y registrar**: suena sin sonido y queda como perdida (recomendado).
-  - **Rechazar y registrar**: corta la llamada al instante.
-  - **Solo avisar**: suena y te avisa de que es publicidad.
-- Registra en el móvil las llamadas de números que no están en tu agenda, con hora, número y qué hizo la app. Las de número oculto no se registran.
-- Explica siempre por qué ha actuado.
-- No toca las llamadas de tus contactos si le das permiso para comprobarlo.
+- Reconoce las llamadas del prefijo 400 antes de que suenen.
+- Tres formas de tratarlas, a elegir en «Ajustes»:
+  - **Silenciarlas** (recomendada): el móvil no suena y la llamada queda como perdida.
+  - **Colgarlas**: se cortan al momento.
+  - **Solo avisarme**: suenan y sale un aviso de que es publicidad.
+- Si alguna vez no llega a tiempo de frenar un 400, la llamada suena y la app te lo dice.
+- Te cuenta con un aviso lo que ha hecho. Si quieres, también avisa cuando llama un número que no está en tus contactos.
+- Guarda en el móvil las llamadas de publicidad y las de números que no están en tu agenda, y las muestra por días, con un resumen de la semana. Las de número oculto no se guardan.
+- Explica en cada llamada qué hizo y, en los 400, por qué es publicidad.
+- Si le das permiso, apunta si contestaste y cuánto sonó, aproximadamente.
+- Con el permiso de contactos, no toca las llamadas de tus contactos.
+
+Los demás números suenan siempre.
 
 **Próximas fases:**
 
@@ -44,14 +49,16 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
 
 - La versión actual **no tiene permiso de internet**: no puede enviar nada fuera del móvil. Puedes comprobarlo en el [manifiesto](androidApp/src/main/AndroidManifest.xml).
 - La app pide permiso de contactos solo para saber si quien llama está en tu agenda. No lee nombres ni guarda nada de ella.
+- El permiso del estado del teléfono es opcional y solo sirve para saber si contestaste y cuánto sonó. La app no lee tu registro de llamadas ni puede llamar.
 - Las llamadas de tus contactos no se registran.
-- Sin ese permiso, la app solo filtra, registra y avisa de los números 400, porque no puede saber si otro número es de un contacto.
+- El historial se queda en el móvil: la app pide a Android que no lo incluya en las copias de seguridad.
+- Sin el permiso de contactos, la app solo filtra, registra y avisa de los números 400, porque no puede saber si otro número es de un contacto.
 - La app nunca bloquea automáticamente un número que no sea 400.
 
 ## Requisitos
 
 - Android 10 o posterior.
-- Elegir la app como **app de identificación de llamadas y spam** del teléfono.
+- Elegir la app como **app de identificación de llamadas y spam** del teléfono. Los permisos de contactos, avisos y estado del teléfono se pueden rechazar: la app sigue funcionando con menos funciones.
 
 Consejo: no bloquees los 400 en tu operadora ni en la lista de bloqueados del teléfono. Si lo haces, las llamadas no llegan a la app y no puede registrarlas.
 
@@ -88,7 +95,7 @@ La lógica está en Kotlin Multiplatform para poder reutilizarla en la versión 
 - [Diseño general](docs/01-diseno-general.md): contexto legal, arquitectura, motor de puntuación, privacidad y plan por fases.
 - [Especificación de la fase 1](docs/02-fase1-especificacion.md)
 - [Pantallas de la fase 1](docs/03-pantallas-fase1.md)
-- [Pruebas manuales](docs/pruebas-manuales.md)
+- [Pruebas manuales](docs/pruebas-manuales.md): pruebas en el emulador, instalación en un móvil real y qué comprobar en él.
 
 ## Hoja de ruta
 
@@ -113,7 +120,7 @@ Reglas básicas:
 
 ## Aviso
 
-Esta app no es un servicio oficial ni ofrece asesoramiento legal. Los avisos son estimaciones y pueden equivocarse: revisa siempre el historial antes de denunciar. Para denunciar una llamada comercial, acude a la [Agencia Española de Protección de Datos](https://sede.aepd.gob.es).
+Esta app no es un servicio oficial ni ofrece asesoramiento legal. Hoy la app solo reconoce como publicidad los números 400: no detecta la que llegue desde otros números. Revisa siempre el historial antes de denunciar. Para denunciar una llamada comercial, acude a la [Agencia Española de Protección de Datos](https://sede.aepd.gob.es).
 
 ## Licencia
 
@@ -123,4 +130,4 @@ Este programa es software libre: puedes redistribuirlo y modificarlo bajo los t�
 
 Este programa se distribuye con la esperanza de que sea útil, pero **sin ninguna garantía**, ni siquiera la garantía implícita de comerciabilidad o idoneidad para un propósito particular. Consulta la Licencia Pública General de GNU para más detalles.
 
-El icono usa los emojis [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft, con licencia MIT ([aviso](recursos/icono/fuente/LICENSE-fluent-emoji.txt)).
+El icono usa los emojis [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) de Microsoft, con licencia MIT ([aviso](recursos/icono/fuente/LICENSE-fluent-emoji.txt)). El engranaje y el teléfono de las pantallas parten de [Feather](https://github.com/feathericons/feather), también con licencia MIT ([aviso](androidApp/src/main/res/raw/licencia_feather.txt)). «Acerca de la app» muestra los avisos de todo lo que incluye.

@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas.ui.bienvenida
+
+/** Los pasos de la bienvenida, en el orden en que se muestran. Solo [FILTRAR] es obligatorio. */
+enum class Paso { FILTRAR, CONTACTOS, AVISOS, LLAMADAS }
+
+enum class EstadoPaso {
+    PENDIENTE,
+
+    /** Android ya no deja preguntar: solo se puede conceder en los ajustes del móvil. */
+    EN_AJUSTES,
+    HECHO,
+
+    /** El móvil no ofrece el rol de filtrado. */
+    NO_DISPONIBLE,
+}
+
+data class EstadoBienvenida(
+    val filtrar: EstadoPaso,
+    val contactos: EstadoPaso,
+    val avisos: EstadoPaso,
+    val llamadas: EstadoPaso,
+) {
+    val puedeContinuar get() = filtrar == EstadoPaso.HECHO
+
+    operator fun get(paso: Paso) = when (paso) {
+        Paso.FILTRAR -> filtrar
+        Paso.CONTACTOS -> contactos
+        Paso.AVISOS -> avisos
+        Paso.LLAMADAS -> llamadas
+    }
+}
+
+// Android no dice si volverá a mostrar un diálogo. Tras dos negativas seguidas se va a los ajustes: con el
+// rol, desde la segunda se puede marcar «No volver a preguntar»; con un permiso, dos cierres seguidos
+// sin contestar pueden ser en realidad un bloqueo que no se ha notado.
+private const val NEGATIVAS_PARA_AJUSTES = 2
+
+// Por debajo de este tiempo la petición se da por devuelta sin diálogo. El del rol tarda en frío cerca de
+// un segundo y pide leer y elegir; el de un permiso sale antes y se puede cerrar enseguida. Equivocarse
+// solo lleva antes a los ajustes.
+private const val MINIMO_DIALOGO_ROL_MS = 2_000L
+private const val MINIMO_DIALOGO_PERMISO_MS = 500L
+
+fun negativasTrasCancelarRol(
+    negativas: Int,
+    esperaMs: Long,
+) = if (esperaMs < MINIMO_DIALOGO_ROL_MS) NEGATIVAS_PARA_AJUSTES else negativas + 1
+
+/**
+ * Las negativas que constan de un permiso después de otra más. [explicaba] y [explica] dicen si Android
+ * pedía explicar el permiso antes y después: lo pide tras un rechazo mientras aún deja preguntar, y no
+ * cuenta como rechazo cerrar el diálogo sin contestar.
+ */
+fun negativasTrasNegarPermiso(
+    negativas: Int,
+    explicaba: Boolean,
+    explica: Boolean,
+    esperaMs: Long,
+) = when {
+    explica -> 0
+    explicaba || esperaMs < MINIMO_DIALOGO_PERMISO_MS -> NEGATIVAS_PARA_AJUSTES
+    else -> negativas + 1
+}
+
+fun estadoPaso(
+    concedido: Boolean,
+    negativas: Int,
+) = when {
+    concedido -> EstadoPaso.HECHO
+    negativas >= NEGATIVAS_PARA_AJUSTES -> EstadoPaso.EN_AJUSTES
+    else -> EstadoPaso.PENDIENTE
+}
+
+/** Un paso que en esta versión de Android solo se cambia en los ajustes. */
+fun estadoSoloEnAjustes(concedido: Boolean) = if (concedido) EstadoPaso.HECHO else EstadoPaso.EN_AJUSTES
