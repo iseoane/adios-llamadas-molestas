@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "derivedFrom": [],
+  "checks": [
+    {
+      "id": "compilacion",
+      "argv": ["./gradlew", "build", "--console=plain"],
+      "platforms": ["linux"],
+      "cost": "job",
+      "covers": [],
+      "timeoutSeconds": 1800
+    }
+  ]
+}
