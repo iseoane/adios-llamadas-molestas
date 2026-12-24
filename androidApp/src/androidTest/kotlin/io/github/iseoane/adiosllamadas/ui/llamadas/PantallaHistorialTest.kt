@@ -29,6 +29,7 @@ class PantallaHistorialTest {
     val compose = createComposeRule()
 
     private val abiertas = mutableListOf<Long>()
+    private var ajustes = 0
 
     private val llamadas =
         listOf(
@@ -43,7 +44,12 @@ class PantallaHistorialTest {
     ) = compose.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(escalaLetra)) {
             TemaAdiosLlamadas {
-                PantallaHistorial(historial, alAbrir = { abiertas += it }, alLlegarAlFinal = {})
+                PantallaHistorial(
+                    historial,
+                    alAbrir = { abiertas += it },
+                    alLlegarAlFinal = {},
+                    alAjustes = { ajustes++ },
+                )
             }
         }
     }
@@ -75,6 +81,15 @@ class PantallaHistorialTest {
             .performClick()
 
         assertEquals(listOf(3L, 2L), abiertas)
+    }
+
+    @Test
+    fun elBotonDeAjustesSeAlcanzaTambienConLaLetraAl200() {
+        mostrar(historial(), escalaLetra = 2f)
+
+        compose.onNodeWithText("Ajustes").assertIsDisplayed().assertHeightIsAtLeast(56.dp).performClick()
+
+        assertEquals(1, ajustes)
     }
 
     @Test

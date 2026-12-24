@@ -96,4 +96,39 @@
         <item quantity="one">Este número ha llamado %1$d vez</item>
         <item quantity="other">Este número ha llamado %1$d veces</item>
     </plurals>
+
+    <string name="ajustes">Ajustes</string>
+    <string name="ajustes_pregunta">¿Qué hago con las llamadas de publicidad?</string>
+    <string name="modo_silenciar_titulo">Silenciarlas</string>
+    <string name="modo_silenciar_explicacion">Recomendado. El móvil no suena.</string>
+    <string name="modo_rechazar_titulo">Colgarlas</string>
+    <string name="modo_rechazar_explicacion">Se cortan al momento.</string>
+    <string name="modo_avisar_titulo">Solo avisarme</string>
+    <string name="modo_avisar_explicacion">Suenan con un aviso.</string>
+    <string name="ajustes_desconocidos_titulo">Números desconocidos</string>
+    <string name="ajustes_desconocidos_interruptor">Avisarme también de ellos</string>
+    <string name="desconocidos_sin_contactos">No te avisará: falta el permiso de contactos.</string>
+    <string name="desconocidos_sin_avisos">No te avisará: faltan los avisos.</string>
+    <string name="desconocidos_sin_nada">No te avisará: faltan los avisos y el permiso de contactos.</string>
+    <string name="ajustes_fallo_al_leer">No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.</string>
+    <string name="ajustes_fallo_al_guardar">No se ha podido guardar el cambio.</string>
+    <string name="proteccion_activada">Protección activada</string>
+    <string name="proteccion_activada_explicacion">Todos los permisos están bien.</string>
+    <string name="proteccion_desactivada">Protección desactivada</string>
+    <string name="proteccion_desactivada_explicacion">La app no puede frenar llamadas.</string>
+    <string name="falta_permiso">Falta algún permiso</string>
+    <string name="sin_contactos_efecto">Solo se guardan las llamadas 400.</string>
+    <string name="sin_avisos_efecto">No verás lo que frena la app.</string>
+    <string name="sin_llamadas_efecto">No sabrás si contestaste.</string>
+
+    <string name="acerca_titulo">Acerca de la app</string>
+    <string name="acerca_version">Versión %1$s</string>
+    <string name="acerca_licencia">Es software libre, con la licencia GPLv3 o posterior.</string>
+    <string name="acerca_repositorio" translatable="false">https://github.com/iseoane/adios-llamadas-molestas</string>
+    <string name="acerca_ver_codigo">Ver el código en internet</string>
+    <string name="acerca_sin_navegador">No hay ningún navegador en este móvil.</string>
+    <string name="acerca_icono_titulo">Dibujos del icono</string>
+    <string name="acerca_icono">El icono usa Fluent Emoji, de Microsoft, con licencia MIT. Este es su aviso, en inglés:</string>
+    <string name="acerca_bibliotecas_titulo">Programas de otros autores</string>
+    <string name="acerca_bibliotecas">La app incluye AndroidX y Jetpack Compose (The Android Open Source Project), Kotlin y sus bibliotecas (JetBrains), SQLDelight (Square), Guava (Google), JSpecify y las anotaciones de JetBrains. Todas tienen la licencia Apache 2.0. Este es su texto, en inglés:</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,6 +40,7 @@ import io.github.iseoane.adiosllamadas.historial.Calendario
 import io.github.iseoane.adiosllamadas.historial.Historial
 import io.github.iseoane.adiosllamadas.historial.ResumenSemanal
 import io.github.iseoane.adiosllamadas.historial.desenlace
+import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
@@ -48,14 +50,11 @@ fun PantallaHistorial(
     historial: Lectura<Historial>?,
     alAbrir: (Long) -> Unit,
     alLlegarAlFinal: () -> Unit,
+    alAjustes: () -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         Column(Modifier.safeDrawingPadding()) {
-            Text(
-                stringResource(R.string.historial_titulo),
-                Modifier.padding(start = 24.dp, top = 24.dp, end = 24.dp, bottom = 8.dp).semantics { heading() },
-                style = Letra.tituloHistorial,
-            )
+            Cabecera(alAjustes)
             // La lista se crea ya con datos: vacía, perdería la posición guardada.
             when (historial) {
                 is Lectura.Hecha -> Lista(historial.valor, alAbrir, alLlegarAlFinal)
@@ -67,6 +66,24 @@ fun PantallaHistorial(
                 null -> Unit
             }
         }
+    }
+}
+
+// El botón pasa debajo del título cuando no caben juntos.
+@Composable
+private fun Cabecera(alAjustes: () -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = 24.dp, end = 12.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.historial_titulo),
+            Modifier.semantics { heading() },
+            style = Letra.tituloHistorial,
+        )
+        BotonContorno(stringResource(R.string.ajustes), R.drawable.ic_ajustes, alAjustes)
     }
 }
 

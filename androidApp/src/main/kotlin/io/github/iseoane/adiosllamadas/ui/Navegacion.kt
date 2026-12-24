@@ -13,6 +13,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.iseoane.adiosllamadas.notificaciones.AvisoAbierto
+import io.github.iseoane.adiosllamadas.ui.acerca.RutaAcerca
+import io.github.iseoane.adiosllamadas.ui.ajustes.RutaAjustes
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.RutaBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.tieneRolDeFiltrado
@@ -21,6 +23,8 @@ import io.github.iseoane.adiosllamadas.ui.llamadas.RutaHistorial
 
 private const val BIENVENIDA = "bienvenida"
 private const val HISTORIAL = "historial"
+private const val AJUSTES = "ajustes"
+private const val ACERCA = "acerca"
 private const val ARGUMENTO_ID = "id"
 private const val DETALLE = "llamada/{$ARGUMENTO_ID}"
 
@@ -45,7 +49,20 @@ fun Navegacion(
             RutaBienvenida(preferencias, alContinuar = { navegador.sustituirPor(HISTORIAL) })
         }
         composable(HISTORIAL) {
-            RutaHistorial(alAbrir = { navegador.navigate(rutaDeDetalle(it)) { launchSingleTop = true } })
+            RutaHistorial(
+                alAbrir = { navegador.abrir(rutaDeDetalle(it)) },
+                alAjustes = { navegador.abrir(AJUSTES) },
+            )
+        }
+        composable(AJUSTES) {
+            RutaAjustes(
+                preferencias,
+                alVolver = { navegador.popBackStack(HISTORIAL, inclusive = false) },
+                alVerAcerca = { navegador.abrir(ACERCA) },
+            )
+        }
+        composable(ACERCA) {
+            RutaAcerca(alVolver = { navegador.popBackStack(AJUSTES, inclusive = false) })
         }
         composable(DETALLE, listOf(navArgument(ARGUMENTO_ID) { type = NavType.LongType })) { entrada ->
             val id = checkNotNull(entrada.arguments).getLong(ARGUMENTO_ID)
@@ -73,6 +90,9 @@ fun Navegacion(
         onPauseOrDispose {}
     }
 }
+
+// Dos pulsaciones seguidas no apilan la misma pantalla.
+private fun NavHostController.abrir(destino: String) = navigate(destino) { launchSingleTop = true }
 
 /** Cambia toda la pila por [destino]: «Atrás» no vuelve a lo anterior. */
 private fun NavHostController.sustituirPor(destino: String) {

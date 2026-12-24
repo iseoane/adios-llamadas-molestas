@@ -92,16 +92,16 @@ class ModeloDetalle(
 
 // La base se abre al pedir el repositorio, así que se pide fuera del hilo principal. Si no se puede
 // leer, la pantalla lo dice en vez de cerrarse la app o dar el historial por vacío.
-private fun <T> leer(consulta: () -> Flow<T>): Flow<Lectura<T>> = flow { emitAll(consulta()) }
+internal fun <T> leer(consulta: () -> Flow<T>): Flow<Lectura<T>> = flow { emitAll(consulta()) }
     .map<T, Lectura<T>> { Lectura.Hecha(it) }
     .flowOn(Dispatchers.IO)
     // Solo el tipo del error: su mensaje puede llevar un número.
     .catch {
-        Log.w(ETIQUETA_REGISTRO, "Fallo al leer el historial: ${it.javaClass.name}")
+        Log.w(ETIQUETA_REGISTRO, "Fallo al leer la base: ${it.javaClass.name}")
         emit(Lectura.Fallida)
     }
 
-private fun <T> Flow<T>.enPantalla(ambito: CoroutineScope): StateFlow<T?> {
+internal fun <T> Flow<T>.enPantalla(ambito: CoroutineScope): StateFlow<T?> {
     val mientrasSeMira = SharingStarted.WhileSubscribed(ESPERA_SIN_PANTALLA_MS)
     return stateIn(ambito, mientrasSeMira, null)
 }
