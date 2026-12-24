@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
+import io.github.iseoane.adiosllamadas.ui.llamadas.letraMuyGrande
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
@@ -38,27 +39,44 @@ internal fun Desconocidos(
     val colores = Tema.colores
     val falta = faltaParaAvisarDeDesconocidos(permisos)
     // Toda la tarjeta es el interruptor: TalkBack la lee de una vez.
-    Row(
-        modifier =
+    val tarjeta =
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(colores.superficie)
             .toggleable(value = avisar, role = Role.Switch, onValueChange = alCambiar)
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.ajustes_desconocidos_titulo), style = Letra.tituloTarjeta)
-            Text(
-                stringResource(R.string.ajustes_desconocidos_interruptor),
-                color = colores.secundario,
-                style = Letra.cuerpo,
-            )
-            falta?.let { Text(stringResource(it), style = Letra.cuerpo) }
+            .padding(16.dp)
+    // Con la letra muy grande, el interruptor al lado parte las palabras del título: pasa debajo.
+    if (letraMuyGrande()) {
+        Column(tarjeta, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Explicacion(falta)
+            Interruptor(avisar)
         }
-        Interruptor(avisar)
+    } else {
+        Row(
+            modifier = tarjeta,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Explicacion(falta, Modifier.weight(1f))
+            Interruptor(avisar)
+        }
+    }
+}
+
+@Composable
+private fun Explicacion(
+    @StringRes falta: Int?,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.ajustes_desconocidos_titulo), style = Letra.tituloTarjeta)
+        Text(
+            stringResource(R.string.ajustes_desconocidos_interruptor),
+            color = Tema.colores.secundario,
+            style = Letra.cuerpo,
+        )
+        falta?.let { Text(stringResource(it), style = Letra.cuerpo) }
     }
 }
 
