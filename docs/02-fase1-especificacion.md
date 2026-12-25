@@ -170,7 +170,7 @@ Las llamadas con número oculto quedan fuera del registro: suenan con normalidad
 
 La app pide `READ_CONTACTS` en todas las versiones y comprueba con `ContactsContract.PhoneLookup`, antes de decidir, si el número está en la agenda. No lee ni guarda ningún otro dato de los contactos. Mira también la agenda del perfil de trabajo, si lo hay y su administrador lo permite.
 
-Sin el permiso, o si la consulta falla o no llega a tiempo, la app no sabe si un número es de un contacto: trata, registra y avisa solo los 400, y el resto suena sin registro. Por eso, un 400 guardado en la agenda puede silenciarse o colgarse si la agenda no contesta a tiempo. Ajustes lo explica.
+Sin el permiso, o si la consulta falla o no llega a tiempo, la app no sabe si un número es de un contacto: trata, registra y avisa solo los 400, y el resto suena sin registro. Ajustes explica lo que pasa sin el permiso. Un 400 guardado en la agenda puede, por tanto, silenciarse o colgarse, y quedar en el historial, si la agenda no contesta a tiempo.
 
 Android [documenta](https://developer.android.com/reference/android/telecom/CallScreeningService#onScreenCall(android.telecom.Call.Details)) que, sin ese permiso, las llamadas de los contactos no llegan a la app. No se cumple en el emulador de Android 10 (sí en el de Android 17), y Android 11 a 16 no se han medido. Las mediciones están en `docs/notas-estados-llamada.md`.
 
