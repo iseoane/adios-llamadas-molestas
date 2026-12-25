@@ -26,7 +26,7 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 Dudas para antes del brief de J001:
 
 - Las señales 7 y 8 cuentan móviles que llegan tras el 400. Recomendación: que los fijos no cuenten en ellas, para que la llamada de un fijo no suba el nivel de un móvil.
-- Falta confirmar en el BOE si la norma prohíbe llamar con publicidad desde un fijo. Hasta que se confirme y el autor lo apruebe, ningún texto lo dice. El detalle de los 400 ya dice, desde la fase 1, que «las empresas solo pueden llamar con publicidad desde números 400»: revisar esa frase con la misma comprobación.
+- Resuelta el 2026-12-25 (coordinador): el apartado sexto de la [resolución BOE-A-2026-8409](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-8409) dice que, vencidos los 6 meses, «las llamadas comerciales sólo podrán efectuarse a través del rango NXY = 400 no pudiendo utilizarse desde entonces ningún otro rango». Incluye los fijos, y la frase «las empresas solo pueden llamar con publicidad desde números 400» es correcta. Pero la atención al cliente sí puede llamar desde un fijo, según las [preguntas y respuestas del Ministerio](https://digital.gob.es/content/dam/portal-mtdfp/comunicacion/comunicacion_setid/2026/10/2026-10-16/PR_Rango400_maq.pdf), y la app no sabe de qué era la llamada. Mientras el autor no apruebe otra cosa, ningún texto dice que un fijo incumpla la norma.
 
 ## J001
 
