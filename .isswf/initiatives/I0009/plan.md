@@ -24,6 +24,9 @@ Duda para antes del brief de J004:
 
 - Qué marcas llevan pasos propios. Recomendación: las más usadas en España, y pasos generales para el resto. El emulador no reproduce los ajustes de cada marca: los pasos salen de la ayuda oficial de cada fabricante, y el autor comprueba los de su móvil.
 - 2026-12-25: J003 (coordinador). De la revisión I0006/J003/V002: comprobar con TalkBack que se lee «El … volverá a sonar cuando llame.» y el texto de fallo al guardar. Si no se leen, dejar siempre en pantalla el contenedor anunciado y cambiar solo su texto.
+- 2026-12-25: Retrospectiva. El coordinador preguntó si hacía una de I0006. El autor escribió: "retrospectiva igual mejor cuando estén todas las iniciativas todas de una no??". Se hace una sola, de I0005 a I0009, al cerrar esta iniciativa. Hasta entonces no se vuelve a proponer.
+- 2026-12-25: Limpieza. El autor escribió: "La limpieza si, lo que ya esté integrado se puede limpiar". Vale para las carpetas de trabajo y las ramas ya integradas en `fase-2`.
+- 2026-12-25: J001 (coordinador). El Ministerio dirige las reclamaciones por llamadas comerciales desde otros números a la Oficina de Atención al Usuario de Telecomunicaciones o a la CNMC ([preguntas y respuestas](https://digital.gob.es/content/dam/portal-mtdfp/comunicacion/comunicacion_setid/2026/10/2026-10-16/PR_Rango400_maq.pdf)), y la especificación solo cita la AEPD para el PDF. Comprobarlo en las sedes oficiales antes del brief.
 
 ## J001
 
