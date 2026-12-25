@@ -174,7 +174,10 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 
 ### Duración de la llamada entrante
 
-- Con el seguimiento de estados de la fase 1: `duracion_ms` = tiempo entre `OFFHOOK` e `IDLE` tras un `RINGING`.
+- Con el seguimiento de estados de la fase 1: `duracion_ms` = tiempo entre `OFFHOOK` e `IDLE` tras un `RINGING`. En cualquier otro caso queda nulo: sin `READ_PHONE_STATE`, en una llamada sin contestar, sin `RINGING` o si pasan más de 12 horas.
+- El resultado y el timbre se guardan al contestar; la duración, al terminar, aunque el proceso haya muerto entre medias.
+- Si durante la conversación llega otra llamada a la app, o los estados dan otro `RINGING` u `OFFHOOK`, la duración queda nula: ante la duda, no se anota.
+- Es aproximada. En los emuladores, frente al tiempo entre las órdenes de contestar y colgar, la diferencia fue de −0,02 a 0,12 s en Android 10 y de hasta 1,5 s de más en Android 17. Con el umbral `CONTESTADA_MINIMO` de 5 s, en Android 17 una conversación de unos 3,5 s puede contar como contestada. El umbral no cambia ("Duración de la conversación" de `docs/notas-estados-llamada.md`).
 - Si la prueba técnica de la fase 1 concluyó que no es fiable, se ofrece `READ_CALL_LOG` como permiso **opcional**, pedido solo al activar la pregunta y explicando para qué. La política de Google Play limita este permiso; la detección de spam figura entre sus excepciones admitidas, pero hay que comprobar la política vigente antes de usarlo y declararlo en la ficha. Sin el permiso ni estados fiables, `duracion_ms` queda nulo y solo se ofrece `CONOCIDO`.
 
 ### Avisos de números sospechosos

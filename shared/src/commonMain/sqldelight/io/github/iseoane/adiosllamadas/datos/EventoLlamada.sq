@@ -43,7 +43,7 @@ SELECT last_insert_rowid();
 
 actualizarEstado:
 UPDATE evento_llamada
-SET timbre_ms = :timbre_ms, resultado = :resultado
+SET timbre_ms = :timbre_ms, resultado = :resultado, duracion_ms = :duracion_ms
 WHERE id = :id;
 
 recientes:
