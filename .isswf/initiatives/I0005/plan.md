@@ -20,6 +20,7 @@ La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](.
 - 2026-12-25: Inicio. El autor escribió: "Coordinador, autorizo empezar ya la fase 2 en una rama fase-2 con CI; vale como inicio de I0005 a I0009. Hazlas en orden e integra en fase-2 con la CI en verde, nunca en main. Las dos semanas de uso son condición para pasar a main, no para empezar. Deja fuera la señal del buzón y prueba solo en emulador." Sustituye a la condición anterior de esperar a la fase 1. La base de esta iniciativa es `fase-2`.
 - 2026-12-25: J001 (coordinador). La confirmación de las dos semanas de uso era el J001 de este plan. Pasa a [I0013](../I0013/plan.md), porque ya no condiciona el trabajo, solo la llegada a `main`. El identificador J001 no se reutiliza.
 - 2026-12-25: Duración (coordinador). No hace falta `READ_CALL_LOG` para las llamadas entrantes: el receptor `PHONE_STATE` ya midió la conversación con un error de menos de 0,1 s en Android 10 y de hasta 1,5 s en Android 17 (`docs/notas-estados-llamada.md`).
+- Coordinator 2026-12-25: retrospective skipped at close (no answer). Se propuso al autor al abrir el PR #13.
 
 ## J002
 
@@ -44,13 +45,13 @@ La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](.
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: M: depende del ciclo de vida del proceso y de la fiabilidad medida en la fase 1.
 - Objective: La app sabe si una llamada entrante se contestó y cuánto duró.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -59,4 +60,5 @@ La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](.
 
 ### Evidence
 
-- None.
+- Revisión V001 aprobada sobre f915bf3413a5ac439b56b2a0e1f1aecd31cddd58. PR #13 integrado en `fase-2` (12f94267e254093fdca07f49ee4111ec33cb1969) con la CI verde en 726d370fc986c19cac1f7620eb6bc38dbecf76f0 (run 51833748751). Duración medida en Android 10 y 17; 30/30 llamadas 400 sin sonar.
+- merge risk: low (V001)
