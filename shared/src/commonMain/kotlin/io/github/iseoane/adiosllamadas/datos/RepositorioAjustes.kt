@@ -41,7 +41,7 @@ class RepositorioAjustes(
 
     val modo400: Flow<Modo400> get() = observar(CLAVE_MODO_400, ::aModo400)
 
-    val avisarDesconocidos: Flow<Boolean> get() = observar(CLAVE_AVISAR_DESCONOCIDOS, ::aAvisarDesconocidos)
+    val avisarDesconocidos: Flow<Boolean> get() = observar(CLAVE_AVISAR_DESCONOCIDOS, ::aInterruptor)
 
     /** Lee un fichero pequeño en el hilo de quien llama. Nulo si no hay copia: vale [leerModo400]. */
     fun leerCopiaModo400(): Modo400? = modoConCopia.leerCopia()
@@ -50,7 +50,12 @@ class RepositorioAjustes(
     suspend fun leerModo400(): Modo400 = withContext(despachador) { modoConCopia.leer() }
 
     suspend fun leerAvisarDesconocidos(): Boolean = withContext(despachador) {
-        aAvisarDesconocidos(consultas.leer(CLAVE_AVISAR_DESCONOCIDOS).executeAsOneOrNull())
+        aInterruptor(consultas.leer(CLAVE_AVISAR_DESCONOCIDOS).executeAsOneOrNull())
+    }
+
+    /** Si el usuario quiere ayudar a otras personas compartiendo datos. Nada lo activa todavía. */
+    suspend fun leerColaborar(): Boolean = withContext(despachador) {
+        aInterruptor(consultas.leer(CLAVE_COLABORAR).executeAsOneOrNull())
     }
 
     suspend fun guardarModo400(modo: Modo400) = withContext(despachador) { modoConCopia.guardar(modo) }
@@ -64,7 +69,7 @@ class RepositorioAjustes(
 
     private fun aModo400(valor: String?) = Modo400.entries.firstOrNull { it.name == valor } ?: Modo400.SILENCIAR
 
-    private fun aAvisarDesconocidos(valor: String?) = valor?.toBooleanStrictOrNull() ?: false
+    private fun aInterruptor(valor: String?) = valor?.toBooleanStrictOrNull() ?: false
 
     // La consulta se repite con cualquier cambio de la tabla, también el de otra clave.
     private fun <T> observar(
@@ -80,5 +85,6 @@ class RepositorioAjustes(
     private companion object {
         const val CLAVE_MODO_400 = "modo_400"
         const val CLAVE_AVISAR_DESCONOCIDOS = "avisar_desconocidos"
+        const val CLAVE_COLABORAR = "colaborar"
     }
 }

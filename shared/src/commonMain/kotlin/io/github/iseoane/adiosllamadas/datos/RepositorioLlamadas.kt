@@ -4,7 +4,6 @@ package io.github.iseoane.adiosllamadas.datos
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
-import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.TipoNumero
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +36,9 @@ class RepositorioLlamadas(
                 puntuacion = datos.puntuacion.toLong(),
                 categoria = datos.categoria,
                 motivos = datos.motivos,
+                duracion_ms = datos.duracionMs,
+                resultado_saliente = datos.resultadoSaliente,
+                notificacion_pregunta = datos.notificacionPregunta,
             )
             consultas.ultimoId().executeAsOne()
         }
@@ -75,36 +77,4 @@ class RepositorioLlamadas(
         .asFlow()
         .mapToList(despachador)
         .map { filas -> filas.associate { it.modo_aplicado to it.total.toInt() } }
-
-    @Suppress("LongParameterList") // Una columna por parámetro, como las entrega la consulta.
-    private fun aEvento(
-        id: Long,
-        numeroOriginal: String?,
-        numeroNacional: String?,
-        tipoNumero: TipoNumero,
-        direccion: Direccion,
-        instanteMs: Long,
-        timbreMs: Long?,
-        resultado: ResultadoLlamada,
-        modoAplicado: ModoAplicado,
-        puntuacion: Long,
-        categoria: Categoria,
-        motivos: List<String>,
-    ) = EventoLlamada(
-        id = id,
-        datos =
-        DatosEvento(
-            numeroOriginal = numeroOriginal,
-            numeroNacional = numeroNacional,
-            tipoNumero = tipoNumero,
-            direccion = direccion,
-            instanteMs = instanteMs,
-            timbreMs = timbreMs,
-            resultado = resultado,
-            modoAplicado = modoAplicado,
-            puntuacion = puntuacion.toInt(),
-            categoria = categoria,
-            motivos = motivos,
-        ),
-    )
 }

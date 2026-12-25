@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MotorReglasTest {
-    private val contexto = object : ContextoRegla {}
+    private val contexto = ContextoSinHistorial
     private val motorFase1 = MotorReglas(listOf(ReglaPrefijoComercial))
     private val sinOpinion = ResultadoRegla(0, emptyList(), Categoria.NINGUNA)
 

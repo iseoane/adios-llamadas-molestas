@@ -4,9 +4,11 @@ import io.github.iseoane.adiosllamadas.TipoNumero;
 import io.github.iseoane.adiosllamadas.datos.Direccion;
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado;
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada;
+import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente;
+import kotlin.Boolean;
 
 -- Los valores de los enumerados no llevan CHECK: SQLite no permite cambiarlo sin rehacer la tabla,
--- y la fase 2 añade valores.
+-- y cada fase puede añadir valores.
 CREATE TABLE evento_llamada (
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     numero_original TEXT,
@@ -19,7 +21,10 @@ CREATE TABLE evento_llamada (
     modo_aplicado TEXT AS ModoAplicado NOT NULL,
     puntuacion INTEGER NOT NULL CHECK (puntuacion BETWEEN 0 AND 100),
     categoria TEXT AS Categoria NOT NULL,
-    motivos TEXT AS kotlin.collections.List<kotlin.String> NOT NULL
+    motivos TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
+    duracion_ms INTEGER,
+    resultado_saliente TEXT AS ResultadoSaliente,
+    notificacion_pregunta INTEGER AS Boolean NOT NULL DEFAULT 0
 );
 
 CREATE INDEX evento_llamada_instante_ms ON evento_llamada (instante_ms);
@@ -28,9 +33,10 @@ CREATE INDEX evento_llamada_numero_nacional ON evento_llamada (numero_nacional);
 insertar:
 INSERT INTO evento_llamada (
     numero_original, numero_nacional, tipo_numero, direccion, instante_ms, timbre_ms,
-    resultado, modo_aplicado, puntuacion, categoria, motivos
+    resultado, modo_aplicado, puntuacion, categoria, motivos, duracion_ms, resultado_saliente,
+    notificacion_pregunta
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 ultimoId:
 SELECT last_insert_rowid();
@@ -50,6 +56,12 @@ porId:
 SELECT *
 FROM evento_llamada
 WHERE id = :id;
+
+desde:
+SELECT *
+FROM evento_llamada
+WHERE instante_ms >= :desde_ms
+ORDER BY instante_ms DESC, id DESC;
 
 otrasPorNumeroNacional:
 SELECT *

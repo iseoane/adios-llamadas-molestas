@@ -1,0 +1,23 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+import io.github.iseoane.adiosllamadas.datos.Respuesta;
+import kotlin.Boolean;
+
+CREATE TABLE etiqueta_usuario (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    evento_id INTEGER NOT NULL UNIQUE REFERENCES evento_llamada (id),
+    numero_nacional TEXT,
+    respuesta TEXT AS Respuesta NOT NULL,
+    instante_llamada_ms INTEGER NOT NULL,
+    instante_respuesta_ms INTEGER NOT NULL,
+    solo_local INTEGER AS Boolean NOT NULL,
+    enviada INTEGER AS Boolean NOT NULL DEFAULT 0
+);
+
+CREATE INDEX etiqueta_usuario_numero_nacional ON etiqueta_usuario (numero_nacional);
+
+masRecientePorNumero:
+SELECT *
+FROM etiqueta_usuario
+WHERE numero_nacional = :numero_nacional
+ORDER BY instante_respuesta_ms DESC, id DESC
+LIMIT 1;
