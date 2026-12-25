@@ -116,7 +116,7 @@ Objetivo: ver de un vistazo qué ha llamado y qué hizo la app. Las medidas y el
 │  Ayer                                │
 │  (📣) Publicidad               17:02 │
 │       400 123 456 · No sonó          │
-│  Las llamadas de tus contactos no …  │
+│  Las llamadas de tus contactos …     │
 └──────────────────────────────────────┘
 ```
 

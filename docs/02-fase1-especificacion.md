@@ -228,7 +228,7 @@ Si el usuario rechaza un permiso, la app sigue funcionando con lo que tenga y lo
 - [x] `./gradlew build` termina sin errores y las pruebas de `shared` pasan.
 - [x] Una llamada simulada desde un 400 se silencia, rechaza o avisa según el modo elegido en Ajustes.
 - [x] Esa llamada aparece en el historial con hora, número, modo aplicado y motivo.
-- [x] Con `READ_CONTACTS`, una llamada de un número de la agenda suena con normalidad y no se registra. Sin él, solo se tratan y registran los 400.
+- [x] Con `READ_CONTACTS`, una llamada de un número de la agenda suena con normalidad y no se registra, salvo un 400 si la agenda falla o no contesta a tiempo (ver "Contactos"). Sin él, solo se tratan y registran los 400.
 - [x] Una llamada de un móvil desconocido suena con normalidad y se registra con categoría `NINGUNA`.
 - [x] El normalizador clasifica una entrada nula o vacía como `OCULTO` sin errores.
 - [x] La app no declara el permiso `INTERNET`.

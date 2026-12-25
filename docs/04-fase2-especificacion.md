@@ -115,7 +115,7 @@ Dos caminos, los dos decididos por el usuario:
 - Silenciar usa `setSilenceCall(true)`, nunca rechazar: la llamada se sigue registrando (con `modo_aplicado = SILENCIAR` y el motivo "Lo marcaste como publicidad" o "Lo marcaste como posible estafa") y sigue sirviendo para la correlación.
 - No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en la lista "Números que silencias". Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
 - La notificación de llamada silenciada de estos números dice "Llamada silenciada: lo marcaste como publicidad" (o "como posible estafa"), para que el usuario sepa por qué no sonó.
-- `MotorReglas` no decide el silencio: lo decide `CallScreeningService` consultando `numero_silenciado` antes de evaluar las reglas, para responder en menos de 1 s.
+- `MotorReglas` no decide el silencio: lo decide `CallScreeningService` consultando `numero_silenciado` antes de evaluar las reglas, para responder en menos de 1 s. Los números silenciados se tienen que conocer sin esperar a la base: en la fase 1, con el móvil ocupado, abrirla podía tardar más que el plazo de 500 ms y la llamada sonaba. Allí se resolvió con una copia en un fichero ("Base de datos" de `docs/02-fase1-especificacion.md`).
 
 ### Base de datos
 

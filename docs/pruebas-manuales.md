@@ -334,7 +334,7 @@ Abre «Adiós Llamadas» y pulsa cada botón de la bienvenida:
 | Paso | Botón | Qué hacer | Para qué |
 | --- | --- | --- | --- |
 | 1. Filtrar llamadas | «Activar» | Elige «Adiós Llamadas Molestas» y confirma | Obligatorio: sin él la app no ve las llamadas |
-| 2. Contactos | «Permitir» | Permitir | Para que tus contactos no se toquen ni se apunten |
+| 2. Contactos | «Permitir» | Permitir | Para reconocer a tus contactos y no apuntar sus llamadas |
 | 3. Avisos | «Permitir» (puede salir ya «Hecho») | Permitir | Para saber qué ha frenado |
 | 4. Llamadas contestadas | «Permitir» | Permitir | Para saber si contestaste y cuánto sonó |
 
@@ -351,7 +351,7 @@ Además:
 Usa el móvil como siempre. Cada par de días abre la app y mira:
 
 - ¿Las llamadas que empiezan por 400 no sonaron, se colgaron o te avisaron, según lo que elegiste en «Ajustes»?
-- ¿Ha sonado siempre quien está en tus contactos, y no aparece en «Mis llamadas»?
+- ¿Ha sonado siempre quien está en tus contactos, y no aparece en «Mis llamadas»? La única excepción puede ser un contacto con un número 400, si el móvil estaba muy ocupado.
 - ¿Falta alguna llamada de un número desconocido?
 - ¿«Contestaste» y «No contestaste» coinciden con lo que hiciste?
 - ¿En «Ajustes» sigue saliendo «Protección activada»?
