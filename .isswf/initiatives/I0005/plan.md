@@ -44,13 +44,13 @@ La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](.
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: M: depende del ciclo de vida del proceso y de la fiabilidad medida en la fase 1.
 - Objective: La app sabe si una llamada entrante se contestó y cuánto duró.
 - Depends on: J002
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
