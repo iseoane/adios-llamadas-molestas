@@ -145,20 +145,17 @@ Si el administrador oculta esos contactos o el perfil está en pausa, la app pue
 
 ### Números silenciados
 
-Con el emulador preparado como en «Preparación de las llamadas». Todavía no hay botón para silenciar, así que se hace en la base. Abre antes la app para que exista y, después de cada cambio, ciérrala y ábrela: así la copia se iguala con la base.
+Con el emulador preparado como en «Preparación de las llamadas». Haz una llamada desde `612345678` sin contestar, abre la app, entra en su detalle y pulsa «Silenciar este número»; para deshacerlo, «Dejar de silenciar». Después sal de la app y comprueba la copia:
 
 ```bash
-B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
-adb shell "sqlite3 $B \"insert or replace into numero_silenciado values('612345678','MANUAL',null,0,1)\""   # silenciar
-adb shell "sqlite3 $B \"update numero_silenciado set activo=0 where numero_nacional='612345678'\""        # dejar de silenciar
-adb shell am force-stop io.github.iseoane.adiosllamadas
-adb shell am start -W -n io.github.iseoane.adiosllamadas/.ActividadPrincipal
 adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"612345678":"MANUAL"} o {}
 adb shell input keyevent HOME
 adb shell am kill io.github.iseoane.adiosllamadas
 ```
 
 Llama con `adb emu gsm call` y comprueba como en «Llamar y comprobar».
+
+El estado sigue igual al girar el móvil y al cerrar la app (`adb shell am force-stop io.github.iseoane.adiosllamadas`) y volver a abrirla, y es el mismo en el detalle de las demás llamadas del número. El botón no sale en el detalle de un 400 ni en el de un número sin identificar.
 
 | Caso | Llamada | Estado en Telecom | Fila nueva |
 | --- | --- | --- | --- |
@@ -314,7 +311,10 @@ Con un directorio en el lugar de la base, la app no debe cerrarse y debe respond
 
 - Un 400 se trata con el modo elegido, porque se lee de la copia. No se guarda en el historial.
 - Sin la copia (`adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/modo_400`), un 400 suena.
+- Un número silenciado cuya copia se puede leer no suena.
 - Las demás llamadas suenan.
+
+Para probar sin la copia de los silenciados, bórrala: `adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados`.
 
 ```bash
 B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db

@@ -153,6 +153,7 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 └──────────────────────────────────────┘
 ```
 
+- Desde la fase 2, con cualquier número que no sea 400 (no los ocultos, internacionales ni sin identificar) hay un botón «Silenciar este número», sin plazo. Con el número silenciado sale en su lugar «Silenciado» con el botón «Dejar de silenciar», como en [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html). Vale para todas las llamadas del número; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
 - `timbre_ms` es aproximado (en Android 17, a veces más de 2 s de más): no se presenta como exacto.
 - «Por qué es publicidad» solo aparece en los 400.
@@ -194,7 +195,7 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 
 ### Acerca de la app
 
-Pantalla de texto fijo, sin conexión: nombre, versión, licencia GPLv3 o posterior con la dirección del repositorio y el botón «Ver el código en internet», los avisos de Fluent Emoji (icono), Feather (engranaje y teléfono), ThreeTen (dentro de Kotlin) y las bibliotecas con licencia Apache 2.0, y el texto completo de la GPLv3 (ver `docs/02-fase1-especificacion.md`, "Identidad de la app"). El enlace lo abre el navegador; si no hay ninguno, la pantalla lo dice.
+Pantalla de texto fijo, sin conexión: nombre, versión, licencia GPLv3 o posterior con la dirección del repositorio y el botón «Ver el código en internet», los avisos de Fluent Emoji (icono), Feather (engranaje, teléfono y altavoz tachado), ThreeTen (dentro de Kotlin) y las bibliotecas con licencia Apache 2.0, y el texto completo de la GPLv3 (ver `docs/02-fase1-especificacion.md`, "Identidad de la app"). El enlace lo abre el navegador; si no hay ninguno, la pantalla lo dice.
 
 ## Notificación
 
