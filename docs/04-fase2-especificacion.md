@@ -58,11 +58,11 @@ Las notificaciones caducan con `NotificationCompat.Builder.setTimeoutAfter()`. E
 interface ContextoRegla {
     val ahora: Instant
     fun eventosDesde(desde: Instant): List<EventoLlamada>
-    fun respuestaPara(numeroNacional: String): EtiquetaUsuario?   // la más reciente
+    fun respuestaPara(llamada: LlamadaEntrante): EtiquetaUsuario?   // la más reciente
 }
 ```
 
-La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; las reglas no acceden a la base de datos directamente. La respuesta más reciente es la de `instante_respuesta_ms` mayor, aunque sea sobre una llamada anterior.
+La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; las reglas no acceden a la base de datos directamente. La respuesta más reciente es la de `instante_respuesta_ms` mayor, aunque sea sobre una llamada anterior. Los números sin `numero_nacional`, como los extranjeros, se buscan por el texto con el que llegaron.
 
 ### Reglas nuevas
 
@@ -127,7 +127,7 @@ Dos caminos, los dos decididos por el usuario:
 - Responder `PUBLICIDAD` o `ESTAFA` silencia el número **por defecto**, también cuando la respuesta llega desde la notificación. La confirmación lo dice ("Silenciado: tu móvil no sonará cuando llame.") y ofrece "Dejar de silenciar"; tras pulsarlo, "Este número volverá a sonar cuando llame." y "Volver a silenciar".
 - Solo se silencian números por esos dos caminos. Nunca por puntuación ni, en fases posteriores, por listas del servidor.
 - Solo se silencian números con `numero_nacional` que no sean 400: los 400 siguen el modo elegido para ellos.
-- Un número que el usuario dejó de silenciar solo se vuelve a silenciar si él lo pide.
+- Un número que el usuario dejó de silenciar solo se vuelve a silenciar si él lo pide. Si lo tenía marcado como publicidad o estafa y no ha cambiado de respuesta, conserva ese motivo.
 - No se pueden silenciar los números ocultos (no hay número que guardar) ni los de la agenda. Un número silenciado que después está en la agenda suena y no se registra.
 - Si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), el número silenciado no suena, porque lo decidió el usuario, pero no se registra ni se avisa.
 - En el detalle, sin silenciar: botón "Silenciar este número". Silenciado: fila "Silenciado" con el botón "Dejar de silenciar".

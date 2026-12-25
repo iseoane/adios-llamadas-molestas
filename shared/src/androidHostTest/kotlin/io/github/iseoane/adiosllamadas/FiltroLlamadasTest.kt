@@ -264,12 +264,14 @@ class FiltroLlamadasTest {
     @Test
     fun unConocidoNoRecibeElAvisoDeDesconocidos() {
         val consultas =
-            listOf<(String) -> Boolean>({ true }, { error("base") }, {
+            listOf<(DatosEvento) -> Boolean>({ true }, { error("base") }, {
                 esperar()
                 false
             })
         for (conocido in consultas) {
-            filtrar(numero = "612345678", avisarDesconocidos = { true }, conocido = conocido)
+            for (numero in listOf("612345678", "+33123456789")) {
+                filtrar(numero = numero, avisarDesconocidos = { true }, conocido = conocido)
+            }
         }
 
         assertEquals(emptyList(), avisos)
@@ -281,7 +283,7 @@ class FiltroLlamadasTest {
             numero = "612345678",
             avisarDesconocidos = { true },
             conocido = {
-                pasos.add("conocido $it")
+                pasos.add("conocido ${it.numeroNacional}")
                 false
             },
         )
@@ -332,7 +334,7 @@ class FiltroLlamadasTest {
         responder: (RespuestaFiltrado) -> Unit = { pasos.add(it.name) },
         avisarDesconocidos: () -> Boolean = { false },
         alAvisar: () -> Unit = {},
-        conocido: (String) -> Boolean = { false },
+        conocido: (DatosEvento) -> Boolean = { false },
         llegada: TimeMark = TimeSource.Monotonic.markNow(),
     ) {
         val seguimiento = seguimiento()

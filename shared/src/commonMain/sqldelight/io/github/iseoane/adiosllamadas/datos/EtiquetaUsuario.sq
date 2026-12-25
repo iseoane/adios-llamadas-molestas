@@ -22,6 +22,18 @@ WHERE numero_nacional = :numero_nacional AND respuesta != 'NO_LO_SE'
 ORDER BY instante_respuesta_ms DESC, id DESC
 LIMIT 1;
 
+-- Para los números sin número nacional, como los extranjeros.
+masRecientePorNumeroOriginal:
+SELECT *
+FROM etiqueta_usuario
+WHERE respuesta != 'NO_LO_SE' AND evento_id IN (
+    SELECT evento_llamada.id
+    FROM evento_llamada
+    WHERE evento_llamada.numero_nacional IS NULL AND numero_original = :numero_original
+)
+ORDER BY instante_respuesta_ms DESC, id DESC
+LIMIT 1;
+
 porEvento:
 SELECT *
 FROM etiqueta_usuario

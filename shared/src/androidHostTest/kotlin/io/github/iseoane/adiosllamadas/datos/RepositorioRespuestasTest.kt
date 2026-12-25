@@ -181,7 +181,7 @@ class RepositorioRespuestasTest {
         assertEquals(mapOf("400123456" to MarcaNumero.NO_ES_PUBLICIDAD), copia.leer())
         assertEquals(emptyMap(), silenciados.activos.first())
         assertEquals(listOf("1 0"), driver.filas(SOLO_LOCAL, ::dos))
-        assertEquals(true, respuestas.esConocido("400123456"))
+        assertEquals(true, esConocido("400123456"))
     }
 
     @Test
@@ -198,15 +198,52 @@ class RepositorioRespuestasTest {
     fun esConocidoMiraLaUltimaRespuestaQueDiceAlgo() = runBlocking {
         val primera = contestada()
         val segunda = contestada()
-        assertEquals(false, respuestas.esConocido(NUMERO))
+        assertEquals(false, esConocido(NUMERO))
 
         respuestas.responder(primera, Respuesta.CONOCIDO)
         hora += 1.minutes
         respuestas.responder(segunda, Respuesta.NO_LO_SE)
-        assertEquals(true, respuestas.esConocido(NUMERO))
+        assertEquals(true, esConocido(NUMERO))
 
         respuestas.responder(segunda, Respuesta.PUBLICIDAD)
-        assertEquals(false, respuestas.esConocido(NUMERO))
+        assertEquals(false, esConocido(NUMERO))
+    }
+
+    @Test
+    fun unExtranjeroRespondidoComoConocidoSeReconoce() = runBlocking {
+        respuestas.responder(contestada("+33123456789"), Respuesta.CONOCIDO)
+
+        assertEquals(true, esConocido("+33123456789"))
+        assertEquals(false, esConocido("+33987654321"))
+    }
+
+    @Test
+    fun volverASilenciarConservaLoQueDijoElUsuario() = runBlocking {
+        val id = contestada()
+        respuestas.responder(id, Respuesta.ESTAFA)
+        silenciados.dejarDeSilenciar(NUMERO)
+
+        silenciados.silenciar(NUMERO, desdeMs = 5)
+        assertEquals(mapOf(NUMERO to MarcaNumero.ESTAFA), copia.leer())
+        assertEquals(mapOf(NUMERO to MarcaNumero.ESTAFA), silenciados.activos.first())
+
+        respuestas.responder(id, Respuesta.CONOCIDO)
+        silenciados.silenciar(NUMERO, desdeMs = 6)
+        assertEquals(mapOf(NUMERO to MarcaNumero.SILENCIADO_A_MANO), copia.leer())
+        assertEquals(listOf("MANUAL null"), filasSilenciadas())
+    }
+
+    @Test
+    fun laRespuestaDeUnaLlamadaSeVeAlCambiar() = runBlocking {
+        val id = contestada()
+        contestada().also { respuestas.responder(it, Respuesta.ESTAFA) }
+        assertEquals(null, respuestas.respuestaDe(id).first())
+
+        respuestas.responder(id, Respuesta.PUBLICIDAD)
+        assertEquals(Respuesta.PUBLICIDAD, respuestas.respuestaDe(id).first())
+
+        respuestas.responder(id, Respuesta.NO_LO_SE)
+        assertEquals(Respuesta.NO_LO_SE, respuestas.respuestaDe(id).first())
     }
 
     @Test
@@ -234,6 +271,8 @@ class RepositorioRespuestasTest {
         assertEquals(mapOf(NUMERO to MarcaNumero.PUBLICIDAD), copia.leer())
         assertEquals(mapOf(NUMERO to MarcaNumero.PUBLICIDAD), silenciados.activos.first())
     }
+
+    private suspend fun esConocido(numero: String) = respuestas.esConocido(datos(numero))
 
     private fun falla(cuando: String) {
         driver.execute(null, "CREATE TRIGGER corte BEFORE $cuando BEGIN SELECT RAISE(ABORT, 'corte'); END", 0)

@@ -13,7 +13,4 @@ enum class MarcaNumero {
 
     /** Un 400 que dijo que no era publicidad: suena. */
     NO_ES_PUBLICIDAD,
-    ;
-
-    val silencia: Boolean get() = this != NO_ES_PUBLICIDAD
 }

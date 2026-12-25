@@ -44,8 +44,10 @@ class RepositorioSilenciados(
     suspend fun leer(): Map<String, MarcaNumero> = withContext(despachador) { conCopia.leer() }
 
     /**
-     * Silencia a mano [numeroNacional], también si antes se había dejado de silenciar. Devuelve falso, sin
-     * guardar nada, si no es un número nacional o si es un 400, que sigue el modo elegido para los 400.
+     * Silencia [numeroNacional] porque el usuario lo pide, también si antes se había dejado de silenciar. Si
+     * lo silenciaba por marcarlo como publicidad o estafa y no ha cambiado de respuesta, conserva ese motivo.
+     * Devuelve falso, sin guardar nada, si no es un número nacional o si es un 400, que sigue el modo elegido
+     * para los 400.
      */
     suspend fun silenciar(
         numeroNacional: String,
@@ -53,7 +55,14 @@ class RepositorioSilenciados(
     ): Boolean {
         val numero = NormalizadorTelefono.normalizar(numeroNacional)
         if (numero.nacional != numeroNacional || numero.tipo == TipoNumero.COMERCIAL_400) return false
-        cambiar { consultas.silenciar(numeroNacional, OrigenSilencio.MANUAL, etiqueta_id = null, desdeMs) }
+        cambiar {
+            when (consultas.respuestaDe(numeroNacional).executeAsOneOrNull()) {
+                Respuesta.PUBLICIDAD, Respuesta.ESTAFA -> consultas.volverASilenciar(desdeMs, numeroNacional)
+
+                Respuesta.CONOCIDO, Respuesta.NO_LO_SE, null ->
+                    consultas.silenciar(numeroNacional, OrigenSilencio.MANUAL, etiqueta_id = null, desdeMs)
+            }
+        }
         return true
     }
 

@@ -40,13 +40,6 @@ class ReglaRespuestaUsuarioTest {
         }
     }
 
-    @Test
-    fun sinNumeroNacionalNoOpina() {
-        val llamada = LlamadaEntrante(null, NumeroNormalizado(null, null, TipoNumero.INTERNACIONAL), 0)
-
-        assertEquals(null, ReglaRespuestaUsuario.evaluar(llamada, contexto(Respuesta.PUBLICIDAD)))
-    }
-
     private fun evaluar(
         respuesta: Respuesta?,
         vararg otras: Regla,
@@ -60,8 +53,8 @@ class ReglaRespuestaUsuarioTest {
 
         override fun eventosDesde(desde: Instant) = emptyList<EventoLlamada>()
 
-        override fun respuestaPara(numeroNacional: String) = respuesta?.let {
-            EtiquetaUsuario(1, 1, numeroNacional, it, 0, 0, soloLocal = false)
+        override fun respuestaPara(llamada: LlamadaEntrante) = respuesta?.let {
+            EtiquetaUsuario(1, 1, llamada.numero.nacional, it, 0, 0, soloLocal = false)
         }
     }
 

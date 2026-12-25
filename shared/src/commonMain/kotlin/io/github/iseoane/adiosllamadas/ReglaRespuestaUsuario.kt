@@ -10,14 +10,11 @@ object ReglaRespuestaUsuario : Regla {
     override fun evaluar(
         llamada: LlamadaEntrante,
         contexto: ContextoRegla,
-    ): ResultadoRegla? {
-        val numero = llamada.numero.nacional ?: return null
-        return when (contexto.respuestaPara(numero)?.respuesta) {
-            Respuesta.PUBLICIDAD -> marcado(Motivos.MARCASTE_PUBLICIDAD, Categoria.SOSPECHOSA)
-            Respuesta.ESTAFA -> marcado(Motivos.MARCASTE_ESTAFA, Categoria.ESTAFA)
-            Respuesta.CONOCIDO -> ResultadoRegla(0, emptyList(), Categoria.NINGUNA, descarta = true)
-            Respuesta.NO_LO_SE, null -> null
-        }
+    ): ResultadoRegla? = when (contexto.respuestaPara(llamada)?.respuesta) {
+        Respuesta.PUBLICIDAD -> marcado(Motivos.MARCASTE_PUBLICIDAD, Categoria.SOSPECHOSA)
+        Respuesta.ESTAFA -> marcado(Motivos.MARCASTE_ESTAFA, Categoria.ESTAFA)
+        Respuesta.CONOCIDO -> ResultadoRegla(0, emptyList(), Categoria.NINGUNA, descarta = true)
+        Respuesta.NO_LO_SE, null -> null
     }
 
     private fun marcado(

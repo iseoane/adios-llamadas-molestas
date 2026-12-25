@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.datos
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOneOrNull
 import io.github.iseoane.adiosllamadas.Plazos
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.ValidadorRespuesta
 import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -65,9 +69,16 @@ class RepositorioRespuestas(
         evento != null
     }
 
-    /** Si lo último que dijo el usuario de [numeroNacional] es que lo conoce. */
-    suspend fun esConocido(numeroNacional: String): Boolean = withContext(despachador) {
-        val ultima = base.etiquetaUsuarioQueries.masRecientePorNumero(numeroNacional).executeAsOneOrNull()
+    /** La respuesta guardada sobre la llamada [eventoId], nula si no hay. Vuelve a emitir cuando cambia. */
+    fun respuestaDe(eventoId: Long): Flow<Respuesta?> = base.etiquetaUsuarioQueries
+        .porEvento(eventoId)
+        .asFlow()
+        .mapToOneOrNull(despachador)
+        .map { it?.respuesta }
+
+    /** Si lo último que dijo el usuario del número de [evento] es que lo conoce. */
+    suspend fun esConocido(evento: DatosEvento): Boolean = withContext(despachador) {
+        val ultima = base.respuestaMasReciente(evento.numeroNacional, evento.numeroOriginal)
         ultima?.respuesta == Respuesta.CONOCIDO
     }
 

@@ -204,6 +204,7 @@ La primera llamada después lee la base y vuelve a escribir la copia; las siguie
 | `400123456` | `START_RINGER` | categoría `NINGUNA`, modo `NINGUNO` | Ninguno |
 | `400000000` | `SKIP_RINGING` | `SILENCIADA`, categoría `COMERCIAL` | El de publicidad silenciada |
 | `611111111` (conocido) | `START_RINGER` | `NINGUNO` | Ninguno |
+| `+33123456789`, con su llamada respondida como `CONOCIDO` y `numero_nacional` nulo | `START_RINGER` | `NINGUNO` | Ninguno |
 | `622222222` | `START_RINGER` | `NINGUNO` | «Número desconocido» |
 
 Con la base estropeada (ver «Base que falla») y la copia en su sitio, el marcado sigue sin sonar, el 400 que no era publicidad sigue sonando y los demás 400 siguen su modo.

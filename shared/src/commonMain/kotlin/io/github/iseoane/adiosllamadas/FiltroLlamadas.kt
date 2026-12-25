@@ -37,7 +37,7 @@ class FiltroLlamadas(
     private val leerCopiaMarcas: () -> Map<String, MarcaNumero>?,
     private val leerMarcas: suspend () -> Map<String, MarcaNumero>,
     private val leerAvisarDesconocidos: suspend () -> Boolean,
-    private val esConocido: suspend (String) -> Boolean,
+    private val esConocido: suspend (DatosEvento) -> Boolean,
     private val guardar: suspend (DatosEvento) -> Long,
     private val avisador: Avisador,
     private val seguimiento: SeguimientoLlamadas,
@@ -94,17 +94,12 @@ class FiltroLlamadas(
         val avisarDesconocidos =
             evento.categoria != Categoria.COMERCIAL &&
                 respuesta != RespuestaFiltrado.SILENCIAR &&
-                withTimeoutOrNull(plazo) { leer { avisaDeDesconocido(evento.numeroNacional) }.await() } == true
+                withTimeoutOrNull(plazo) { leer { leerAvisarDesconocidos() && !esConocido(evento) }.await() } == true
         val tipo = tipoDeAviso(evento, respuesta, avisarDesconocidos)
         val numero = formatearNumero(evento.numeroOriginal, evento.numeroNacional)
         if (tipo == null || numero == null) return null
         val aviso = Aviso(tipo, numero, evento.instanteMs)
         return runCatching { avisador.mostrar(aviso) }.onFailure(alFallar).map { aviso }.getOrNull()
-    }
-
-    private suspend fun avisaDeDesconocido(numeroNacional: String?): Boolean {
-        if (!leerAvisarDesconocidos()) return false
-        return numeroNacional == null || !esConocido(numeroNacional)
     }
 
     private suspend fun decidir(
