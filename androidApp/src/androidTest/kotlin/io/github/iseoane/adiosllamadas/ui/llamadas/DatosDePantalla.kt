@@ -17,7 +17,9 @@ import kotlinx.datetime.toInstant
 val ZONA = TimeZone.of("Europe/Madrid")
 val CALENDARIO = Calendario(LocalDate(2026, 12, 20), ZONA)
 
-private fun ms(momento: String) = LocalDateTime.parse(momento).toInstant(ZONA).toEpochMilliseconds()
+fun instante(momento: String) = LocalDateTime.parse(momento).toInstant(ZONA)
+
+private fun ms(momento: String) = instante(momento).toEpochMilliseconds()
 
 fun publicidad(
     id: Long,
@@ -42,19 +44,23 @@ fun publicidad(
 fun desconocida(
     id: Long,
     momento: String,
+    numero: String = "612345678",
+    duracionMs: Long? = null,
+    resultado: ResultadoLlamada = ResultadoLlamada.CONTESTADA,
 ) = EventoLlamada(
     id,
     DatosEvento(
-        numeroOriginal = "612345678",
-        numeroNacional = "612345678",
+        numeroOriginal = numero,
+        numeroNacional = numero,
         tipoNumero = TipoNumero.MOVIL,
         direccion = Direccion.ENTRANTE,
         instanteMs = ms(momento),
         timbreMs = null,
-        resultado = ResultadoLlamada.CONTESTADA,
+        resultado = resultado,
         modoAplicado = ModoAplicado.NINGUNO,
         puntuacion = 0,
         categoria = Categoria.NINGUNA,
         motivos = emptyList(),
+        duracionMs = duracionMs,
     ),
 )

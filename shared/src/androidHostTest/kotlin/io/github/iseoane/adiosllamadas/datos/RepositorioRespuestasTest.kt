@@ -185,6 +185,16 @@ class RepositorioRespuestasTest {
     }
 
     @Test
+    fun losQueNoSonPublicidadSeLeenComoLista() = runBlocking {
+        val de400 = llamadas.guardar(datos("400123456", llamada.toEpochMilliseconds()))
+        assertEquals(emptySet(), respuestas.numerosQueNoSonPublicidad.first())
+
+        respuestas.noEraPublicidad(de400)
+
+        assertEquals(setOf("400123456"), respuestas.numerosQueNoSonPublicidad.first())
+    }
+
+    @Test
     fun noEraPublicidadSoloValeParaUn400() = runBlocking {
         val id = contestada()
 

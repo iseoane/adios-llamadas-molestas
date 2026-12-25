@@ -84,6 +84,8 @@
 
     <string name="detalle_silencio"><![CDATA[La app silenció esta llamada: <b>tu móvil no sonó</b>.]]></string>
     <string name="detalle_silencio_por_ti"><![CDATA[Silenciaste este número: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_silencio_marcado_publicidad"><![CDATA[Lo marcaste como publicidad: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_silencio_marcado_estafa"><![CDATA[Lo marcaste como posible estafa: <b>tu móvil no sonó</b>.]]></string>
     <string name="detalle_colgo"><![CDATA[La app colgó esta llamada: <b>tu móvil no sonó</b>.]]></string>
     <string name="detalle_aviso">La app dejó sonar esta llamada, como elegiste.</string>
     <string name="detalle_no_pudo_frenar"><![CDATA[La app no pudo frenar esta llamada: <b>tu móvil sonó</b>.]]></string>
@@ -106,6 +108,56 @@
         <item quantity="other">Este número ha llamado %1$d veces</item>
     </plurals>
 
+    <!-- Va detrás del número: «612 345 678 te llamó hoy a las 10:41.» -->
+    <string name="detalle_te_llamo">te llamó %1$s.</string>
+    <string name="frase_hoy">hoy</string>
+    <string name="frase_ayer">ayer</string>
+    <string name="frase_manana">mañana</string>
+    <string name="frase_el_dia">el %1$s</string>
+    <string name="frase_a_las">%1$s a las %2$s</string>
+    <string name="frase_a_la">%1$s a la %2$s</string>
+    <plurals name="hablaste_segundos">
+        <item quantity="one">Hablaste %1$d segundo.</item>
+        <item quantity="other">Hablaste %1$d segundos.</item>
+    </plurals>
+    <plurals name="hablaste_minutos">
+        <item quantity="one">Hablaste %1$d minuto.</item>
+        <item quantity="other">Hablaste %1$d minutos.</item>
+    </plurals>
+    <string name="no_contestaste">No contestaste.</string>
+
+    <string name="quien_era">¿Quién era?</string>
+    <string name="quien_era_contestada">Tu respuesta nos ayuda a avisarte si vuelve a llamar.</string>
+    <string name="quien_era_sin_contestar">Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables.</string>
+    <string name="quien_era_muy_corta">Solo puedes decir que era publicidad o una estafa si hablaste un poco más. Así los avisos son fiables.</string>
+    <string name="quien_era_sin_saber">La app no ha podido medir esta llamada. Por eso solo puedes decir si era alguien que conoces.</string>
+    <string name="respuesta_publicidad">Publicidad</string>
+    <string name="respuesta_estafa">Intento de estafa</string>
+    <string name="respuesta_conocido">Alguien que conozco</string>
+    <string name="respuesta_no_lo_se">No lo sé</string>
+    <string name="puedes_responder">Puedes responder hasta %1$s.</string>
+    <string name="caducada_titulo">Ya no se puede responder</string>
+    <string name="caducada_texto">Solo se puede decir quién era durante el día siguiente a la llamada. Si vuelve a llamar, te lo preguntaremos otra vez.</string>
+    <string name="caducada_texto_silenciado">Solo se puede decir quién era durante el día siguiente a la llamada. El número sigue silenciado: tu móvil no sonará cuando llame.</string>
+    <string name="gracias">Gracias</string>
+    <string name="entendido">Entendido</string>
+    <string name="de_acuerdo">De acuerdo</string>
+    <string name="lo_hemos_silenciado">Lo hemos silenciado: tu móvil no sonará cuando llame.</string>
+    <string name="conocido_texto">No te avisaremos de este número. Puedes guardarlo en tus contactos.</string>
+    <string name="no_lo_se_texto">Si vuelve a llamar, te lo volveremos a preguntar.</string>
+    <string name="sigue_silenciado">Sigue silenciado: tu móvil no sonará cuando llame.</string>
+    <string name="respuesta_en_el_movil">Tu respuesta se queda solo en tu móvil.</string>
+    <string name="no_permitido_titulo">Esto no está permitido</string>
+    <string name="no_permitido_texto">Las empresas no pueden llamar con publicidad desde un móvil. La app guarda la fecha y la hora por si quieres denunciarlo.</string>
+    <string name="estafa_titulo">Si te pidieron datos o dinero</string>
+    <string name="estafa_texto"><![CDATA[No des ninguna información y cuelga. Si tienes dudas, llama gratis al <b>017</b>, la línea de ayuda en ciberseguridad.]]></string>
+    <string name="cambiar_respuesta">Cambiar respuesta</string>
+    <string name="respuesta_fuera_de_plazo">Se ha acabado el plazo y tu respuesta no se ha guardado.</string>
+    <string name="no_era_publicidad">¿No era publicidad? Avísanos</string>
+    <string name="avisado_al_silenciar">Gracias. No volveremos a silenciar este número.</string>
+    <string name="avisado_al_colgar">Gracias. No volveremos a colgar las llamadas de este número.</string>
+    <string name="avisado_al_avisar">Gracias. No volveremos a avisarte de publicidad de este número.</string>
+
     <string name="ajustes">Ajustes</string>
     <string name="ajustes_pregunta">¿Qué hago con las llamadas de publicidad?</string>
     <string name="modo_silenciar_titulo">Silenciarlas</string>
@@ -124,7 +176,8 @@
     <string name="silenciados_titulo">Números que silencias</string>
     <string name="silenciados_ninguno">No silencias ningún número. Para silenciar uno, abre su llamada en «Mis llamadas» y pulsa «Silenciar este número».</string>
     <string name="silenciado_a_mano">Silenciaste este número.</string>
-    <string name="silenciado_marcado">Lo marcaste como publicidad o estafa.</string>
+    <string name="silenciado_publicidad">Lo marcaste como publicidad.</string>
+    <string name="silenciado_estafa">Lo marcaste como posible estafa.</string>
     <string name="dejar_de_silenciar_numero">Dejar de silenciar el %1$s</string>
     <string name="volvera_a_sonar">El %1$s volverá a sonar cuando llame.</string>
     <string name="silenciados_fallo_al_leer">No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.</string>

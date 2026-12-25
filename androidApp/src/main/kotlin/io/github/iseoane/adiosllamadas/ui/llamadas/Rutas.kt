@@ -39,14 +39,28 @@ fun RutaDetalle(
     val modelo =
         viewModel {
             ModeloDetalle(
-                repositorio = { aplicacion.dependencias.repositorioLlamadas },
-                silenciados = { aplicacion.dependencias.repositorioSilenciados },
+                FuentesDetalle(
+                    llamadas = { aplicacion.dependencias.repositorioLlamadas },
+                    silenciados = { aplicacion.dependencias.repositorioSilenciados },
+                    respuestas = { aplicacion.dependencias.repositorioRespuestas },
+                    ajustes = { aplicacion.dependencias.repositorioAjustes },
+                ),
                 calendario = calendarioDelMovil(aplicacion),
                 id = id,
             )
         }
     val estado by modelo.estado.collectAsStateWithLifecycle()
-    PantallaDetalle(estado, modelo.sinGuardar, alVolver, modelo::cambiarSilencio)
+    PantallaDetalle(
+        estado = estado,
+        fallos = FallosDetalle(modelo.sinGuardar, modelo.falloRespuesta),
+        acciones =
+        AccionesDetalle(
+            volver = alVolver,
+            cambiarSilencio = modelo::cambiarSilencio,
+            responder = { modelo.responder(it) },
+            noEraPublicidad = { modelo.noEraPublicidad() },
+        ),
+    )
     LaunchedEffect(estado) {
         if (estado == EstadoDetalle.NoExiste) alVolver()
     }

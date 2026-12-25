@@ -192,12 +192,20 @@ class PantallaAjustesTest {
         ver("612\u00A0345\u00A0678")
         ver("Silenciaste este número.")
         ver("600\u00A0000\u00A0000")
-        ver("Lo marcaste como publicidad o estafa.")
+        ver("Lo marcaste como publicidad.")
         noSale("No silencias ningún número.")
         botonDe("612 345 678").performScrollTo().assertHeightIsAtLeast(56.dp)
         botonDe("600 000 000").performScrollTo().assertHeightIsAtLeast(56.dp).performClick()
 
         assertEquals(listOf("600000000"), dejados)
+    }
+
+    @Test
+    fun unMarcadoComoEstafaLoDice() {
+        silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("600000000" to MarcaNumero.ESTAFA)))
+        mostrar()
+
+        ver("Lo marcaste como posible estafa.")
     }
 
     @Test

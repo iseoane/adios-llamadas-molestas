@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.datos
 
 import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import io.github.iseoane.adiosllamadas.Plazos
 import io.github.iseoane.adiosllamadas.TipoNumero
@@ -75,6 +76,14 @@ class RepositorioRespuestas(
         .asFlow()
         .mapToOneOrNull(despachador)
         .map { it?.respuesta }
+
+    /** Los números 400 que el usuario dijo que no eran publicidad. Vuelve a emitir cuando cambian. */
+    val numerosQueNoSonPublicidad: Flow<Set<String>>
+        get() = base.etiquetaUsuarioQueries
+            .numerosRespondidos(TipoNumero.COMERCIAL_400, Respuesta.CONOCIDO)
+            .asFlow()
+            .mapToList(despachador)
+            .map { numeros -> numeros.filterNotNull().toSet() }
 
     /** Si lo último que dijo el usuario del número de [evento] es que lo conoce. */
     suspend fun esConocido(evento: DatosEvento): Boolean = withContext(despachador) {

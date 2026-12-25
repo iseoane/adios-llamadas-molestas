@@ -44,13 +44,13 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: una pantalla con varios estados y un cambio en otra.
 - Objective: El usuario responde y cambia de opinión desde el detalle de la llamada.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 

@@ -3,26 +3,40 @@ package io.github.iseoane.adiosllamadas.ui.llamadas
 
 import androidx.compose.runtime.snapshotFlow
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciados
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
 import io.github.iseoane.adiosllamadas.datos.MarcaNumero
+import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
+import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
+import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
+import io.github.iseoane.adiosllamadas.historial.Pregunta
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlin.time.TimeSource
 
 private const val PLAZO_MS = 5_000L
 private const val NUMERO = "612345678"
+private const val RESPONDIDO = "600000001"
+private const val NUMERO_400 = "400000000"
 
 class ModeloDetalleTest {
     private val instrumentacion = InstrumentationRegistry.getInstrumentation()
@@ -32,6 +46,25 @@ class ModeloDetalleTest {
         CopiaSilenciadosEnFichero(File(instrumentacion.targetContext.filesDir, "numeros_silenciados"))
     private val silenciados = RepositorioSilenciados({ baseDatos }, Dispatchers.IO, copia) { throw it }
     private val llamadas = RepositorioLlamadas(baseDatos, Dispatchers.IO)
+    private val ajustes =
+        RepositorioAjustes(
+            { baseDatos },
+            Dispatchers.IO,
+            CopiaModo400EnFichero(File(instrumentacion.targetContext.filesDir, "modo_400")),
+        ) { throw it }
+
+    // Corre desde [inicio], que cada prueba pone donde quiere.
+    private var inicio = instante("2026-12-18T02:00:00")
+    private var marca = TimeSource.Monotonic.markNow()
+    private val reloj =
+        object : Clock {
+            override fun now() = inicio + marca.elapsedNow()
+        }
+
+    private fun ponerEnHora(momento: Instant) {
+        inicio = momento
+        marca = TimeSource.Monotonic.markNow()
+    }
     private val primera = guardar("2026-12-18T01:05:00")
     private val segunda = guardar("2026-12-19T01:05:00")
 
@@ -40,7 +73,27 @@ class ModeloDetalleTest {
     private fun modelo(
         id: Long,
         repositorio: () -> RepositorioSilenciados = { silenciados },
-    ) = ModeloDetalle({ llamadas }, repositorio, flowOf(CALENDARIO), id)
+    ): ModeloDetalle {
+        val respuestas =
+            RepositorioRespuestas(repositorio(), { baseDatos }, reloj, Dispatchers.IO)
+        val fuentes = FuentesDetalle({ llamadas }, repositorio, { respuestas }, { ajustes })
+        return ModeloDetalle(fuentes, flowOf(CALENDARIO), id, reloj)
+    }
+
+    private fun contestada(momento: String = "2026-12-18T01:05:00") = runBlocking {
+        llamadas.guardar(desconocida(0, momento, RESPONDIDO, duracionMs = 60_000).datos)
+    }
+
+    private fun esperarCargado(
+        modelo: ModeloDetalle,
+        condicion: (EstadoDetalle.Cargado) -> Boolean,
+    ) = runBlocking {
+        withTimeout(PLAZO_MS) {
+            modelo.estado.filterIsInstance<EstadoDetalle.Cargado>().first(condicion)
+        }
+    }
+
+    private fun EstadoDetalle.Cargado.quienEra() = pregunta as Pregunta.QuienEra
 
     private fun esperar(
         modelo: ModeloDetalle,
@@ -53,7 +106,12 @@ class ModeloDetalleTest {
 
     @After
     fun cerrar() {
-        runBlocking { silenciados.dejarDeSilenciar(NUMERO) }
+        // Un 400 que no era publicidad no se deshace desde la app, y las demás pruebas leen todas las marcas.
+        driver.execute(null, "DELETE FROM etiqueta_usuario WHERE numero_nacional = '$NUMERO_400'", 0)
+        runBlocking {
+            silenciados.dejarDeSilenciar(NUMERO)
+            silenciados.dejarDeSilenciar(RESPONDIDO)
+        }
         driver.close()
     }
 
@@ -84,6 +142,97 @@ class ModeloDetalleTest {
         runBlocking { withTimeout(PLAZO_MS) { snapshotFlow { modelo.sinGuardar }.first { it } } }
 
         esperar(modelo, silenciado = false)
+    }
+
+    @Test
+    fun laRespuestaSeGuardaSilenciaYSigueAlVolverAAbrir() {
+        val id = contestada()
+        val modelo = modelo(id)
+        esperarCargado(modelo) { it.quienEra().respuesta == null }
+
+        instrumentacion.runOnMainSync { modelo.responder(Respuesta.PUBLICIDAD) }
+
+        val marcado = { estado: EstadoDetalle.Cargado ->
+            estado.quienEra().respuesta == Respuesta.PUBLICIDAD && estado.silenciado
+        }
+        esperarCargado(modelo, marcado)
+        esperarCargado(modelo(id), marcado)
+
+        instrumentacion.runOnMainSync { modelo.responder(Respuesta.CONOCIDO) }
+        esperarCargado(modelo) { it.quienEra().respuesta == Respuesta.CONOCIDO && !it.silenciado }
+    }
+
+    @Test
+    fun conElPlazoVencidoNoSeGuardaYLoDice() {
+        val id = contestada()
+        val modelo = modelo(id)
+        esperarCargado(modelo) { it.quienEra().opciones.isNotEmpty() }
+
+        ponerEnHora(instante("2026-12-19T01:06:00"))
+        instrumentacion.runOnMainSync { modelo.responder(Respuesta.ESTAFA) }
+
+        runBlocking {
+            withTimeout(PLAZO_MS) {
+                snapshotFlow { modelo.falloRespuesta }.first { it == FalloRespuesta.FUERA_DE_PLAZO }
+            }
+        }
+        val estado = esperarCargado(modelo) { it.quienEra().opciones.isEmpty() }
+        assertEquals(null, estado.quienEra().respuesta)
+        assertEquals(false, estado.silenciado)
+    }
+
+    @Test
+    fun alVencerElPlazoConLaPantallaAbiertaDejaDePreguntar() {
+        val id = contestada()
+        ponerEnHora(instante("2026-12-19T01:04:59"))
+        val modelo = modelo(id)
+
+        runBlocking {
+            withTimeout(PLAZO_MS) {
+                val preguntas =
+                    modelo.estado
+                        .filterIsInstance<EstadoDetalle.Cargado>()
+                        .map { it.quienEra().opciones.isNotEmpty() }
+                        .distinctUntilChanged()
+                        .take(2)
+                        .toList()
+                assertEquals(listOf(true, false), preguntas)
+            }
+        }
+    }
+
+    @Test
+    fun siLaRespuestaNoSePuedeGuardarLoDice() {
+        val sinEscritura =
+            RepositorioSilenciados({ baseDatos }, Dispatchers.IO, CopiaQueNoSeBorra) {}
+        val modelo = modelo(contestada()) { sinEscritura }
+        esperarCargado(modelo) { it.quienEra().respuesta == null }
+
+        instrumentacion.runOnMainSync { modelo.responder(Respuesta.NO_LO_SE) }
+
+        runBlocking {
+            withTimeout(PLAZO_MS) {
+                snapshotFlow { modelo.falloRespuesta }.first { it == FalloRespuesta.NO_SE_PUDO_GUARDAR }
+            }
+        }
+        esperarCargado(modelo) { it.quienEra().respuesta == null }
+    }
+
+    @Test
+    fun avisarDeQueUn400NoEraPublicidadValeParaTodasSusLlamadas() {
+        fun guardar400() = runBlocking {
+            val datos = publicidad(0, "2026-12-18T01:05:00").datos
+            llamadas.guardar(datos.copy(numeroOriginal = NUMERO_400, numeroNacional = NUMERO_400))
+        }
+        val una = guardar400()
+        val otra = guardar400()
+        val modelo = modelo(una)
+        esperarCargado(modelo) { it.pregunta is Pregunta.Publicidad }
+
+        instrumentacion.runOnMainSync { modelo.noEraPublicidad() }
+
+        esperarCargado(modelo) { it.pregunta == Pregunta.Publicidad(avisado = true) }
+        esperarCargado(modelo(otra)) { it.pregunta == Pregunta.Publicidad(avisado = true) }
     }
 }
 
