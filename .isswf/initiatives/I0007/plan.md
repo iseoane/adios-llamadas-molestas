@@ -21,13 +21,13 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: reglas de validación con plazos y efectos sobre el motor.
 - Objective: El usuario puede decir quién era con las opciones y los plazos correctos, y la app lo tiene en cuenta.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -39,7 +39,8 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- Build con sello; 158 pruebas de shared; marcados, conocidos y extranjeros comprobados con llamadas; 30/30 llamadas 400 sin sonar, máximo 144 ms; V001 con un fallo corregido, V002 y V003 aprobadas.
+- merge risk: medium (V003)
 
 ## J002
 
