@@ -1,6 +1,6 @@
 # Adiós Llamadas Molestas
 
-App gratuita y de código abierto que detecta llamadas comerciales en España: el prefijo 400 (obligatorio desde el 17/10/2026) y, en fases posteriores, los móviles que llaman después de un 400 sin contestar. La decisión se toma siempre en el móvil.
+App gratuita y de código abierto que detecta llamadas comerciales en España: el prefijo 400 (obligatorio desde el 17/10/2026) y, en fases posteriores, los móviles y fijos que llaman después de un 400 sin contestar. La decisión se toma siempre en el móvil.
 
 ## Documentación
 

@@ -1,6 +1,6 @@
 # Fase 2 — Especificación: correlación local y respuesta del usuario
 
-Objetivo: que la app avise de los móviles desconocidos que probablemente pertenecen a la misma campaña que un 400 reciente, que el usuario pueda decir quién le llamó, y que pueda exportar sus llamadas para denunciarlas. Todo sigue ocurriendo en el móvil: **la app sigue sin el permiso `INTERNET`**.
+Objetivo: que la app avise de los móviles y fijos desconocidos que probablemente pertenecen a la misma campaña que un 400 reciente, que el usuario pueda decir quién le llamó, y que pueda exportar sus llamadas para denunciarlas. Todo sigue ocurriendo en el móvil: **la app sigue sin el permiso `INTERNET`**.
 
 Requisito previo: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
@@ -11,6 +11,7 @@ Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación 
 Incluido:
 
 - Motor de puntuación 400 → móvil (`ReglaCorrelacion400`) y las señales generales, sobre `ContextoRegla`.
+- La misma relación con un 400 anterior para los fijos españoles, con aviso amarillo como máximo (ver "Fijos españoles").
 - Medición de la duración de la conversación en llamadas entrantes (para saber si se contestó).
 - Respuesta del usuario "¿Quién era?" con sus cuatro opciones, sus reglas y sus plazos.
 - Botón "¿No era publicidad? Avísanos" en el detalle de las llamadas 400.
@@ -20,11 +21,12 @@ Incluido:
 - Seguimiento de las llamadas salientes a números sospechosos (prueba técnica previa).
 - Exportación para denunciar: CSV y PDF compartidos con el selector del sistema.
 - Tema claro y oscuro según el sistema.
+- Ayuda opcional, según la marca del móvil, para que el sistema no pare la app (ver "Ayuda según la marca del móvil").
 
 Excluido (fases siguientes):
 
 - Cualquier envío al servidor, el interruptor "Ayudar a otras personas" y el paso de la bienvenida que lo explica (fase 3; diseño en el lienzo, "Bienvenida: ayudar"). Colaborar viene siempre desactivado y solo se activa con "Sí, quiero ayudar" o con el interruptor. En esta fase solo se crea el ajuste `colaborar` (falso) y la columna `enviada`, para no migrar después.
-- Bloquear o silenciar automáticamente números que no sean 400. **La app nunca silencia ni rechaza un móvil por su puntuación: solo avisa.** La única excepción la provoca el usuario: los números que marcó como publicidad o estafa, o que silenció con el botón (ver "Silenciar un número"). Los desconocidos suenan por defecto.
+- Bloquear o silenciar automáticamente números que no sean 400. **La app nunca silencia ni rechaza un móvil ni un fijo por su puntuación: solo avisa.** La única excepción la provoca el usuario: los números que marcó como publicidad o estafa, o que silenció con el botón (ver "Silenciar un número"). Los desconocidos suenan por defecto.
 - iOS (fase 5).
 
 ## Plazos
@@ -72,6 +74,17 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 - Umbrales: menos de 30, sin aviso; de 30 a 60, aviso amarillo; más de 60, aviso rojo. El rojo exige al menos tres señales a favor (o, desde la fase 3, confirmación del servidor).
 - `Categoria` añade `ESTAFA`. Una respuesta `ESTAFA` del usuario da categoría `ESTAFA`; el motor nunca la deduce por sí solo.
 - Los motivos se escriben en lenguaje llano y se muestran tal cual: "Recibiste una llamada 400 ayer a una hora parecida", no "Señal 3".
+
+### Fijos españoles
+
+`ReglaCorrelacion400` también puntúa los fijos desconocidos: números de tipo `GEOGRAFICO`. Los `GRATUITO` (800 y 900), los `TARIFA_ESPECIAL` y los internacionales no se puntúan.
+
+- El aviso de un fijo es **amarillo como máximo**, aunque la suma pase de 60 o haya tres señales a favor. El límite se aplica al nivel, en `shared`, y no se levanta en fases posteriores sin una decisión del autor.
+- Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION`, un fijo no recibe aviso: `ReglaGeneral` por sí sola no lo provoca.
+- La cercanía con el 400 (señal 2) y el horario de *call center* (señal 4) no bastan: hace falta además al menos una señal propia de ese número. Valen la misma franja horaria (3), el mismo tiempo de timbre (5), la repetición a intervalos regulares (9) o la devolución sin tono o sin respuesta (10). Sin ella no hay aviso, aunque la suma llegue a 30.
+- El límite es para lo que deduce la app. Si el usuario marca un fijo como publicidad o estafa, vale lo mismo que para un móvil: se silencia por defecto y puede deshacerlo.
+- Muchos fijos son de médicos, colegios o administraciones. El aviso cuenta lo que ha pasado ("Recibiste una llamada 400 ayer a una hora parecida") y no dice que sea publicidad.
+- **La app no dice que un fijo incumple la norma**, ni lo da a entender, hasta confirmarlo en la resolución publicada en el BOE y con el visto bueno del autor. Vale para avisos, detalle, confirmaciones y exportación.
 
 ### Respuesta del usuario
 
@@ -162,7 +175,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 - Con el seguimiento de estados de la fase 1: `duracion_ms` = tiempo entre `OFFHOOK` e `IDLE` tras un `RINGING`.
 - Si la prueba técnica de la fase 1 concluyó que no es fiable, se ofrece `READ_CALL_LOG` como permiso **opcional**, pedido solo al activar la pregunta y explicando para qué. La política de Google Play limita este permiso; la detección de spam figura entre sus excepciones admitidas, pero hay que comprobar la política vigente antes de usarlo y declararlo en la ficha. Sin el permiso ni estados fiables, `duracion_ms` queda nulo y solo se ofrece `CONOCIDO`.
 
-### Avisos de móviles sospechosos
+### Avisos de números sospechosos
 
 - En `CallScreeningService` se evalúa el motor completo. Con aviso amarillo o rojo, la llamada **se permite** y se muestra una notificación con el nivel y el primer motivo. Sigue valiendo el límite de 1 s para `respondToCall`: si el cálculo no está a tiempo, se permite la llamada y el aviso sale después.
 - Canal "Avisos de llamadas" (importancia alta).
@@ -184,18 +197,19 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 
 | Pantalla | Cambio |
 | --- | --- |
-| Historial | Las filas de móviles con aviso muestran el nivel con icono y texto, nunca solo color. Fila de desconocido contestado: "Contestaste" |
+| Historial | Las filas de números con aviso muestran el nivel con icono y texto, nunca solo color. Fila de desconocido contestado: "Contestaste" |
 | Detalle de desconocido | Nueva. Pregunta "¿Quién era?" con las opciones de `opcionesPermitidas`, línea "Puedes responder hasta …", confirmación por respuesta, "Cambiar respuesta", estado "Ya no se puede responder" y, siempre, "Silenciar este número" o "Silenciado · Dejar de silenciar" |
 | Detalle de 400 | Botón "¿No era publicidad? Avísanos" y su confirmación |
-| Detalle de móvil con aviso | Lista de motivos del motor, en frases completas |
+| Detalle de número con aviso | Lista de motivos del motor, en frases completas |
 | Ajustes | Lista "Números que silencias", con "Dejar de silenciar" en cada uno. El interruptor de colaborar llega en la fase 3 |
 | Exportar | Nueva, desde el historial: periodo y formato, y botón "Compartir" |
+| Ayuda según la marca | Nueva, opcional: al terminar la bienvenida y desde Ajustes (ver "Ayuda según la marca del móvil") |
 
 Textos de confirmación (del lienzo):
 
 | Respuesta | Mensaje |
 | --- | --- |
-| Publicidad | "Si vuelve a llamar, te avisaremos." + bloque "Esto no está permitido" (las empresas no pueden llamar con publicidad desde un móvil; la app guarda fecha y hora por si quiere denunciarlo) y bloque de silencio (ver "Silenciar un número marcado") |
+| Publicidad | "Si vuelve a llamar, te avisaremos." + bloque "Esto no está permitido", **solo si llamó un móvil** (las empresas no pueden llamar con publicidad desde un móvil; la app guarda fecha y hora por si quiere denunciarlo) y bloque de silencio (ver "Silenciar un número marcado") |
 | Estafa | "Si vuelve a llamar, te avisaremos de que puede ser una estafa." + bloque con "No des ninguna información y cuelga" y el 017, y bloque de silencio |
 | Conocido | "No te avisaremos de este número. Puedes guardarlo en tus contactos." |
 | No lo sé | "Si vuelve a llamar, te lo volveremos a preguntar." |
@@ -216,6 +230,17 @@ Objetivo: saber si el usuario devolvió la llamada a un número sospechoso y qu�
 - Se comparte con `Intent.ACTION_SEND` y un `FileProvider`; la app no sube nada.
 - El PDF incluye un encabezado con el periodo y una línea que explica que la AEPD acepta denuncias en su sede electrónica.
 
+### Ayuda según la marca del móvil
+
+Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo permitir el inicio automático y el consumo en segundo plano. Es opcional: la app no exige ningún paso ni quita funciones a quien no la sigue.
+
+- **Dónde:** al terminar la bienvenida, tras «Continuar», una sola vez y con una salida clara para dejarlo para otro momento. Siempre accesible desde un botón de Ajustes. Quien actualiza desde la fase 1 la encuentra en Ajustes. Si la bienvenida vuelve a salir porque falta el rol, la ayuda no se repite.
+- **Qué muestra:** los pasos de la marca del móvil (`Build.MANUFACTURER`), numerados y con los nombres que salen en ese móvil. Si la marca no se reconoce o no tiene pasos comprobados, unos pasos generales.
+- **Marcas:** se empieza por las más usadas en España. La lista se cierra al preparar el trabajo. Cada marca lleva la fuente de sus pasos y la versión comprobada, en `docs/notas-marcas.md`; lo que no se ha probado en un móvil real se anota así.
+- **Botón:** abre los ajustes de la app en el sistema (`ACTION_APPLICATION_DETAILS_SETTINGS`), el mismo destino en todas las marcas. No se abren pantallas internas de cada fabricante, que cambian entre versiones.
+- **Lo que no hace:** no pide permisos nuevos (tampoco `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), no cambia nada por su cuenta y no dice «Hecho», porque Android no permite saber si el inicio automático está activado. No asusta: no dice que la app vaya a fallar sin estos pasos.
+- No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
+
 ### Tema claro y oscuro
 
 - `MaterialTheme` con dos esquemas fijos (claro y oscuro) que siguen `isSystemInDarkTheme()`. Sin color dinámico (Material You), para garantizar el contraste.
@@ -225,6 +250,8 @@ Objetivo: saber si el usuario devolvió la llamada a un número sospechoso y qu�
 
 - `commonTest`:
     - `ReglaCorrelacion400`: cada señal por separado, la suma limitada a 100, el decaimiento temporal y el caso sin 400 previo.
+    - Fijos: con un 400 previo dan aviso; con la suma máxima no pasan de amarillo; sin 400 previo no hay aviso; con solo cercanía y horario tampoco, y con cada señal propia añadida, sí, si la suma llega a 30; los 800, 900 y de tarifa especial no puntúan.
+    - Elección de los pasos por marca: cada marca de la lista, con mayúsculas y minúsculas, y una desconocida.
     - `ValidadorRespuesta`: contestada / no contestada / duración nula / justo antes y justo después de 24 h / llamada 400.
     - `ReglaRespuestaUsuario`: publicidad, estafa, conocido y no lo sé.
     - Usar un reloj falso (`Clock` inyectado) en todas las pruebas con plazos.
@@ -234,6 +261,9 @@ Objetivo: saber si el usuario devolvió la llamada a un número sospechoso y qu�
 ## Criterios de aceptación
 
 - [ ] Un móvil que llama tras un 400 perdido en la misma franja horaria recibe aviso con motivos, y **suena**.
+- [ ] Un fijo español que llama tras un 400 perdido en la misma franja horaria recibe un aviso amarillo con motivos, nunca rojo, y **suena**.
+- [ ] Un fijo español que llama en horario laboral poco después de un 400, sin ninguna otra señal, suena sin aviso.
+- [ ] Ningún texto de la app dice ni da a entender que un fijo incumple la norma, salvo que se haya confirmado antes.
 - [ ] Tras una llamada contestada de 5 s o más aparece "¿Quién te ha llamado?" y desaparece sola a los 30 minutos.
 - [ ] Desde la notificación, "Publicidad" guarda la respuesta sin abrir la app.
 - [ ] En una llamada no contestada, el detalle solo ofrece "Alguien que conozco".
@@ -244,5 +274,6 @@ Objetivo: saber si el usuario devolvió la llamada a un número sospechoso y qu�
 - [ ] Un desconocido no contestado se puede silenciar desde su detalle, y su siguiente llamada no suena.
 - [ ] "¿No era publicidad?" en un 400 hace que la siguiente llamada de ese número suene.
 - [ ] El CSV exportado se abre bien en una hoja de cálculo en español.
+- [ ] La ayuda según la marca sale una vez al terminar la bienvenida, se puede saltar, se abre desde Ajustes y su botón abre los ajustes de la app.
 - [ ] Todas las pantallas se leen bien en tema oscuro y con TalkBack.
 - [ ] El manifiesto sigue sin el permiso `INTERNET`.

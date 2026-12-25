@@ -39,7 +39,8 @@ Los demás números suenan siempre.
 
 **Próximas fases:**
 
-- Avisar de los móviles que llaman después de un 400, con un nivel de confianza y los motivos.
+- Avisar de los móviles y fijos que llaman después de un 400, con un nivel de confianza y los motivos.
+- Explicar, según la marca de tu móvil, cómo evitar que el sistema pare la app.
 - Pregunta "¿Quién era?" tras las llamadas contestadas de números desconocidos, para afinar los avisos.
 - Exportar fechas, horas y números para denunciar ante la AEPD.
 - Opcional, con tu consentimiento: compartir eventos de forma anónima para detectar campañas entre muchos usuarios.
