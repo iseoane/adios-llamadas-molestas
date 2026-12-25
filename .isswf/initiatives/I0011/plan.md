@@ -15,13 +15,13 @@ Resultado: una orden dice en unos minutos si algún 400 suena por llegar tarde, 
 
 ## J001
 
-- Status: pending
+- Status: in-progress
 - Size: S: un guion y los documentos que lo citan; una sola revisión.
 - Objective: Una orden instala la versión de uso diario en el emulador, hace 30 llamadas 400 con la app parada y falla si alguna suena o tarda 500 ms o más.
 - Depends on: None
-- Brief: None yet.
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
