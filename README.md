@@ -107,7 +107,7 @@ La lógica está en Kotlin Multiplatform para poder reutilizarla en la versión 
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 1 | Prototipo Android: detección del 400, modos y registro local | En desarrollo |
-| 2 | Correlación 400 → móvil, "¿Quién era?", modo oscuro, exportación para denunciar | Pendiente |
+| 2 | Correlación 400 → móvil, "¿Quién era?", modo oscuro, exportación para denunciar | En desarrollo, en la rama `fase-2` |
 | 3 | Servidor opcional para detectar campañas entre usuarios | Pendiente |
 | 4 | Grafo de campañas y calibración de los avisos | Pendiente |
 | 5 | iPhone y publicación en las tiendas | Pendiente |

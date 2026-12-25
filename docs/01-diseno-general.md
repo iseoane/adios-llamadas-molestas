@@ -220,7 +220,7 @@ Cuando entra un móvil desconocido, la app busca llamadas 400 recientes en su pr
 | 3 | Misma franja horaria que algún 400 (±45 min, el mismo día o en días distintos) | 15 |
 | 4 | Horario de *call center*: laborables, de 9 a 14 y de 16 a 21 | 10 |
 | 5 | Mismo tiempo de timbre que los 400 (±3 s) | 15 |
-| 6 | No deja mensaje en el buzón | 5 |
+| 6 | No deja mensaje en el buzón. Fuera de la fase 2: Android no da ese dato | 5 |
 | 7 | El 400 deja de llamar cuando empiezan los móviles | 10 |
 | 8 | Varios móviles desconocidos distintos desde el 400 | 7,5 por número, hasta 15 |
 | 9 | El mismo móvil repite en intervalos regulares | 10 |
@@ -234,7 +234,7 @@ Cuando entra un móvil desconocido, la app busca llamadas 400 recientes en su pr
 | Conversación real con el número: llamada contestada o devuelta de más de 60 s | −40 |
 | El usuario lo marcó como “no era spam” | Se descarta durante 90 días |
 | Llamada de noche o en fin de semana | −10 |
-| Deja mensaje en el buzón | −10 |
+| Deja mensaje en el buzón. Fuera de la fase 2, por lo mismo | −10 |
 
 Que el usuario haya devuelto la llamada no resta por sí solo: solo resta si hubo conversación.
 
@@ -414,6 +414,10 @@ El número del llamante es un dato personal, aunque sea de una empresa, porque d
 
 - Base legal: interés legítimo en proteger frente a llamadas no deseadas, documentado.
 - Envío de datos al backend solo con consentimiento expreso: el interruptor “Ayudar a otras personas” de Ajustes, apagado por defecto y reversible en cualquier momento. Apagado, no sale nada del móvil y las respuestas solo mejoran los avisos propios. En el primer arranque, el último paso de la bienvenida lo explica en lenguaje llano (qué se comparte y qué no se comparte nunca) con dos botones del mismo tamaño, “Sí, quiero ayudar” y “Ahora no”. No se usa una casilla premarcada: no sería un consentimiento válido (sentencia Planet49 del TJUE).
+- Al pedir colaboración (fase 3) se explican tres cosas, por decisión del autor del 25/12/2026:
+    - Dejar que los 400 lleguen a la app, en lugar de bloquearlos en el móvil, en la operadora o con otra app, ayuda a proteger a otros usuarios.
+    - Solo se comparte con el permiso de la persona.
+    - Qué datos se envían. La lista de la pantalla tiene que coincidir con lo que se envíe de verdad: el evento de «Modelo de datos» lleva hoy más datos que los tres que dibuja el lienzo («Bienvenida: ayudar»), y habrá que igualarlos.
 - La decisión se toma en el móvil; la app funciona sin enviar nada.
 - Minimización: hora redondeada, sin agenda, sin número propio, identificador de dispositivo seudónimo y rotatorio.
 - Conservación: eventos en bruto 90 días, datos agregados 12 meses.
@@ -524,7 +528,7 @@ El mayor riesgo es el arranque: con pocos usuarios el backend no ve patrones, as
 | Arranque sin datos | Regla del 400 y correlación local desde el primer día |
 | Falsos positivos: repartidor, técnico, médico | Los móviles solo se avisan; aviso rojo con varias señales; etiqueta “no era spam” |
 | La propia compañía del usuario llama por un 400 y por otro número para una incidencia real | Las etiquetas del usuario deciden; no se bloquea el móvil |
-| El usuario desactiva el 400 en la operadora | Aviso en la configuración; el backend sigue aportando la correlación colectiva |
+| El móvil, la operadora u otra app bloquean los 400 antes que la app | Desde la fase 2, la bienvenida y Ajustes explican qué se pierde, dónde revisarlo y que, al desactivarlo, pueden volver a sonar otras llamadas; el backend sigue aportando la correlación colectiva |
 | Google Play rechaza `READ_CALL_LOG` | El permiso es opcional; hay fuentes alternativas para las llamadas salientes |
 | Poco historial en instalaciones nuevas | Puntuación prudente hasta tener 7 días de historial |
 
@@ -539,11 +543,11 @@ Preguntas abiertas:
 
 ## Plan por fases
 
-Cada fase es útil por sí sola y solo se pasa a la siguiente cuando se cumple su criterio de salida. La fase 1 tiene en el repositorio su especificación detallada (`docs/02-fase1-especificacion.md`), sus pantallas (`docs/03-pantallas-fase1.md`) y las reglas para el agente de desarrollo (`CLAUDE.md`). La fase 2 tiene su especificación en `docs/04-fase2-especificacion.md`.
+Cada fase es útil por sí sola y solo se pasa a la siguiente cuando se cumple su criterio de salida. Excepción del autor del 25/12/2026: la fase 2 se construye ya en la rama `fase-2`, y el criterio de salida de la fase 1 es condición para pasarla a `main`. La fase 1 tiene en el repositorio su especificación detallada (`docs/02-fase1-especificacion.md`), sus pantallas (`docs/03-pantallas-fase1.md`) y las reglas para el agente de desarrollo (`CLAUDE.md`). La fase 2 tiene su especificación en `docs/04-fase2-especificacion.md`.
 
 1. **Fase 1 — Prototipo local (Android).** Proyecto KMP con el módulo compartido (normalización, regla del 400, base local con SQLDelight) y la app Android: filtrado de llamadas con los tres modos, estados de llamada y notificación con motivos.
    - Criterio de salida: dos semanas de uso propio sin fallos, con todos los 400 registrados.
-2. **Fase 2 — Correlación local.** Motor de puntuación 400 → móvil o fijo, ayuda según la marca del móvil, llamadas salientes, respuesta del usuario (“¿Quién era?”) con sus plazos, modo oscuro y exportación para denunciar (CSV o PDF con fechas, horas y números).
+2. **Fase 2 — Correlación local.** Motor de puntuación 400 → móvil o fijo, ayuda según la marca del móvil, explicación de los bloqueos ajenos a la app, llamadas salientes, respuesta del usuario (“¿Quién era?”) con sus plazos, modo oscuro y exportación para denunciar (CSV o PDF con fechas, horas y números).
    - Criterio de salida: los avisos sobre las propias llamadas del usuario se revisan a mano y la mayoría acierta.
 3. **Fase 3 — Backend mínimo.** VPS en la UE, dominio y web con la política de privacidad. Backend Ktor que reutiliza el módulo compartido: API de eventos y consultas, PostgreSQL, reputación por número, lista en deltas, consentimiento, Play Integrity y EIPD.
    - Criterio de salida: un grupo cerrado de usuarios de prueba enviando eventos.

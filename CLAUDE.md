@@ -5,15 +5,17 @@ App gratuita y de código abierto que detecta llamadas comerciales en España: e
 ## Documentación
 
 - `docs/01-diseno-general.md`: diseño completo (contexto legal, arquitectura, motor de puntuación, backend, privacidad, plan por fases).
-- `docs/02-fase1-especificacion.md`: **lo que hay que construir ahora** y sus criterios de aceptación.
+- `docs/02-fase1-especificacion.md`: la fase 1, ya construida, y sus criterios de aceptación.
 - `docs/03-pantallas-fase1.md`: pantallas de la fase 1, principios de accesibilidad y paleta de colores.
-- `docs/04-fase2-especificacion.md`: la fase siguiente. **No se empieza hasta que el autor lo pida**, cuando la fase 1 cumpla su criterio de salida.
+- `docs/04-fase2-especificacion.md`: **lo que hay que construir ahora** y sus criterios de aceptación.
 
 Si algo de la especificación es ambiguo o choca con el diseño general, pregunta antes de decidir.
 
-## Fase actual: 1 (prototipo local Android)
+## Fase actual: 2 (correlación local), en la rama `fase-2`
 
-Solo lo que está en `docs/02-fase1-especificacion.md`. No implementes nada de fases posteriores (correlación con móviles, backend, iOS), aunque el diseño general lo describa. Sí deja preparadas las interfaces que la especificación pide (por ejemplo, `ContextoRegla`). Usa los tokens de color de la paleta, nunca colores literales, para que el tema oscuro de la fase 2 no obligue a tocar las pantallas.
+Solo lo que está en `docs/04-fase2-especificacion.md`, sobre lo que ya hace la fase 1. No implementes nada de fases posteriores (backend, compartir datos, iOS), aunque el diseño general lo describa. Usa los tokens de color de la paleta, nunca colores literales.
+
+La fase 2 se integra en `fase-2`, **nunca en `main`**, que conserva la fase 1. Pasará a `main` cuando el autor confirme dos semanas de uso de la fase 1 sin fallos y lo autorice.
 
 ## Estructura
 
@@ -29,13 +31,13 @@ recursos/     icono de la app ya generado (ver recursos/icono/README.md)
 
 ## Reglas del proyecto
 
-- **Privacidad**: en fase 1 la app no declara el permiso `INTERNET`. Nunca se leen ni se guardan datos de los contactos más allá de comprobar si un número está en la agenda. Nunca se registran las llamadas de contactos, con una excepción: si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), un 400 que esté en ella se trata y se registra como publicidad.
+- **Privacidad**: en las fases 1 y 2 la app no declara el permiso `INTERNET`. Nunca se leen ni se guardan datos de los contactos más allá de comprobar si un número está en la agenda. Nunca se registran las llamadas de contactos, con una excepción: si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), un 400 que esté en ella se trata y se registra como publicidad.
 - **Nunca bloquear automáticamente** números que no sean 400. La única excepción, desde la fase 2: los números que el propio usuario marcó como publicidad o estafa, o silenció a mano, no suenan, y él puede dejarlos sonar. Los desconocidos suenan por defecto.
 - `CallScreeningService` debe responder en menos de 1 segundo y una sola vez. Nada de E/S que bloquee el hilo antes de `respondToCall`.
 - Sin `READ_CALL_LOG` ni `SYSTEM_ALERT_WINDOW` (la fase 2 permite `READ_CALL_LOG` como opcional, según su especificación).
 - Pide confirmación antes de añadir dependencias que no estén en la especificación.
 - **Todo en castellano**: la app es solo para el mercado español. Nombres de clases, funciones, variables, tablas y columnas, comentarios, mensajes de commit, documentación y textos de interfaz, en castellano y sin tildes ni eñes en los identificadores (`numeroNacional`, `TipoNumero.MOVIL`). Solo quedan en inglés las palabras del lenguaje, las APIs de Android y las librerías.
-- Los nombres de `docs/02-fase1-especificacion.md` prevalecen sobre los del diseño general, que conserva algunos nombres en inglés.
+- Los nombres de `docs/02-fase1-especificacion.md` y `docs/04-fase2-especificacion.md` prevalecen sobre los del diseño general, que conserva algunos nombres en inglés.
 - Textos de interfaz en `strings.xml`, nunca escritos en el código.
 - **Accesibilidad para personas mayores**: es el público principal. Sigue los principios de `docs/03-pantallas-fase1.md` (letra grande en `sp`, contraste alto, zonas táctiles de 56 dp, lenguaje llano, nada que dependa solo del color).
 
@@ -50,7 +52,7 @@ El repositorio será público en GitHub:
   // SPDX-License-Identifier: GPL-3.0-or-later
   ```
 - Solo se añaden dependencias con licencia compatible con la GPLv3 (Apache 2.0, MIT, BSD, LGPL, GPL).
-- Evita dependencias propietarias de Google en la fase 1, para no cerrar la puerta a F-Droid.
+- Evita dependencias propietarias de Google en las fases 1 y 2, para no cerrar la puerta a F-Droid.
 
 ## Comandos
 
