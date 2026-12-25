@@ -194,7 +194,9 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 
 - Se muestra al terminar una llamada entrante de un número desconocido (ni agenda, ni 400, ni oculto) con `duracion_ms` ≥ `CONTESTADA_MINIMO`, una sola vez por llamada.
 - Canal "Preguntas sobre llamadas" (importancia por defecto, sin sonido).
-- Título "¿Quién te ha llamado?"; texto "612 345 678 · hablaste 1 min".
+- Título "¿Quién te ha llamado?"; texto "612 345 678 · hablaste 1 min", o "hablaste 40 segundos" si fue menos de un minuto.
+- No se pregunta por un número que ya tiene una respuesta que cuenta; con «No lo sé», sí. La pregunta queda anotada antes de mostrarse: si la app muere entre medias, no se repite.
+- Si no se pudo guardar la respuesta o se acabó el plazo, la notificación lo dice y no da las gracias. Un toque repetido no cambia lo guardado.
 - Acciones: "Publicidad", "Alguien conocido", "Otra respuesta". Las dos primeras guardan la respuesta con un `BroadcastReceiver` sin abrir la app, sustituyen la notificación por "Gracias" (con "Publicidad": "Gracias. Lo hemos silenciado.") y la quitan a los 4 s. "Otra respuesta" abre el detalle de la llamada (ahí están Estafa y No lo sé, que necesitan explicación).
 - `setTimeoutAfter(NOTIFICACION_PREGUNTA)`. Al caducar, la pregunta sigue disponible en el detalle hasta que venza `RESPUESTA`.
 
@@ -202,6 +204,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 
 - La de la fase 1 pasa a tener `setTimeoutAfter(NOTIFICACION_SILENCIADA)`.
 - Varias se agrupan con `setGroup` y una notificación resumen ("3 llamadas de publicidad silenciadas").
+- Los avisos de las demás llamadas silenciadas caducan y se agrupan igual, pero el resumen solo cuenta las de publicidad; si no hay ninguna, dice "Llamadas silenciadas".
 
 ### Pantallas
 

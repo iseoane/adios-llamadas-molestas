@@ -20,8 +20,9 @@ internal class ResumenSilenciadas(
 ) {
     private val gestor = contexto.getSystemService(NotificationManager::class.java)
 
-    // [nueva] y [retirada] cuentan aparte porque el sistema puede tardar en reflejarlas. El resumen solo se
-    // quita sin ningún aviso en el grupo: quitarlo antes se llevaría los que quedan.
+    // [nueva] y [retirada] cuentan aparte porque el sistema puede tardar en reflejarlas. Hay resumen desde el
+    // primer aviso: un grupo sin él, Android 17 lo junta con la pregunta y esconde sus botones. Y solo se quita
+    // sin ningún aviso en el grupo, porque quitarlo antes se llevaría los que quedan.
     fun actualizar(
         nueva: Pair<String, Boolean>? = null,
         retirada: String? = null,
@@ -34,10 +35,9 @@ internal class ResumenSilenciadas(
                 .toMutableMap()
         nueva?.let { grupo[it.first] = it.second }
         retirada?.let { grupo.remove(it) }
-        val hayResumen = activos.any { it.id == ID_RESUMEN }
         if (grupo.isEmpty()) {
             gestor.cancel(ID_RESUMEN)
-        } else if (grupo.size > 1 || hayResumen) {
+        } else {
             gestor.notify(ID_RESUMEN, resumen(grupo.values.count { it }))
         }
     }

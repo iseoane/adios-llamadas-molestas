@@ -262,6 +262,32 @@ Para probar sin avisos, en Android 17 usa `adb shell pm revoke io.github.iseoane
 
 `am force-stop` borra los avisos pendientes de la app. Para tocar un aviso con la app cerrada usa `am kill`. Si los avisos salen agrupados, despliega antes el grupo.
 
+### «¿Quién te ha llamado?»
+
+Con el emulador preparado como en «Preparación de las llamadas» y la bienvenida terminada. Para probar con la app muerta, `adb shell am kill` antes de colgar y antes de tocar la notificación. Los botones se pulsan en la sombra de notificaciones (`adb shell cmd statusbar expand-notifications`).
+
+```bash
+adb emu gsm call 612345678; sleep 2; adb emu gsm accept 612345678; sleep 7; adb emu gsm cancel 612345678
+adb shell dumpsys notification --noredact | grep -E 'tag=adiosllamadas|timeout=|android.title'
+```
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Pregunta | Contestar 7 s a un desconocido | «¿Quién te ha llamado?», «612 345 678 · hablaste 7 segundos», tres botones y `timeout=PT30M` |
+| Sin pregunta | Colgar sin contestar, contestar 2 s, un contacto, un 400 o un número ya respondido | Ninguna pregunta |
+| Publicidad | «Publicidad», dos veces seguidas | «Gracias. Lo hemos silenciado.», que se va a los 4 s; una sola respuesta guardada |
+| Alguien conocido | «Alguien conocido» | «Gracias», sin abrir la app |
+| Otra respuesta | «Otra respuesta», y en otra llamada tocar la notificación | El detalle de esa llamada; la notificación desaparece |
+
+### Avisos de llamadas silenciadas
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Varios | Tres llamadas de 400 distintos | Agrupados, con «3 llamadas de publicidad silenciadas»; cada uno con `timeout=PT2H` |
+| Mezclados | Un 400 y un número silenciado | El resumen cuenta solo el 400 |
+| Abrir uno | Desplegar el grupo y pulsar «Ver llamada» | El resumen baja la cuenta |
+| Letra al 200 % | Desplegar el grupo y después cada aviso | El motivo se lee entero |
+
 ### Tiempo de respuesta
 
 Con un emulador en marcha y ningún móvil conectado:
