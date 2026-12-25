@@ -23,6 +23,7 @@ Empieza cuando [I0008](../I0008/plan.md) esté cerrada.
 Duda para antes del brief de J004:
 
 - Qué marcas llevan pasos propios. Recomendación: las más usadas en España, y pasos generales para el resto. El emulador no reproduce los ajustes de cada marca: los pasos salen de la ayuda oficial de cada fabricante, y el autor comprueba los de su móvil.
+- 2026-12-25: J003 (coordinador). De la revisión I0006/J003/V002: comprobar con TalkBack que se lee «El … volverá a sonar cuando llame.» y el texto de fallo al guardar. Si no se leen, dejar siempre en pantalla el contenedor anunciado y cambiar solo su texto.
 
 ## J001
 
