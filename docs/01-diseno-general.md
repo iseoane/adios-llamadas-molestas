@@ -4,12 +4,12 @@
 
 ## Resumen y objetivos
 
-La app avisa en el momento de que una llamada entrante es comercial y relaciona los móviles (6xx/7xx) que llegan después de un 400 sin contestar. Así detecta campañas que se saltan la obligación de usar el prefijo 400. Funciona en el móvil desde el primer día y mejora con un backend colaborativo. Es gratuita, de código abierto (GPLv3) y está pensada solo para el mercado español. Es para cualquier persona, y sobre todo para personas mayores: letra grande, contraste alto, botones con texto y lenguaje llano.
+La app avisa en el momento de que una llamada entrante es comercial y relaciona los móviles (6xx/7xx) y los fijos que llegan después de un 400 sin contestar. Así detecta campañas que se saltan la obligación de usar el prefijo 400. Funciona en el móvil desde el primer día y mejora con un backend colaborativo. Es gratuita, de código abierto (GPLv3) y está pensada solo para el mercado español. Es para cualquier persona, y sobre todo para personas mayores: letra grande, contraste alto, botones con texto y lenguaje llano.
 
 Objetivos:
 
 - Identificar al instante las llamadas 400 y permitir silenciarlas o rechazarlas sin perder el registro.
-- Puntuar los móviles desconocidos según su comportamiento y avisar con nivel de confianza, explicando siempre el motivo.
+- Puntuar los móviles y fijos desconocidos según su comportamiento y avisar con nivel de confianza, explicando siempre el motivo.
 - Vincular números entre usuarios para descubrir campañas (400 + móviles).
 - Ayudar a denunciar: exportar fechas, horas y números para la AEPD y la operadora.
 - No subir nunca la agenda del usuario y guardar el mínimo de datos.
@@ -134,7 +134,7 @@ El sistema concede pocos segundos para responder: la decisión se basa en datos 
 | Rechazar y registrar | `setRejectCall`: corta al instante | Todo salvo el tiempo de timbre |
 | Avisar | Suena y muestra la notificación “Llamada de publicidad” | Todo |
 
-Los móviles desconocidos solo se avisan, nunca se bloquean automáticamente.
+Los móviles y fijos desconocidos solo se avisan, nunca se bloquean automáticamente.
 
 ### Dónde bloquear
 
@@ -274,6 +274,10 @@ fun scoreMobileAfter400(incoming: String, now: Instant, history: List<CallEvent>
 ```
 
 Los pesos son iniciales y se recalibran con las respuestas de los usuarios (ver Backend).
+
+### Fijos españoles
+
+Un fijo desconocido que llega después de un 400 se puntúa con las mismas señales, pero su aviso es amarillo como máximo y sin un 400 previo no hay aviso. La app no dice que un fijo incumple la norma mientras no se confirme en el BOE. El detalle está en `docs/04-fase2-especificacion.md`.
 
 ## Llamadas salientes del usuario
 
@@ -527,6 +531,7 @@ El mayor riesgo es el arranque: con pocos usuarios el backend no ve patrones, as
 Preguntas abiertas:
 
 - [ ] ¿Obliga la resolución de abril de 2026 a las operadoras a bloquear las llamadas comerciales fuera del 400? Revisar el texto en el BOE.
+- [ ] ¿Prohíbe la resolución de abril de 2026 llamar con publicidad desde un fijo? Revisar el texto en el BOE antes de decirlo en la app.
 - [ ] ¿Reacciona el marcador de forma distinta si la llamada se rechaza o se deja sonar? Medirlo en el backend.
 - [ ] ¿Compensa un acuerdo con Tellows para tener cobertura inicial?
 - [ ] ¿Sigue disponible Should I Answer? en la App Store de España?
@@ -538,7 +543,7 @@ Cada fase es útil por sí sola y solo se pasa a la siguiente cuando se cumple s
 
 1. **Fase 1 — Prototipo local (Android).** Proyecto KMP con el módulo compartido (normalización, regla del 400, base local con SQLDelight) y la app Android: filtrado de llamadas con los tres modos, estados de llamada y notificación con motivos.
    - Criterio de salida: dos semanas de uso propio sin fallos, con todos los 400 registrados.
-2. **Fase 2 — Correlación local.** Motor de puntuación 400 → móvil, llamadas salientes, respuesta del usuario (“¿Quién era?”) con sus plazos, modo oscuro y exportación para denunciar (CSV o PDF con fechas, horas y números).
+2. **Fase 2 — Correlación local.** Motor de puntuación 400 → móvil o fijo, ayuda según la marca del móvil, llamadas salientes, respuesta del usuario (“¿Quién era?”) con sus plazos, modo oscuro y exportación para denunciar (CSV o PDF con fechas, horas y números).
    - Criterio de salida: los avisos sobre las propias llamadas del usuario se revisan a mano y la mayoría acierta.
 3. **Fase 3 — Backend mínimo.** VPS en la UE, dominio y web con la política de privacidad. Backend Ktor que reutiliza el módulo compartido: API de eventos y consultas, PostgreSQL, reputación por número, lista en deltas, consentimiento, Play Integrity y EIPD.
    - Criterio de salida: un grupo cerrado de usuarios de prueba enviando eventos.
