@@ -23,13 +23,13 @@ La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](.
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: primera migración de datos reales del usuario.
 - Objective: La base de datos admite respuestas, números silenciados y duración sin perder el historial de la fase 1.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar al worker (A001).
 
 ### Acceptance
 
