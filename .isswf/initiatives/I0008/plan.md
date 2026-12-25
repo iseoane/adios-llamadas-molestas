@@ -1,4 +1,4 @@
-# I0008: Fase 2: avisar de móviles sospechosos
+# I0008: Fase 2: avisar de números sospechosos
 
 Type: enhancement
 
@@ -8,23 +8,27 @@ Especificación: [fase 2](../../../docs/04-fase2-especificacion.md) y [lienzo](.
 
 Planificación provisional: se revisa con el código y las notas de la fase 1 antes de preparar los briefs.
 
-Resultado: un móvil que llama después de un 400 suena, con un aviso que explica el motivo.
+Resultado: un móvil o un fijo que llama después de un 400 suena, con un aviso que explica el motivo. El de un fijo es amarillo como máximo.
 
 Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 
 ## Decisions
 
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
+- 2026-12-25: Fijos. El autor escribió: "Añade a la fase 2 que la relación con un 400 anterior incluya también los fijos españoles, con aviso como máximo amarillo. No digas en la app que un fijo incumple la norma sin confirmarlo antes." Lo recogen J001 y J002. «Fijos» son los números geográficos (coordinador): los 800, 900 y de tarifa especial quedan fuera. Sin un 400 anterior, un fijo no recibe aviso.
 
-Duda para antes del brief de J001:
+Dudas para antes del brief de J001:
 
 - La señal 6 (mensaje en el buzón) no tiene fuente de datos en la especificación. Recomendación: dejarla fuera hasta que se demuestre cómo medirla.
+- Con los pesos actuales, la cercanía (hasta 30) y el horario laboral (10) bastan para llegar a 30: cualquier fijo desconocido que llame en horario laboral en las 9 horas siguientes a un 400 tendría aviso amarillo, también un médico o un colegio. Recomendación: exigir a los fijos, además, otra señal, como la misma franja horaria o la repetición.
+- Las señales 7 y 8 cuentan móviles que llegan tras el 400. Recomendación: que los fijos no cuenten en ellas, para que la llamada de un fijo no suba el nivel de un móvil.
+- Falta confirmar en el BOE si la norma prohíbe llamar con publicidad desde un fijo. Hasta que se confirme y el autor lo apruebe, ningún texto lo dice. El detalle de los 400 ya dice, desde la fase 1, que «las empresas solo pueden llamar con publicidad desde números 400»: revisar esa frase con la misma comprobación.
 
 ## J001
 
 - Status: blocked
 - Size: M: muchas señales con pesos, pero en funciones puras.
-- Objective: La app puntúa los móviles desconocidos según su relación con los 400 recientes y explica por qué.
+- Objective: La app puntúa los móviles y fijos desconocidos según su relación con los 400 recientes y explica por qué.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
 - Blocker: Falta cerrar I0007.
@@ -34,7 +38,8 @@ Duda para antes del brief de J001:
 
 - Cada señal incluida tiene su prueba, además de la suma limitada a 100, el decaimiento y el caso sin 400 previo.
 - El nivel rojo exige más de 60 puntos y al menos tres señales a favor.
-- Los motivos se leen en lenguaje llano y los pesos son constantes con nombre.
+- Un fijo español con un 400 anterior recibe como máximo el nivel amarillo, probado con la suma máxima. Sin un 400 anterior, ninguno. Los 800, 900 y de tarifa especial no se puntúan.
+- Los motivos se leen en lenguaje llano y los pesos son constantes con nombre. Los de un fijo no dicen que sea publicidad ni que incumpla la norma.
 
 ### Evidence
 
@@ -44,7 +49,7 @@ Duda para antes del brief de J001:
 
 - Status: pending
 - Size: M: dos tipos de aviso con caducidad y agrupación, visibles también en el historial.
-- Objective: El usuario recibe avisos de los móviles sospechosos y ninguna notificación queda para siempre.
+- Objective: El usuario recibe avisos de los números sospechosos y ninguna notificación queda para siempre.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
 - Blocker: None.
@@ -53,6 +58,7 @@ Duda para antes del brief de J001:
 ### Acceptance
 
 - Un móvil que llama tras un 400 perdido en la misma franja suena y muestra nivel y motivo.
+- Un fijo en el mismo caso suena y muestra un aviso amarillo con su motivo, nunca rojo. Ni el aviso ni el detalle dicen que incumpla la norma.
 - Si el cálculo no llega a tiempo, la llamada suena y el aviso sale después.
 - Los avisos de llamadas silenciadas caducan a las 2 horas y se agrupan.
 - El historial muestra el nivel con icono y texto, y el detalle explica los motivos en frases completas.

@@ -1,4 +1,4 @@
-# I0009: Fase 2: exportar, tema oscuro y comprobación final
+# I0009: Fase 2: exportar, tema oscuro, ayuda según la marca y comprobación final
 
 Type: enhancement
 
@@ -15,6 +15,11 @@ Empieza cuando [I0008](../I0008/plan.md) esté cerrada.
 ## Decisions
 
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
+- 2026-12-25: Ayuda según la marca. El autor escribió: "Añade a la fase 2 una ayuda opcional, al terminar la bienvenida y accesible desde Ajustes, que explique según la marca del móvil cómo permitir el inicio automático y el consumo en segundo plano, con un botón que abra los ajustes de la app." Es el J004, que va antes de la comprobación final (J003).
+
+Duda para antes del brief de J004:
+
+- Qué marcas llevan pasos propios. Recomendación: las más usadas en España, y pasos generales para el resto. El emulador no reproduce los ajustes de cada marca: los pasos salen de la ayuda oficial de cada fabricante, y el autor comprueba los de su móvil.
 
 ## J001
 
@@ -61,7 +66,7 @@ Empieza cuando [I0008](../I0008/plan.md) esté cerrada.
 - Status: pending
 - Size: M: recorre todos los criterios de la fase.
 - Objective: Demostrar que la fase 2 cumple su especificación.
-- Depends on: J002
+- Depends on: J002, J004
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
 - Blocker: None.
 - Next step: Preparar el brief cuando terminen sus dependencias.
@@ -72,6 +77,29 @@ Empieza cuando [I0008](../I0008/plan.md) esté cerrada.
 - `docs/pruebas-manuales.md` incluye las pruebas de la fase 2.
 - Las pantallas se comprueban con TalkBack, letra al 200 % y tema oscuro.
 - El manifiesto sigue sin `INTERNET`.
+
+### Evidence
+
+- None.
+
+## J004
+
+- Status: pending
+- Size: M: una pantalla nueva en dos recorridos, con pasos distintos por marca que hay que documentar.
+- Objective: El usuario sabe cómo evitar que su móvil pare la app, con los pasos de su marca.
+- Depends on: J002
+- Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- La ayuda sale una sola vez al terminar la bienvenida, se puede saltar y se abre siempre desde Ajustes.
+- Explica el inicio automático y el consumo en segundo plano con los pasos de la marca del móvil; si no se reconoce, con pasos generales.
+- Su botón abre los ajustes de la app en el sistema.
+- `docs/notas-marcas.md` recoge la fuente de los pasos de cada marca y dice cuáles se han probado en un móvil real.
+- No pide permisos nuevos ni dice «Hecho» de algo que Android no permite comprobar.
+- Se lee bien con TalkBack, letra al 200 % y tema oscuro.
 
 ### Evidence
 
