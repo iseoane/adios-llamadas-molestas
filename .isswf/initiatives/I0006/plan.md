@@ -16,6 +16,7 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 - 2026-12-25: Inicio. El autor escribió: "Coordinador, autorizo empezar ya la fase 2 en una rama fase-2 con CI; vale como inicio de I0005 a I0009. Hazlas en orden e integra en fase-2 con la CI en verde, nunca en main. Las dos semanas de uso son condición para pasar a main, no para empezar. Deja fuera la señal del buzón y prueba solo en emulador." Sustituye a la condición anterior de esperar a la fase 1. La base de esta iniciativa es `fase-2`.
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
+- Coordinator 2026-12-25: retrospective skipped at close (no answer). Se propuso al autor al abrir el PR #14.
 
 ## J001
 
@@ -61,13 +62,13 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: S: una lista en una pantalla existente.
 - Objective: El usuario revisa y deshace en Ajustes los números que silencia.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -75,4 +76,5 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V001 y V002 aprobadas; 49 pruebas de pantalla en Android 17 y doble pulsación real que solo quita un número. PR #14 integrado en `fase-2` (418c1b0920045b899a053d50863f6799aa03c5c1) con la CI verde en cf187ff2095cc010c9046ada5266dc543f53b84e (run 51846360636).
+- merge risk: low (V002)
