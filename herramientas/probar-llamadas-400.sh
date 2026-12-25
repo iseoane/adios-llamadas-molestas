@@ -16,6 +16,7 @@ readonly LLAMADAS=30
 readonly LIMITE_MS=500 # El plazo de FiltroLlamadas: después, un 400 suena.
 readonly NUMERO=400123456
 readonly APP=io.github.iseoane.adiosllamadas
+readonly DECISION='START_RINGER|SKIP_RINGING|REQUEST_REJECT' # Sucesos de Telecom: suena, no suena o se cuelga.
 readonly APK=androidApp/build/outputs/apk/release/androidApp-release.apk
 readonly ADB="${ANDROID_HOME:-}/platform-tools/adb"
 
@@ -53,8 +54,12 @@ parar_app() {
 }
 
 llamar() {
+  local antes
+  antes=$("$ADB" shell "date '+%m-%d %H:%M:%S.%N'")
   "$ADB" emu gsm call "$NUMERO" >/dev/null
-  sleep 2
+  sleep 1
+  # Con el equipo cargado, Telecom puede tardar en decidir. Si no decide, se sabrá al contar.
+  "$ADB" shell "for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do logcat -d -T '${antes%??????}' -s Telecom | grep -qE '$DECISION' && exit 0; sleep 0.3; done; exit 0"
   "$ADB" emu gsm cancel "$NUMERO" >/dev/null
   sleep 0.5
 }
@@ -87,7 +92,7 @@ echo "Carga del equipo al acabar: $(carga_equipo)"
 
 # La app dice qué respondió; Telecom, si el teléfono llegó a sonar.
 registro=$("$ADB" logcat -d -s AdiosLlamadas Telecom)
-awk -v llamadas="$LLAMADAS" -v limite="$LIMITE_MS" '
+awk -v llamadas="$LLAMADAS" -v limite="$LIMITE_MS" -v decision="$DECISION" '
   /AdiosLlamadas: Respuesta / {
     respuestas++
     ms = $(NF - 1) + 0
@@ -96,7 +101,7 @@ awk -v llamadas="$LLAMADAS" -v limite="$LIMITE_MS" '
     if (ms >= limite) lentas++
     if (/Respuesta PERMITIR/) permitidas++
   }
-  /START_RINGER|SKIP_RINGING|REQUEST_REJECT/ && match($0, /TC@[0-9]+/) {
+  $0 ~ decision && match($0, /TC@[0-9]+/) {
     llamada = substr($0, RSTART, RLENGTH)
     if (!(llamada in vistas)) confirmadas++
     vistas[llamada]
