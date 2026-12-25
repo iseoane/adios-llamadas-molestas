@@ -153,11 +153,11 @@ Con un emulador en marcha y ningún móvil conectado:
 herramientas/probar-llamadas-400.sh
 ```
 
-Instala la versión que se usa a diario, encima de la que haya, y hace 30 llamadas desde `400123456`, con la app parada antes de cada una y los avisos permitidos. Tarda algo más de un minuto, sin contar la compilación. Termina con error si alguna suena, si alguna respuesta tarda 500 ms o más o si falta alguna respuesta. Si en «Ajustes» está elegido «Solo avisarme», falla siempre, porque entonces los 400 suenan.
+Instala la versión que se usa a diario, encima de la que haya, y hace 30 llamadas desde `400123456`, con la app parada antes de cada una y los avisos permitidos. Tarda un minuto y medio, sin contar la compilación. Termina con error si alguna suena, si alguna respuesta tarda 500 ms o más o si falta alguna respuesta. Si en «Ajustes» está elegido «Solo avisarme», falla siempre, porque entonces los 400 suenan.
 
 Con `--sin-instalar` mide la versión que ya esté instalada.
 
-El resultado depende de lo ocupado que esté el ordenador, y por eso el guion muestra su carga y el tiempo de cada llamada. Si falla, anota el resultado completo, cierra lo que esté usando el procesador y repite. Si vuelve a fallar, trátalo como un fallo de la app.
+El resultado depende de lo ocupado que esté el ordenador, y por eso el guion muestra su carga y el tiempo de cada llamada. Si falla, anota el resultado completo, cierra lo que esté usando el procesador y repite con una carga parecida a la de las tandas sin fallos de la tabla. Que la segunda salga bien no borra la primera: el fallo es intermitente. Si vuelve a fallar, trátalo como un fallo de la app.
 
 Medido el 25/12/2026 en un equipo de 4 núcleos, con el guion:
 
@@ -171,7 +171,7 @@ Medido el 25/12/2026 en un equipo de 4 núcleos, con el guion:
 | De uso diario (`installRelease`) | Android 10 | De 6 a 9 | 90 | 0 | 198 ms |
 | De uso diario (`installRelease`) | Android 10 | Sin anotar | 30 | 1 | 583 ms |
 
-La app espera como mucho 500 ms a leer qué quieres hacer con los 400; si no lo sabe para entonces, la llamada suena. Con la app parada tiene que preparar y abrir la base de datos, y con la versión de depuración eso tarda más. La versión de uso diario falla mucho menos, pero también puede dejar sonar un 400 si el equipo está muy cargado. Falta medirlo en un móvil real, que también puede estar ocupado.
+La app espera como mucho 500 ms a leer qué quieres hacer con los 400; si no lo sabe para entonces, la llamada suena. Con la app parada tiene que preparar y abrir la base de datos, y con la versión de depuración eso tarda más. La versión de uso diario falla mucho menos, pero también puede dejar sonar un 400: pasó en Android 17 con el equipo muy cargado y una vez en Android 10, sin la carga anotada. Falta medirlo en un móvil real, que también puede estar ocupado.
 
 ### Historial y detalle
 
