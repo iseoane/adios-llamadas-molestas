@@ -41,13 +41,13 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: S: una pantalla de detalle con una sola acción nueva.
 - Objective: El usuario silencia un número desconocido desde su detalle, lo haya contestado o no.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -56,7 +56,8 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- Build con sello; 40 pruebas de pantalla en Android 17; silenciar y dejar de silenciar desde el detalle comprobado con llamadas; V001 aprobada.
+- merge risk: low (V001)
 
 ## J003
 
