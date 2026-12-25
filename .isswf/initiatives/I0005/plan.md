@@ -23,13 +23,13 @@ La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](.
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: primera migración de datos reales del usuario.
 - Objective: La base de datos admite respuestas, números silenciados y duración sin perder el historial de la fase 1.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
 - Blocker: None.
-- Next step: Despachar al worker (A001).
+- Next step: None.
 
 ### Acceptance
 
@@ -39,7 +39,8 @@ La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](.
 
 ### Evidence
 
-- None.
+- Build con sello en la punta; actualización desde la fase 1 en Android 10 y 17 conserva historial y ajustes; 30/30 llamadas 400 sin sonar, máximo 318 ms; V001 y V002 aprobadas.
+- merge risk: medium (V002)
 
 ## J003
 
