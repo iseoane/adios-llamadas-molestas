@@ -5,6 +5,7 @@ import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Direccion
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
+import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 
 /** Lo que se sabe de un número respecto de la agenda. [SIN_COMPROBAR]: sin permiso, con error o sin tiempo. */
@@ -37,20 +38,36 @@ class DecisionFiltrado(
 ) {
     /**
      * Las llamadas de la agenda y las de número oculto suenan y no se registran. Con la agenda
-     * [EstadoAgenda.SIN_COMPROBAR] solo se tratan y registran las comerciales, porque cualquier otra
-     * puede ser de un contacto. Con [modo] nulo, porque no se ha podido leer, ninguna se frena.
+     * [EstadoAgenda.SIN_COMPROBAR] solo se registran las comerciales, porque cualquier otra puede ser de
+     * un contacto.
+     *
+     * Las comerciales siguen [modo]; con [modo] nulo, porque no se ha podido leer, suenan. Las demás solo
+     * se silencian con [silencio], que dice que el usuario silenció el número y por qué camino; también
+     * con la agenda sin comprobar, porque lo decidió él. La puntuación no frena ninguna.
      */
     fun decidir(
         llamada: LlamadaEntrante,
         agenda: EstadoAgenda,
         modo: Modo400?,
+        silencio: OrigenSilencio? = null,
     ): Decision {
         if (llamada.numero.tipo == TipoNumero.OCULTO || agenda == EstadoAgenda.EN_AGENDA) {
             return Decision.SUENA_SIN_REGISTRO
         }
         val resultado = motor.evaluar(llamada, contexto)
         val comercial = resultado.categoria == Categoria.COMERCIAL
-        val aplicado = if (comercial) aplicar(modo) else ModoAplicado.NINGUNO
+        val aplicado =
+            when {
+                comercial -> aplicar(modo)
+                silencio != null -> ModoAplicado.SILENCIAR
+                else -> ModoAplicado.NINGUNO
+            }
+        val motivos =
+            if (!comercial && silencio == OrigenSilencio.MANUAL) {
+                resultado.motivos + Motivos.SILENCIADO_A_MANO
+            } else {
+                resultado.motivos
+            }
         val respuesta =
             when (aplicado) {
                 ModoAplicado.SILENCIAR -> RespuestaFiltrado.SILENCIAR
@@ -58,7 +75,7 @@ class DecisionFiltrado(
                 ModoAplicado.AVISAR, ModoAplicado.NINGUNO -> RespuestaFiltrado.PERMITIR
             }
         val seRegistra = agenda == EstadoAgenda.FUERA || comercial
-        return Decision(respuesta, evento(llamada, resultado, aplicado).takeIf { seRegistra })
+        return Decision(respuesta, evento(llamada, resultado.copy(motivos = motivos), aplicado).takeIf { seRegistra })
     }
 
     private fun aplicar(modo: Modo400?) = when (modo) {

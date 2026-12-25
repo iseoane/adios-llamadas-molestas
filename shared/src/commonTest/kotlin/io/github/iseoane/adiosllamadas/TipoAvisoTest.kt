@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas
 
 import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -20,5 +21,16 @@ class TipoAvisoTest {
             val decision = DecisionFiltrado().decidir(llamada, EstadoAgenda.FUERA, modo)
             assertEquals(tipo, tipoDeAviso(decision.evento, decision.respuesta, avisarDesconocidos = false))
         }
+    }
+
+    @Test
+    fun elDeUnNumeroSilenciadoNoHablaDePublicidadYSaleSinElAjuste() {
+        val llamada = LlamadaEntrante("612345678", NormalizadorTelefono.normalizar("612345678"), 0)
+        val decision =
+            DecisionFiltrado().decidir(llamada, EstadoAgenda.FUERA, Modo400.SILENCIAR, OrigenSilencio.MANUAL)
+
+        val tipo = tipoDeAviso(decision.evento, decision.respuesta, avisarDesconocidos = false)
+
+        assertEquals(TipoAviso.SILENCIADA_POR_TI, tipo)
     }
 }

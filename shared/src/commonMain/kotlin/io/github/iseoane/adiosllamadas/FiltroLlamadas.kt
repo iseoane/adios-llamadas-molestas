@@ -4,6 +4,7 @@ package io.github.iseoane.adiosllamadas
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
+import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -16,11 +17,13 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 
 /**
- * Filtra las llamadas entrantes: consulta la agenda y el modo, responde, avisa y guarda el evento.
+ * Filtra las llamadas entrantes: consulta la agenda, el modo y los números silenciados, responde, avisa y
+ * guarda el evento.
  *
  * [ambito] debe vivir tanto como la app, para que el guardado no se corte al destruirse quien pide el
  * filtrado. [estaEnAgenda] puede bloquear; devuelve nulo si no puede comprobarlo. [leerCopiaModo] tiene
- * que ser inmediata; si devuelve nulo, el modo se pide a [leerModo], que puede tardar. [alFallar] recibe
+ * que ser inmediata; si devuelve nulo, el modo se pide a [leerModo], que puede tardar. Con los números
+ * silenciados, [leerCopiaSilenciados] y [leerSilenciados], pasa lo mismo. [alFallar] recibe
  * los errores de las consultas, de la respuesta, del aviso y del guardado, que no salen de aquí.
  */
 @Suppress("LongParameterList") // Son sus dependencias, y las pruebas sustituyen cada una.
@@ -30,6 +33,8 @@ class FiltroLlamadas(
     private val estaEnAgenda: (String) -> Boolean?,
     private val leerCopiaModo: () -> Modo400?,
     private val leerModo: suspend () -> Modo400,
+    private val leerCopiaSilenciados: () -> Map<String, OrigenSilencio>?,
+    private val leerSilenciados: suspend () -> Map<String, OrigenSilencio>,
     private val leerAvisarDesconocidos: suspend () -> Boolean,
     private val guardar: suspend (DatosEvento) -> Long,
     private val avisador: Avisador,
@@ -82,10 +87,11 @@ class FiltroLlamadas(
         evento: DatosEvento,
         respuesta: RespuestaFiltrado,
     ): Aviso? {
-        // El ajuste solo importa en las llamadas que no son de publicidad. Si no llega a tiempo, no se
-        // avisa: el aviso es para mientras suena.
+        // El ajuste solo importa en las llamadas que suenan y no son de publicidad. Si no llega a tiempo, no
+        // se avisa: el aviso es para mientras suena.
         val avisarDesconocidos =
             evento.categoria != Categoria.COMERCIAL &&
+                respuesta != RespuestaFiltrado.SILENCIAR &&
                 withTimeoutOrNull(plazo) { leer { leerAvisarDesconocidos() }.await() } == true
         val tipo = tipoDeAviso(evento, respuesta, avisarDesconocidos)
         val numero = formatearNumero(evento.numeroOriginal, evento.numeroNacional)
@@ -108,11 +114,16 @@ class FiltroLlamadas(
         // que en leerla.
         var modo = runCatching(leerCopiaModo).onFailure(alFallar).getOrNull()
         val lecturaModo = if (modo == null) leer { leerModo() } else null
+        // Los 400 siguen su modo, y sin número nacional no hay nada que buscar en la lista.
+        val silenciable = numero.nacional?.takeIf { numero.tipo != TipoNumero.COMERCIAL_400 }
+        var silenciados = silenciable?.let { runCatching(leerCopiaSilenciados).onFailure(alFallar).getOrNull() }
+        val lecturaSilenciados = if (silenciable != null && silenciados == null) leer { leerSilenciados() } else null
 
         var enAgenda: Boolean? = null
         withTimeoutOrNull(plazo - llegada.elapsedNow()) {
             launch { enAgenda = lecturaAgenda.await() }
             lecturaModo?.let { launch { modo = it.await() } }
+            lecturaSilenciados?.let { launch { silenciados = it.await() } }
         }
         val agenda =
             when (enAgenda) {
@@ -120,7 +131,7 @@ class FiltroLlamadas(
                 false -> EstadoAgenda.FUERA
                 null -> EstadoAgenda.SIN_COMPROBAR
             }
-        return decision.decidir(llamada, agenda, modo)
+        return decision.decidir(llamada, agenda, modo, silenciable?.let { silenciados?.get(it) })
     }
 
     private fun <T> leer(lectura: suspend () -> T) = ambito.async(despachadorLecturas) {

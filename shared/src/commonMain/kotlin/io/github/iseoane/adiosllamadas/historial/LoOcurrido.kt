@@ -21,6 +21,9 @@ enum class Desenlace {
 /** Qué hizo la app con una llamada. */
 enum class Actuacion {
     SILENCIO,
+
+    /** Silenció un número que el usuario había silenciado. */
+    SILENCIO_POR_TI,
     COLGO,
     AVISO,
 
@@ -40,7 +43,8 @@ val DatosEvento.desenlace: Desenlace
 
 val DatosEvento.actuacion: Actuacion
     get() = when (modoAplicado) {
-        ModoAplicado.SILENCIAR -> Actuacion.SILENCIO
+        ModoAplicado.SILENCIAR ->
+            if (categoria == Categoria.COMERCIAL) Actuacion.SILENCIO else Actuacion.SILENCIO_POR_TI
 
         ModoAplicado.RECHAZAR -> Actuacion.COLGO
 

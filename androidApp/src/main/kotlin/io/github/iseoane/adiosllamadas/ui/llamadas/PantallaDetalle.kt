@@ -95,6 +95,7 @@ private fun TextoActuacion(actuacion: Actuacion) {
     val texto =
         when (actuacion) {
             Actuacion.SILENCIO -> R.string.detalle_silencio
+            Actuacion.SILENCIO_POR_TI -> R.string.detalle_silencio_por_ti
             Actuacion.COLGO -> R.string.detalle_colgo
             Actuacion.AVISO -> R.string.detalle_aviso
             Actuacion.NO_PUDO_FRENAR -> R.string.detalle_no_pudo_frenar

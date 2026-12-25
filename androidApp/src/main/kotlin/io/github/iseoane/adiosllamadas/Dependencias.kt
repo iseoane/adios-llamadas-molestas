@@ -4,9 +4,11 @@ package io.github.iseoane.adiosllamadas
 import android.content.Context
 import android.util.Log
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
+import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
+import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
@@ -32,6 +34,10 @@ class Dependencias(
     val repositorioAjustes by lazy {
         val copia = CopiaModo400EnFichero(File(contexto.filesDir, "modo_400"))
         RepositorioAjustes({ baseDatos }, Dispatchers.IO, copia, ::anotarFalloCopia)
+    }
+    val repositorioSilenciados by lazy {
+        val copia = CopiaSilenciadosEnFichero(File(contexto.filesDir, "numeros_silenciados"))
+        RepositorioSilenciados({ baseDatos }, Dispatchers.IO, copia, ::anotarFalloCopia)
     }
     val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
@@ -60,6 +66,8 @@ class Dependencias(
             estaEnAgenda = Agenda(contexto)::estaEnAgenda,
             leerCopiaModo = { repositorioAjustes.leerCopiaModo400() },
             leerModo = { repositorioAjustes.leerModo400() },
+            leerCopiaSilenciados = { repositorioSilenciados.leerCopia() },
+            leerSilenciados = { repositorioSilenciados.leer() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             guardar = { repositorioLlamadas.guardar(it) },
             avisador = Notificaciones(contexto),
@@ -67,12 +75,16 @@ class Dependencias(
             alFallar = alFallar,
         )
 
-    /** Deja lista la copia del modo de los 400 antes de la primera llamada. No bloquea. */
-    fun prepararCopiaModo() {
+    /**
+     * Deja las copias del modo de los 400 y de los números silenciados como la base, antes de la
+     * siguiente llamada. No bloquea.
+     */
+    fun prepararCopias() {
         ambito.launch { runCatching { repositorioAjustes.igualarCopia() }.onFailure(::anotarFalloCopia) }
+        ambito.launch { runCatching { repositorioSilenciados.igualarCopia() }.onFailure(::anotarFalloCopia) }
     }
 
     private fun anotarFalloCopia(error: Throwable) {
-        Log.w(ETIQUETA_REGISTRO, "Fallo con la copia del modo: ${error.javaClass.name}")
+        Log.w(ETIQUETA_REGISTRO, "Fallo con una copia de la base: ${error.javaClass.name}")
     }
 }

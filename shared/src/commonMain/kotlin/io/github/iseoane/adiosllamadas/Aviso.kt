@@ -11,6 +11,9 @@ enum class TipoAviso {
     /** Una llamada de publicidad que suena. */
     PUBLICIDAD,
     DESCONOCIDO,
+
+    /** Una llamada de un número que el usuario silenció. */
+    SILENCIADA_POR_TI,
 }
 
 /**
@@ -53,6 +56,9 @@ fun tipoDeAviso(
             RespuestaFiltrado.COLGAR -> TipoAviso.COLGADA
             RespuestaFiltrado.PERMITIR -> TipoAviso.PUBLICIDAD
         }
+
+    // Fuera de las comerciales, solo se silencian los números que el usuario eligió.
+    respuesta == RespuestaFiltrado.SILENCIAR -> TipoAviso.SILENCIADA_POR_TI
 
     avisarDesconocidos -> TipoAviso.DESCONOCIDO
 
