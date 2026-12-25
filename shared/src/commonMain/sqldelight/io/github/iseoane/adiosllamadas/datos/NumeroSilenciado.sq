@@ -14,19 +14,6 @@ silenciar:
 INSERT OR REPLACE INTO numero_silenciado (numero_nacional, origen, etiqueta_id, desde_ms, activo)
 VALUES (?, ?, ?, ?, 1);
 
--- Conserva el motivo.
-volverASilenciar:
-UPDATE numero_silenciado
-SET activo = 1, desde_ms = :desde_ms
-WHERE numero_nacional = :numero_nacional;
-
--- La respuesta que justificó el silencio, también si ya no está activo; nula si se silenció a mano.
-respuestaDe:
-SELECT respuesta
-FROM numero_silenciado
-JOIN etiqueta_usuario ON etiqueta_usuario.id = etiqueta_id
-WHERE numero_silenciado.numero_nacional = ?;
-
 -- Ninguna fila si nunca se ha silenciado.
 estaActivo:
 SELECT activo

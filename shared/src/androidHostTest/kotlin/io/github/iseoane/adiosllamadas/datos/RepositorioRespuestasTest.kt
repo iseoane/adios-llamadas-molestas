@@ -234,6 +234,18 @@ class RepositorioRespuestasTest {
     }
 
     @Test
+    fun volverASilenciarNoRecuperaUnaMarcaQueOtraLlamadaDesmintio() = runBlocking {
+        respuestas.responder(contestada(), Respuesta.PUBLICIDAD)
+        hora += 1.minutes
+        respuestas.responder(contestada(), Respuesta.CONOCIDO)
+
+        silenciados.silenciar(NUMERO, desdeMs = 5)
+
+        assertEquals(mapOf(NUMERO to MarcaNumero.SILENCIADO_A_MANO), copia.leer())
+        assertEquals(listOf("MANUAL null"), filasSilenciadas())
+    }
+
+    @Test
     fun laRespuestaDeUnaLlamadaSeVeAlCambiar() = runBlocking {
         val id = contestada()
         contestada().also { respuestas.responder(it, Respuesta.ESTAFA) }

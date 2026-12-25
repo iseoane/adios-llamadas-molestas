@@ -45,7 +45,7 @@ class RepositorioSilenciados(
 
     /**
      * Silencia [numeroNacional] porque el usuario lo pide, también si antes se había dejado de silenciar. Si
-     * lo silenciaba por marcarlo como publicidad o estafa y no ha cambiado de respuesta, conserva ese motivo.
+     * lo último que dijo de él, sin contar «No lo sé», es que era publicidad o estafa, conserva ese motivo.
      * Devuelve falso, sin guardar nada, si no es un número nacional o si es un 400, que sigue el modo elegido
      * para los 400.
      */
@@ -55,13 +55,13 @@ class RepositorioSilenciados(
     ): Boolean {
         val numero = NormalizadorTelefono.normalizar(numeroNacional)
         if (numero.nacional != numeroNacional || numero.tipo == TipoNumero.COMERCIAL_400) return false
-        cambiar {
-            when (consultas.respuestaDe(numeroNacional).executeAsOneOrNull()) {
-                Respuesta.PUBLICIDAD, Respuesta.ESTAFA -> consultas.volverASilenciar(desdeMs, numeroNacional)
-
-                Respuesta.CONOCIDO, Respuesta.NO_LO_SE, null ->
-                    consultas.silenciar(numeroNacional, OrigenSilencio.MANUAL, etiqueta_id = null, desdeMs)
-            }
+        cambiar { base ->
+            val etiqueta =
+                base.respuestaMasReciente(numeroNacional, numeroOriginal = null)?.takeIf { ultima ->
+                    ultima.respuesta == Respuesta.PUBLICIDAD || ultima.respuesta == Respuesta.ESTAFA
+                }
+            val origen = if (etiqueta == null) OrigenSilencio.MANUAL else OrigenSilencio.MARCADO
+            base.numeroSilenciadoQueries.silenciar(numeroNacional, origen, etiqueta?.id, desdeMs)
         }
         return true
     }
