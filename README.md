@@ -72,7 +72,7 @@ cd adios-llamadas-molestas
 ./gradlew build                      # compila, pasa las pruebas y comprueba el código
 ./gradlew :shared:allTests           # solo las pruebas de shared
 ./gradlew :androidApp:installDebug   # instala en el emulador
-./gradlew :androidApp:installRelease # instala en un móvil conectado, para usarla a diario
+./gradlew :androidApp:installRelease # instala la de uso diario: en un móvil, o en el emulador para probar llamadas
 ```
 
 En un móvil usa `installRelease`: la versión de depuración es más lenta y puede no llegar a tiempo de silenciar un 400. Se firma con la clave de depuración de tu equipo, así que no sirve para publicar.
@@ -88,6 +88,7 @@ adb emu gsm call 400123456
 ```
 shared/       Kotlin Multiplatform: normalización de números, reglas, base de datos
 androidApp/   App Android: filtrado de llamadas, notificaciones, pantallas
+herramientas/ Guiones para probar en el emulador
 docs/         Diseño y especificaciones
 ```
 

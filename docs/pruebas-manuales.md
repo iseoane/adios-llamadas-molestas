@@ -46,8 +46,10 @@ Desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y
 
 ### Preparación de las llamadas
 
+Usa la versión que se usa a diario, `installRelease`. Con la de depuración, un 400 que debería silenciarse puede sonar si la app no estaba en marcha (ver «Tiempo de respuesta»).
+
 ```bash
-./gradlew :androidApp:installDebug
+./gradlew :androidApp:installRelease
 adb shell cmd role add-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas
 adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS
 adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_PHONE_STATE
@@ -145,28 +147,32 @@ Para probar sin avisos, en Android 17 usa `adb shell pm revoke io.github.iseoane
 
 ### Tiempo de respuesta
 
-Mídelo con la versión que se usa a diario, `./gradlew :androidApp:installRelease`. Se instala encima de la de depuración.
+Con un emulador en marcha y ningún móvil conectado:
 
 ```bash
-adb logcat -c
-# repetir cada 4 segundos, unas 24 veces
-adb shell am kill io.github.iseoane.adiosllamadas
-adb emu gsm call 400123456; sleep 2; adb emu gsm cancel 400123456
-# al acabar
-adb logcat -d -s AdiosLlamadas   # «Respuesta SILENCIAR en N ms»; «PERMITIR» quiere decir que sonó
+herramientas/probar-llamadas-400.sh
 ```
 
-Medido el 24/12/2026 con avisos activos:
+Instala la versión que se usa a diario, encima de la que haya, y hace 30 llamadas desde `400123456`, con la app parada antes de cada una y los avisos permitidos. Tarda entre uno y dos minutos, sin contar la compilación. Termina con error si alguna suena, si alguna respuesta tarda 500 ms o más, si falta alguna respuesta o si Android no confirma qué pasó con cada llamada. Si en «Ajustes» está elegido «Solo avisarme», falla siempre, porque entonces los 400 suenan.
 
-| Versión | Emulador | Llamadas | Sonaron | Respuesta más lenta |
-| --- | --- | --- | --- | --- |
-| Depuración (`installDebug`) | Android 17 | 14 | 2 | 971 ms |
-| De uso diario (`installRelease`) | Android 17 | 30 | 0 | 401 ms |
-| De uso diario (`installRelease`) | Android 10 | 12 | 0 | 97 ms |
+Con `--sin-instalar` mide la versión que ya esté instalada.
 
-La app espera como mucho 500 ms a leer qué quieres hacer con los 400; si no lo sabe para entonces, la llamada suena. Con la app parada tiene que preparar y abrir la base de datos, y con la versión de depuración eso a veces tarda más. Con el equipo cargado, la propia respuesta también se retrasa: por eso hay tiempos por encima de 500 ms.
+El resultado depende de lo ocupado que esté el ordenador, y por eso el guion muestra su carga y el tiempo de cada llamada. Si falla, anota el resultado completo, cierra lo que esté usando el procesador y repite con una carga parecida a la de las tandas sin fallos de la tabla. Que la segunda salga bien no borra la primera: el fallo es intermitente. Si vuelve a fallar, trátalo como un fallo de la app.
 
-Ocurrió con avisos activos y llamadas muy seguidas. Es probable que influya el aviso de la llamada anterior, pero no se ha medido por separado. Falta medirlo todo en un móvil real.
+Medido el 25/12/2026 en un equipo de 4 núcleos, con el guion:
+
+| Versión | Emulador | Carga del equipo | Llamadas | Sonaron | Respuesta más lenta |
+| --- | --- | --- | --- | --- | --- |
+| Depuración (`installDebug`) | Android 17 | Sin anotar | 30 | 9 | 1037 ms |
+| De uso diario (`installRelease`) | Android 17 | De 2 a 6 | 60 | 0 | 326 ms |
+| De uso diario (`installRelease`) | Android 17 | De 6 a 8 | 30 | 0 | 452 ms |
+| De uso diario (`installRelease`) | Android 17 | De 7 a 10 | 60 | 4 | 740 ms |
+| De uso diario (`installRelease`) | Android 17 | Sin anotar | 60 | 0 | 478 ms |
+| De uso diario (`installRelease`) | Android 10 | De 2 a 6 | 60 | 0 | 159 ms |
+| De uso diario (`installRelease`) | Android 10 | De 5 a 9 | 150 | 0 | 267 ms |
+| De uso diario (`installRelease`) | Android 10 | Sin anotar | 30 | 1 | 583 ms |
+
+La app espera como mucho 500 ms a leer qué quieres hacer con los 400; si no lo sabe para entonces, la llamada suena. Con la app parada tiene que preparar y abrir la base de datos, y con la versión de depuración eso tarda más. La versión de uso diario falla mucho menos, pero también puede dejar sonar un 400: pasó en Android 17 con el equipo muy cargado y una vez en Android 10, sin la carga anotada. Falta medirlo en un móvil real, que también puede estar ocupado.
 
 ### Historial y detalle
 
