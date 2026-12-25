@@ -1,0 +1,11 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+import io.github.iseoane.adiosllamadas.datos.OrigenSilencio;
+import kotlin.Boolean;
+
+CREATE TABLE numero_silenciado (
+    numero_nacional TEXT NOT NULL PRIMARY KEY,
+    origen TEXT AS OrigenSilencio NOT NULL,
+    etiqueta_id INTEGER REFERENCES etiqueta_usuario (id),
+    desde_ms INTEGER NOT NULL,
+    activo INTEGER AS Boolean NOT NULL
+);

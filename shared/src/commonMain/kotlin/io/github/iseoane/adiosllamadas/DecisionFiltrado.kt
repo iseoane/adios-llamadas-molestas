@@ -33,7 +33,7 @@ data class Decision(
 /** Decide qué hacer con una llamada entrante. */
 class DecisionFiltrado(
     private val motor: MotorReglas = MotorReglas(listOf(ReglaPrefijoComercial)),
-    private val contexto: ContextoRegla = object : ContextoRegla {},
+    private val contexto: ContextoRegla = ContextoSinHistorial,
 ) {
     /**
      * Las llamadas de la agenda y las de número oculto suenan y no se registran. Con la agenda

@@ -1,0 +1,27 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Versión 1 a 2: lo que necesita la fase 2. La app ejecuta la migración en una transacción al abrir
+-- la base, así que un corte a mitad deja la versión 1 como estaba.
+ALTER TABLE evento_llamada ADD COLUMN duracion_ms INTEGER;
+ALTER TABLE evento_llamada ADD COLUMN resultado_saliente TEXT;
+ALTER TABLE evento_llamada ADD COLUMN notificacion_pregunta INTEGER NOT NULL DEFAULT 0;
+
+CREATE TABLE etiqueta_usuario (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    evento_id INTEGER NOT NULL UNIQUE REFERENCES evento_llamada (id),
+    numero_nacional TEXT,
+    respuesta TEXT NOT NULL,
+    instante_llamada_ms INTEGER NOT NULL,
+    instante_respuesta_ms INTEGER NOT NULL,
+    solo_local INTEGER NOT NULL,
+    enviada INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX etiqueta_usuario_numero_nacional ON etiqueta_usuario (numero_nacional);
+
+CREATE TABLE numero_silenciado (
+    numero_nacional TEXT NOT NULL PRIMARY KEY,
+    origen TEXT NOT NULL,
+    etiqueta_id INTEGER REFERENCES etiqueta_usuario (id),
+    desde_ms INTEGER NOT NULL,
+    activo INTEGER NOT NULL
+);

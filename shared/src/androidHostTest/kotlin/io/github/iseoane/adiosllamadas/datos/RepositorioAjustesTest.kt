@@ -15,6 +15,7 @@ class RepositorioAjustesTest {
     @Test
     fun sinNadaGuardadoValenLosValoresPorDefecto() = runBlocking {
         comprobar(Modo400.SILENCIAR, avisar = false)
+        assertEquals(false, repositorio.leerColaborar())
     }
 
     @Test

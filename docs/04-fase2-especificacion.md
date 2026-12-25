@@ -62,7 +62,7 @@ interface ContextoRegla {
 }
 ```
 
-La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; las reglas no acceden a la base de datos directamente.
+La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; las reglas no acceden a la base de datos directamente. La respuesta más reciente es la de `instante_respuesta_ms` mayor, aunque sea sobre una llamada anterior.
 
 ### Reglas nuevas
 
@@ -151,7 +151,7 @@ Tabla nueva `etiqueta_usuario`:
 | --- | --- | --- |
 | `id` | INTEGER PK | autoincremental |
 | `evento_id` | INTEGER | referencia a `evento_llamada`; único (una respuesta por llamada) |
-| `numero_nacional` | TEXT | para consultar por número |
+| `numero_nacional` | TEXT | para consultar por número; nulo si la llamada no lo tiene |
 | `respuesta` | TEXT | valor de `Respuesta` |
 | `instante_llamada_ms` | INTEGER | copia de la hora de la llamada |
 | `instante_respuesta_ms` | INTEGER | cuándo respondió (o cambió la respuesta) |

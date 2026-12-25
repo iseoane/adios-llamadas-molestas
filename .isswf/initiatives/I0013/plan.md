@@ -14,6 +14,7 @@ No está iniciada. Necesita la confirmación del autor y una autorización apart
 
 - 2026-12-25: Origen. El autor escribió: "Las dos semanas de uso son condición para pasar a main, no para empezar." J001 recoge el antiguo J001 de [I0005](../I0005/plan.md).
 - 2026-12-25: Pendiente de móvil real (coordinador). La fase 2 se prueba solo en emulador, por decisión del autor. Las imágenes usadas no traen TalkBack: lo que no se haya podido probar se reúne en J002.
+- 2026-12-25: Empieza el uso real. El autor escribió: "la fase 1 ya esta instalada dese hace 1 horas aprox..". Las dos semanas se cumplen el 2027-01-08. El autor sabe que la condición es de prudencia, no técnica, y que puede cambiarla.
 
 ## J001
 
@@ -22,7 +23,7 @@ No está iniciada. Necesita la confirmación del autor y una autorización apart
 - Objective: Confirmar que la fase 1 funciona en el móvil del autor durante dos semanas.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
-- Blocker: Falta que el autor use la fase 1 dos semanas y comunique el resultado.
+- Blocker: En uso desde el 2026-12-25. Falta que el autor comunique el resultado, a partir del 2027-01-08 o cuando él decida.
 - Next step: Cuando el autor confirme el uso, registrar el resultado.
 
 ### Acceptance

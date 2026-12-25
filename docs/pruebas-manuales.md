@@ -19,6 +19,25 @@ $ANDROID_HOME/emulator/emulator -avd alm_api29 -no-window -no-audio -no-boot-ani
 
 Espera a que termine de arrancar (`adb shell getprop sys.boot_completed` devuelve `1`). Una llamada lanzada nada más arrancar puede no llegar a la app. Usa un solo emulador cada vez.
 
+### Actualizar desde la fase 1
+
+La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada, hace falta el APK `release` de la fase 1, compilado desde `main` en el mismo ordenador (con otra firma, `adb install -r` lo rechaza). Hazlo en las dos versiones de Android.
+
+1. Desinstala la app, instala el APK de la fase 1 y dale el rol y los permisos (ver «Preparación de las llamadas»).
+2. Haz unas llamadas: una de `400123456` sin contestar, una de `612345678` contestada y otra de `600000000` sin contestar.
+3. Abre la app, pulsa «Continuar» y en «Ajustes» elige «Colgarlas» y activa «Avisarme también de ellos».
+4. Guarda lo que hay:
+
+    ```bash
+    B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
+    adb shell "sqlite3 $B 'pragma user_version' 'select id, numero_original, numero_nacional, tipo_numero, direccion, instante_ms, timbre_ms, resultado, modo_aplicado, puntuacion, categoria, motivos from evento_llamada order by id' 'select * from ajustes order by clave'"
+    ```
+
+5. Instala encima la versión de la fase 2 con `adb install -r androidApp/build/outputs/apk/release/androidApp-release.apk`, sin abrirla, y llama desde `400123456`.
+6. Repite la orden del paso 4.
+
+Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 2, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
+
 ### Pruebas de pantalla
 
 Necesitan un emulador en marcha y desinstalan la app al terminar:
