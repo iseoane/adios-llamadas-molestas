@@ -14,13 +14,16 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 
 ## Decisions
 
+- 2026-12-25: Inicio. El autor escribió: "Coordinador, autorizo empezar ya la fase 2 en una rama fase-2 con CI; vale como inicio de I0005 a I0009. Hazlas en orden e integra en fase-2 con la CI en verde, nunca en main. Las dos semanas de uso son condición para pasar a main, no para empezar. Deja fuera la señal del buzón y prueba solo en emulador." Sustituye a la condición anterior de esperar a la fase 1. La base de esta iniciativa es `fase-2`.
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
 - 2026-12-25: Fijos. El autor escribió: "Añade a la fase 2 que la relación con un 400 anterior incluya también los fijos españoles, con aviso como máximo amarillo. No digas en la app que un fijo incumple la norma sin confirmarlo antes." Lo recogen J001 y J002. «Fijos» son los números geográficos (coordinador): los 800, 900 y de tarifa especial quedan fuera. Sin un 400 anterior, un fijo no recibe aviso.
 - 2026-12-25: Una señal más para los fijos. El director propuso al autor: "2. Sí, exige una señal más a los fijos." El autor respondió: "ok a ambas propuestas". Con los pesos iniciales, la cercanía (hasta 30) y el horario laboral (10) bastaban para dar aviso en las 9 horas siguientes a un 400, también a un médico o un colegio. Concreción (coordinador): vale una señal propia del número, la 3, la 5, la 9 o la 10.
 
+- 2026-12-25: Llamadas devueltas. El autor escribió: "Pregúntame antes de elegir cómo detectar las llamadas devueltas y, mientras tanto, sigue con lo que no dependa de ello". Orden (coordinador): J003 se hace primero, para preguntar con mediciones; J001 y J002 siguen mientras el autor contesta.
+- 2026-12-25: Buzón. El autor lo deja fuera: ni la señal 6 ni la señal en contra «Deja mensaje en el buzón».
+
 Dudas para antes del brief de J001:
 
-- La señal 6 (mensaje en el buzón) no tiene fuente de datos en la especificación. Recomendación: dejarla fuera hasta que se demuestre cómo medirla.
 - Las señales 7 y 8 cuentan móviles que llegan tras el 400. Recomendación: que los fijos no cuenten en ellas, para que la llamada de un fijo no suba el nivel de un móvil.
 - Falta confirmar en el BOE si la norma prohíbe llamar con publicidad desde un fijo. Hasta que se confirme y el autor lo apruebe, ningún texto lo dice. El detalle de los 400 ya dice, desde la fase 1, que «las empresas solo pueden llamar con publicidad desde números 400»: revisar esa frase con la misma comprobación.
 
@@ -32,7 +35,7 @@ Dudas para antes del brief de J001:
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
 - Blocker: Falta cerrar I0007.
-- Next step: Cuando I0007 esté cerrada y el autor inicie esta iniciativa, preparar el brief.
+- Next step: Preparar el brief cuando I0007 esté cerrada.
 
 ### Acceptance
 
@@ -76,7 +79,7 @@ Dudas para antes del brief de J001:
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
 - Blocker: Falta cerrar I0007.
-- Next step: Cuando I0007 esté cerrada y el autor inicie esta iniciativa, preparar el brief.
+- Next step: Preparar el brief cuando I0007 esté cerrada.
 
 ### Acceptance
 

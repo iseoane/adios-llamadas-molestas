@@ -14,6 +14,7 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ## Decisions
 
+- 2026-12-25: Inicio. El autor escribió: "Coordinador, autorizo empezar ya la fase 2 en una rama fase-2 con CI; vale como inicio de I0005 a I0009. Hazlas en orden e integra en fase-2 con la CI en verde, nunca en main. Las dos semanas de uso son condición para pasar a main, no para empezar. Deja fuera la señal del buzón y prueba solo en emulador." Sustituye a la condición anterior de esperar a la fase 1. La base de esta iniciativa es `fase-2`.
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
 
 ## J001
@@ -24,7 +25,7 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
 - Blocker: Falta cerrar I0005.
-- Next step: Cuando I0005 esté cerrada y el autor inicie esta iniciativa, preparar el brief.
+- Next step: Preparar el brief cuando I0005 esté cerrada.
 
 ### Acceptance
 

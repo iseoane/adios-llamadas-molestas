@@ -14,8 +14,11 @@ Empieza cuando [I0008](../I0008/plan.md) esté cerrada.
 
 ## Decisions
 
+- 2026-12-25: Inicio. El autor escribió: "Coordinador, autorizo empezar ya la fase 2 en una rama fase-2 con CI; vale como inicio de I0005 a I0009. Hazlas en orden e integra en fase-2 con la CI en verde, nunca en main. Las dos semanas de uso son condición para pasar a main, no para empezar. Deja fuera la señal del buzón y prueba solo en emulador." Sustituye a la condición anterior de esperar a la fase 1. La base de esta iniciativa es `fase-2`.
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
 - 2026-12-25: Ayuda según la marca. El autor escribió: "Añade a la fase 2 una ayuda opcional, al terminar la bienvenida y accesible desde Ajustes, que explique según la marca del móvil cómo permitir el inicio automático y el consumo en segundo plano, con un botón que abra los ajustes de la app." Es el J004, que va antes de la comprobación final (J003).
+
+- 2026-12-25: Bloqueos ajenos. El autor escribió: "Añade a la fase 2 que la app explique claramente, en la bienvenida y en Ajustes, que si el móvil, la operadora u otra app bloquean publicidad o spam, los 400 pueden no llegar a la app, no aparecer en «Mis llamadas» y no servir para avisar de las llamadas que vengan después. Que diga dónde revisarlo y que, al desactivar ese bloqueo, pueden volver a sonar otras llamadas." Es el J005, que va antes de la comprobación final (J003).
 
 Duda para antes del brief de J004:
 
@@ -29,7 +32,7 @@ Duda para antes del brief de J004:
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
 - Blocker: Falta cerrar I0008.
-- Next step: Cuando I0008 esté cerrada y el autor inicie esta iniciativa, preparar el brief.
+- Next step: Preparar el brief cuando I0008 esté cerrada.
 
 ### Acceptance
 
@@ -66,7 +69,7 @@ Duda para antes del brief de J004:
 - Status: pending
 - Size: M: recorre todos los criterios de la fase.
 - Objective: Demostrar que la fase 2 cumple su especificación.
-- Depends on: J002, J004
+- Depends on: J002, J004, J005
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
 - Blocker: None.
 - Next step: Preparar el brief cuando terminen sus dependencias.
@@ -100,6 +103,27 @@ Duda para antes del brief de J004:
 - `docs/notas-marcas.md` recoge la fuente de los pasos de cada marca y dice cuáles se han probado en un móvil real.
 - No pide permisos nuevos ni dice «Hecho» de algo que Android no permite comprobar.
 - Se lee bien con TalkBack, letra al 200 % y tema oscuro.
+
+### Evidence
+
+- None.
+
+## J005
+
+- Status: pending
+- Size: S: textos nuevos en dos pantallas existentes, sin lógica nueva.
+- Objective: El usuario sabe qué se pierde si otro bloquea la publicidad antes que la app, y dónde revisarlo.
+- Depends on: J002
+- Brief: [brief-r1.md](jobs/J005/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando terminen sus dependencias.
+
+### Acceptance
+
+- La bienvenida y Ajustes explican que, si el móvil, la operadora u otra app bloquean publicidad o spam, los 400 pueden no llegar a la app, no aparecer en «Mis llamadas» y no servir para avisar de las llamadas que vengan después.
+- Dicen dónde revisarlo y, junto a ello, que al desactivar ese bloqueo pueden volver a sonar otras llamadas.
+- Sustituye al aviso actual de la bienvenida, sin repetirlo, y no afirma que haya un bloqueo activo.
+- Se lee bien con letra al 200 % y en los dos temas.
 
 ### Evidence
 
