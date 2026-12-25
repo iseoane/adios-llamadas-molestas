@@ -16,11 +16,11 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
 - 2026-12-25: Fijos. El autor escribió: "Añade a la fase 2 que la relación con un 400 anterior incluya también los fijos españoles, con aviso como máximo amarillo. No digas en la app que un fijo incumple la norma sin confirmarlo antes." Lo recogen J001 y J002. «Fijos» son los números geográficos (coordinador): los 800, 900 y de tarifa especial quedan fuera. Sin un 400 anterior, un fijo no recibe aviso.
+- 2026-12-25: Una señal más para los fijos. El director propuso al autor: "2. Sí, exige una señal más a los fijos." El autor respondió: "ok a ambas propuestas". Con los pesos iniciales, la cercanía (hasta 30) y el horario laboral (10) bastaban para dar aviso en las 9 horas siguientes a un 400, también a un médico o un colegio. Concreción (coordinador): vale una señal propia del número, la 3, la 5, la 9 o la 10.
 
 Dudas para antes del brief de J001:
 
 - La señal 6 (mensaje en el buzón) no tiene fuente de datos en la especificación. Recomendación: dejarla fuera hasta que se demuestre cómo medirla.
-- Con los pesos actuales, la cercanía (hasta 30) y el horario laboral (10) bastan para llegar a 30: cualquier fijo desconocido que llame en horario laboral en las 9 horas siguientes a un 400 tendría aviso amarillo, también un médico o un colegio. Recomendación: exigir a los fijos, además, otra señal, como la misma franja horaria o la repetición.
 - Las señales 7 y 8 cuentan móviles que llegan tras el 400. Recomendación: que los fijos no cuenten en ellas, para que la llamada de un fijo no suba el nivel de un móvil.
 - Falta confirmar en el BOE si la norma prohíbe llamar con publicidad desde un fijo. Hasta que se confirme y el autor lo apruebe, ningún texto lo dice. El detalle de los 400 ya dice, desde la fase 1, que «las empresas solo pueden llamar con publicidad desde números 400»: revisar esa frase con la misma comprobación.
 
@@ -38,6 +38,7 @@ Dudas para antes del brief de J001:
 
 - Cada señal incluida tiene su prueba, además de la suma limitada a 100, el decaimiento y el caso sin 400 previo.
 - El nivel rojo exige más de 60 puntos y al menos tres señales a favor.
+- Un fijo no recibe aviso si solo suma la cercanía y el horario laboral: necesita además la señal 3, 5, 9 o 10.
 - Un fijo español con un 400 anterior recibe como máximo el nivel amarillo, probado con la suma máxima. Sin un 400 anterior, ninguno. Los 800, 900 y de tarifa especial no se puntúan.
 - Los motivos se leen en lenguaje llano y los pesos son constantes con nombre. Los de un fijo no dicen que sea publicidad ni que incumpla la norma.
 
