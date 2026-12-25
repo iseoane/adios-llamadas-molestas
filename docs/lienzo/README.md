@@ -22,13 +22,13 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | Paso | Título | Explicación | Botón | Concedido |
 | --- | --- | --- | --- | --- |
 | 1 | Filtrar llamadas | Para revisar cada llamada. | Activar | Hecho |
-| 2 | Contactos | Tus contactos sonarán siempre. | Permitir | Hecho |
+| 2 | Contactos | Para que suenen tus contactos. | Permitir | Hecho |
 | 3 | Avisos | Para contarte lo que ha frenado. | Permitir | Hecho |
 | 4 | Llamadas contestadas | Para saber si contestaste. La app nunca llama por ti. | Permitir | Hecho |
 
 El paso 4 no está en el lienzo. Bajo los pasos: «Solo el primer paso es obligatorio.» y el aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Un permiso que Android ya no deja preguntar: «Permítelo en los ajustes del móvil.», con el botón «Abrir ajustes». Un móvil sin filtrado de llamadas: «Tu móvil no permite filtrar llamadas.».
 
-**Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos no aparecen aquí y suenan siempre.» Historial vacío: «Aún no hay llamadas de números desconocidos.» Sin poder leer la base: «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.»
+**Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.» Historial vacío: «Aún no hay llamadas de números desconocidos.» Sin poder leer la base: «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.»
 
 Resumen según los 400 de la semana:
 

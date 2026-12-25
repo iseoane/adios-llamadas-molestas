@@ -19,7 +19,7 @@
     <string name="paso_filtrar_titulo">Filtrar llamadas</string>
     <string name="paso_filtrar_explicacion">Para revisar cada llamada.</string>
     <string name="paso_contactos_titulo">Contactos</string>
-    <string name="paso_contactos_explicacion">Tus contactos sonarán siempre.</string>
+    <string name="paso_contactos_explicacion">Para que suenen tus contactos.</string>
     <string name="paso_avisos_titulo">Avisos</string>
     <string name="paso_avisos_explicacion">Para contarte lo que ha frenado.</string>
     <string name="paso_llamadas_titulo">Llamadas contestadas</string>
@@ -40,7 +40,7 @@
     <string name="historial_titulo">Mis llamadas</string>
     <string name="historial_vacio">Aún no hay llamadas de números desconocidos.</string>
     <string name="fallo_al_leer">No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.</string>
-    <string name="historial_pie">Las llamadas de tus contactos no aparecen aquí y suenan siempre.</string>
+    <string name="historial_pie">Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.</string>
     <string name="resumen_titulo">Esta semana</string>
     <string name="resumen_sin_publicidad">Ninguna llamada de publicidad</string>
     <string name="resumen_ninguna_frenada">Ninguna llamada de publicidad frenada</string>

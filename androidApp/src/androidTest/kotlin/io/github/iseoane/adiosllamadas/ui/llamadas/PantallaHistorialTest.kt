@@ -132,7 +132,10 @@ class PantallaHistorialTest {
         val ultima = "Publicidad, 400 123 456, No sonó, 10:20.".conGruposUnidos()
         compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription(ultima))
         compose.onNodeWithContentDescription(ultima).assertIsDisplayed()
-        verEnLaLista("Las llamadas de tus contactos no aparecen aquí y suenan siempre.")
+        verEnLaLista(
+            "Las llamadas de tus contactos suenan y no aparecen aquí. " +
+                "La única excepción puede ser un número 400.",
+        )
     }
 }
 
