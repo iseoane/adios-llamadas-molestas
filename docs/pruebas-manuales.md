@@ -167,6 +167,15 @@ El estado sigue igual al girar el móvil y al cerrar la app (`adb shell am force
 
 El aviso de una llamada silenciada dice «Llamada silenciada», «612 345 678 · Silenciaste este número», y el detalle, «Silenciaste este número: tu móvil no sonó.».
 
+En «Ajustes», bajo «Números que silencias»:
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Sin ninguno | Abrir Ajustes sin haber silenciado | «No silencias ningún número.» y dónde se silencian |
+| Varios | Silenciar `600000000` y `612345678` desde su detalle | Los dos, el último arriba, cada uno con «Silenciaste este número.» y «Dejar de silenciar» |
+| Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y su detalle ofrece «Silenciar este número»; `600000000` suena y `612345678` no |
+| No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir Ajustes y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
+
 ### Avisos
 
 ```bash
