@@ -21,7 +21,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
@@ -90,7 +90,7 @@ private fun VolveraASonar(numero: String) {
 @Composable
 private fun Silenciado(
     numero: String,
-    origen: OrigenSilencio,
+    origen: MarcaNumero,
     sinGuardar: Boolean,
     alDejar: () -> Unit,
 ) {
@@ -113,7 +113,9 @@ private fun Silenciado(
 }
 
 @StringRes
-private fun porQue(origen: OrigenSilencio): Int = when (origen) {
-    OrigenSilencio.MANUAL -> R.string.silenciado_a_mano
-    OrigenSilencio.MARCADO -> R.string.silenciado_marcado
+private fun porQue(origen: MarcaNumero): Int = when (origen) {
+    // Los 400 que no son publicidad no están silenciados y no llegan a esta lista.
+    MarcaNumero.SILENCIADO_A_MANO, MarcaNumero.NO_ES_PUBLICIDAD -> R.string.silenciado_a_mano
+
+    MarcaNumero.PUBLICIDAD, MarcaNumero.ESTAFA -> R.string.silenciado_marcado
 }

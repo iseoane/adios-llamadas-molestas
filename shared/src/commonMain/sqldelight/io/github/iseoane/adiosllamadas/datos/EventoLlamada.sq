@@ -78,5 +78,5 @@ ORDER BY instante_ms DESC, id DESC;
 contarPorModoDesde:
 SELECT modo_aplicado, count(*) AS total
 FROM evento_llamada
-WHERE tipo_numero = :tipo_numero AND instante_ms >= :desde_ms
+WHERE categoria = :categoria AND instante_ms >= :desde_ms
 GROUP BY modo_aplicado;

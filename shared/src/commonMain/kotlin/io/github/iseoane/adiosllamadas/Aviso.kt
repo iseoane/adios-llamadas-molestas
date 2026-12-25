@@ -14,6 +14,8 @@ enum class TipoAviso {
 
     /** Una llamada de un número que el usuario silenció. */
     SILENCIADA_POR_TI,
+    SILENCIADA_MARCADA_PUBLICIDAD,
+    SILENCIADA_MARCADA_ESTAFA,
 }
 
 /**
@@ -58,7 +60,12 @@ fun tipoDeAviso(
         }
 
     // Fuera de las comerciales, solo se silencian los números que el usuario eligió.
-    respuesta == RespuestaFiltrado.SILENCIAR -> TipoAviso.SILENCIADA_POR_TI
+    respuesta == RespuestaFiltrado.SILENCIAR ->
+        when {
+            Motivos.SILENCIADO_PUBLICIDAD in evento.motivos -> TipoAviso.SILENCIADA_MARCADA_PUBLICIDAD
+            Motivos.SILENCIADO_ESTAFA in evento.motivos -> TipoAviso.SILENCIADA_MARCADA_ESTAFA
+            else -> TipoAviso.SILENCIADA_POR_TI
+        }
 
     avisarDesconocidos -> TipoAviso.DESCONOCIDO
 

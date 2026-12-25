@@ -2,9 +2,9 @@
 package io.github.iseoane.adiosllamadas
 
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -214,7 +214,7 @@ class FiltroLlamadasTest {
 
     @Test
     fun sinCopiaDeLosSilenciadosValeLaBase() {
-        for (copia in listOf<() -> Map<String, OrigenSilencio>?>({ null }, { error("disco") })) {
+        for (copia in listOf<() -> Map<String, MarcaNumero>?>({ null }, { error("disco") })) {
             filtrar(numero = "612345678", copiaSilenciados = copia, silenciados = { SILENCIADOS })
         }
 
@@ -261,6 +261,57 @@ class FiltroLlamadasTest {
         assertEquals(emptyList(), fallos)
     }
 
+    @Test
+    fun unConocidoNoRecibeElAvisoDeDesconocidos() {
+        val consultas =
+            listOf<(String) -> Boolean>({ true }, { error("base") }, {
+                esperar()
+                false
+            })
+        for (conocido in consultas) {
+            filtrar(numero = "612345678", avisarDesconocidos = { true }, conocido = conocido)
+        }
+
+        assertEquals(emptyList(), avisos)
+    }
+
+    @Test
+    fun preguntaSiEsConocidoDespuesDeResponder() {
+        filtrar(
+            numero = "612345678",
+            avisarDesconocidos = { true },
+            conocido = {
+                pasos.add("conocido $it")
+                false
+            },
+        )
+
+        assertEquals("PERMITIR", pasos.first())
+        assertEquals(true, "conocido 612345678" in pasos)
+        assertEquals(listOf(TipoAviso.DESCONOCIDO), avisos.map { it.tipo })
+    }
+
+    @Test
+    fun un400QueNoEraPublicidadSuenaConLaCopiaYOtro400No() {
+        val marcas = mapOf("400123456" to MarcaNumero.NO_ES_PUBLICIDAD)
+        for (numero in listOf("400123456", "400000000")) {
+            filtrar(numero = numero, copiaModo = { Modo400.SILENCIAR }, copiaSilenciados = { marcas })
+        }
+
+        assertEquals(listOf("PERMITIR", "guardado", "SILENCIAR", "guardado"), pasos)
+        assertEquals(listOf(TipoAviso.SILENCIADA), avisos.map { it.tipo })
+    }
+
+    @Test
+    fun un400SinCopiaNiBaseSigueElModo() {
+        filtrar(copiaModo = { Modo400.SILENCIAR }, silenciados = {
+            esperar()
+            emptyMap()
+        })
+
+        assertEquals("SILENCIAR", pasos.first())
+    }
+
     private fun esperar(): Boolean {
         atasco.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)
         return false
@@ -272,8 +323,8 @@ class FiltroLlamadasTest {
         agenda: (String) -> Boolean? = { false },
         copiaModo: () -> Modo400? = { null },
         modo: () -> Modo400 = { Modo400.SILENCIAR },
-        copiaSilenciados: () -> Map<String, OrigenSilencio>? = { null },
-        silenciados: () -> Map<String, OrigenSilencio> = { emptyMap() },
+        copiaSilenciados: () -> Map<String, MarcaNumero>? = { null },
+        silenciados: () -> Map<String, MarcaNumero> = { emptyMap() },
         guardar: (DatosEvento) -> Unit = {
             pasos.add("guardado")
             guardados.add(it)
@@ -281,6 +332,7 @@ class FiltroLlamadasTest {
         responder: (RespuestaFiltrado) -> Unit = { pasos.add(it.name) },
         avisarDesconocidos: () -> Boolean = { false },
         alAvisar: () -> Unit = {},
+        conocido: (String) -> Boolean = { false },
         llegada: TimeMark = TimeSource.Monotonic.markNow(),
     ) {
         val seguimiento = seguimiento()
@@ -291,9 +343,10 @@ class FiltroLlamadasTest {
                 estaEnAgenda = agenda,
                 leerCopiaModo = copiaModo,
                 leerModo = { modo() },
-                leerCopiaSilenciados = copiaSilenciados,
-                leerSilenciados = { silenciados() },
+                leerCopiaMarcas = copiaSilenciados,
+                leerMarcas = { silenciados() },
                 leerAvisarDesconocidos = { avisarDesconocidos() },
+                esConocido = { conocido(it) },
                 guardar = {
                     guardar(it)
                     ID_GUARDADO
@@ -338,7 +391,7 @@ class FiltroLlamadasTest {
 
     private companion object {
         const val ID_GUARDADO = 7L
-        val SILENCIADOS = mapOf("612345678" to OrigenSilencio.MANUAL)
+        val SILENCIADOS = mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO)
         const val ESPERA_MAXIMA_S = 30L
     }
 }

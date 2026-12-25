@@ -8,8 +8,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.iseoane.adiosllamadas.ETIQUETA_REGISTRO
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
@@ -35,7 +35,7 @@ data class Ajustes(
  * números que no se han podido dejar de silenciar.
  */
 data class EstadoSilenciados(
-    val lista: Lectura<Map<String, OrigenSilencio>>?,
+    val lista: Lectura<Map<String, MarcaNumero>>?,
     val sinGuardar: Set<String> = emptySet(),
 )
 
@@ -62,7 +62,7 @@ class ModeloAjustes(
             .enPantalla(viewModelScope)
 
     /** Los números silenciados, del más reciente al más antiguo. Nulo mientras no se han leído. */
-    val numerosSilenciados: StateFlow<Lectura<Map<String, OrigenSilencio>>?> =
+    val numerosSilenciados: StateFlow<Lectura<Map<String, MarcaNumero>>?> =
         leer { silenciados().activos }
             .enPantalla(viewModelScope)
 

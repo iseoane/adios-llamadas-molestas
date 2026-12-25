@@ -30,10 +30,13 @@ class RepositorioSilenciadosTest {
     fun silenciarGuardaElOrigenEnLaBaseYEnLaCopia() = runBlocking {
         val repositorio = repositorio()
 
-        repositorio.silenciar("612345678", OrigenSilencio.MANUAL, desdeMs = 1)
-        repositorio.silenciar("600000000", OrigenSilencio.MARCADO, desdeMs = 2)
+        repositorio.silenciar("612345678", desdeMs = 1)
+        repositorio.silenciar("600000000", desdeMs = 2)
 
-        val esperados = mapOf("600000000" to OrigenSilencio.MARCADO, "612345678" to OrigenSilencio.MANUAL)
+        val esperados = mapOf(
+            "600000000" to MarcaNumero.SILENCIADO_A_MANO,
+            "612345678" to MarcaNumero.SILENCIADO_A_MANO,
+        )
         assertEquals(esperados, repositorio.activos.first())
         assertEquals(esperados, copia.leer())
         assertEquals(esperados, conBaseRota().leer())
@@ -42,7 +45,7 @@ class RepositorioSilenciadosTest {
     @Test
     fun alDejarDeSilenciarSaleDeLaListaHastaQueSePidaDeNuevo() = runBlocking {
         val repositorio = repositorio()
-        repositorio.silenciar("612345678", OrigenSilencio.MANUAL, desdeMs = 1)
+        repositorio.silenciar("612345678", desdeMs = 1)
 
         repositorio.dejarDeSilenciar("612345678")
         repositorio.igualarCopia()
@@ -51,7 +54,7 @@ class RepositorioSilenciadosTest {
         assertEquals(emptyMap(), copia.leer())
         assertEquals(listOf(0L), driver.filas("SELECT activo FROM numero_silenciado") { it.getLong(0) })
 
-        repositorio.silenciar("612345678", OrigenSilencio.MANUAL, desdeMs = 2)
+        repositorio.silenciar("612345678", desdeMs = 2)
         assertEquals(setOf("612345678"), copia.leer()?.keys)
     }
 
@@ -60,7 +63,7 @@ class RepositorioSilenciadosTest {
         val repositorio = repositorio()
 
         for (numero in listOf("400123456", "+33123456789", "+34612345678", "123", "")) {
-            assertEquals(false, repositorio.silenciar(numero, OrigenSilencio.MANUAL, desdeMs = 1), numero)
+            assertEquals(false, repositorio.silenciar(numero, desdeMs = 1), numero)
         }
 
         assertEquals(emptyMap(), repositorio.leer())
@@ -76,14 +79,14 @@ class RepositorioSilenciadosTest {
                 base
             })
 
-        repositorio.silenciar("612345678", OrigenSilencio.MANUAL, desdeMs = 1)
+        repositorio.silenciar("612345678", desdeMs = 1)
 
         assertNull(copiaAlCambiar)
     }
 
     @Test
     fun siFallaLaBaseSigueLaCopiaAnterior() {
-        val anterior = mapOf("612345678" to OrigenSilencio.MANUAL)
+        val anterior = mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO)
         copia.guardar(anterior)
 
         assertFails { runBlocking { conBaseRota().dejarDeSilenciar("612345678") } }
@@ -92,7 +95,7 @@ class RepositorioSilenciadosTest {
 
     @Test
     fun siNoSePuedeBorrarLaCopiaNoSeCambiaNada() = runBlocking {
-        repositorio().silenciar("612345678", OrigenSilencio.MANUAL, desdeMs = 1)
+        repositorio().silenciar("612345678", desdeMs = 1)
         val sinBorrar =
             object : CopiaSilenciados by copia {
                 override fun borrar() = error("disco")
@@ -106,10 +109,10 @@ class RepositorioSilenciadosTest {
 
     @Test
     fun unCorteAntesDeEscribirLaCopiaNoDejaUnaAntigua() = runBlocking {
-        repositorio().silenciar("612345678", OrigenSilencio.MANUAL, desdeMs = 1)
+        repositorio().silenciar("612345678", desdeMs = 1)
         val sinEscribir =
             object : CopiaSilenciados by copia {
-                override fun guardar(valor: Map<String, OrigenSilencio>) = error("disco")
+                override fun guardar(valor: Map<String, MarcaNumero>) = error("disco")
             }
 
         repositorio(sinEscribir).dejarDeSilenciar("612345678")
@@ -120,9 +123,11 @@ class RepositorioSilenciadosTest {
 
     @Test
     fun unaCopiaQueNoSeEntiendeNoVale() = runBlocking {
-        repositorio().silenciar("612345678", OrigenSilencio.MANUAL, desdeMs = 1)
+        repositorio().silenciar("612345678", desdeMs = 1)
 
-        for (texto in listOf("", "{", "{\"612345678\":\"OTRO\"}", "MANUAL")) {
+        val anteriores = listOf("{}", "{\"612345678\":\"MANUAL\"}")
+        val rotos = listOf("", "{", "{\"marcas\":{\"612345678\":\"OTRO\"}}", "MANUAL")
+        for (texto in anteriores + rotos) {
             fichero.writeText(texto)
             assertNull(repositorio().leerCopia(), texto)
             assertEquals(setOf("612345678"), repositorio().leer().keys, texto)
@@ -131,7 +136,7 @@ class RepositorioSilenciadosTest {
 
     @Test
     fun igualarCorrigeUnaCopiaQueContradiceALaBase() = runBlocking {
-        copia.guardar(mapOf("612345678" to OrigenSilencio.MANUAL))
+        copia.guardar(mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO))
 
         repositorio().igualarCopia()
 
