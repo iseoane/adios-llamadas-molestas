@@ -61,13 +61,13 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: S: una lista en una pantalla existente.
 - Objective: El usuario revisa y deshace en Ajustes los números que silencia.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
