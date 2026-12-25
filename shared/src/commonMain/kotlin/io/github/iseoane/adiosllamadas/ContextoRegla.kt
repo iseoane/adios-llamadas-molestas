@@ -13,7 +13,7 @@ interface ContextoRegla {
     /** Las llamadas desde [desde], incluido, de la más reciente a la más antigua. */
     fun eventosDesde(desde: Instant): List<EventoLlamada>
 
-    /** La respuesta más reciente sobre [numeroNacional], o nulo si no hay ninguna. */
+    /** La respuesta más reciente sobre [numeroNacional] que diga algo, sin contar «No lo sé»; nulo si no hay. */
     fun respuestaPara(numeroNacional: String): EtiquetaUsuario?
 }
 

@@ -108,9 +108,10 @@ fun textoDeDesenlace(desenlace: Desenlace): Int = when (desenlace) {
 }
 
 @StringRes
-fun textoDeCategoria(categoria: Categoria): Int {
-    val comercial = categoria == Categoria.COMERCIAL
-    return if (comercial) R.string.categoria_publicidad else R.string.categoria_desconocido
+fun textoDeCategoria(categoria: Categoria): Int = when (categoria) {
+    Categoria.COMERCIAL -> R.string.categoria_publicidad
+    Categoria.ESTAFA -> R.string.categoria_estafa
+    Categoria.SOSPECHOSA, Categoria.NINGUNA -> R.string.categoria_desconocido
 }
 
 @Composable

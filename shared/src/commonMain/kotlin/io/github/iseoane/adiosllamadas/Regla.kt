@@ -16,10 +16,16 @@ data class ResultadoRegla(
     val puntuacion: Int,
     val motivos: List<String>,
     val categoria: Categoria,
+    /** El número queda descartado: no cuenta lo que digan las demás reglas. */
+    val descarta: Boolean = false,
 )
 
 enum class Categoria {
+    /** Solo de los números 400. */
     COMERCIAL,
     SOSPECHOSA,
+
+    /** Solo sale de una respuesta del usuario. */
+    ESTAFA,
     NINGUNA,
 }

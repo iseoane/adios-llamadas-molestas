@@ -65,6 +65,17 @@ class ContextoHistorialTest {
         )
     }
 
+    @Test
+    fun noLoSeNoTapaUnaRespuestaAnterior() {
+        responder(eventoId = 1, numero = "612345678", respuesta = "NO_LO_SE", llamadaMs = 100, respuestaMs = 200)
+        assertEquals(null, contexto.respuestaPara("612345678"))
+
+        responder(eventoId = 2, numero = "612345678", respuesta = "PUBLICIDAD", llamadaMs = 300, respuestaMs = 400)
+        responder(eventoId = 3, numero = "612345678", respuesta = "NO_LO_SE", llamadaMs = 500, respuestaMs = 600)
+
+        assertEquals(Respuesta.PUBLICIDAD, contexto.respuestaPara("612345678")?.respuesta)
+    }
+
     private fun responder(
         eventoId: Long,
         numero: String,
