@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas
 
+import io.github.iseoane.adiosllamadas.historial.Conversacion
+
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 
 /** Qué se le cuenta a la persona de una llamada. */
@@ -26,6 +28,14 @@ data class Aviso(
     val tipo: TipoAviso,
     val numero: String,
     val instanteMs: Long,
+)
+
+/** La pregunta «¿Quién te ha llamado?» sobre la llamada guardada como [idLlamada]. */
+data class AvisoPregunta(
+    val idLlamada: Long,
+    /** Ya formateado. */
+    val numero: String,
+    val conversacion: Conversacion.Hablada,
 )
 
 /** Enseña los avisos a la persona. */

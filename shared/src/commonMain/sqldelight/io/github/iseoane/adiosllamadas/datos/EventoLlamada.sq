@@ -46,6 +46,11 @@ UPDATE evento_llamada
 SET timbre_ms = :timbre_ms, resultado = :resultado, duracion_ms = :duracion_ms
 WHERE id = :id;
 
+marcarPregunta:
+UPDATE evento_llamada
+SET notificacion_pregunta = 1
+WHERE id = :id;
+
 recientes:
 SELECT *
 FROM evento_llamada
