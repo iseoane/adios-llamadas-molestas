@@ -54,6 +54,7 @@ class LoOcurridoTest {
         ) = evento(ResultadoLlamada.DESCONOCIDO, modo, categoria).actuacion
 
         assertEquals(Actuacion.SILENCIO, de(ModoAplicado.SILENCIAR))
+        assertEquals(Actuacion.SILENCIO_POR_TI, de(ModoAplicado.SILENCIAR, Categoria.NINGUNA))
         assertEquals(Actuacion.COLGO, de(ModoAplicado.RECHAZAR))
         assertEquals(Actuacion.AVISO, de(ModoAplicado.AVISAR))
         assertEquals(Actuacion.NO_PUDO_FRENAR, de(ModoAplicado.NINGUNO))

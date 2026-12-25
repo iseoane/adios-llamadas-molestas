@@ -4,6 +4,7 @@ package io.github.iseoane.adiosllamadas
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
+import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -198,6 +199,68 @@ class FiltroLlamadasTest {
         assertEquals(emptyList(), avisos)
     }
 
+    @Test
+    fun unSilenciadoNoSuenaConLaCopiaAunqueElPlazoYaHayaPasado() {
+        filtrar(
+            numero = "612345678",
+            copiaSilenciados = { SILENCIADOS },
+            silenciados = { error("no hay que mirar la base") },
+            llegada = TimeSource.Monotonic.markNow() - 1.minutes,
+        )
+
+        assertEquals("SILENCIAR", pasos.first())
+        assertEquals(emptyList(), fallos)
+    }
+
+    @Test
+    fun sinCopiaDeLosSilenciadosValeLaBase() {
+        for (copia in listOf<() -> Map<String, OrigenSilencio>?>({ null }, { error("disco") })) {
+            filtrar(numero = "612345678", copiaSilenciados = copia, silenciados = { SILENCIADOS })
+        }
+
+        assertEquals(listOf("SILENCIAR", "guardado", "SILENCIAR", "guardado"), pasos)
+    }
+
+    @Test
+    fun sinCopiaYConLaBaseAtascadaOConErrorElSilenciadoSuena() {
+        filtrar(numero = "612345678", silenciados = {
+            esperar()
+            SILENCIADOS
+        })
+        filtrar(numero = "612345678", silenciados = { error("base") })
+
+        assertEquals(listOf("PERMITIR", "guardado", "PERMITIR", "guardado"), pasos)
+    }
+
+    @Test
+    fun unNumeroQueNoEstaSilenciadoOUnContactoSilenciadoSuenan() {
+        filtrar(numero = "600000000", copiaSilenciados = { SILENCIADOS })
+        filtrar(numero = "612345678", agenda = { true }, copiaSilenciados = { SILENCIADOS })
+
+        assertEquals(listOf("PERMITIR", "guardado", "PERMITIR"), pasos)
+        assertEquals(emptyList(), avisos)
+    }
+
+    @Test
+    fun sinComprobarLaAgendaElSilenciadoNoSuenaNiDejaRastro() {
+        filtrar(numero = "612345678", agenda = { null }, copiaSilenciados = { SILENCIADOS })
+
+        assertEquals(listOf("SILENCIAR"), pasos)
+        assertEquals(emptyList(), avisos)
+    }
+
+    @Test
+    fun avisaDeUnSilenciadoSinLeerElAjusteDeDesconocidos() {
+        filtrar(
+            numero = "612345678",
+            copiaSilenciados = { SILENCIADOS },
+            avisarDesconocidos = { error("no hace falta") },
+        )
+
+        assertEquals(listOf(TipoAviso.SILENCIADA_POR_TI), avisos.map { it.tipo })
+        assertEquals(emptyList(), fallos)
+    }
+
     private fun esperar(): Boolean {
         atasco.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)
         return false
@@ -209,6 +272,8 @@ class FiltroLlamadasTest {
         agenda: (String) -> Boolean? = { false },
         copiaModo: () -> Modo400? = { null },
         modo: () -> Modo400 = { Modo400.SILENCIAR },
+        copiaSilenciados: () -> Map<String, OrigenSilencio>? = { null },
+        silenciados: () -> Map<String, OrigenSilencio> = { emptyMap() },
         guardar: (DatosEvento) -> Unit = {
             pasos.add("guardado")
             guardados.add(it)
@@ -226,6 +291,8 @@ class FiltroLlamadasTest {
                 estaEnAgenda = agenda,
                 leerCopiaModo = copiaModo,
                 leerModo = { modo() },
+                leerCopiaSilenciados = copiaSilenciados,
+                leerSilenciados = { silenciados() },
                 leerAvisarDesconocidos = { avisarDesconocidos() },
                 guardar = {
                     guardar(it)
@@ -271,6 +338,7 @@ class FiltroLlamadasTest {
 
     private companion object {
         const val ID_GUARDADO = 7L
+        val SILENCIADOS = mapOf("612345678" to OrigenSilencio.MANUAL)
         const val ESPERA_MAXIMA_S = 30L
     }
 }

@@ -143,6 +143,33 @@ Si el administrador oculta esos contactos o el perfil está en pausa, la app pue
 | 400 sin permiso | Permiso retirado, modo `SILENCIAR` | `400123456` | `SKIP_RINGING` | `SILENCIAR` | `SILENCIADA`, `SILENCIAR` |
 | Sin número | — | `'#'` | `START_RINGER` | `PERMITIR` | Android 10 entrega un número nulo: ninguna. Android 17 entrega el texto `#`, que se guarda como desconocido |
 
+### Números silenciados
+
+Con el emulador preparado como en «Preparación de las llamadas». Todavía no hay botón para silenciar, así que se hace en la base. Abre antes la app para que exista y, después de cada cambio, ciérrala y ábrela: así la copia se iguala con la base.
+
+```bash
+B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
+adb shell "sqlite3 $B \"insert or replace into numero_silenciado values('612345678','MANUAL',null,0,1)\""   # silenciar
+adb shell "sqlite3 $B \"update numero_silenciado set activo=0 where numero_nacional='612345678'\""        # dejar de silenciar
+adb shell am force-stop io.github.iseoane.adiosllamadas
+adb shell am start -W -n io.github.iseoane.adiosllamadas/.ActividadPrincipal
+adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"612345678":"MANUAL"} o {}
+adb shell input keyevent HOME
+adb shell am kill io.github.iseoane.adiosllamadas
+```
+
+Llama con `adb emu gsm call` y comprueba como en «Llamar y comprobar».
+
+| Caso | Llamada | Estado en Telecom | Fila nueva |
+| --- | --- | --- | --- |
+| Silenciado, también con la app recién muerta | `612345678` | `SKIP_RINGING` | `SILENCIADA`, `SILENCIAR`, categoría `NINGUNA`, motivo «Silenciaste este número» |
+| Sin silenciar | `600000000` | `START_RINGER` | `NINGUNO` |
+| Silenciado y en la agenda | `612345678`, con el contacto ficticio | `START_RINGER` | Ninguna |
+| Dejado de silenciar | `612345678` | `START_RINGER` | `NINGUNO` |
+| Sin copia legible y con la base que falla | `612345678` | `START_RINGER` | Ninguna |
+
+El aviso de una llamada silenciada dice «Llamada silenciada», «612 345 678 · Silenciaste este número», y el detalle, «Silenciaste este número: tu móvil no sonó.».
+
 ### Avisos
 
 ```bash

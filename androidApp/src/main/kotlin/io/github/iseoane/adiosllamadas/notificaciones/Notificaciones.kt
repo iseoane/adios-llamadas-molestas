@@ -119,9 +119,15 @@ class Notificaciones(
 
     private fun textos(tipo: TipoAviso) = when (tipo) {
         TipoAviso.SILENCIADA -> R.string.aviso_silenciada_titulo to R.string.aviso_silenciada_texto
+
         TipoAviso.COLGADA -> R.string.aviso_colgada_titulo to R.string.aviso_colgada_texto
+
         TipoAviso.PUBLICIDAD -> R.string.aviso_publicidad_titulo to R.string.aviso_publicidad_texto
+
         TipoAviso.DESCONOCIDO -> R.string.aviso_desconocido_titulo to R.string.aviso_desconocido_texto
+
+        TipoAviso.SILENCIADA_POR_TI ->
+            R.string.aviso_silenciada_por_ti_titulo to R.string.aviso_silenciada_por_ti_texto
     }
 
     companion object {

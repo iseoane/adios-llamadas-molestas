@@ -9,3 +9,18 @@ CREATE TABLE numero_silenciado (
     desde_ms INTEGER NOT NULL,
     activo INTEGER AS Boolean NOT NULL
 );
+
+silenciar:
+INSERT OR REPLACE INTO numero_silenciado (numero_nacional, origen, etiqueta_id, desde_ms, activo)
+VALUES (?, ?, NULL, ?, 1);
+
+dejarDeSilenciar:
+UPDATE numero_silenciado
+SET activo = 0
+WHERE numero_nacional = ?;
+
+activos:
+SELECT numero_nacional, origen
+FROM numero_silenciado
+WHERE activo = 1
+ORDER BY desde_ms DESC, numero_nacional;
