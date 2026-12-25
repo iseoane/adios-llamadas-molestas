@@ -33,7 +33,7 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
 - Guarda en el móvil las llamadas de publicidad y las de números que no están en tu agenda, y las muestra por días, con un resumen de la semana. Las de número oculto no se guardan.
 - Explica en cada llamada qué hizo y, en los 400, por qué es publicidad.
 - Si le das permiso, apunta si contestaste y cuánto sonó, aproximadamente.
-- Con el permiso de contactos, no toca las llamadas de tus contactos.
+- Con el permiso de contactos, no toca las llamadas de tus contactos. Hay una excepción: si tienes guardado un número 400 y el móvil está tan ocupado que la agenda no contesta a tiempo, la app lo trata como publicidad.
 
 Los demás números suenan siempre.
 
@@ -50,7 +50,7 @@ Los demás números suenan siempre.
 - La versión actual **no tiene permiso de internet**: no puede enviar nada fuera del móvil. Puedes comprobarlo en el [manifiesto](androidApp/src/main/AndroidManifest.xml).
 - La app pide permiso de contactos solo para saber si quien llama está en tu agenda. No lee nombres ni guarda nada de ella.
 - El permiso del estado del teléfono es opcional y solo sirve para saber si contestaste y cuánto sonó. La app no lee tu registro de llamadas ni puede llamar.
-- Las llamadas de tus contactos no se registran.
+- Las llamadas de tus contactos no se registran, salvo la de un 400 que tengas guardado, si la agenda no contesta a tiempo.
 - El historial se queda en el móvil: la app pide a Android que no lo incluya en las copias de seguridad.
 - Sin el permiso de contactos, la app solo filtra, registra y avisa de los números 400, porque no puede saber si otro número es de un contacto.
 - La app nunca bloquea automáticamente un número que no sea 400.
@@ -75,7 +75,7 @@ cd adios-llamadas-molestas
 ./gradlew :androidApp:installRelease # instala la de uso diario: en un móvil, o en el emulador para probar llamadas
 ```
 
-En un móvil usa `installRelease`: la versión de depuración es más lenta y puede no llegar a tiempo de silenciar un 400. Se firma con la clave de depuración de tu equipo, así que no sirve para publicar.
+En un móvil usa `installRelease`: la versión de depuración es más lenta. Se firma con la clave de depuración de tu equipo, así que no sirve para publicar.
 
 Para probar sin esperar a que te llamen, simula una llamada en el emulador:
 

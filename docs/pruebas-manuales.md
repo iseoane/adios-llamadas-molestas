@@ -46,7 +46,7 @@ Desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y
 
 ### Preparación de las llamadas
 
-Usa la versión que se usa a diario, `installRelease`. Con la de depuración, un 400 que debería silenciarse puede sonar si la app no estaba en marcha (ver «Tiempo de respuesta»).
+Usa la versión que se usa a diario, `installRelease`. La de depuración responde más despacio (ver «Tiempo de respuesta»).
 
 ```bash
 ./gradlew :androidApp:installRelease
@@ -75,11 +75,13 @@ La app nunca escribe números en el registro del sistema.
 
 ### Elegir el modo
 
-En «Mis llamadas», botón «Ajustes». Sin abrir la app, con la base ya creada por una primera llamada:
+En «Mis llamadas», botón «Ajustes». Sin abrir la app, con la base ya creada por una primera llamada, hay que cambiarlo en la base y borrar la copia que lee el filtro. Si no se borra, sigue valiendo el modo anterior:
 
 ```bash
 adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
   \"insert or replace into ajustes values('modo_400','RECHAZAR')\""   # SILENCIAR, RECHAZAR o AVISAR
+adb shell am kill io.github.iseoane.adiosllamadas
+adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/modo_400
 ```
 
 ### Contacto ficticio
@@ -136,7 +138,7 @@ adb logcat -s AdiosLlamadas   # al tocar un aviso: «Abierta desde el aviso de l
 | --- | --- |
 | `400123456`, modo `SILENCIAR` | «Llamada de publicidad silenciada», «400 123 456 · Tu móvil no sonó» |
 | `400123456`, modo `RECHAZAR` | «Llamada de publicidad colgada», «400 123 456 · La app colgó por ti» |
-| `400123456`, modo `AVISAR` o con la base que falla | «Llamada de publicidad», «400 123 456 · Puedes no cogerla», mientras suena |
+| `400123456`, modo `AVISAR`, o con la base que falla y sin copia del modo | «Llamada de publicidad», «400 123 456 · Puedes no cogerla», mientras suena |
 | `612345678` fuera de la agenda, con `avisar_desconocidos` | «Número desconocido», «612 345 678 · No está en tus contactos», mientras suena |
 | `612345678` sin `avisar_desconocidos`, o contacto | Ninguno |
 | Dos llamadas seguidas | Dos avisos; cada uno abre su llamada |
@@ -157,22 +159,36 @@ Instala la versión que se usa a diario, encima de la que haya, y hace 30 llamad
 
 Con `--sin-instalar` mide la versión que ya esté instalada.
 
-El resultado depende de lo ocupado que esté el ordenador, y por eso el guion muestra su carga y el tiempo de cada llamada. Si falla, anota el resultado completo, cierra lo que esté usando el procesador y repite con una carga parecida a la de las tandas sin fallos de la tabla. Que la segunda salga bien no borra la primera: el fallo es intermitente. Si vuelve a fallar, trátalo como un fallo de la app.
+El resultado depende de lo ocupado que esté el ordenador, y por eso el guion muestra su carga y el tiempo de cada llamada. Si falla, anota el resultado completo, cierra lo que esté usando el procesador y repite con una carga parecida a la de las tandas sin fallos de la tabla. Que la segunda salga bien no borra la primera: el fallo es intermitente. Si alguna vuelve a sonar, o a tardar 500 ms o más sin que el ordenador esté cargado, trátalo como un fallo de la app.
 
-Medido el 25/12/2026 en un equipo de 4 núcleos, con el guion:
+Medido el 25/12/2026 en un equipo de 4 núcleos, con el guion. «Antes» es la app sin la copia del modo y «Ahora», con ella. Con carga, las dos versiones se midieron en tandas alternas de 30 llamadas:
 
-| Versión | Emulador | Carga del equipo | Llamadas | Sonaron | Respuesta más lenta |
+| Versión | Emulador | Carga | Llamadas | Sonaron | Respuesta más lenta |
 | --- | --- | --- | --- | --- | --- |
-| Depuración (`installDebug`) | Android 17 | Sin anotar | 30 | 9 | 1037 ms |
-| De uso diario (`installRelease`) | Android 17 | De 2 a 6 | 60 | 0 | 326 ms |
-| De uso diario (`installRelease`) | Android 17 | De 6 a 8 | 30 | 0 | 452 ms |
-| De uso diario (`installRelease`) | Android 17 | De 7 a 10 | 60 | 4 | 740 ms |
-| De uso diario (`installRelease`) | Android 17 | Sin anotar | 60 | 0 | 478 ms |
-| De uso diario (`installRelease`) | Android 10 | De 2 a 6 | 60 | 0 | 159 ms |
-| De uso diario (`installRelease`) | Android 10 | De 5 a 9 | 150 | 0 | 267 ms |
-| De uso diario (`installRelease`) | Android 10 | Sin anotar | 30 | 1 | 583 ms |
+| Ahora | Android 17 | Sin añadir | 30 | 0 | 164 ms |
+| Ahora | Android 10 | Sin añadir | 30 | 0 | 108 ms |
+| Antes | Android 17 | Ordenador muy cargado, de 6 a 18 | 180 | 0 | 361 ms |
+| Ahora | Android 17 | Ordenador muy cargado, de 6 a 18 | 180 | 0 | 466 ms |
+| Antes | Android 10 | Ordenador muy cargado, de 8 a 17 | 120 | 0 | 374 ms |
+| Ahora | Android 10 | Ordenador muy cargado, de 8 a 17 | 120 | 0 | 352 ms |
+| Antes | Android 17 | Procesador del emulador ocupado | 60 | 4 | 850 ms |
+| Ahora | Android 17 | Procesador del emulador ocupado | 60 | 0 | 1150 ms |
+| Antes | Android 10 | Procesador del emulador ocupado | 60 | 1 | 565 ms |
+| Ahora | Android 10 | Procesador del emulador ocupado | 60 | 0 | 343 ms |
+| Antes, depuración | Android 17 | Ordenador muy cargado, de 9 a 18 | 30 | 1 | 897 ms |
+| Ahora, depuración | Android 17 | Ordenador muy cargado, de 9 a 18 | 30 | 0 | 559 ms |
+| Antes, depuración | Android 10 | Ordenador muy cargado, de 9 a 18 | 30 | 0 | 424 ms |
+| Ahora, depuración | Android 10 | Ordenador muy cargado, de 9 a 18 | 30 | 0 | 258 ms |
 
-La app espera como mucho 500 ms a leer qué quieres hacer con los 400; si no lo sabe para entonces, la llamada suena. Con la app parada tiene que preparar y abrir la base de datos, y con la versión de depuración eso tarda más. La versión de uso diario falla mucho menos, pero también puede dejar sonar un 400: pasó en Android 17 con el equipo muy cargado y una vez en Android 10, sin la carga anotada. Falta medirlo en un móvil real, que también puede estar ocupado.
+Cargar el ordenador no siempre provoca el fallo: ese mismo día, la versión de antes dejó sonar 4 de 60 y 2 de 60 llamadas en otras tandas de Android 17. Lo provoca mejor ocupar el procesador del emulador, que es lo que le pasa a un móvil atareado. Para repetirlo, ejecuta esto en otra terminal y pasa el guion con `--sin-instalar` mientras tanto. Se para solo a los 170 segundos:
+
+```bash
+adb shell 'for i in 1 2 3 4 5 6 7 8; do timeout 170 sh -c "while :; do :; done" & done; wait'
+```
+
+La app lee qué quieres hacer con los 400 de una copia en un fichero pequeño, sin esperar a la base de datos, y por eso ya no depende de lo que tarde en abrirla. Solo si no hay copia, como en la primera llamada después de instalar, espera a la base hasta 500 ms y, si no llega, la llamada suena.
+
+Una respuesta de 500 ms o más no quiere decir que la llamada sonara: la app también espera hasta 500 ms a saber si el número está en la agenda y, con el procesador ocupado, puede tardar algo más. Con el procesador del emulador de Android 17 ocupado, tardaron 500 ms o más 23 de las 60 respuestas de ahora y 16 de las 60 de antes, y una de ahora llegó a 1150 ms, más del segundo que se busca, aunque tampoco sonó. En esos casos, un 400 que tengas en la agenda puede silenciarse o colgarse. Falta medirlo en un móvil real, que también puede estar ocupado.
 
 ### Historial y detalle
 
@@ -248,7 +264,11 @@ adb shell pidof io.github.iseoane.adiosllamadas   # no debe devolver nada
 
 ### Base que falla
 
-Con un directorio en el lugar de la base, cualquier llamada debe sonar, con `PERMITIR` en menos de 1 segundo, y la app no debe cerrarse.
+Con un directorio en el lugar de la base, la app no debe cerrarse y debe responder en menos de 1 segundo:
+
+- Un 400 se trata con el modo elegido, porque se lee de la copia. No se guarda en el historial.
+- Sin la copia (`adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/modo_400`), un 400 suena.
+- Las demás llamadas suenan.
 
 ```bash
 B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
@@ -300,7 +320,7 @@ Necesitas un ordenador con este repositorio, el JDK 17 o posterior y el Android 
 1. En el móvil, entra en Ajustes → «Información del teléfono» y pulsa siete veces «Número de compilación». Se activan las «Opciones para desarrolladores».
 2. En esas opciones, activa «Depuración por USB».
 3. Conecta el móvil al ordenador y acepta el mensaje que sale en el móvil.
-4. En el ordenador, ejecuta `./gradlew :androidApp:installRelease`. No uses `installDebug` en el móvil: esa versión es para desarrollar, va más lenta y puede no llegar a tiempo de silenciar un 400. Si ya la tenías, instala esta encima: no se pierde el historial.
+4. En el ordenador, ejecuta `./gradlew :androidApp:installRelease`. No uses `installDebug` en el móvil: esa versión es para desarrollar y va más lenta. Si ya la tenías, instala esta encima: no se pierde el historial.
 5. Puedes desactivar «Depuración por USB» si no vas a medir nada.
 
 Instálala siempre desde el mismo ordenador. Desde otro, Android la rechaza y habría que desinstalarla, con lo que se borra el historial. Lo mismo pasará el día que se publique una versión oficial, porque llevará otra firma.

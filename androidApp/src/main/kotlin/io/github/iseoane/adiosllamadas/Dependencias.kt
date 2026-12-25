@@ -3,6 +3,7 @@ package io.github.iseoane.adiosllamadas
 
 import android.content.Context
 import android.util.Log
+import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
@@ -14,6 +15,8 @@ import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import java.io.File
 
 const val ETIQUETA_REGISTRO = "AdiosLlamadas"
 
@@ -26,7 +29,10 @@ class Dependencias(
 
     // La base se abre al usarla por primera vez, siempre desde una corrutina de entrada y salida.
     private val baseDatos by lazy { crearBaseDatos(crearDriver(contexto)) }
-    val repositorioAjustes by lazy { RepositorioAjustes(baseDatos, Dispatchers.IO) }
+    val repositorioAjustes by lazy {
+        val copia = CopiaModo400EnFichero(File(contexto.filesDir, "modo_400"))
+        RepositorioAjustes({ baseDatos }, Dispatchers.IO, copia, ::anotarFalloCopia)
+    }
     val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
 
@@ -52,6 +58,7 @@ class Dependencias(
             ambito = ambito,
             despachadorLecturas = Dispatchers.IO,
             estaEnAgenda = Agenda(contexto)::estaEnAgenda,
+            leerCopiaModo = { repositorioAjustes.leerCopiaModo400() },
             leerModo = { repositorioAjustes.leerModo400() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             guardar = { repositorioLlamadas.guardar(it) },
@@ -59,4 +66,13 @@ class Dependencias(
             seguimiento = seguimientoLlamadas,
             alFallar = alFallar,
         )
+
+    /** Deja lista la copia del modo de los 400 antes de la primera llamada. No bloquea. */
+    fun prepararCopiaModo() {
+        ambito.launch { runCatching { repositorioAjustes.igualarCopia() }.onFailure(::anotarFalloCopia) }
+    }
+
+    private fun anotarFalloCopia(error: Throwable) {
+        Log.w(ETIQUETA_REGISTRO, "Fallo con la copia del modo: ${error.javaClass.name}")
+    }
 }

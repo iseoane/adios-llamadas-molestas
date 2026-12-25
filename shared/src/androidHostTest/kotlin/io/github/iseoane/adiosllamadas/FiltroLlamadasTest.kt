@@ -78,6 +78,33 @@ class FiltroLlamadasTest {
     }
 
     @Test
+    fun conCopiaDelModoSeFrenaAunqueElPlazoYaHayaPasado() {
+        filtrar(
+            agenda = { esperar() },
+            copiaModo = { Modo400.RECHAZAR },
+            modo = { error("no hay que mirar la base") },
+            llegada = TimeSource.Monotonic.markNow() - 1.minutes,
+        )
+
+        assertEquals(listOf("COLGAR", "guardado"), pasos)
+        assertEquals(emptyList(), fallos)
+    }
+
+    @Test
+    fun conCopiaDelModoElContactoSuena() {
+        filtrar(agenda = { true }, copiaModo = { Modo400.RECHAZAR })
+
+        assertEquals(listOf("PERMITIR"), pasos)
+    }
+
+    @Test
+    fun siFallaLaCopiaDelModoValeLaBase() {
+        filtrar(copiaModo = { error("disco") }, modo = { Modo400.RECHAZAR })
+
+        assertEquals("COLGAR", pasos.first())
+    }
+
+    @Test
     fun conElModoAtascadoOConErrorElNumeroSuena() {
         filtrar(modo = {
             esperar()
@@ -180,6 +207,7 @@ class FiltroLlamadasTest {
     private fun filtrar(
         numero: String = "400123456",
         agenda: (String) -> Boolean? = { false },
+        copiaModo: () -> Modo400? = { null },
         modo: () -> Modo400 = { Modo400.SILENCIAR },
         guardar: (DatosEvento) -> Unit = {
             pasos.add("guardado")
@@ -196,6 +224,7 @@ class FiltroLlamadasTest {
                 ambito = ambito,
                 despachadorLecturas = Dispatchers.IO,
                 estaEnAgenda = agenda,
+                leerCopiaModo = copiaModo,
                 leerModo = { modo() },
                 leerAvisarDesconocidos = { avisarDesconocidos() },
                 guardar = {
