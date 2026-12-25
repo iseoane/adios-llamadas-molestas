@@ -36,6 +36,69 @@ class SeguimientoTest {
     }
 
     @Test
+    fun laContestadaGuardaAlTerminarLoQueSeHaHablado() {
+        val final = recorrer(evento(), sonando(100), descolgado(4_100), reposo(24_100))
+
+        assertEquals(EstadoFinal(ResultadoLlamada.CONTESTADA, 4_000, duracionMs = 20_000), final)
+    }
+
+    @Test
+    fun laDuracionNoDependeDeCuandoSeGuardaElEvento() {
+        val pasos = listOf(sonando(100), descolgado(4_100), reposo(24_100))
+        val esperada = EstadoFinal(ResultadoLlamada.CONTESTADA, 4_000, duracionMs = 20_000)
+
+        for (guardadoTras in 0..pasos.size) {
+            assertEquals(Actualizacion(ID, esperada), seguir(evento(), pasos, guardadoTras), "$guardadoTras")
+        }
+    }
+
+    @Test
+    fun loQueNoSePuedeMedirNoTieneDuracion() {
+        val contestada = EstadoFinal(ResultadoLlamada.CONTESTADA, 4_000)
+        // Sin RINGING.
+        assertNull(recorrer(evento(), descolgado(4_000), reposo(24_000))?.duracionMs)
+        // El reloj ha ido hacia atrás, o ha pasado más de lo que dura una conversación.
+        assertEquals(contestada, recorrer(evento(), sonando(100), descolgado(4_100), reposo(1_000)))
+        assertEquals(contestada, recorrer(evento(), sonando(100), descolgado(4_100), reposo(90_000_000)))
+    }
+
+    @Test
+    fun conOtraLlamadaEnMedioDeLaConversacionLaDuracionQuedaNula() {
+        val contestada = EstadoFinal(ResultadoLlamada.CONTESTADA, 4_000)
+        val inicio = arrayOf(sonando(100), descolgado(4_100))
+        // La segunda suena y la cuelga quien llama, o se contesta.
+        assertEquals(contestada, recorrer(evento(), *inicio, sonando(8_000), descolgado(12_000), reposo(20_000)))
+        assertEquals(contestada, recorrer(evento(), *inicio, sonando(8_000), reposo(20_000)))
+        // Un descolgado repetido: falta el fin de la primera o hay otra llamada.
+        assertEquals(contestada, recorrer(evento(), *inicio, descolgado(9_000), reposo(20_000)))
+    }
+
+    @Test
+    fun unaLlamadaQueLlegaMientrasSeHablaNoDejaDuracionEnNingunaDeLasDos() {
+        var seguimiento = Seguimiento().alLlegar(evento()).alGuardar(LLEGADA, ID).seguimiento
+        for ((estado, ahora) in listOf(sonando(100), descolgado(4_100))) {
+            seguimiento = seguimiento.alCambiar(estado, ahora).seguimiento
+        }
+
+        // La segunda es de un desconocido, que tendría evento, o de un contacto.
+        for (segunda in listOf(evento(instanteMs = LLEGADA + 8_000), null)) {
+            val conSegunda = seguimiento.alLlegar(segunda).alGuardar(LLEGADA + 8_000, ID + 1)
+            assertNull(conSegunda.actualizacion)
+            assertNull(conSegunda.seguimiento.alCambiar(EstadoTelefono.EN_REPOSO, LLEGADA + 20_000).actualizacion)
+        }
+    }
+
+    @Test
+    fun laOtraLlamadaNoQuitaElResultadoDeLaQueAunNoEstabaGuardada() {
+        val pasos = listOf(sonando(100), descolgado(4_100), sonando(8_000))
+
+        assertEquals(
+            Actualizacion(ID, EstadoFinal(ResultadoLlamada.CONTESTADA, 4_000)),
+            seguir(evento(), pasos, guardadoTras = pasos.size),
+        )
+    }
+
+    @Test
     fun contestadaSinRingingNoTieneTimbre() {
         val final = recorrer(evento(ResultadoLlamada.DESCONOCIDO), descolgado(4_000))
 
@@ -111,7 +174,7 @@ class SeguimientoTest {
         vararg pasos: Pair<EstadoTelefono, Long>,
     ) = seguir(evento, pasos.toList(), guardadoTras = 0)?.final
 
-    /** La actualización que sale de la secuencia, con el evento guardado tras [guardadoTras] estados. */
+    /** La última actualización que sale de la secuencia, con el evento guardado tras [guardadoTras] estados. */
     private fun seguir(
         evento: DatosEvento,
         pasos: List<Pair<EstadoTelefono, Long>>,
@@ -128,7 +191,7 @@ class SeguimientoTest {
             if (indice == guardadoTras) aplicar(seguimiento.alGuardar(evento.instanteMs, ID))
             pasos.getOrNull(indice)?.let { aplicar(seguimiento.alCambiar(it.first, it.second)) }
         }
-        return actualizaciones.singleOrNull()
+        return actualizaciones.lastOrNull()
     }
 
     private fun evento(
