@@ -17,21 +17,22 @@ Resultado: el autor empieza las dos semanas de uso con una app que frena los 400
 - 2026-12-25: Medida final (coordinador), candidato 7c1003f. Con el ordenador muy cargado, 0 de 180 en Android 17 (466 ms) y 0 de 120 en Android 10 (352 ms): cumple el criterio. Como `main` tampoco falló en esas tandas, se añadió una carga dentro del emulador: `main` 4 de 60 y 1 de 60, la nueva 0 de 60 y 0 de 60. En Android 17, tardaron 500 ms o más 16 de 60 respuestas con `main` (5 y 11 por tanda) y 23 de 60 con la nueva (9 y 14). En esa carga añadida una respuesta tardó 1150 ms en Android 17, sin sonar: es un límite conocido que se cuenta al autor.
 - 2026-12-25: Consecuencia (V001, F1). La especificación ya dice que, si la agenda no contesta a tiempo, se tratan solo los 400. Al conocerse ahora el modo, un 400 guardado en la agenda puede silenciarse o colgarse con el móvil muy ocupado, cuando antes solía sonar. Se documenta y se cuenta al autor al cerrar.
 - Operator 2026-12-25: retrospective skipped at close. El autor respondió "Ok" a la propuesta del director "2. Sin retrospectiva."
-- 2026-12-25: Preguntas al cerrar (coordinador), sin respuesta todavía. 1. ¿Se anota como tarea futura que la fase 2 lea los números silenciados sin esperar a la base? 2. ¿Vale que un 400 guardado en la agenda se trate como publicidad, y se guarde en el historial, si la agenda no contesta a tiempo? `CLAUDE.md` dice "Nunca se registran las llamadas de contactos"; la especificación ya preveía el caso, y ahora se da más. La alternativa es que esos 400 suenen, y entonces volverían a sonar 400 con el móvil ocupado.
+- 2026-12-25: Preguntas al cerrar (coordinador). 1. ¿Se anota como tarea futura que la fase 2 lea los números silenciados sin esperar a la base? 2. ¿Vale que un 400 guardado en la agenda se trate como publicidad, y se guarde en el historial, si la agenda no contesta a tiempo? `CLAUDE.md` dice "Nunca se registran las llamadas de contactos"; la especificación ya preveía el caso, y ahora se da más. La alternativa es que esos 400 suenen, y entonces volverían a sonar 400 con el móvil ocupado.
+- 2026-12-25: Respuesta. El director propuso al autor: "1. Sí, anótalo. / 2. Sí, anota la excepción en CLAUDE.md y ajusta los dos textos de la app. / 3. Borra las ramas y carpetas de trabajo de I0011 e I0012. / Autorizo integrarlo en main con la CI en verde." El autor respondió: "Ok". Los textos y las notas van en un cambio aparte, con su propio pull request.
 
 ## Proposals
 
-- Pendiente del autor: la fase 2 leerá de la base los números silenciados con el mismo plazo de 500 ms y puede tener el mismo fallo. Se propone tenerlo en cuenta al empezar la fase 2.
+- Accepted 2026-12-25 by the operator as a future action: "Ok" (a la propuesta del director "1. Sí, anótalo."): la fase 2 leerá de la base los números silenciados con el mismo plazo de 500 ms y puede tener el mismo fallo. Se anota en `docs/04-fase2-especificacion.md`.
 
 ## J001
 
-- Status: awaiting-human
+- Status: completed
 - Size: M: un riesgo acotado, el de los tiempos y el dato en dos sitios, con cambios en `shared`, `androidApp` y la especificación.
 - Objective: El modo elegido para los 400 se conoce a tiempo aunque la base tarde o falle.
 - Depends on: None
 - Brief: [brief-r2.md](jobs/J001/brief-r2.md)
-- Blocker: El autor tiene que decidir la propuesta de la fase 2 y la excepción de los contactos (Decisions 2026-12-25, "Preguntas al cerrar").
-- Next step: Con la respuesta del autor, anotar su decisión y cerrar el plan. El código ya está en `main`.
+- Blocker: None.
+- Next step: None.
 
 ### Acceptance
 
