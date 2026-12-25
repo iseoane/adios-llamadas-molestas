@@ -100,7 +100,7 @@ Copiadas del analista. El coordinador solo añade su decisión.
 | 4. **DRAFT isSWF:** entregar al revisor un diff sin binarios, con la lista de sus rutas aparte. | Ledger 0. 4 revisiones con fricción y partes sin leer. | Propuesto en V001 de I0001/J001 y en las revisiones de I0004/J003. No pude buscar en isSWF. | Es un cambio en la herramienta que prepara el diff. | El siguiente diff con capturas no tiene bloques binarios y la revisión no anota esa fricción. | adopt: sigue igual en 1.14.1, que prepara el diff con `--binary`. Es un borrador local; no se ha creado ninguna incidencia | accepted 2026-12-25: crear la incidencia en isSWF, sin datos de este proyecto | Permiso nuevo |
 | 5. **DRAFT isSWF:** excluir las palabras reservadas al extraer símbolos consumidores. | Ledger 0. 4 revisiones con la lista inservible. | Sugerido en `I0002/J003/V001`. No pude buscar en isSWF. | Es un cambio en la herramienta. | El siguiente fichero de consumidores no contiene `val` ni `class` como símbolos. | adopt: reproducido en 1.14.1 con un diff de Kotlin de ejemplo, que devuelve los símbolos `val` y `class`. Es un borrador local; no se ha creado ninguna incidencia | accepted 2026-12-25: crear la incidencia en isSWF, sin datos de este proyecto | Permiso nuevo |
 
-- Actual tracker issue created or updated: no.
+- Actual tracker issue created or updated: sí, el 2026-12-25, tras aceptarlas el autor: [isSWF #117](https://github.com/iseoane/isSWF/issues/117) (propuesta 4) y [isSWF #116](https://github.com/iseoane/isSWF/issues/116) (propuesta 5). Las propuestas 1 y 2 se hicieron en I0011.
 - Policy, `AGENTS.md`, or skill edited: no.
 
 ## Session-close safety
