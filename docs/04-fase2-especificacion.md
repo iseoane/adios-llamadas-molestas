@@ -125,12 +125,16 @@ Dos caminos, los dos decididos por el usuario:
 
 - Responder `PUBLICIDAD` o `ESTAFA` silencia el número **por defecto**, también cuando la respuesta llega desde la notificación. La confirmación lo dice ("Silenciado: tu móvil no sonará cuando llame.") y ofrece "Dejar de silenciar"; tras pulsarlo, "Este número volverá a sonar cuando llame." y "Volver a silenciar".
 - Solo se silencian números por esos dos caminos. Nunca por puntuación ni, en fases posteriores, por listas del servidor.
-- No se pueden silenciar los números ocultos (no hay número que guardar) ni los de la agenda.
+- Solo se silencian números con `numero_nacional` que no sean 400: los 400 siguen el modo elegido para ellos.
+- Un número que el usuario dejó de silenciar solo se vuelve a silenciar si él lo pide.
+- No se pueden silenciar los números ocultos (no hay número que guardar) ni los de la agenda. Un número silenciado que después está en la agenda suena y no se registra.
+- Si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), el número silenciado no suena, porque lo decidió el usuario, pero no se registra ni se avisa.
 - En el detalle, sin silenciar: botón "Silenciar este número". Silenciado: fila "Silenciado" con el botón "Dejar de silenciar".
-- Silenciar usa `setSilenceCall(true)`, nunca rechazar: la llamada se sigue registrando (con `modo_aplicado = SILENCIAR` y el motivo "Lo marcaste como publicidad" o "Lo marcaste como posible estafa") y sigue sirviendo para la correlación.
+- Silenciar usa `setSilenceCall(true)`, nunca rechazar: la llamada se sigue registrando (con `modo_aplicado = SILENCIAR`, `resultado = SILENCIADA` y el motivo "Silenciaste este número", si lo silenció a mano, o "Lo marcaste como publicidad" o "Lo marcaste como posible estafa") y sigue sirviendo para la correlación. Silenciarlo no cambia su categoría: no cuenta como publicidad, tampoco en el resumen de la semana.
 - No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en la lista "Números que silencias". Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
-- La notificación de llamada silenciada de estos números dice "Llamada silenciada: lo marcaste como publicidad" (o "como posible estafa"), para que el usuario sepa por qué no sonó.
+- La notificación de llamada silenciada de estos números dice "Llamada silenciada: lo marcaste como publicidad" (o "como posible estafa"), para que el usuario sepa por qué no sonó. La de un número silenciado a mano dice "Llamada silenciada: silenciaste este número".
 - `MotorReglas` no decide el silencio: lo decide `CallScreeningService` consultando `numero_silenciado` antes de evaluar las reglas, para responder en menos de 1 s. Los números silenciados se tienen que conocer sin esperar a la base: en la fase 1, con el móvil ocupado, abrirla podía tardar más que el plazo de 500 ms y la llamada sonaba. Allí se resolvió con una copia en un fichero ("Base de datos" de `docs/02-fase1-especificacion.md`).
+- Aquí la copia es `filesDir/numeros_silenciados`: un objeto JSON con los números activos y su origen. Manda la base. Se borra antes de cambiar la lista y se escribe después, para que un corte a mitad no la deje distinta; al abrir la app se iguala con la base. Sin copia legible se lee la base dentro del plazo de las consultas, y si no llega, la llamada suena. Como el resto de `filesDir`, queda fuera de las copias de seguridad.
 
 ### Base de datos
 
