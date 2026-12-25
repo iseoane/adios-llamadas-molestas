@@ -51,6 +51,8 @@ internal class ResumenSilenciadas(
             }
         return contexto
             .constructorDeAviso(Notificaciones.CANAL, titulo, texto = null)
+            // La sombra no enseña el título de un resumen: su cabecera solo toma este texto.
+            .setSubText(titulo)
             .setGroup(GRUPO_SILENCIADAS)
             .setGroupSummary(true)
             .setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN)
