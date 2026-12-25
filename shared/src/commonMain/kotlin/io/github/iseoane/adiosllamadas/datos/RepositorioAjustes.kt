@@ -16,22 +16,42 @@ enum class Modo400 {
     AVISAR,
 }
 
-/** Ajustes del usuario. Lo que no está guardado, o no se entiende, vale lo que valga por defecto. */
+/**
+ * Ajustes del usuario. Lo que no está guardado, o no se entiende, vale lo que valga por defecto.
+ *
+ * Manda la base. Del modo de los 400 hay además una [copia], para saberlo sin esperar a la base: por
+ * eso [baseDatos] no se llama hasta que hace falta. [alFallarCopia] recibe los errores de la copia que
+ * no impiden leer ni guardar.
+ */
 class RepositorioAjustes(
-    baseDatos: BaseDatos,
+    baseDatos: () -> BaseDatos,
     private val despachador: CoroutineDispatcher,
+    copia: CopiaModo400,
+    alFallarCopia: (Throwable) -> Unit,
 ) {
-    private val consultas = baseDatos.ajustesQueries
+    private val consultas by lazy { baseDatos().ajustesQueries }
 
-    val modo400: Flow<Modo400> = observar(CLAVE_MODO_400, ::aModo400)
+    private val modoConCopia =
+        ModoConCopia(
+            copia = copia,
+            leerBase = { aModo400(consultas.leer(CLAVE_MODO_400).executeAsOneOrNull()) },
+            guardarBase = { consultas.guardar(CLAVE_MODO_400, it.name) },
+            alFallarCopia = alFallarCopia,
+        )
 
-    val avisarDesconocidos: Flow<Boolean> = observar(CLAVE_AVISAR_DESCONOCIDOS, ::aAvisarDesconocidos)
+    val modo400: Flow<Modo400> get() = observar(CLAVE_MODO_400, ::aModo400)
 
-    suspend fun leerModo400(): Modo400 = aModo400(leer(CLAVE_MODO_400))
+    val avisarDesconocidos: Flow<Boolean> get() = observar(CLAVE_AVISAR_DESCONOCIDOS, ::aAvisarDesconocidos)
+
+    /** Solo mira la base si no hay copia. */
+    suspend fun leerModo400(): Modo400 = withContext(despachador) { modoConCopia.leer() }
 
     suspend fun leerAvisarDesconocidos(): Boolean = aAvisarDesconocidos(leer(CLAVE_AVISAR_DESCONOCIDOS))
 
-    suspend fun guardarModo400(modo: Modo400) = guardar(CLAVE_MODO_400, modo.name)
+    suspend fun guardarModo400(modo: Modo400) = withContext(despachador) { modoConCopia.guardar(modo) }
+
+    /** Corrige la copia del modo si no dice lo mismo que la base. */
+    suspend fun igualarCopia() = withContext(despachador) { modoConCopia.igualar() }
 
     suspend fun guardarAvisarDesconocidos(avisar: Boolean) = guardar(CLAVE_AVISAR_DESCONOCIDOS, avisar.toString())
 

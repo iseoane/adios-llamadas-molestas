@@ -31,10 +31,11 @@ class ActividadPrincipal : ComponentActivity() {
         // La navegación y los modelos leen los extras del intent, que aquí puede mandar cualquier app.
         intent = Intent(this, ActividadPrincipal::class.java)
         super.onCreate(savedInstanceState)
-        val preferencias = (application as AplicacionAdiosLlamadas).dependencias.preferenciasBienvenida
+        val dependencias = (application as AplicacionAdiosLlamadas).dependencias
+        dependencias.prepararCopiaModo()
         setContent {
             TemaAdiosLlamadas {
-                Navegacion(preferencias, aviso, alAtenderAviso = { aviso = null })
+                Navegacion(dependencias.preferenciasBienvenida, aviso, alAtenderAviso = { aviso = null })
             }
         }
     }
