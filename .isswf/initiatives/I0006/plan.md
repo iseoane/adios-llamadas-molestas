@@ -19,13 +19,13 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ## J001
 
-- Status: blocked
+- Status: in-progress
 - Size: M: cambia la decisión en directo sobre si suena una llamada.
 - Objective: Los números que el usuario decide silenciar dejan de sonar, y solo esos.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
-- Blocker: Falta cerrar I0005.
-- Next step: Preparar el brief cuando I0005 esté cerrada.
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: None.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
