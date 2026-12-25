@@ -106,6 +106,8 @@ class ModeloDetalleTest {
 
     @After
     fun cerrar() {
+        // Un 400 que no era publicidad no se deshace desde la app, y las demás pruebas leen todas las marcas.
+        driver.execute(null, "DELETE FROM etiqueta_usuario WHERE numero_nacional = '$NUMERO_400'", 0)
         runBlocking {
             silenciados.dejarDeSilenciar(NUMERO)
             silenciados.dejarDeSilenciar(RESPONDIDO)

@@ -134,7 +134,7 @@ Objetivo: ver de un vistazo qué ha llamado y qué hizo la app. Las medidas y el
 
 ## 3. Detalle de llamada
 
-Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el botón "¿No era publicidad? Avísanos" y, para los móviles, la pregunta "¿Quién era?" (ver `docs/04-fase2-especificacion.md`).
+Objetivo: explicar por qué la app hizo lo que hizo y, desde la fase 2, dejar que el usuario diga quién era (ver `docs/04-fase2-especificacion.md`).
 
 ```
 ┌──────────────────────────────────────┐
@@ -153,6 +153,12 @@ Objetivo: explicar por qué la app hizo lo que hizo. En fase 2 aquí irán el bo
 └──────────────────────────────────────┘
 ```
 
+- Desde la fase 2, en las llamadas que no son 400 ni de un número oculto o sin ninguna cifra, la pantalla sigue a [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html): bajo el título, «612 345 678 te llamó hoy a las 10:41.», seguido de «Hablaste …» si se midió la duración o de «No contestaste.» si se vio terminar sin cogerla; si no se sabe, ninguna de las dos. Después, lo que hizo la app, la pregunta, el silencio, «Cuánto sonó» y las otras llamadas.
+    - La pregunta ofrece las opciones permitidas y dice «Puedes responder hasta mañana a las 10:41.». Con respuesta, sale su confirmación y, dentro del plazo, «Cambiar respuesta». Sin respuesta y pasado el plazo, «Ya no se puede responder».
+    - «Lo hemos silenciado…» solo sale si el número está silenciado. «Esto no está permitido» solo sale si llamó un móvil.
+    - Si el plazo acaba con la pantalla delante, no se guarda nada y la pantalla lo dice. Si no se puede guardar, dice «No se ha podido guardar el cambio.».
+- Desde la fase 2, en un 400 está al final «¿No era publicidad? Avísanos». Después dice, según lo que se haga ahora con los 400, «Gracias. No volveremos a silenciar este número.», «…a colgar las llamadas de este número.» o «…a avisarte de publicidad de este número.».
+- Lo que hizo la app con un número marcado dice por qué: «Lo marcaste como publicidad» o «como posible estafa».
 - Desde la fase 2, con cualquier número que no sea 400 (no los ocultos, internacionales ni sin identificar) hay un botón «Silenciar este número», sin plazo. Con el número silenciado sale en su lugar «Silenciado» con el botón «Dejar de silenciar», como en [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html). Vale para todas las llamadas del número; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
 - `timbre_ms` es aproximado (en Android 17, a veces más de 2 s de más): no se presenta como exacto.
@@ -192,7 +198,7 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 - Cada permiso que falta sale en «Falta algún permiso» con su efecto y un botón «Permitir», o «Abrir ajustes» cuando Android ya no deja preguntar, igual que en la bienvenida.
 - Sin el rol, la pantalla dice «Protección desactivada» con el botón «Activar». Al volver a la app sin el rol sale la bienvenida, así que este estado solo se vería si el rol se perdiera con la pantalla delante.
 - «Silenciar» funciona igual en todas las versiones, también en Android 10.
-- Desde la fase 2, debajo de la protección está «Números que silencias»: los silenciados, del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.» o «Lo marcaste como publicidad o estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
+- Desde la fase 2, debajo de la protección está «Números que silencias»: los silenciados, del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.», «Lo marcaste como publicidad.» o «Lo marcaste como posible estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
 
 ### Acerca de la app
 

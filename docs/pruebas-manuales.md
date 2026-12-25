@@ -155,7 +155,7 @@ adb shell am kill io.github.iseoane.adiosllamadas
 
 Llama con `adb emu gsm call` y comprueba como en «Llamar y comprobar».
 
-El estado sigue igual al girar el móvil y al cerrar la app (`adb shell am force-stop io.github.iseoane.adiosllamadas`) y volver a abrirla, y es el mismo en el detalle de las demás llamadas del número. El botón no sale en el detalle de un 400 ni en el de un número sin identificar.
+El estado sigue igual al girar el móvil y al cerrar la app (`adb shell am force-stop io.github.iseoane.adiosllamadas`) y volver a abrirla, y es el mismo en el detalle de las demás llamadas del número. El botón no sale en el detalle de un 400 ni en el de un número sin número nacional.
 
 | Caso | Llamada | Estado en Telecom | Fila nueva |
 | --- | --- | --- | --- |
@@ -179,7 +179,29 @@ En «Ajustes», bajo «Números que silencias»:
 
 ### Respuestas del usuario
 
-Todavía no hay pantalla para responder, así que la base se prepara a mano. Con el emulador preparado como en «Preparación de las llamadas» y en el modo «Silenciarlas», llama sin contestar desde `612345678`, `600000000`, `400123456` y `611111111`, y anota el `id` de cada llamada:
+#### Desde el detalle
+
+Con el emulador preparado como en «Preparación de las llamadas» y en el modo «Silenciarlas». Llama desde `612345678` y contesta más de 5 s; después, desde `912345678`, igual; y desde `400123456`, sin contestar:
+
+```bash
+adb emu gsm call 612345678; sleep 3; adb emu gsm accept 612345678; sleep 7; adb emu gsm cancel 612345678
+```
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Pregunta | Abrir el detalle del móvil | «… te llamó hoy a las …. Hablaste N segundos.», las cuatro opciones y «Puedes responder hasta mañana a las ….» |
+| Publicidad en un móvil | «Publicidad» y volver a llamar | «Gracias», «Lo hemos silenciado…», «Esto no está permitido» y «Silenciado»; la llamada no suena y su detalle dice «Lo marcaste como publicidad: tu móvil no sonó.» |
+| Cambiar | «Cambiar respuesta» y elegir cada una de las demás | «Intento de estafa»: el aviso del 017 y silenciado, y la siguiente llamada no suena. «Alguien que conozco»: «Entendido», sin silencio, y la siguiente suena. «No lo sé»: «De acuerdo» |
+| Publicidad en un fijo | «Publicidad» en el detalle de `912345678` | «Gracias» y «Lo hemos silenciado…», sin «Esto no está permitido» ni nada sobre la norma |
+| Sin contestar | Llamar sin contestar y abrir el detalle | «No contestaste.» y solo «Alguien que conozco» |
+| Plazo vencido | Atrasar `instante_ms` de una llamada respondida y de otra sin responder más de 24 h, y volver a abrir la app | La primera conserva la respuesta sin «Cambiar respuesta»; la segunda dice «Ya no se puede responder» |
+| 400 | «¿No era publicidad? Avísanos» y volver a llamar | «Gracias. No volveremos a silenciar este número.»; la llamada suena |
+| Girar y volver a abrir | Girar el móvil en cada estado; `adb shell am force-stop …` y abrir el detalle | El mismo estado. Lo que se está cambiando y aún no se ha elegido se conserva al girar |
+| Ajustes | Con un número de cada marca, «Números que silencias» | «Silenciaste este número.», «Lo marcaste como publicidad.» y «Lo marcaste como posible estafa.» |
+
+#### Con la base preparada a mano
+
+Para probar el filtro sin pasar por la pantalla. Con el emulador preparado como en «Preparación de las llamadas» y en el modo «Silenciarlas», llama sin contestar desde `612345678`, `600000000`, `400123456` y `611111111`, y anota el `id` de cada llamada:
 
 ```bash
 B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
