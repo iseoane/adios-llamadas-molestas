@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.historial
 
 import io.github.iseoane.adiosllamadas.Categoria
+import io.github.iseoane.adiosllamadas.Motivos
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Direccion
@@ -61,6 +62,33 @@ class LoOcurridoTest {
             ),
             desenlaces,
         )
+    }
+
+    @Test
+    fun unSilencioDeUnNumeroMarcadoDicePorQue() {
+        fun de(motivo: String) = evento(ResultadoLlamada.SILENCIADA, ModoAplicado.SILENCIAR, Categoria.NINGUNA)
+            .copy(motivos = listOf(motivo))
+            .actuacion
+
+        assertEquals(Actuacion.SILENCIO_MARCADO_PUBLICIDAD, de(Motivos.SILENCIADO_PUBLICIDAD))
+        assertEquals(Actuacion.SILENCIO_MARCADO_ESTAFA, de(Motivos.SILENCIADO_ESTAFA))
+        assertEquals(Actuacion.SILENCIO_POR_TI, de(Motivos.SILENCIADO_A_MANO))
+    }
+
+    @Test
+    fun soloSeAfirmaSiHabloCuandoSeSabe() {
+        fun de(
+            resultado: ResultadoLlamada,
+            timbreMs: Long? = null,
+            duracionMs: Long? = null,
+        ) = evento(resultado, ModoAplicado.NINGUNO, timbreMs = timbreMs).copy(duracionMs = duracionMs).conversacion
+
+        assertEquals(Conversacion.Hablada(61), de(ResultadoLlamada.CONTESTADA, duracionMs = 61_200))
+        assertEquals(Conversacion.SinSaber, de(ResultadoLlamada.CONTESTADA))
+        assertEquals(Conversacion.SinContestar, de(ResultadoLlamada.PERDIDA))
+        assertEquals(Conversacion.SinContestar, de(ResultadoLlamada.SILENCIADA, timbreMs = 9_000))
+        assertEquals(Conversacion.SinSaber, de(ResultadoLlamada.SILENCIADA))
+        assertEquals(Conversacion.SinSaber, de(ResultadoLlamada.DESCONOCIDO))
     }
 
     @Test

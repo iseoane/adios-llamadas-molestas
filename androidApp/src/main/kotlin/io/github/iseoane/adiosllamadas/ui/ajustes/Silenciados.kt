@@ -117,5 +117,7 @@ private fun porQue(origen: MarcaNumero): Int = when (origen) {
     // Los 400 que no son publicidad no están silenciados y no llegan a esta lista.
     MarcaNumero.SILENCIADO_A_MANO, MarcaNumero.NO_ES_PUBLICIDAD -> R.string.silenciado_a_mano
 
-    MarcaNumero.PUBLICIDAD, MarcaNumero.ESTAFA -> R.string.silenciado_marcado
+    MarcaNumero.PUBLICIDAD -> R.string.silenciado_publicidad
+
+    MarcaNumero.ESTAFA -> R.string.silenciado_estafa
 }

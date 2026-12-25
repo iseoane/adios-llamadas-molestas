@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -21,6 +20,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -30,16 +33,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.R
-import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
+import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.historial.Actuacion
 import io.github.iseoane.adiosllamadas.historial.Calendario
+import io.github.iseoane.adiosllamadas.historial.Pregunta
 import io.github.iseoane.adiosllamadas.historial.Timbre
 import io.github.iseoane.adiosllamadas.historial.actuacion
 import io.github.iseoane.adiosllamadas.historial.desenlace
@@ -51,34 +54,73 @@ import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-private val ESQUINA = 20.dp
+/** Lo que se puede hacer desde el detalle. */
+class AccionesDetalle(
+    val volver: () -> Unit,
+    /** Recibe el número y si hay que silenciarlo. */
+    val cambiarSilencio: (String, Boolean) -> Unit,
+    val responder: (Respuesta) -> Unit,
+    val noEraPublicidad: () -> Unit,
+)
 
-/**
- * El detalle de una llamada. Con [estado] nulo, porque aún se está leyendo, solo sale «Volver».
- * [alCambiarSilencio] recibe el número y si hay que silenciarlo; [sinGuardar] dice que el último cambio
- * no se pudo guardar.
- */
+/** Lo último que se pidió y no se pudo guardar: el silencio o lo que dijo de la llamada. */
+data class FallosDetalle(
+    val silencio: Boolean = false,
+    val respuesta: FalloRespuesta? = null,
+)
+
+/** El detalle de una llamada. Con [estado] nulo, porque aún se está leyendo, solo sale «Volver». */
 @Composable
 fun PantallaDetalle(
     estado: EstadoDetalle?,
-    sinGuardar: Boolean,
-    alVolver: () -> Unit,
-    alCambiarSilencio: (String, Boolean) -> Unit,
+    fallos: FallosDetalle,
+    acciones: AccionesDetalle,
 ) {
+    // Con «Cambiar respuesta» vuelven las opciones; la anterior sigue guardada hasta elegir otra.
+    var cambiando by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(20.dp)) {
-            item(key = "volver") { BotonVolver(alVolver) }
+            item(key = "volver") { BotonVolver(acciones.volver) }
             if (estado == EstadoDetalle.NoSePuedeLeer) item(key = "fallo") { AvisoFalloLectura() }
             if (estado !is EstadoDetalle.Cargado) return@LazyColumn
-            val (calendario, detalle, silenciado) = estado
-            val datos = detalle.llamada.datos
+            val datos = estado.detalle.llamada.datos
+            val pregunta = estado.pregunta
             item(key = "cabecera") { Cabecera(datos.categoria) }
+            if (pregunta is Pregunta.QuienEra) item(key = "llamada") { QuienLlamo(estado.calendario, datos) }
             item(key = "actuacion") { TextoActuacion(datos.actuacion) }
-            item(key = "datos") { Datos(calendario, datos) }
-            datos.numeroSilenciable?.let { numero ->
-                item(key = "silencio") { Silencio(silenciado, sinGuardar) { alCambiarSilencio(numero, it) } }
+            if (pregunta is Pregunta.QuienEra) {
+                item(key = "pregunta") {
+                    QuienEra(
+                        calendario = estado.calendario,
+                        pregunta = pregunta,
+                        vista = VistaRespuesta(datos.tipoNumero, estado.silenciado, cambiando, fallos.respuesta),
+                        acciones =
+                        AccionesRespuesta(
+                            cambiar = { cambiando = true },
+                            responder = {
+                                cambiando = false
+                                acciones.responder(it)
+                            },
+                        ),
+                    )
+                }
+            } else {
+                item(key = "datos") { Datos(estado.calendario, datos) }
             }
-            otrasLlamadas(calendario, detalle.otras)
+            datos.numeroSilenciable?.let { numero ->
+                item(key = "silencio") {
+                    Silencio(estado.silenciado, fallos.silencio) { acciones.cambiarSilencio(numero, it) }
+                }
+            }
+            if (pregunta is Pregunta.QuienEra) {
+                if (datos.timbre != Timbre.NoSono) item(key = "timbre") { CuantoSono(datos) }
+            }
+            otrasLlamadas(estado.calendario, estado.detalle.otras)
+            if (pregunta is Pregunta.Publicidad) {
+                item(key = "no-era-publicidad") {
+                    NoEraPublicidad(pregunta.avisado, estado.modo400, fallos.respuesta, acciones.noEraPublicidad)
+                }
+            }
         }
     }
 }
@@ -112,6 +154,8 @@ private fun TextoActuacion(actuacion: Actuacion) {
         when (actuacion) {
             Actuacion.SILENCIO -> R.string.detalle_silencio
             Actuacion.SILENCIO_POR_TI -> R.string.detalle_silencio_por_ti
+            Actuacion.SILENCIO_MARCADO_PUBLICIDAD -> R.string.detalle_silencio_marcado_publicidad
+            Actuacion.SILENCIO_MARCADO_ESTAFA -> R.string.detalle_silencio_marcado_estafa
             Actuacion.COLGO -> R.string.detalle_colgo
             Actuacion.AVISO -> R.string.detalle_aviso
             Actuacion.NO_PUDO_FRENAR -> R.string.detalle_no_pudo_frenar
@@ -169,55 +213,6 @@ private fun Silenciado(alDejar: () -> Unit) {
     }
 }
 
-private data class Apartado(
-    val rotulo: Int,
-    val valor: String,
-    val estilo: TextStyle,
-)
-
-@Composable
-private fun Datos(
-    calendario: Calendario,
-    datos: DatosEvento,
-) {
-    val apartados =
-        buildList {
-            val numero = numeroEnPantalla(datos.numeroNacional, datos.numeroOriginal)
-            add(Apartado(R.string.detalle_numero, numero, Letra.numeroDetalle))
-            add(Apartado(R.string.detalle_cuando, cuandoCompleto(calendario, datos.instanteMs), Letra.dato))
-            textoDeTimbre(datos.timbre)?.let { add(Apartado(R.string.detalle_cuanto_sono, it, Letra.dato)) }
-            if (datos.categoria == Categoria.COMERCIAL) {
-                val porQue = stringResource(R.string.detalle_por_que_400)
-                add(Apartado(R.string.detalle_por_que, porQue, Letra.entrada))
-            }
-        }
-    Bloque {
-        apartados.forEachIndexed { posicion, apartado ->
-            if (posicion > 0) HorizontalDivider(color = Tema.colores.separador)
-            // TalkBack lee el rótulo y el valor de una vez.
-            Column(
-                Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics(mergeDescendants = true) {},
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(stringResource(apartado.rotulo), color = Tema.colores.secundario, style = Letra.cuerpo)
-                Text(apartado.valor, style = apartado.estilo)
-            }
-        }
-    }
-}
-
-@Composable
-private fun textoDeTimbre(timbre: Timbre): String? = when (timbre) {
-    Timbre.NoSono -> null
-
-    Timbre.SinMedir -> stringResource(R.string.no_disponible)
-
-    is Timbre.Medido -> {
-        val segundos = timbre.segundos.toInt()
-        pluralStringResource(R.plurals.detalle_segundos, segundos, segundos)
-    }
-}
-
 private fun LazyListScope.otrasLlamadas(
     calendario: Calendario,
     otras: List<EventoLlamada>,
@@ -259,15 +254,4 @@ private fun LazyListScope.otrasLlamadas(
             }
         }
     }
-}
-
-@Composable
-private fun Bloque(
-    forma: RoundedCornerShape = RoundedCornerShape(ESQUINA),
-    contenido: @Composable ColumnScope.() -> Unit,
-) {
-    Column(
-        Modifier.fillMaxWidth().background(Tema.colores.superficie, forma).padding(horizontal = 20.dp),
-        content = contenido,
-    )
 }

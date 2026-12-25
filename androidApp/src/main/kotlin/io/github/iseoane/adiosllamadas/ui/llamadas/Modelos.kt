@@ -9,18 +9,28 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.iseoane.adiosllamadas.ETIQUETA_REGISTRO
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
+import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
+import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
+import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
 import io.github.iseoane.adiosllamadas.historial.Calendario
 import io.github.iseoane.adiosllamadas.historial.Detalle
 import io.github.iseoane.adiosllamadas.historial.Historial
+import io.github.iseoane.adiosllamadas.historial.Pregunta
 import io.github.iseoane.adiosllamadas.historial.detalle
 import io.github.iseoane.adiosllamadas.historial.historial
 import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
+import io.github.iseoane.adiosllamadas.historial.preguntaSobre
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -31,10 +41,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 
 private const val LLAMADAS_POR_TANDA = 50
 private const val CLAVE_LIMITE = "limite"
@@ -82,36 +94,76 @@ sealed interface EstadoDetalle {
         val calendario: Calendario,
         val detalle: Detalle,
         val silenciado: Boolean,
+        val pregunta: Pregunta,
+        /** Lo que la app hace ahora con los 400. */
+        val modo400: Modo400,
     ) : EstadoDetalle
 }
 
+/** Por qué no se ha guardado lo último que dijo el usuario. */
+enum class FalloRespuesta {
+    NO_SE_PUDO_GUARDAR,
+    FUERA_DE_PLAZO,
+}
+
+/** De dónde salen y dónde se guardan los datos del detalle. */
+class FuentesDetalle(
+    val llamadas: () -> RepositorioLlamadas,
+    val silenciados: () -> RepositorioSilenciados,
+    val respuestas: () -> RepositorioRespuestas,
+    val ajustes: () -> RepositorioAjustes,
+)
+
+private data class Guardado(
+    val detalle: Detalle?,
+    val silenciados: Map<String, MarcaNumero>,
+    val respuesta: Respuesta?,
+    val noSonPublicidad: Set<String>,
+    val modo400: Modo400,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class ModeloDetalle(
-    repositorio: () -> RepositorioLlamadas,
-    private val silenciados: () -> RepositorioSilenciados,
+    private val fuentes: FuentesDetalle,
     calendario: Flow<Calendario>,
-    id: Long,
+    private val id: Long,
+    private val reloj: Clock = Clock.System,
 ) : ViewModel() {
+    // Cambia para volver a mirar el plazo sin que haya cambiado nada guardado.
+    private val revision = MutableStateFlow(0)
+
+    private val guardado =
+        leer {
+            combine(
+                fuentes.llamadas().detalle(id),
+                fuentes.silenciados().activos,
+                fuentes.respuestas().respuestaDe(id),
+                fuentes.respuestas().numerosQueNoSonPublicidad,
+                fuentes.ajustes().modo400,
+                ::Guardado,
+            )
+        }
+
     /** Nulo mientras no se ha leído. */
     val estado: StateFlow<EstadoDetalle?> =
-        combine(
-            calendario,
-            leer { repositorio().detalle(id) },
-            leer { silenciados().activos },
-        ) { dia, detalle, activos ->
-            when {
-                detalle !is Lectura.Hecha || activos !is Lectura.Hecha -> EstadoDetalle.NoSePuedeLeer
-
-                detalle.valor == null -> EstadoDetalle.NoExiste
-
-                else -> {
-                    val silenciado = detalle.valor.llamada.datos.numeroSilenciable in activos.valor
-                    EstadoDetalle.Cargado(dia, detalle.valor, silenciado)
+        combine(calendario, guardado, revision) { dia, leido, _ -> dia to leido }
+            .transformLatest { (dia, leido) ->
+                val estado = estadoDe(dia, leido)
+                emit(estado)
+                // Al vencer el plazo con la pantalla delante, la pregunta deja de ofrecerse.
+                val pregunta = (estado as? EstadoDetalle.Cargado)?.pregunta
+                if (pregunta is Pregunta.QuienEra && pregunta.opciones.isNotEmpty()) {
+                    delay(pregunta.hastaMs - reloj.now().toEpochMilliseconds() + 1)
+                    emit(estadoDe(dia, leido))
                 }
-            }
-        }.enPantalla(viewModelScope)
+            }.enPantalla(viewModelScope)
 
     /** El último cambio del silencio no se pudo guardar. */
     var sinGuardar by mutableStateOf(false)
+        private set
+
+    /** Lo que le pasó a la última respuesta que no se guardó. */
+    var falloRespuesta by mutableStateOf<FalloRespuesta?>(null)
         private set
 
     // Los cambios se guardan de uno en uno y en el orden en que se piden: gana el último.
@@ -120,26 +172,72 @@ class ModeloDetalle(
     fun cambiarSilencio(
         numeroNacional: String,
         silenciar: Boolean,
+    ) = guardar(
+        "cambiar el silencio",
+        cambio = {
+            if (silenciar) {
+                check(fuentes.silenciados().silenciar(numeroNacional, reloj.now().toEpochMilliseconds()))
+            } else {
+                fuentes.silenciados().dejarDeSilenciar(numeroNacional)
+            }
+        },
+        alTerminar = { sinGuardar = it.isFailure },
+    )
+
+    fun responder(respuesta: Respuesta) = guardar(
+        "guardar la respuesta",
+        cambio = { fuentes.respuestas().responder(id, respuesta) },
+        alTerminar = { resultado ->
+            falloRespuesta =
+                when (resultado.getOrNull()) {
+                    null -> FalloRespuesta.NO_SE_PUDO_GUARDAR
+                    ResultadoRespuesta.NoPermitida -> FalloRespuesta.FUERA_DE_PLAZO
+                    is ResultadoRespuesta.Guardada -> null
+                }
+            if (falloRespuesta == FalloRespuesta.FUERA_DE_PLAZO) revision.value++
+        },
+    )
+
+    fun noEraPublicidad() = guardar(
+        "guardar que no era publicidad",
+        cambio = { check(fuentes.respuestas().noEraPublicidad(id)) },
+        alTerminar = { falloRespuesta = FalloRespuesta.NO_SE_PUDO_GUARDAR.takeIf { _ -> it.isFailure } },
+    )
+
+    private fun <T> guardar(
+        que: String,
+        cambio: suspend () -> T,
+        alTerminar: (Result<T>) -> Unit,
     ) {
         viewModelScope.launch {
             turno.withLock {
-                runCatching {
-                    withContext(Dispatchers.IO) {
-                        if (silenciar) {
-                            val ahora = System.currentTimeMillis()
-                            check(silenciados().silenciar(numeroNacional, ahora))
-                        } else {
-                            silenciados().dejarDeSilenciar(numeroNacional)
-                        }
-                    }
-                }.onSuccess { sinGuardar = false }
-                    .onFailure {
-                        // Solo el tipo del error.
-                        Log.w(ETIQUETA_REGISTRO, "Fallo al cambiar el silencio: ${it.javaClass.name}")
-                        sinGuardar = true
-                    }
+                val resultado = runCatching { withContext(Dispatchers.IO) { cambio() } }
+                // Solo el tipo del error.
+                resultado.onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al $que: ${it.javaClass.name}") }
+                alTerminar(resultado)
             }
         }
+    }
+
+    private fun estadoDe(
+        dia: Calendario,
+        leido: Lectura<Guardado>,
+    ): EstadoDetalle = when (leido) {
+        Lectura.Fallida -> EstadoDetalle.NoSePuedeLeer
+        is Lectura.Hecha -> cargado(dia, leido.valor) ?: EstadoDetalle.NoExiste
+    }
+
+    private fun cargado(
+        dia: Calendario,
+        guardado: Guardado,
+    ) = guardado.detalle?.let { detalle ->
+        EstadoDetalle.Cargado(
+            calendario = dia,
+            detalle = detalle,
+            silenciado = detalle.llamada.datos.numeroSilenciable in guardado.silenciados,
+            pregunta = preguntaSobre(detalle.llamada, guardado.respuesta, guardado.noSonPublicidad, reloj.now()),
+            modo400 = guardado.modo400,
+        )
     }
 }
 
