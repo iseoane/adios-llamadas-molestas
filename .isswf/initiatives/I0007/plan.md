@@ -44,13 +44,13 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: una pantalla con varios estados y un cambio en otra.
 - Objective: El usuario responde y cambia de opinión desde el detalle de la llamada.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -61,7 +61,8 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- Build con sello; tanda completa de pantalla en Android 17 sobre el candidato; recorrido con llamadas; V001 con cuatro mejoras hechas y V002 aprobada. Sin Android 10 ni TalkBack.
+- merge risk: medium (V002)
 
 ## J003
 
