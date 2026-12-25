@@ -182,7 +182,8 @@ private fun Datos(
 ) {
     val apartados =
         buildList {
-            add(Apartado(R.string.detalle_numero, numeroEnPantalla(datos), Letra.numeroDetalle))
+            val numero = numeroEnPantalla(datos.numeroNacional, datos.numeroOriginal)
+            add(Apartado(R.string.detalle_numero, numero, Letra.numeroDetalle))
             add(Apartado(R.string.detalle_cuando, cuandoCompleto(calendario, datos.instanteMs), Letra.dato))
             textoDeTimbre(datos.timbre)?.let { add(Apartado(R.string.detalle_cuanto_sono, it, Letra.dato)) }
             if (datos.categoria == Categoria.COMERCIAL) {

@@ -118,6 +118,12 @@
     <string name="desconocidos_sin_nada">No te avisará: faltan los avisos y el permiso de contactos.</string>
     <string name="ajustes_fallo_al_leer">No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.</string>
     <string name="fallo_al_guardar">No se ha podido guardar el cambio.</string>
+    <string name="silenciados_titulo">Números que silencias</string>
+    <string name="silenciados_ninguno">No silencias ningún número. Para silenciar uno, abre su llamada en «Mis llamadas» y pulsa «Silenciar este número».</string>
+    <string name="silenciado_a_mano">Silenciaste este número.</string>
+    <string name="silenciado_marcado">Lo marcaste como publicidad o estafa.</string>
+    <string name="dejar_de_silenciar_numero">Dejar de silenciar el %1$s</string>
+    <string name="silenciados_fallo_al_leer">No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.</string>
     <string name="proteccion_activada">Protección activada</string>
     <string name="proteccion_activada_explicacion">Todos los permisos están bien.</string>
     <string name="proteccion_desactivada">Protección desactivada</string>

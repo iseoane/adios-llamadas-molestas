@@ -1,14 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
+import androidx.compose.runtime.snapshotFlow
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
+import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
 import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
+import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
+import io.github.iseoane.adiosllamadas.ui.llamadas.CopiaQueNoSeBorra
+import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -17,16 +26,26 @@ import java.util.concurrent.atomic.AtomicInteger
 
 private const val RETRASO_MS = 500L
 private const val ESPERA_MS = 1_500L
+private const val NUMERO = "612345678"
+private const val OTRO_NUMERO = "600000000"
 
 class ModeloAjustesTest {
     private val instrumentacion = InstrumentationRegistry.getInstrumentation()
     private val driver = crearDriver(instrumentacion.targetContext)
     private val copia = CopiaModo400EnFichero(File(instrumentacion.targetContext.filesDir, "modo_400"))
-    private val repositorio = RepositorioAjustes({ crearBaseDatos(driver) }, Dispatchers.IO, copia) { throw it }
+    private val baseDatos = crearBaseDatos(driver)
+    private val repositorio = RepositorioAjustes({ baseDatos }, Dispatchers.IO, copia) { throw it }
+    private val copiaSilenciados =
+        CopiaSilenciadosEnFichero(File(instrumentacion.targetContext.filesDir, "numeros_silenciados"))
+    private val silenciados = RepositorioSilenciados({ baseDatos }, Dispatchers.IO, copiaSilenciados) { throw it }
 
     @After
     fun cerrar() {
-        runBlocking { repositorio.guardarModo400(Modo400.SILENCIAR) }
+        runBlocking {
+            repositorio.guardarModo400(Modo400.SILENCIAR)
+            silenciados.dejarDeSilenciar(NUMERO)
+            silenciados.dejarDeSilenciar(OTRO_NUMERO)
+        }
         driver.close()
     }
 
@@ -34,7 +53,7 @@ class ModeloAjustesTest {
     fun siElPrimerCambioSeRetrasaGanaElUltimo() {
         val pedidos = AtomicInteger()
         val modelo =
-            ModeloAjustes {
+            modelo {
                 if (pedidos.getAndIncrement() == 0) Thread.sleep(RETRASO_MS)
                 repositorio
             }
@@ -52,7 +71,7 @@ class ModeloAjustesTest {
     fun guardarUnAjusteNoBorraElFalloDelOtro() {
         val pedidos = AtomicInteger()
         val modelo =
-            ModeloAjustes {
+            modelo {
                 check(pedidos.getAndIncrement() != 0)
                 repositorio
             }
@@ -64,5 +83,50 @@ class ModeloAjustesTest {
         Thread.sleep(ESPERA_MS)
 
         assertEquals(setOf(Ajuste.AVISAR_DESCONOCIDOS), modelo.sinGuardar)
+    }
+
+    @Test
+    fun dejarDeSilenciarSacaDeLaListaSoloEseNumero() {
+        silenciarLosDos()
+        val modelo = modelo()
+        esperarLista(modelo) { NUMERO in it && OTRO_NUMERO in it }
+
+        instrumentacion.runOnMainSync { modelo.dejarDeSilenciar(NUMERO) }
+        esperarLista(modelo) { NUMERO !in it && OTRO_NUMERO in it }
+
+        // Es lo que lee el filtro en la siguiente llamada.
+        assertEquals(setOf(OTRO_NUMERO), copiaSilenciados.leer()?.keys)
+    }
+
+    @Test
+    fun siNoSePuedeDejarDeSilenciarElNumeroSigueEnLaListaYSeAnota() {
+        silenciarLosDos()
+        val sinEscritura = RepositorioSilenciados({ baseDatos }, Dispatchers.IO, CopiaQueNoSeBorra) {}
+        val modelo = modelo(silenciados = sinEscritura)
+
+        instrumentacion.runOnMainSync { modelo.dejarDeSilenciar(NUMERO) }
+        runBlocking { withTimeout(ESPERA_MS) { snapshotFlow { modelo.sinDejarDeSilenciar }.first { NUMERO in it } } }
+
+        esperarLista(modelo) { NUMERO in it }
+    }
+
+    private fun modelo(
+        silenciados: RepositorioSilenciados = this.silenciados,
+        ajustes: () -> RepositorioAjustes = { repositorio },
+    ) = ModeloAjustes(ajustes) { silenciados }
+
+    private fun silenciarLosDos() = runBlocking {
+        silenciados.silenciar(NUMERO, OrigenSilencio.MANUAL, 1)
+        silenciados.silenciar(OTRO_NUMERO, OrigenSilencio.MANUAL, 2)
+    }
+
+    private fun esperarLista(
+        modelo: ModeloAjustes,
+        condicion: (Set<String>) -> Boolean,
+    ) = runBlocking {
+        withTimeout(ESPERA_MS) {
+            modelo.numerosSilenciados.filterIsInstance<Lectura.Hecha<Map<String, OrigenSilencio>>>()
+                .first { condicion(it.valor.keys) }
+        }
     }
 }

@@ -17,6 +17,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -30,6 +34,7 @@ import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
 private val ALTURA_TACTIL = 56.dp
+private val MARGEN_DE_VARIAS_LINEAS = 12.dp
 
 /** La apariencia de un botón relleno; [alturaMinima] nunca baja de la zona táctil. */
 data class EstiloBoton(
@@ -92,6 +97,9 @@ fun BotonContorno(
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // Con una línea basta la altura táctil; con más, el texto tocaría el borde.
+    var variasLineas by remember { mutableStateOf(false) }
+    val margen = if (variasLineas) MARGEN_DE_VARIAS_LINEAS else 0.dp
     OutlinedButton(
         onClick = alPulsar,
         modifier = modifier.heightIn(min = ALTURA_TACTIL),
@@ -102,12 +110,18 @@ fun BotonContorno(
             containerColor = Tema.colores.superficie,
             contentColor = Tema.colores.tinta,
         ),
-        contentPadding = PaddingValues(start = if (icono == null) 20.dp else 14.dp, end = 20.dp),
+        contentPadding =
+        PaddingValues(
+            start = if (icono == null) 20.dp else 14.dp,
+            top = margen,
+            end = 20.dp,
+            bottom = margen,
+        ),
     ) {
         if (icono != null) {
             Icon(painterResource(icono), contentDescription = null, Modifier.size(24.dp))
             Spacer(Modifier.width(8.dp))
         }
-        Text(texto, style = Letra.boton)
+        Text(texto, style = Letra.boton, onTextLayout = { variasLineas = it.lineCount > 1 })
     }
 }
