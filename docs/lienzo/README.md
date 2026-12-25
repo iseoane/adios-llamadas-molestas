@@ -22,7 +22,7 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | Paso | Título | Explicación | Botón | Concedido |
 | --- | --- | --- | --- | --- |
 | 1 | Filtrar llamadas | Para revisar cada llamada. | Activar | Hecho |
-| 2 | Contactos | Para que suenen tus contactos. | Permitir | Hecho |
+| 2 | Contactos | Para reconocer a tus contactos. | Permitir | Hecho |
 | 3 | Avisos | Para contarte lo que ha frenado. | Permitir | Hecho |
 | 4 | Llamadas contestadas | Para saber si contestaste. La app nunca llama por ti. | Permitir | Hecho |
 

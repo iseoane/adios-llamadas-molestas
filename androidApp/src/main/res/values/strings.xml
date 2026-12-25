@@ -19,7 +19,7 @@
     <string name="paso_filtrar_titulo">Filtrar llamadas</string>
     <string name="paso_filtrar_explicacion">Para revisar cada llamada.</string>
     <string name="paso_contactos_titulo">Contactos</string>
-    <string name="paso_contactos_explicacion">Para que suenen tus contactos.</string>
+    <string name="paso_contactos_explicacion">Para reconocer a tus contactos.</string>
     <string name="paso_avisos_titulo">Avisos</string>
     <string name="paso_avisos_explicacion">Para contarte lo que ha frenado.</string>
     <string name="paso_llamadas_titulo">Llamadas contestadas</string>

@@ -29,7 +29,7 @@ recursos/     icono de la app ya generado (ver recursos/icono/README.md)
 
 ## Reglas del proyecto
 
-- **Privacidad**: en fase 1 la app no declara el permiso `INTERNET`. Nunca se leen ni se guardan datos de los contactos más allá de comprobar si un número está en la agenda. Nunca se registran las llamadas de contactos, con una excepción: si la agenda no contesta a tiempo, un 400 que esté en ella se trata y se registra como publicidad.
+- **Privacidad**: en fase 1 la app no declara el permiso `INTERNET`. Nunca se leen ni se guardan datos de los contactos más allá de comprobar si un número está en la agenda. Nunca se registran las llamadas de contactos, con una excepción: si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), un 400 que esté en ella se trata y se registra como publicidad.
 - **Nunca bloquear automáticamente** números que no sean 400. La única excepción, desde la fase 2: los números que el propio usuario marcó como publicidad o estafa, o silenció a mano, no suenan, y él puede dejarlos sonar. Los desconocidos suenan por defecto.
 - `CallScreeningService` debe responder en menos de 1 segundo y una sola vez. Nada de E/S que bloquee el hilo antes de `respondToCall`.
 - Sin `READ_CALL_LOG` ni `SYSTEM_ALERT_WINDOW` (la fase 2 permite `READ_CALL_LOG` como opcional, según su especificación).

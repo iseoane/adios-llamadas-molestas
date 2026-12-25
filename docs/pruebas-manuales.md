@@ -334,7 +334,7 @@ Abre «Adiós Llamadas» y pulsa cada botón de la bienvenida:
 | Paso | Botón | Qué hacer | Para qué |
 | --- | --- | --- | --- |
 | 1. Filtrar llamadas | «Activar» | Elige «Adiós Llamadas Molestas» y confirma | Obligatorio: sin él la app no ve las llamadas |
-| 2. Contactos | «Permitir» | Permitir | Para reconocer a tus contactos: así suenan y no se apuntan |
+| 2. Contactos | «Permitir» | Permitir | Para reconocer a tus contactos y no apuntar sus llamadas |
 | 3. Avisos | «Permitir» (puede salir ya «Hecho») | Permitir | Para saber qué ha frenado |
 | 4. Llamadas contestadas | «Permitir» | Permitir | Para saber si contestaste y cuánto sonó |
 
