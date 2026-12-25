@@ -10,7 +10,7 @@
 #   2  no se ha podido medir
 #
 # Con --sin-instalar mide la versión que ya esté instalada.
-set -euo pipefail
+set -Eeuo pipefail
 
 readonly LLAMADAS=30
 readonly LIMITE_MS=500 # El plazo de FiltroLlamadas: después, un 400 suena.
@@ -22,6 +22,9 @@ no_se_puede() {
   echo "No se puede medir: $1" >&2
   exit 2
 }
+
+# Una orden que falla no puede confundirse con una llamada que sonó.
+trap 'no_se_puede "ha fallado una orden, en la línea $LINENO"' ERR
 
 # Antes de nada: `installRelease` instala en todos los dispositivos conectados, también en un móvil.
 exigir_un_emulador() {
@@ -35,9 +38,9 @@ exigir_un_emulador() {
 preparar_app() {
   local permisos=(READ_CONTACTS READ_PHONE_STATE) permiso
   (($("$ADB" shell getprop ro.build.version.sdk) < 33)) || permisos+=(POST_NOTIFICATIONS)
-  "$ADB" shell cmd role add-role-holder android.app.role.CALL_SCREENING "$APP"
+  "$ADB" shell cmd role add-role-holder android.app.role.CALL_SCREENING "$APP" || return
   for permiso in "${permisos[@]}"; do
-    "$ADB" shell pm grant "$APP" "android.permission.$permiso"
+    "$ADB" shell pm grant "$APP" "android.permission.$permiso" || return
   done
 }
 
@@ -54,6 +57,8 @@ llamar() {
   sleep 0.5
 }
 
+carga_equipo() { uptime | sed 's/.*load average[s]*: *//'; }
+
 cd "$(dirname "$0")/.."
 case "${1:-}" in
   "" | --sin-instalar) ;;
@@ -68,19 +73,22 @@ preparar_app || no_se_puede "no se han podido conceder el rol y los permisos"
 
 "$ADB" logcat -G 4M
 "$ADB" logcat -c
-echo "Haciendo $LLAMADAS llamadas…"
+echo "Haciendo $LLAMADAS llamadas… Carga del equipo al empezar: $(carga_equipo)"
 for ((i = 0; i < LLAMADAS; i++)); do
   parar_app
   llamar
 done
 sleep 1
+echo "Carga del equipo al acabar: $(carga_equipo)"
 
 # La app dice qué respondió; Telecom, si el teléfono llegó a sonar.
-"$ADB" logcat -d -s AdiosLlamadas Telecom | awk -v llamadas="$LLAMADAS" -v limite="$LIMITE_MS" '
+registro=$("$ADB" logcat -d -s AdiosLlamadas Telecom)
+awk -v llamadas="$LLAMADAS" -v limite="$LIMITE_MS" '
   /AdiosLlamadas: Respuesta / {
     respuestas++
     ms = $(NF - 1) + 0
     if (ms > maximo) maximo = ms
+    tiempos = tiempos " " ms (/Respuesta PERMITIR/ ? "(sonó)" : "")
     if (ms >= limite) lentas++
     if (/Respuesta PERMITIR/) permitidas++
   }
@@ -88,9 +96,10 @@ sleep 1
   END {
     sonaron = permitidas > timbres ? permitidas : timbres
     printf "Llamadas: %d. Respondidas: %d. Sonaron: %d. Respuesta más lenta: %d ms.\n", llamadas, respuestas, sonaron, maximo
+    print "Tiempos en ms, por orden:" tiempos
     if (sonaron) print "FALLO: han sonado llamadas. Comprueba que en Ajustes no esté elegido «Solo avisarme»."
     if (lentas) printf "FALLO: han tardado %d ms o más: %d.\n", limite, lentas
     if (respuestas != llamadas) print "FALLO: el número de respuestas no coincide con el de llamadas."
     if (sonaron || lentas || respuestas != llamadas) exit 1
     print "BIEN"
-  }'
+  }' <<<"$registro" || exit 1
