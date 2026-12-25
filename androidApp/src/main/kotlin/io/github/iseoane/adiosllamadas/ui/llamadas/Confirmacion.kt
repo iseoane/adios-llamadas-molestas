@@ -60,6 +60,8 @@ internal fun Confirmacion(
             // Silenciado a mano después, la app sí avisa de sus llamadas.
             respuesta == Respuesta.CONOCIDO -> R.string.conocido_texto.takeUnless { silenciado }
 
+            silenciado -> R.string.sigue_silenciado
+
             else -> R.string.no_lo_se_texto
         }
     Tarjeta(color = Tema.colores.bienFondo) {

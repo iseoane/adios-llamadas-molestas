@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.llamadas
 
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -100,6 +101,13 @@ class PantallaDetalleTest {
         compose.onNodeWithText(texto).assertHeightIsAtLeast(56.dp).performClick()
     }
 
+    // El segundo en que no se atiende otra pulsación va con el reloj del sistema, no con el de la prueba.
+    private fun esperarPausa() {
+        // Cuenta desde que se pinta el cambio.
+        compose.waitForIdle()
+        SystemClock.sleep(1_100)
+    }
+
     private fun noHayNadaDeSilencio() {
         compose.onNodeWithText("Silenciar este número").assertDoesNotExist()
         compose.onNodeWithText("Silenciado").assertDoesNotExist()
@@ -159,6 +167,7 @@ class PantallaDetalleTest {
         listOf("Publicidad", "Intento de estafa", "Alguien que conozco", "No lo sé").forEach {
             compose.onNode(hasScrollAction()).performScrollToNode(hasText(it))
             compose.onNode(hasText(it) and hasClickAction()).assertHeightIsAtLeast(56.dp).performClick()
+            esperarPausa()
         }
         assertEquals(Respuesta.entries, respondidas)
         ver("Silenciar este número")
@@ -176,6 +185,75 @@ class PantallaDetalleTest {
         noSale("Intento de estafa")
         noSale("No lo sé")
         compose.onNode(hasText("Publicidad") and hasClickAction()).assertDoesNotExist()
+    }
+
+    @Test
+    fun unaMuyCortaOSinMedirNoDiceQueNoContestaste() {
+        val corta = contestada()
+        var estado by mutableStateOf(estado(corta.copy(datos = corta.datos.copy(duracionMs = 3_000))))
+        compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
+
+        ver("Hablaste 3 segundos.")
+        ver("Solo puedes decir que era publicidad o una estafa si hablaste un poco más.")
+        ver("Alguien que conozco")
+        noSale("si contestaste")
+
+        estado = estado(corta.copy(datos = corta.datos.copy(duracionMs = null)))
+
+        ver("La app no ha podido medir esta llamada.")
+        ver("Alguien que conozco")
+        noSale("Hablaste")
+    }
+
+    @Test
+    fun unaSegundaPulsacionNoSilenciaAlConocidoNiLeCambiaLaRespuesta() {
+        var estado by mutableStateOf(estado(contestada()))
+        val alResponder =
+            AccionesDetalle(
+                volver = {},
+                cambiarSilencio = { numero, silenciar -> cambios += numero to silenciar },
+                responder = {
+                    respondidas += it
+                    estado = estado(contestada(), respuesta = it)
+                },
+                noEraPublicidad = {},
+            )
+        compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), alResponder) } }
+
+        pulsar("Alguien que conozco")
+        pulsar("Silenciar este número")
+        assertEquals(emptyList<Pair<String, Boolean>>(), cambios)
+
+        esperarPausa()
+        pulsar("Cambiar respuesta")
+        pulsar("Intento de estafa")
+        assertEquals(listOf(Respuesta.CONOCIDO), respondidas)
+
+        esperarPausa()
+        pulsar("No lo sé")
+        esperarPausa()
+        pulsar("Silenciar este número")
+        assertEquals(listOf(Respuesta.CONOCIDO, Respuesta.NO_LO_SE), respondidas)
+        assertEquals(listOf("612345678" to true), cambios)
+    }
+
+    @Test
+    fun conElNumeroSilenciadoNoPrometePreguntarNiDejarDeAvisar() {
+        val tarde = instante("2026-12-21T10:42:00")
+        var estado by mutableStateOf(estado(contestada(), silenciado = true, respuesta = Respuesta.NO_LO_SE))
+        compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
+
+        ver("De acuerdo")
+        ver("Sigue silenciado: tu móvil no sonará cuando llame.")
+        noSale("preguntar")
+
+        estado = estado(contestada(), silenciado = true, respuesta = Respuesta.CONOCIDO)
+        ver("Entendido")
+        noSale("No te avisaremos")
+
+        estado = estado(contestada(), silenciado = true, ahora = tarde)
+        ver("El número sigue silenciado: tu móvil no sonará cuando llame.")
+        noSale("preguntar")
     }
 
     @Test
@@ -256,6 +334,7 @@ class PantallaDetalleTest {
         recreacion.emulateSavedInstanceStateRestore()
 
         ver("¿Quién era?")
+        esperarPausa()
         pulsar("No lo sé")
         assertEquals(listOf(Respuesta.NO_LO_SE), respondidas)
     }

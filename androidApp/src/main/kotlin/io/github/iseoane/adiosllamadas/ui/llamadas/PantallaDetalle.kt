@@ -51,6 +51,7 @@ import io.github.iseoane.adiosllamadas.historial.timbre
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonVolver
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
+import io.github.iseoane.adiosllamadas.ui.componentes.conPausa
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
@@ -78,6 +79,9 @@ fun PantallaDetalle(
 ) {
     // Con «Cambiar respuesta» vuelven las opciones; la anterior sigue guardada hasta elegir otra.
     var cambiando by rememberSaveable { mutableStateOf(false) }
+    val cargado = estado as? EstadoDetalle.Cargado
+    // Al responder o al pedir cambiar la respuesta, los botones de debajo se mueven.
+    val atender = conPausa(Triple(cargado?.pregunta, cargado?.silenciado, cambiando))
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(20.dp)) {
             item(key = "volver") { BotonVolver(acciones.volver) }
@@ -93,13 +97,15 @@ fun PantallaDetalle(
                     QuienEra(
                         calendario = estado.calendario,
                         pregunta = pregunta,
-                        vista = VistaRespuesta(datos.tipoNumero, estado.silenciado, cambiando, fallos.respuesta),
+                        vista = VistaRespuesta(datos, estado.silenciado, cambiando, fallos.respuesta),
                         acciones =
                         AccionesRespuesta(
-                            cambiar = { cambiando = true },
+                            cambiar = { atender { cambiando = true } },
                             responder = {
-                                cambiando = false
-                                acciones.responder(it)
+                                atender {
+                                    cambiando = false
+                                    acciones.responder(it)
+                                }
                             },
                         ),
                     )
@@ -109,7 +115,7 @@ fun PantallaDetalle(
             }
             datos.numeroSilenciable?.let { numero ->
                 item(key = "silencio") {
-                    Silencio(estado.silenciado, fallos.silencio) { acciones.cambiarSilencio(numero, it) }
+                    Silencio(estado.silenciado, fallos.silencio) { atender { acciones.cambiarSilencio(numero, it) } }
                 }
             }
             if (pregunta is Pregunta.QuienEra) {

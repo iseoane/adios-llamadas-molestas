@@ -129,6 +129,8 @@
     <string name="quien_era">¿Quién era?</string>
     <string name="quien_era_contestada">Tu respuesta nos ayuda a avisarte si vuelve a llamar.</string>
     <string name="quien_era_sin_contestar">Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables.</string>
+    <string name="quien_era_muy_corta">Solo puedes decir que era publicidad o una estafa si hablaste un poco más. Así los avisos son fiables.</string>
+    <string name="quien_era_sin_saber">La app no ha podido medir esta llamada. Por eso solo puedes decir si era alguien que conoces.</string>
     <string name="respuesta_publicidad">Publicidad</string>
     <string name="respuesta_estafa">Intento de estafa</string>
     <string name="respuesta_conocido">Alguien que conozco</string>
@@ -136,12 +138,14 @@
     <string name="puedes_responder">Puedes responder hasta %1$s.</string>
     <string name="caducada_titulo">Ya no se puede responder</string>
     <string name="caducada_texto">Solo se puede decir quién era durante el día siguiente a la llamada. Si vuelve a llamar, te lo preguntaremos otra vez.</string>
+    <string name="caducada_texto_silenciado">Solo se puede decir quién era durante el día siguiente a la llamada. El número sigue silenciado: tu móvil no sonará cuando llame.</string>
     <string name="gracias">Gracias</string>
     <string name="entendido">Entendido</string>
     <string name="de_acuerdo">De acuerdo</string>
     <string name="lo_hemos_silenciado">Lo hemos silenciado: tu móvil no sonará cuando llame.</string>
     <string name="conocido_texto">No te avisaremos de este número. Puedes guardarlo en tus contactos.</string>
     <string name="no_lo_se_texto">Si vuelve a llamar, te lo volveremos a preguntar.</string>
+    <string name="sigue_silenciado">Sigue silenciado: tu móvil no sonará cuando llame.</string>
     <string name="respuesta_en_el_movil">Tu respuesta se queda solo en tu móvil.</string>
     <string name="no_permitido_titulo">Esto no está permitido</string>
     <string name="no_permitido_texto">Las empresas no pueden llamar con publicidad desde un móvil. La app guarda la fecha y la hora por si quieres denunciarlo.</string>

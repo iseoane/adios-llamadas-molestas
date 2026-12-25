@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
-import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -25,13 +24,11 @@ import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
+import io.github.iseoane.adiosllamadas.ui.componentes.conPausa
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.llamadas.numeroEnPantalla
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
-
-// Más que lo que separa dos pulsaciones seguidas.
-private const val PAUSA_MS = 1_000L
 
 /** «Números que silencias», cada uno con la forma de deshacerlo. */
 @Composable
@@ -50,20 +47,17 @@ internal fun Silenciados(
 
         is Lectura.Hecha -> {
             val numeros = lista.valor.keys
-            // El último que se ha pedido dejar de silenciar y cuándo.
-            var dejado by remember { mutableStateOf<Pair<String, Long>?>(null) }
-            val cambioMs = remember(numeros) { SystemClock.uptimeMillis() }
+            // El último que se ha pedido dejar de silenciar.
+            var dejado by remember { mutableStateOf<String?>(null) }
+            val atender = conPausa(numeros)
 
-            // Al salir un número, otro ocupa su sitio: la segunda de dos pulsaciones seguidas iría a ese.
-            fun dejar(numero: String) {
-                val ahoraMs = SystemClock.uptimeMillis()
-                val enPausa = dejado?.let { (_, pedidoMs) -> ahoraMs - maxOf(pedidoMs, cambioMs) < PAUSA_MS } == true
-                if (enPausa) return
-                dejado = numero to ahoraMs
+            // Al salir un número, otro ocupa su sitio.
+            fun dejar(numero: String) = atender {
+                dejado = numero
                 alDejar(numero)
             }
 
-            dejado?.first?.takeIf { it !in numeros }?.let { VolveraASonar(it) }
+            dejado?.takeIf { it !in numeros }?.let { VolveraASonar(it) }
             if (numeros.isEmpty()) {
                 Tarjeta { Text(stringResource(R.string.silenciados_ninguno), style = Letra.cuerpo) }
             }

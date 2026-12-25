@@ -30,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
-import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.historial.Calendario
@@ -94,7 +93,7 @@ private fun textoDeConversacion(conversacion: Conversacion): String? = when (con
  * una respuesta guardada.
  */
 internal data class VistaRespuesta(
-    val tipoNumero: TipoNumero,
+    val datos: DatosEvento,
     val silenciado: Boolean,
     val cambiando: Boolean,
     val fallo: FalloRespuesta?,
@@ -121,13 +120,15 @@ internal fun QuienEra(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         when {
-            sePuede && (respuesta == null || vista.cambiando) -> Opciones(calendario, pregunta, acciones.responder)
+            sePuede && (respuesta == null || vista.cambiando) -> {
+                Opciones(calendario, pregunta, vista.datos.conversacion, acciones.responder)
+            }
 
-            respuesta == null -> Caducada()
+            respuesta == null -> Caducada(vista.silenciado)
 
             else -> {
                 Confirmacion(respuesta, vista.silenciado)
-                BloqueDeRespuesta(respuesta, vista.tipoNumero)
+                BloqueDeRespuesta(respuesta, vista.datos.tipoNumero)
                 if (sePuede) BotonContorno(stringResource(R.string.cambiar_respuesta), icono = null, acciones.cambiar)
             }
         }
@@ -143,12 +144,18 @@ internal fun QuienEra(
 private fun Opciones(
     calendario: Calendario,
     pregunta: Pregunta.QuienEra,
+    conversacion: Conversacion,
     alResponder: (Respuesta) -> Unit,
 ) {
     Tarjeta {
         Titulo(R.string.quien_era, Modifier.semantics { heading() })
         val explicacion =
-            if (pregunta.contestada) R.string.quien_era_contestada else R.string.quien_era_sin_contestar
+            when {
+                pregunta.contestada -> R.string.quien_era_contestada
+                conversacion is Conversacion.Hablada -> R.string.quien_era_muy_corta
+                conversacion == Conversacion.SinContestar -> R.string.quien_era_sin_contestar
+                else -> R.string.quien_era_sin_saber
+            }
         Text(stringResource(explicacion), color = Tema.colores.secundario, style = Letra.cuerpo)
         // En el orden en que se declaran las respuestas.
         Respuesta.entries.filter { it in pregunta.opciones }.forEach { opcion ->
@@ -193,10 +200,11 @@ private fun Opcion(
 }
 
 @Composable
-private fun Caducada() {
+private fun Caducada(silenciado: Boolean) {
     Tarjeta {
         Titulo(R.string.caducada_titulo, Modifier.semantics { heading() })
-        Text(stringResource(R.string.caducada_texto), color = Tema.colores.texto, style = Letra.entrada)
+        val texto = if (silenciado) R.string.caducada_texto_silenciado else R.string.caducada_texto
+        Text(stringResource(texto), color = Tema.colores.texto, style = Letra.entrada)
     }
 }
 
