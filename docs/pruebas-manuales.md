@@ -25,7 +25,7 @@ La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada,
 
 1. Desinstala la app, instala el APK de la fase 1 y dale el rol y los permisos (ver «Preparación de las llamadas»).
 2. Haz unas llamadas: una de `400123456` sin contestar, una de `612345678` contestada y otra de `600000000` sin contestar.
-3. Abre la app, pulsa «Continuar» y en «Ajustes» cambia el modo y activa «Avisarme también de ellos».
+3. Abre la app, pulsa «Continuar» y en «Ajustes» elige «Colgarlas» y activa «Avisarme también de ellos».
 4. Guarda lo que hay:
 
     ```bash
