@@ -81,6 +81,7 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 
 - El aviso de un fijo es **amarillo como máximo**, aunque la suma pase de 60 o haya tres señales a favor. El límite se aplica al nivel, en `shared`, y no se levanta en fases posteriores sin una decisión del autor.
 - Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION`, un fijo no recibe aviso: `ReglaGeneral` por sí sola no lo provoca.
+- La cercanía con el 400 (señal 2) y el horario de *call center* (señal 4) no bastan: hace falta además al menos una señal propia de ese número. Valen la misma franja horaria (3), el mismo tiempo de timbre (5), la repetición a intervalos regulares (9) o la devolución sin tono o sin respuesta (10). Sin ella no hay aviso, aunque la suma llegue a 30.
 - El límite es para lo que deduce la app. Si el usuario marca un fijo como publicidad o estafa, vale lo mismo que para un móvil: se silencia por defecto y puede deshacerlo.
 - Muchos fijos son de médicos, colegios o administraciones. El aviso cuenta lo que ha pasado ("Recibiste una llamada 400 ayer a una hora parecida") y no dice que sea publicidad.
 - **La app no dice que un fijo incumple la norma**, ni lo da a entender, hasta confirmarlo en la resolución publicada en el BOE y con el visto bueno del autor. Vale para avisos, detalle, confirmaciones y exportación.
@@ -249,7 +250,7 @@ Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo pe
 
 - `commonTest`:
     - `ReglaCorrelacion400`: cada señal por separado, la suma limitada a 100, el decaimiento temporal y el caso sin 400 previo.
-    - Fijos: con un 400 previo dan aviso; con la suma máxima no pasan de amarillo; sin 400 previo no hay aviso; los 800, 900 y de tarifa especial no puntúan.
+    - Fijos: con un 400 previo dan aviso; con la suma máxima no pasan de amarillo; sin 400 previo no hay aviso; con solo cercanía y horario tampoco, y con cada señal propia añadida, sí, si la suma llega a 30; los 800, 900 y de tarifa especial no puntúan.
     - Elección de los pasos por marca: cada marca de la lista, con mayúsculas y minúsculas, y una desconocida.
     - `ValidadorRespuesta`: contestada / no contestada / duración nula / justo antes y justo después de 24 h / llamada 400.
     - `ReglaRespuestaUsuario`: publicidad, estafa, conocido y no lo sé.
@@ -261,6 +262,7 @@ Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo pe
 
 - [ ] Un móvil que llama tras un 400 perdido en la misma franja horaria recibe aviso con motivos, y **suena**.
 - [ ] Un fijo español que llama tras un 400 perdido en la misma franja horaria recibe un aviso amarillo con motivos, nunca rojo, y **suena**.
+- [ ] Un fijo español que llama en horario laboral poco después de un 400, sin ninguna otra señal, suena sin aviso.
 - [ ] Ningún texto de la app dice ni da a entender que un fijo incumple la norma, salvo que se haya confirmado antes.
 - [ ] Tras una llamada contestada de 5 s o más aparece "¿Quién te ha llamado?" y desaparece sola a los 30 minutos.
 - [ ] Desde la notificación, "Publicidad" guarda la respuesta sin abrir la app.

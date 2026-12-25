@@ -277,7 +277,7 @@ Los pesos son iniciales y se recalibran con las respuestas de los usuarios (ver 
 
 ### Fijos españoles
 
-Un fijo desconocido que llega después de un 400 se puntúa con las mismas señales, pero su aviso es amarillo como máximo y sin un 400 previo no hay aviso. La app no dice que un fijo incumple la norma mientras no se confirme en el BOE. El detalle está en `docs/04-fase2-especificacion.md`.
+Un fijo desconocido que llega después de un 400 se puntúa con las mismas señales, pero su aviso es amarillo como máximo y sin un 400 previo no hay aviso. La cercanía y el horario laboral no bastan: hace falta otra señal, para no avisar de un médico o un colegio. La app no dice que un fijo incumple la norma mientras no se confirme en el BOE. El detalle está en `docs/04-fase2-especificacion.md`.
 
 ## Llamadas salientes del usuario
 
