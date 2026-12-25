@@ -1,16 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
+import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
@@ -22,6 +29,9 @@ import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.llamadas.numeroEnPantalla
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
+
+// Más que lo que separa dos pulsaciones seguidas.
+private const val PAUSA_MS = 1_000L
 
 /** «Números que silencias», cada uno con la forma de deshacerlo. */
 @Composable
@@ -39,17 +49,42 @@ internal fun Silenciados(
         Lectura.Fallida -> Text(stringResource(R.string.silenciados_fallo_al_leer), style = Letra.dato)
 
         is Lectura.Hecha -> {
-            if (lista.valor.isEmpty()) {
+            val numeros = lista.valor.keys
+            // El último que se ha pedido dejar de silenciar y cuándo.
+            var dejado by remember { mutableStateOf<Pair<String, Long>?>(null) }
+            val cambioMs = remember(numeros) { SystemClock.uptimeMillis() }
+
+            // Al salir un número, otro ocupa su sitio: la segunda de dos pulsaciones seguidas iría a ese.
+            fun dejar(numero: String) {
+                val ahoraMs = SystemClock.uptimeMillis()
+                val enPausa = dejado?.let { (_, pedidoMs) -> ahoraMs - maxOf(pedidoMs, cambioMs) < PAUSA_MS } == true
+                if (enPausa) return
+                dejado = numero to ahoraMs
+                alDejar(numero)
+            }
+
+            dejado?.first?.takeIf { it !in numeros }?.let { VolveraASonar(it) }
+            if (numeros.isEmpty()) {
                 Tarjeta { Text(stringResource(R.string.silenciados_ninguno), style = Letra.cuerpo) }
             }
             lista.valor.forEach { (numero, origen) ->
                 // Cada tarjeta sigue a su número cuando otro sale de la lista.
                 key(numero) {
-                    Silenciado(numero, origen, numero in estado.sinGuardar) { alDejar(numero) }
+                    Silenciado(numero, origen, numero in estado.sinGuardar) { dejar(numero) }
                 }
             }
         }
     }
+}
+
+/** TalkBack lo lee en cuanto sale. */
+@Composable
+private fun VolveraASonar(numero: String) {
+    Text(
+        stringResource(R.string.volvera_a_sonar, numeroEnPantalla(numero)),
+        Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        style = Letra.dato,
+    )
 }
 
 @Composable

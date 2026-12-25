@@ -123,6 +123,7 @@
     <string name="silenciado_a_mano">Silenciaste este número.</string>
     <string name="silenciado_marcado">Lo marcaste como publicidad o estafa.</string>
     <string name="dejar_de_silenciar_numero">Dejar de silenciar el %1$s</string>
+    <string name="volvera_a_sonar">El %1$s volverá a sonar cuando llame.</string>
     <string name="silenciados_fallo_al_leer">No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.</string>
     <string name="proteccion_activada">Protección activada</string>
     <string name="proteccion_activada_explicacion">Todos los permisos están bien.</string>

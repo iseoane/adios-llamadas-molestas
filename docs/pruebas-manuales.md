@@ -174,6 +174,7 @@ En «Ajustes», bajo «Números que silencias»:
 | Sin ninguno | Abrir Ajustes sin haber silenciado | «No silencias ningún número.» y dónde se silencian |
 | Varios | Silenciar `600000000` y `612345678` desde su detalle | Los dos, el último arriba, cada uno con «Silenciaste este número.» y «Dejar de silenciar» |
 | Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y su detalle ofrece «Silenciar este número»; `600000000` suena y `612345678` no |
+| Dos pulsaciones seguidas | Con dos o más silenciados, pulsar dos veces seguidas el botón del primero | Solo sale el primero y se lee «El … volverá a sonar cuando llame.» |
 | No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir Ajustes y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
 
 ### Avisos

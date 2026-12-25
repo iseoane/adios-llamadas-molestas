@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
+import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
@@ -47,7 +51,7 @@ class PantallaAjustesTest {
     private val dejados = mutableListOf<String>()
 
     private val ninguno = EstadoSilenciados(Lectura.Hecha(emptyMap()))
-    private var silenciados = ninguno
+    private var silenciados by mutableStateOf(ninguno)
     private val dos =
         EstadoSilenciados(
             Lectura.Hecha(mapOf("612345678" to OrigenSilencio.MANUAL, "600000000" to OrigenSilencio.MARCADO)),
@@ -194,6 +198,25 @@ class PantallaAjustesTest {
         botonDe("600 000 000").performScrollTo().assertHeightIsAtLeast(56.dp).performClick()
 
         assertEquals(listOf("600000000"), dejados)
+    }
+
+    @Test
+    fun dosPulsacionesSeguidasSoloDejanDeSilenciarUnNumero() {
+        silenciados = dos
+        mostrar()
+        noSale("volverá a sonar")
+
+        botonDe("612 345 678").performScrollTo().performClick()
+        silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("600000000" to OrigenSilencio.MARCADO)))
+        ver("El 612\u00A0345\u00A0678 volverá a sonar cuando llame.")
+        val otro = botonDe("600 000 000").performScrollTo()
+        otro.performClick()
+        assertEquals(listOf("612345678"), dejados)
+
+        // Pasada la pausa, el otro número también se puede quitar.
+        SystemClock.sleep(1_100)
+        otro.performClick()
+        assertEquals(listOf("612345678", "600000000"), dejados)
     }
 
     @Test
