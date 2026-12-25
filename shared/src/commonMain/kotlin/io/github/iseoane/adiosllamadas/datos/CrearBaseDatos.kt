@@ -25,6 +25,7 @@ fun crearBaseDatos(driver: SqlDriver): BaseDatos = BaseDatos(
         resultado_salienteAdapter = EnumColumnAdapter(),
     ),
     etiqueta_usuarioAdapter = Etiqueta_usuario.Adapter(respuestaAdapter = EnumColumnAdapter()),
+    numero_silenciadoAdapter = Numero_silenciado.Adapter(origenAdapter = EnumColumnAdapter()),
 )
 
 /** Guarda los motivos como una lista JSON. */

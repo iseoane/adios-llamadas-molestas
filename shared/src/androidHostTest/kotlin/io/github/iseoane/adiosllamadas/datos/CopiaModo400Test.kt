@@ -118,7 +118,7 @@ class CopiaModo400Test {
         copia.guardar(Modo400.SILENCIAR)
         val sinEscribir =
             object : CopiaModo400 by copia {
-                override fun guardar(modo: Modo400) = error("disco")
+                override fun guardar(valor: Modo400) = error("disco")
             }
         val repositorio = repositorio(sinEscribir)
 
@@ -135,9 +135,9 @@ class CopiaModo400Test {
         // La primera escritura es la del relleno, con el modo anterior: se retiene hasta pedir el cambio.
         val lenta =
             object : CopiaModo400 by copia {
-                override fun guardar(modo: Modo400) {
+                override fun guardar(valor: Modo400) {
                     if (leyendo.complete(Unit)) seguir.await()
-                    copia.guardar(modo)
+                    copia.guardar(valor)
                 }
             }
         val repositorio = repositorio(lenta)
