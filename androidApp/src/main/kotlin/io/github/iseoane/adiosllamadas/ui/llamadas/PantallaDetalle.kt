@@ -3,6 +3,7 @@ package io.github.iseoane.adiosllamadas.ui.llamadas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -24,10 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.Categoria
@@ -39,29 +43,41 @@ import io.github.iseoane.adiosllamadas.historial.Calendario
 import io.github.iseoane.adiosllamadas.historial.Timbre
 import io.github.iseoane.adiosllamadas.historial.actuacion
 import io.github.iseoane.adiosllamadas.historial.desenlace
+import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
 import io.github.iseoane.adiosllamadas.historial.timbre
+import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonVolver
+import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
 private val ESQUINA = 20.dp
 
-/** El detalle de una llamada. Con [estado] nulo, porque aún se está leyendo, solo sale «Volver». */
+/**
+ * El detalle de una llamada. Con [estado] nulo, porque aún se está leyendo, solo sale «Volver».
+ * [alCambiarSilencio] recibe el número y si hay que silenciarlo; [sinGuardar] dice que el último cambio
+ * no se pudo guardar.
+ */
 @Composable
 fun PantallaDetalle(
     estado: EstadoDetalle?,
+    sinGuardar: Boolean,
     alVolver: () -> Unit,
+    alCambiarSilencio: (String, Boolean) -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(20.dp)) {
             item(key = "volver") { BotonVolver(alVolver) }
             if (estado == EstadoDetalle.NoSePuedeLeer) item(key = "fallo") { AvisoFalloLectura() }
             if (estado !is EstadoDetalle.Cargado) return@LazyColumn
-            val (calendario, detalle) = estado
+            val (calendario, detalle, silenciado) = estado
             val datos = detalle.llamada.datos
             item(key = "cabecera") { Cabecera(datos.categoria) }
             item(key = "actuacion") { TextoActuacion(datos.actuacion) }
             item(key = "datos") { Datos(calendario, datos) }
+            datos.numeroSilenciable?.let { numero ->
+                item(key = "silencio") { Silencio(silenciado, sinGuardar) { alCambiarSilencio(numero, it) } }
+            }
             otrasLlamadas(calendario, detalle.otras)
         }
     }
@@ -95,6 +111,7 @@ private fun TextoActuacion(actuacion: Actuacion) {
     val texto =
         when (actuacion) {
             Actuacion.SILENCIO -> R.string.detalle_silencio
+            Actuacion.SILENCIO_POR_TI -> R.string.detalle_silencio_por_ti
             Actuacion.COLGO -> R.string.detalle_colgo
             Actuacion.AVISO -> R.string.detalle_aviso
             Actuacion.NO_PUDO_FRENAR -> R.string.detalle_no_pudo_frenar
@@ -106,6 +123,50 @@ private fun TextoActuacion(actuacion: Actuacion) {
         color = Tema.colores.texto,
         style = Letra.entrada,
     )
+}
+
+/** «Silenciar este número», o que ya está silenciado, con la forma de deshacerlo. */
+@Composable
+private fun Silencio(
+    silenciado: Boolean,
+    sinGuardar: Boolean,
+    alCambiar: (Boolean) -> Unit,
+) {
+    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // Sigue en la pantalla al cambiar lo de dentro, y por eso TalkBack lee lo nuevo.
+        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+            if (silenciado) {
+                Silenciado(alDejar = { alCambiar(false) })
+            } else {
+                BotonContorno(
+                    stringResource(R.string.silenciar_numero),
+                    R.drawable.ic_silenciar,
+                    { alCambiar(true) },
+                )
+            }
+        }
+        if (sinGuardar) TextoDeFallo(stringResource(R.string.fallo_al_guardar))
+    }
+}
+
+@Composable
+private fun Silenciado(alDejar: () -> Unit) {
+    // Con la letra grande el botón pasa debajo.
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .background(Tema.colores.superficie, RoundedCornerShape(ESQUINA))
+            .padding(start = 18.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(R.string.silenciado),
+            Modifier.align(Alignment.CenterVertically).padding(end = 12.dp),
+            style = Letra.entrada.copy(fontWeight = FontWeight.Bold),
+        )
+        BotonContorno(stringResource(R.string.dejar_de_silenciar), icono = null, alDejar)
+    }
 }
 
 private data class Apartado(
@@ -121,7 +182,8 @@ private fun Datos(
 ) {
     val apartados =
         buildList {
-            add(Apartado(R.string.detalle_numero, numeroEnPantalla(datos), Letra.numeroDetalle))
+            val numero = numeroEnPantalla(datos.numeroNacional, datos.numeroOriginal)
+            add(Apartado(R.string.detalle_numero, numero, Letra.numeroDetalle))
             add(Apartado(R.string.detalle_cuando, cuandoCompleto(calendario, datos.instanteMs), Letra.dato))
             textoDeTimbre(datos.timbre)?.let { add(Apartado(R.string.detalle_cuanto_sono, it, Letra.dato)) }
             if (datos.categoria == Categoria.COMERCIAL) {

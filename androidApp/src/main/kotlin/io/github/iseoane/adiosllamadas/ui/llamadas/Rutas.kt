@@ -40,12 +40,13 @@ fun RutaDetalle(
         viewModel {
             ModeloDetalle(
                 repositorio = { aplicacion.dependencias.repositorioLlamadas },
+                silenciados = { aplicacion.dependencias.repositorioSilenciados },
                 calendario = calendarioDelMovil(aplicacion),
                 id = id,
             )
         }
     val estado by modelo.estado.collectAsStateWithLifecycle()
-    PantallaDetalle(estado, alVolver)
+    PantallaDetalle(estado, modelo.sinGuardar, alVolver, modelo::cambiarSilencio)
     LaunchedEffect(estado) {
         if (estado == EstadoDetalle.NoExiste) alVolver()
     }

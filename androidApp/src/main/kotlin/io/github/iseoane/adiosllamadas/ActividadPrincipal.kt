@@ -32,7 +32,7 @@ class ActividadPrincipal : ComponentActivity() {
         intent = Intent(this, ActividadPrincipal::class.java)
         super.onCreate(savedInstanceState)
         val dependencias = (application as AplicacionAdiosLlamadas).dependencias
-        dependencias.prepararCopiaModo()
+        dependencias.prepararCopias()
         setContent {
             TemaAdiosLlamadas {
                 Navegacion(dependencias.preferenciasBienvenida, aviso, alAtenderAviso = { aviso = null })

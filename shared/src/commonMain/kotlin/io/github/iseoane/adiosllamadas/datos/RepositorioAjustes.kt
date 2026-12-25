@@ -32,10 +32,9 @@ class RepositorioAjustes(
     private val consultas by lazy { baseDatos().ajustesQueries }
 
     private val modoConCopia =
-        ModoConCopia(
+        ValorConCopia(
             copia = copia,
             leerBase = { aModo400(consultas.leer(CLAVE_MODO_400).executeAsOneOrNull()) },
-            guardarBase = { consultas.guardar(CLAVE_MODO_400, it.name) },
             alFallarCopia = alFallarCopia,
         )
 
@@ -58,7 +57,12 @@ class RepositorioAjustes(
         aInterruptor(consultas.leer(CLAVE_COLABORAR).executeAsOneOrNull())
     }
 
-    suspend fun guardarModo400(modo: Modo400) = withContext(despachador) { modoConCopia.guardar(modo) }
+    suspend fun guardarModo400(modo: Modo400) = withContext(despachador) {
+        modoConCopia.guardar {
+            consultas.guardar(CLAVE_MODO_400, modo.name)
+            modo
+        }
+    }
 
     /** Corrige la copia del modo si no dice lo mismo que la base. */
     suspend fun igualarCopia() = withContext(despachador) { modoConCopia.igualar() }

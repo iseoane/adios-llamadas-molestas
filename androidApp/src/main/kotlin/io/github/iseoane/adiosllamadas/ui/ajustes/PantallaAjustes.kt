@@ -41,6 +41,7 @@ fun PantallaAjustes(
     ajustes: Lectura<Ajustes>?,
     sinGuardar: Set<Ajuste>,
     permisos: EstadoBienvenida,
+    silenciados: EstadoSilenciados,
     acciones: AccionesAjustes,
 ) {
     PantallaConVolver(stringResource(R.string.ajustes), acciones.volver) {
@@ -58,6 +59,8 @@ fun PantallaAjustes(
         }
         // Sin poder leer los ajustes las llamadas suenan: no se dice que la app protege.
         Proteccion(permisos, todoLeido = ajustes is Lectura.Hecha, acciones.pedirPermiso)
+        // Debajo de los ajustes: una lista larga no los empuja fuera de la vista.
+        Silenciados(silenciados, acciones.dejarDeSilenciar)
         Text(
             stringResource(R.string.nada_sale_del_movil),
             Modifier.padding(horizontal = 4.dp),
@@ -75,7 +78,7 @@ fun PantallaAjustes(
 
 @Composable
 private fun FalloAlGuardar() {
-    TextoDeFallo(stringResource(R.string.ajustes_fallo_al_guardar))
+    TextoDeFallo(stringResource(R.string.fallo_al_guardar))
 }
 
 @Composable

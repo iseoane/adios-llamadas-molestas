@@ -1,18 +1,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
+import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -22,6 +30,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
 import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
@@ -39,6 +48,14 @@ class PantallaAjustesTest {
     private val modos = mutableListOf<Modo400>()
     private val interruptor = mutableListOf<Boolean>()
     private val pedidos = mutableListOf<Paso>()
+    private val dejados = mutableListOf<String>()
+
+    private val ninguno = EstadoSilenciados(Lectura.Hecha(emptyMap()))
+    private var silenciados by mutableStateOf(ninguno)
+    private val dos =
+        EstadoSilenciados(
+            Lectura.Hecha(mapOf("612345678" to OrigenSilencio.MANUAL, "600000000" to OrigenSilencio.MARCADO)),
+        )
 
     private val todoConcedido =
         EstadoBienvenida(EstadoPaso.HECHO, EstadoPaso.HECHO, EstadoPaso.HECHO, EstadoPaso.HECHO)
@@ -58,9 +75,11 @@ class PantallaAjustesTest {
                     ajustes,
                     sinGuardar,
                     permisos,
+                    silenciados,
                     AccionesAjustes(
                         elegirModo = { modos += it },
                         avisarDeDesconocidos = { interruptor += it },
+                        dejarDeSilenciar = { dejados += it },
                         pedirPermiso = { pedidos += it },
                         volver = {},
                         verAcerca = {},
@@ -147,6 +166,100 @@ class PantallaAjustesTest {
         mostrar(sinGuardar = setOf(Ajuste.MODO_400))
 
         ver("No se ha podido guardar el cambio.")
+    }
+
+    // El número va en pantalla con espacios que no se parten.
+    private fun botonDe(numero: String): SemanticsNodeInteraction {
+        val escrito = numero.replace(' ', '\u00A0')
+        return compose.onNodeWithContentDescription("Dejar de silenciar el $escrito")
+    }
+
+    @Test
+    fun sinNumerosSilenciadosLoDiceYDondeSeSilencian() {
+        mostrar()
+
+        ver("Números que silencias")
+        ver("No silencias ningún número.")
+        ver("abre su llamada en «Mis llamadas»")
+        noSale("Dejar de silenciar")
+    }
+
+    @Test
+    fun cadaNumeroDiceSuMotivoYSuBotonDejaDeSilenciarSoloEse() {
+        silenciados = dos
+        mostrar()
+
+        ver("612\u00A0345\u00A0678")
+        ver("Silenciaste este número.")
+        ver("600\u00A0000\u00A0000")
+        ver("Lo marcaste como publicidad o estafa.")
+        noSale("No silencias ningún número.")
+        botonDe("612 345 678").performScrollTo().assertHeightIsAtLeast(56.dp)
+        botonDe("600 000 000").performScrollTo().assertHeightIsAtLeast(56.dp).performClick()
+
+        assertEquals(listOf("600000000"), dejados)
+    }
+
+    @Test
+    fun dosPulsacionesSeguidasSoloDejanDeSilenciarUnNumero() {
+        silenciados = dos
+        mostrar()
+        noSale("volverá a sonar")
+
+        botonDe("612 345 678").performScrollTo().performClick()
+        silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("600000000" to OrigenSilencio.MARCADO)))
+        ver("El 612\u00A0345\u00A0678 volverá a sonar cuando llame.")
+        val otro = botonDe("600 000 000").performScrollTo()
+        otro.performClick()
+        assertEquals(listOf("612345678"), dejados)
+
+        // Pasada la pausa, el otro número también se puede quitar.
+        SystemClock.sleep(1_100)
+        otro.performClick()
+        assertEquals(listOf("612345678", "600000000"), dejados)
+    }
+
+    @Test
+    fun siNoSePuedeDejarDeSilenciarLoDice() {
+        silenciados = dos.copy(sinGuardar = setOf("600000000"))
+        mostrar()
+
+        ver("No se ha podido guardar el cambio.")
+    }
+
+    @Test
+    fun siNoSePuedenLeerLosSilenciadosLoDiceSinDarLaListaPorVacia() {
+        silenciados = EstadoSilenciados(Lectura.Fallida)
+        mostrar()
+
+        ver("No se han podido leer los números que silencias.")
+        noSale("No silencias ningún número.")
+    }
+
+    @Test
+    fun conLaLetraAl200UnaListaLargaSeLeeEnteraYNoEscondeLoDemas() {
+        val numeros = (0..9).associate { "60000000$it" to OrigenSilencio.MANUAL }
+        silenciados = EstadoSilenciados(Lectura.Hecha(numeros))
+        mostrar(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
+
+        ver("Silenciarlas")
+        ver("Protección activada")
+        botonDe("600 000 009").performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText("Acerca de la app")).performScrollTo().assertIsDisplayed()
+
+        // El texto del botón ocupa dos líneas y no toca el borde.
+        val boton = botonDe("600 000 000").performScrollTo().getUnclippedBoundsInRoot()
+        val textos = compose.onAllNodesWithText("Dejar de silenciar", useUnmergedTree = true)
+        val texto = textos[0].getUnclippedBoundsInRoot()
+        assertTrue("Sin margen arriba", texto.top - boton.top >= 8.dp)
+        assertTrue("Sin margen abajo", boton.bottom - texto.bottom >= 8.dp)
+    }
+
+    @Test
+    fun unBotonDeUnaLineaNoCreceConElMargenDeLosDeDos() {
+        mostrar()
+
+        compose.onNodeWithText("Volver").assertHeightIsEqualTo(56.dp)
     }
 
     @Test

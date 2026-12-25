@@ -143,6 +143,40 @@ Si el administrador oculta esos contactos o el perfil está en pausa, la app pue
 | 400 sin permiso | Permiso retirado, modo `SILENCIAR` | `400123456` | `SKIP_RINGING` | `SILENCIAR` | `SILENCIADA`, `SILENCIAR` |
 | Sin número | — | `'#'` | `START_RINGER` | `PERMITIR` | Android 10 entrega un número nulo: ninguna. Android 17 entrega el texto `#`, que se guarda como desconocido |
 
+### Números silenciados
+
+Con el emulador preparado como en «Preparación de las llamadas». Haz una llamada desde `612345678` sin contestar, abre la app, entra en su detalle y pulsa «Silenciar este número»; para deshacerlo, «Dejar de silenciar». Después sal de la app y comprueba la copia:
+
+```bash
+adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"612345678":"MANUAL"} o {}
+adb shell input keyevent HOME
+adb shell am kill io.github.iseoane.adiosllamadas
+```
+
+Llama con `adb emu gsm call` y comprueba como en «Llamar y comprobar».
+
+El estado sigue igual al girar el móvil y al cerrar la app (`adb shell am force-stop io.github.iseoane.adiosllamadas`) y volver a abrirla, y es el mismo en el detalle de las demás llamadas del número. El botón no sale en el detalle de un 400 ni en el de un número sin identificar.
+
+| Caso | Llamada | Estado en Telecom | Fila nueva |
+| --- | --- | --- | --- |
+| Silenciado, también con la app recién muerta | `612345678` | `SKIP_RINGING` | `SILENCIADA`, `SILENCIAR`, categoría `NINGUNA`, motivo «Silenciaste este número» |
+| Sin silenciar | `600000000` | `START_RINGER` | `NINGUNO` |
+| Silenciado y en la agenda | `612345678`, con el contacto ficticio | `START_RINGER` | Ninguna |
+| Dejado de silenciar | `612345678` | `START_RINGER` | `NINGUNO` |
+| Sin copia legible y con la base que falla | `612345678` | `START_RINGER` | Ninguna |
+
+El aviso de una llamada silenciada dice «Llamada silenciada», «612 345 678 · Silenciaste este número», y el detalle, «Silenciaste este número: tu móvil no sonó.».
+
+En «Ajustes», bajo «Números que silencias»:
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Sin ninguno | Abrir Ajustes sin haber silenciado | «No silencias ningún número.» y dónde se silencian |
+| Varios | Silenciar `600000000` y `612345678` desde su detalle | Los dos, el último arriba, cada uno con «Silenciaste este número.» y «Dejar de silenciar» |
+| Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y su detalle ofrece «Silenciar este número»; `600000000` suena y `612345678` no |
+| Dos pulsaciones seguidas | Con dos o más silenciados, pulsar dos veces seguidas el botón del primero | Solo sale el primero y se lee «El … volverá a sonar cuando llame.» |
+| No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir Ajustes y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
+
 ### Avisos
 
 ```bash
@@ -287,7 +321,10 @@ Con un directorio en el lugar de la base, la app no debe cerrarse y debe respond
 
 - Un 400 se trata con el modo elegido, porque se lee de la copia. No se guarda en el historial.
 - Sin la copia (`adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/modo_400`), un 400 suena.
+- Un número silenciado cuya copia se puede leer no suena.
 - Las demás llamadas suenan.
+
+Para probar sin la copia de los silenciados, bórrala: `adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados`.
 
 ```bash
 B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db

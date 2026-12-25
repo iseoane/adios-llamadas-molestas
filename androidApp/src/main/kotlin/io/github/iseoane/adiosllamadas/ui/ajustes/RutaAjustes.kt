@@ -18,17 +18,26 @@ fun RutaAjustes(
     alVerAcerca: () -> Unit,
 ) {
     val aplicacion = LocalContext.current.applicationContext as AplicacionAdiosLlamadas
-    val modelo = viewModel { ModeloAjustes { aplicacion.dependencias.repositorioAjustes } }
+    val modelo =
+        viewModel {
+            ModeloAjustes(
+                repositorio = { aplicacion.dependencias.repositorioAjustes },
+                silenciados = { aplicacion.dependencias.repositorioSilenciados },
+            )
+        }
     val ajustes by modelo.ajustes.collectAsStateWithLifecycle()
+    val silenciados by modelo.numerosSilenciados.collectAsStateWithLifecycle()
     val permisos = recordarPeticionPermisos(preferencias)
     PantallaAjustes(
         ajustes = ajustes,
         sinGuardar = modelo.sinGuardar,
         permisos = permisos.estado,
+        silenciados = EstadoSilenciados(silenciados, modelo.sinDejarDeSilenciar),
         acciones =
         AccionesAjustes(
             elegirModo = modelo::elegirModo,
             avisarDeDesconocidos = modelo::avisarDeDesconocidos,
+            dejarDeSilenciar = modelo::dejarDeSilenciar,
             pedirPermiso = permisos.pedir,
             volver = alVolver,
             verAcerca = alVerAcerca,

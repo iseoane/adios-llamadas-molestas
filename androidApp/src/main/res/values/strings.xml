@@ -13,6 +13,8 @@
     <string name="aviso_publicidad_texto">%1$s · Puedes no cogerla</string>
     <string name="aviso_desconocido_titulo">Número desconocido</string>
     <string name="aviso_desconocido_texto">%1$s · No está en tus contactos</string>
+    <string name="aviso_silenciada_por_ti_titulo">Llamada silenciada</string>
+    <string name="aviso_silenciada_por_ti_texto">%1$s · Silenciaste este número</string>
     <string name="aviso_ver_llamada">Ver llamada</string>
     <string name="bienvenida_titulo">Te protegemos de las llamadas de publicidad</string>
     <string name="bienvenida_entrada">Esta app reconoce las llamadas de publicidad y las silencia por ti.</string>
@@ -78,6 +80,7 @@
     <string name="cuando_a_la">%1$s, a la %2$s</string>
 
     <string name="detalle_silencio"><![CDATA[La app silenció esta llamada: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_silencio_por_ti"><![CDATA[Silenciaste este número: <b>tu móvil no sonó</b>.]]></string>
     <string name="detalle_colgo"><![CDATA[La app colgó esta llamada: <b>tu móvil no sonó</b>.]]></string>
     <string name="detalle_aviso">La app dejó sonar esta llamada, como elegiste.</string>
     <string name="detalle_no_pudo_frenar"><![CDATA[La app no pudo frenar esta llamada: <b>tu móvil sonó</b>.]]></string>
@@ -91,6 +94,9 @@
     </plurals>
     <string name="detalle_por_que">Por qué es publicidad</string>
     <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.</string>
+    <string name="silenciar_numero">Silenciar este número</string>
+    <string name="silenciado">Silenciado</string>
+    <string name="dejar_de_silenciar">Dejar de silenciar</string>
     <string name="detalle_sin_otras">No hay más llamadas de este número en la app.</string>
     <plurals name="detalle_veces">
         <item quantity="one">Este número ha llamado %1$d vez</item>
@@ -111,7 +117,14 @@
     <string name="desconocidos_sin_avisos">No te avisará: faltan los avisos.</string>
     <string name="desconocidos_sin_nada">No te avisará: faltan los avisos y el permiso de contactos.</string>
     <string name="ajustes_fallo_al_leer">No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.</string>
-    <string name="ajustes_fallo_al_guardar">No se ha podido guardar el cambio.</string>
+    <string name="fallo_al_guardar">No se ha podido guardar el cambio.</string>
+    <string name="silenciados_titulo">Números que silencias</string>
+    <string name="silenciados_ninguno">No silencias ningún número. Para silenciar uno, abre su llamada en «Mis llamadas» y pulsa «Silenciar este número».</string>
+    <string name="silenciado_a_mano">Silenciaste este número.</string>
+    <string name="silenciado_marcado">Lo marcaste como publicidad o estafa.</string>
+    <string name="dejar_de_silenciar_numero">Dejar de silenciar el %1$s</string>
+    <string name="volvera_a_sonar">El %1$s volverá a sonar cuando llame.</string>
+    <string name="silenciados_fallo_al_leer">No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.</string>
     <string name="proteccion_activada">Protección activada</string>
     <string name="proteccion_activada_explicacion">Todos los permisos están bien.</string>
     <string name="proteccion_desactivada">Protección desactivada</string>
@@ -130,7 +143,7 @@
     <string name="acerca_icono_titulo">Dibujos del icono</string>
     <string name="acerca_icono">El icono usa Fluent Emoji, de Microsoft, con licencia MIT. Este es su aviso, en inglés:</string>
     <string name="acerca_botones_titulo">Dibujos de los botones</string>
-    <string name="acerca_botones">El engranaje de Ajustes y el teléfono del historial parten de Feather, de Cole Bemis, con licencia MIT. Este es su aviso, en inglés:</string>
+    <string name="acerca_botones">El engranaje de Ajustes, el teléfono del historial y el altavoz de «Silenciar este número» parten de Feather, de Cole Bemis, con licencia MIT. Este es su aviso, en inglés:</string>
     <string name="acerca_threeten_titulo">Cálculo de fechas</string>
     <string name="acerca_threeten">Kotlin y kotlinx-datetime incluyen partes de ThreeTen backport, con licencia BSD. Este es su aviso, en inglés:</string>
     <string name="acerca_gpl_titulo">Licencia de esta app</string>

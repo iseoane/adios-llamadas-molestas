@@ -31,6 +31,23 @@ class LoOcurridoTest {
     )
 
     @Test
+    fun soloSePuedeSilenciarUnNumeroNacionalQueNoSea400() {
+        val llamada = evento(ResultadoLlamada.PERDIDA, ModoAplicado.NINGUNO, Categoria.NINGUNA)
+
+        fun de(
+            tipo: TipoNumero,
+            nacional: String?,
+        ) = llamada.copy(tipoNumero = tipo, numeroNacional = nacional).numeroSilenciable
+
+        assertEquals("612345678", de(TipoNumero.MOVIL, "612345678"))
+        assertEquals("912345678", de(TipoNumero.GEOGRAFICO, "912345678"))
+        assertEquals(null, de(TipoNumero.COMERCIAL_400, "400123456"))
+        assertEquals(null, de(TipoNumero.OCULTO, null))
+        assertEquals(null, de(TipoNumero.INTERNACIONAL, null))
+        assertEquals(null, de(TipoNumero.DESCONOCIDO, null))
+    }
+
+    @Test
     fun elDesenlaceSaleDelResultado() {
         val desenlaces = ResultadoLlamada.entries.associateWith { evento(it, ModoAplicado.SILENCIAR).desenlace }
 
@@ -54,6 +71,7 @@ class LoOcurridoTest {
         ) = evento(ResultadoLlamada.DESCONOCIDO, modo, categoria).actuacion
 
         assertEquals(Actuacion.SILENCIO, de(ModoAplicado.SILENCIAR))
+        assertEquals(Actuacion.SILENCIO_POR_TI, de(ModoAplicado.SILENCIAR, Categoria.NINGUNA))
         assertEquals(Actuacion.COLGO, de(ModoAplicado.RECHAZAR))
         assertEquals(Actuacion.AVISO, de(ModoAplicado.AVISAR))
         assertEquals(Actuacion.NO_PUDO_FRENAR, de(ModoAplicado.NINGUNO))

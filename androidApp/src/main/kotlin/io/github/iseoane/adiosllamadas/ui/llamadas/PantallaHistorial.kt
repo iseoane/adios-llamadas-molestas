@@ -174,7 +174,7 @@ private fun Fila(
 ) {
     val categoria = llamada.datos.categoria
     val nombre = stringResource(textoDeCategoria(categoria))
-    val numero = numeroEnPantalla(llamada.datos)
+    val numero = numeroEnPantalla(llamada.datos.numeroNacional, llamada.datos.numeroOriginal)
     val desenlace = stringResource(textoDeDesenlace(llamada.datos.desenlace))
     val hora = hora(calendario, llamada.datos.instanteMs)
     val frase = stringResource(R.string.fila_frase, nombre, numero, desenlace, hora)
