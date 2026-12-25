@@ -165,7 +165,8 @@ Medido el 25/12/2026 en un equipo de 4 núcleos, con el guion:
 | --- | --- | --- | --- | --- | --- |
 | Depuración (`installDebug`) | Android 17 | Sin anotar | 30 | 9 | 1037 ms |
 | De uso diario (`installRelease`) | Android 17 | De 2 a 6 | 60 | 0 | 326 ms |
-| De uso diario (`installRelease`) | Android 17 | De 6 a 10 | 120 | 4 | 740 ms |
+| De uso diario (`installRelease`) | Android 17 | De 6 a 8 | 30 | 0 | 452 ms |
+| De uso diario (`installRelease`) | Android 17 | De 7 a 10 | 60 | 4 | 740 ms |
 | De uso diario (`installRelease`) | Android 17 | Sin anotar | 60 | 0 | 478 ms |
 | De uso diario (`installRelease`) | Android 10 | De 2 a 6 | 60 | 0 | 159 ms |
 | De uso diario (`installRelease`) | Android 10 | De 5 a 9 | 150 | 0 | 267 ms |
