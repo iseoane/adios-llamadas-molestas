@@ -19,13 +19,13 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: cambia la decisión en directo sobre si suena una llamada.
 - Objective: Los números que el usuario decide silenciar dejan de sonar, y solo esos.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -36,7 +36,8 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- Build con sello; número silenciado sin sonar y contacto sonando en Android 10 y 17; 30/30 llamadas 400 sin sonar, máximo 150 ms; V001 aprobada.
+- merge risk: low (V001)
 
 ## J002
 
