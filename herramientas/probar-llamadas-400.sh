@@ -13,7 +13,7 @@
 set -Eeuo pipefail
 
 readonly LLAMADAS=30
-readonly LIMITE_MS=500 # El plazo de FiltroLlamadas: después, un 400 suena.
+readonly LIMITE_MS=500 # El plazo de FiltroLlamadas para la agenda y la base.
 readonly NUMERO=400123456
 readonly APP=io.github.iseoane.adiosllamadas
 readonly DECISION='START_RINGER|SKIP_RINGING|REQUEST_REJECT' # Sucesos de Telecom: suena, no suena o se cuelga.

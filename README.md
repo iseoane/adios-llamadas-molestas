@@ -75,7 +75,7 @@ cd adios-llamadas-molestas
 ./gradlew :androidApp:installRelease # instala la de uso diario: en un móvil, o en el emulador para probar llamadas
 ```
 
-En un móvil usa `installRelease`: la versión de depuración es más lenta y puede no llegar a tiempo de silenciar un 400. Se firma con la clave de depuración de tu equipo, así que no sirve para publicar.
+En un móvil usa `installRelease`: la versión de depuración es más lenta. Se firma con la clave de depuración de tu equipo, así que no sirve para publicar.
 
 Para probar sin esperar a que te llamen, simula una llamada en el emulador:
 
