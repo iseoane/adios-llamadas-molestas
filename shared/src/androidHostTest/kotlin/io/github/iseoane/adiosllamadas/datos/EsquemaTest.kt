@@ -24,6 +24,9 @@ class EsquemaTest {
                 "puntuacion INTEGER obligatoria",
                 "categoria TEXT obligatoria",
                 "motivos TEXT obligatoria",
+                "duracion_ms INTEGER",
+                "resultado_saliente TEXT",
+                "notificacion_pregunta INTEGER obligatoria",
             ),
             columnas("evento_llamada"),
         )
@@ -37,14 +40,46 @@ class EsquemaTest {
     }
 
     @Test
-    fun indicesPorInstanteYPorNumeroNacional() {
-        val indices =
-            driver.filas("PRAGMA index_list('evento_llamada')") { it.getString(1)!! }.map { indice ->
-                driver.filas("PRAGMA index_info('$indice')") { it.getString(2)!! }
-            }
-
-        assertEquals(setOf(listOf("instante_ms"), listOf("numero_nacional")), indices.toSet())
+    fun columnasDeEtiquetaUsuario() {
+        assertEquals(
+            listOf(
+                "id INTEGER obligatoria clave",
+                "evento_id INTEGER obligatoria",
+                "numero_nacional TEXT",
+                "respuesta TEXT obligatoria",
+                "instante_llamada_ms INTEGER obligatoria",
+                "instante_respuesta_ms INTEGER obligatoria",
+                "solo_local INTEGER obligatoria",
+                "enviada INTEGER obligatoria",
+            ),
+            columnas("etiqueta_usuario"),
+        )
     }
+
+    @Test
+    fun columnasDeNumeroSilenciado() {
+        assertEquals(
+            listOf(
+                "numero_nacional TEXT obligatoria clave",
+                "origen TEXT obligatoria",
+                "etiqueta_id INTEGER",
+                "desde_ms INTEGER obligatoria",
+                "activo INTEGER obligatoria",
+            ),
+            columnas("numero_silenciado"),
+        )
+    }
+
+    @Test
+    fun indicesDelHistorialYDeLasRespuestas() {
+        assertEquals(setOf(listOf("instante_ms"), listOf("numero_nacional")), indices("evento_llamada"))
+        assertEquals(setOf(listOf("evento_id"), listOf("numero_nacional")), indices("etiqueta_usuario"))
+    }
+
+    private fun indices(tabla: String) = driver
+        .filas("PRAGMA index_list('$tabla')") { it.getString(1)!! }
+        .map { indice -> driver.filas("PRAGMA index_info('$indice')") { it.getString(2)!! } }
+        .toSet()
 
     private fun columnas(tabla: String) = driver.filas("PRAGMA table_info('$tabla')") { cursor ->
         listOfNotNull(

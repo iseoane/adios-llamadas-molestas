@@ -22,7 +22,9 @@ fun crearBaseDatos(driver: SqlDriver): BaseDatos = BaseDatos(
         modo_aplicadoAdapter = EnumColumnAdapter(),
         categoriaAdapter = EnumColumnAdapter(),
         motivosAdapter = AdaptadorMotivos,
+        resultado_salienteAdapter = EnumColumnAdapter(),
     ),
+    etiqueta_usuarioAdapter = Etiqueta_usuario.Adapter(respuestaAdapter = EnumColumnAdapter()),
 )
 
 /** Guarda los motivos como una lista JSON. */

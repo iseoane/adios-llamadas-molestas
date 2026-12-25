@@ -28,7 +28,8 @@ class RepositorioSeguimiento(
         withContext(despachador) {
             baseDatos.transaction {
                 transicion.actualizacion?.let { (id, final) ->
-                    baseDatos.eventoLlamadaQueries.actualizarEstado(final.timbreMs, final.resultado, id)
+                    val consulta = baseDatos.eventoLlamadaQueries
+                    consulta.actualizarEstado(final.timbreMs, final.resultado, final.duracionMs, id)
                 }
                 consultas.guardar(CLAVE, codificar(transicion.seguimiento))
             }
@@ -47,12 +48,21 @@ class RepositorioSeguimiento(
                 pendiente?.timbreDesdeMs,
                 pendiente?.final?.resultado?.name,
                 pendiente?.final?.timbreMs,
+                pendiente?.conversacionDesdeMs,
+                pendiente?.final?.duracionMs,
             )
         return campos.joinToString(SEPARADOR) { it?.toString().orEmpty() }
     }
 
     private fun descodificar(valor: String?): Seguimiento {
-        val campos = valor?.split(SEPARADOR)?.takeIf { it.size == CAMPOS } ?: return Seguimiento()
+        val guardados = valor?.split(SEPARADOR).orEmpty()
+        // La fase 1 no guardaba los dos últimos: valen como nulos.
+        val campos =
+            when (guardados.size) {
+                CAMPOS -> guardados
+                CAMPOS_FASE_1 -> guardados + List(CAMPOS - CAMPOS_FASE_1) { "" }
+                else -> return Seguimiento()
+            }
         // En el orden en que los escribe codificar.
         val restantes = campos.iterator()
         val nombreEstado = restantes.next()
@@ -64,14 +74,18 @@ class RepositorioSeguimiento(
         val nombreResultado = restantes.next()
         val resultado = ResultadoLlamada.entries.firstOrNull { it.name == nombreResultado }
         val timbreMs = restantes.next().toLongOrNull()
-        val final = resultado?.let { EstadoFinal(it, timbreMs) }
-        val pendiente = instanteMs?.let { LlamadaPendiente(it, silenciada, id, timbreDesdeMs, final) }
+        val conversacionDesdeMs = restantes.next().toLongOrNull()
+        val duracionMs = restantes.next().toLongOrNull()
+        val final = resultado?.let { EstadoFinal(it, timbreMs, duracionMs) }
+        val pendiente =
+            instanteMs?.let { LlamadaPendiente(it, silenciada, id, timbreDesdeMs, final, conversacionDesdeMs) }
         return Seguimiento(telefono, pendiente)
     }
 
     private companion object {
         const val CLAVE = "seguimiento_llamada"
         const val SEPARADOR = ";"
-        const val CAMPOS = 7
+        const val CAMPOS = 9
+        const val CAMPOS_FASE_1 = 7
     }
 }

@@ -12,7 +12,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Sigue la llamada pendiente para completar su resultado y su timbre. Lo que sabe se guarda con
+ * Sigue la llamada pendiente para completar su resultado, su timbre y su duración. Lo que sabe se guarda con
  * [guardar] después de cada paso, porque el proceso puede morir entre dos estados. [guardar] debe
  * escribir el paso entero o nada.
  *

@@ -65,15 +65,15 @@ class RepositorioLlamadasTest {
     }
 
     @Test
-    fun actualizarCambiaSoloElTimbreYElResultadoDeEsaLlamada() = runBlocking {
+    fun actualizarCambiaSoloElTimbreElResultadoYLaDuracionDeEsaLlamada() = runBlocking {
         val original = datos("400123456")
         val id = repositorio.guardar(original)
         val otra = repositorio.guardar(original)
 
-        completar(id, EstadoFinal(ResultadoLlamada.PERDIDA, timbreMs = 12_000))
+        completar(id, EstadoFinal(ResultadoLlamada.CONTESTADA, timbreMs = 12_000, duracionMs = 7_000))
 
         assertEquals(
-            original.copy(timbreMs = 12_000, resultado = ResultadoLlamada.PERDIDA),
+            original.copy(timbreMs = 12_000, resultado = ResultadoLlamada.CONTESTADA, duracionMs = 7_000),
             repositorio.porId(id).first()?.datos,
         )
         assertEquals(original, repositorio.porId(otra).first()?.datos)

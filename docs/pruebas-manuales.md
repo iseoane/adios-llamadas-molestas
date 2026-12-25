@@ -19,6 +19,25 @@ $ANDROID_HOME/emulator/emulator -avd alm_api29 -no-window -no-audio -no-boot-ani
 
 Espera a que termine de arrancar (`adb shell getprop sys.boot_completed` devuelve `1`). Una llamada lanzada nada más arrancar puede no llegar a la app. Usa un solo emulador cada vez.
 
+### Actualizar desde la fase 1
+
+La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada, hace falta el APK `release` de la fase 1, compilado desde `main` en el mismo ordenador (con otra firma, `adb install -r` lo rechaza). Hazlo en las dos versiones de Android.
+
+1. Desinstala la app, instala el APK de la fase 1 y dale el rol y los permisos (ver «Preparación de las llamadas»).
+2. Haz unas llamadas: una de `400123456` sin contestar, una de `612345678` contestada y otra de `600000000` sin contestar.
+3. Abre la app, pulsa «Continuar» y en «Ajustes» elige «Colgarlas» y activa «Avisarme también de ellos».
+4. Guarda lo que hay:
+
+    ```bash
+    B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
+    adb shell "sqlite3 $B 'pragma user_version' 'select id, numero_original, numero_nacional, tipo_numero, direccion, instante_ms, timbre_ms, resultado, modo_aplicado, puntuacion, categoria, motivos from evento_llamada order by id' 'select * from ajustes order by clave'"
+    ```
+
+5. Instala encima la versión de la fase 2 con `adb install -r androidApp/build/outputs/apk/release/androidApp-release.apk`, sin abrirla, y llama desde `400123456`.
+6. Repite la orden del paso 4.
+
+Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 2, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
+
 ### Pruebas de pantalla
 
 Necesitan un emulador en marcha y desinstalan la app al terminar:
@@ -229,21 +248,21 @@ En Android 10, al abrir la app con el proceso parado, las barras del sistema se 
 
 `<base>` es `/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db`.
 
-### Resultado y tiempo de timbre
+### Resultado, tiempo de timbre y duración
 
-Con `READ_PHONE_STATE` concedido, la fila se completa al contestar o al terminar la llamada. Para comprobar que sobrevive a la muerte del proceso, mátalo con `adb shell am kill` unos segundos después de `gsm call`, mientras suena, y comprueba con `pidof` que no queda. `adb emu gsm accept <numero>` contesta y `adb emu gsm cancel <numero>` termina la llamada.
+Con `READ_PHONE_STATE` concedido, el resultado y el timbre se completan al contestar o al terminar la llamada, y la duración (`duracion_ms`), al terminar una contestada. Para comprobar que sobrevive a la muerte del proceso, mátalo con `adb shell am kill` unos segundos después de `gsm call`, mientras suena, o después de `gsm accept`, mientras se habla, y comprueba con `pidof` que no queda. `adb emu gsm accept <numero>` contesta y `adb emu gsm cancel <numero>` termina la llamada.
 
-| Caso | `resultado` | `timbre_ms` |
-| --- | --- | --- |
-| Desconocida que nadie coge | `PERDIDA` | Lo que sonó |
-| Desconocida contestada | `CONTESTADA` | Hasta que se contesta |
-| 400 silenciada que nadie coge | `SILENCIADA` | Lo que duró |
-| 400 silenciada y contestada | `CONTESTADA` | Hasta que se contesta |
-| 400 colgada (modo `RECHAZAR`) | `RECHAZADA` | Nulo |
-| Contacto justo después de una desconocida | La fila de la desconocida no cambia y no hay fila del contacto | |
-| Llamada que entra mientras se habla (solo Android 10: el emulador de Android 17 no la entrega) | `DESCONOCIDO` | Nulo |
-| Una de 70 s | `PERDIDA` | Unos 70 000 |
-| Sin `READ_PHONE_STATE` | `DESCONOCIDO` o `SILENCIADA`, como al responder | Nulo |
+| Caso | `resultado` | `timbre_ms` | `duracion_ms` |
+| --- | --- | --- | --- |
+| Desconocida que nadie coge | `PERDIDA` | Lo que sonó | Nulo |
+| Desconocida contestada | `CONTESTADA` | Hasta que se contesta | Lo que se habló, al colgar |
+| 400 silenciada que nadie coge | `SILENCIADA` | Lo que duró | Nulo |
+| 400 silenciada y contestada | `CONTESTADA` | Hasta que se contesta | Lo que se habló, al colgar |
+| 400 colgada (modo `RECHAZAR`) | `RECHAZADA` | Nulo | Nulo |
+| Contacto justo después de una desconocida | La fila de la desconocida no cambia y no hay fila del contacto | | |
+| Llamada que entra mientras se habla (solo Android 10: el emulador de Android 17 no la entrega) | `DESCONOCIDO` | Nulo | Nulo, también en la primera |
+| Una de 70 s | `PERDIDA` | Unos 70 000 | Nulo |
+| Sin `READ_PHONE_STATE` | `DESCONOCIDO` o `SILENCIADA`, como al responder | Nulo | Nulo |
 
 El receptor solo atiende al sistema. Sin `root` (`adb unroot`), esta orden debe fallar con `SecurityException`:
 

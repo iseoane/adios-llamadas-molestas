@@ -170,6 +170,7 @@ La duración de la conversación, de `OFFHOOK` a `IDLE`, tuvo un error de menos 
 La hora de `RINGING` frente a la del tono se comparó después, con la app (ver [Medición con la app](#medición-con-la-app)).
 
 - Sin `READ_CALL_LOG`, el aviso no trae el número (`incoming_number` ausente): hay que asociarlo con la llamada filtrada por el momento.
+- Con `READ_CALL_LOG` además de `READ_PHONE_STATE`, Android envía cada estado dos veces ([documentación de `ACTION_PHONE_STATE_CHANGED`](https://developer.android.com/reference/android/telephony/TelephonyManager#ACTION_PHONE_STATE_CHANGED); no medido). La app trata un `OFFHOOK` repetido como otra llamada y deja la duración nula: si llega a pedir ese permiso, antes hay que descartar la copia repetida.
 - Al silenciar llegan `RINGING` e `IDLE` (3 de 3 en cada versión).
 - Al colgar, con el permiso concedido, no llega nada (3 de 3 en cada versión).
 - Sin `READ_PHONE_STATE`, en una llamada que suena, no llega nada (3 de 3 en cada versión).
@@ -202,6 +203,24 @@ Además:
 - Una segunda llamada mientras otra suena sin contestar (`adb emu gsm call` dos veces) no generó un segundo `RINGING` ni llegó a la app. Si llegara, la app no seguiría ninguna de las dos. Si no llega, no puede saber que existe: la respuesta o el fin de la segunda se anotarían en la primera.
 - Desde `adb shell`, sin `root`, el sistema rechaza el envío de `PHONE_STATE` con `SecurityException`.
 
+## Duración de la conversación
+
+Con la versión `release` de la app, el 25/12/2026, en los mismos emuladores. `duracion_ms` es la hora de `IDLE` menos la de `OFFHOOK`, y se compara con el tiempo entre las órdenes `adb` de contestar y colgar, medido con el reloj del dispositivo. En las conversaciones «con el proceso muerto», se mató con `am kill` después de contestar.
+
+| Android 10: órdenes / guardado | Android 17: órdenes / guardado | Proceso muerto mientras se habla |
+| --- | --- | --- |
+| 3,06 / 3,07 s | 3,06 / 3,32 s | No |
+| 5,06 / 5,04 s | 5,07 / 5,13 s | No |
+| 7,68 / 7,79 s | 7,76 / 7,87 s | Sí |
+| 12,04 / 12,06 s | 12,04 / 12,03 s | No |
+| 19,61 / 19,72 s | 19,89 / 20,27 s | Sí |
+| — | 6,02 / 6,91 s | Sí |
+
+- La diferencia quedó entre −0,02 y 0,12 s en Android 10 y entre −0,01 y 0,89 s en Android 17. Con la app de prueba, en Android 17 llegó a 1,5 s (ver [Estados de la llamada con un receptor del manifiesto](#estados-de-la-llamada-con-un-receptor-del-manifiesto)), y ninguna de las dos cifras es un máximo.
+- Las llamadas perdidas (2 en cada versión) y una contestada sin `READ_PHONE_STATE` dejaron `duracion_ms` nulo.
+- Segunda llamada durante la conversación: en Android 10 las dos quedaron sin duración. El emulador de Android 17 no la crea (no sale en `adb emu gsm list` ni en `dumpsys telecom`), así que la primera guarda lo que duró; allí el caso no se ha podido medir.
+- Efecto en el umbral de 5 s: el error observado es casi siempre de más. En Android 17, una conversación de unos 3,5 s puede guardarse como de 5 s o más. Por debajo, la mayor diferencia observada fue de 0,02 s, así que una conversación de 5 s o más apenas puede quedarse fuera.
+
 ## Lo que falta por saber
 
 El emulador no lo demuestra:
@@ -215,7 +234,7 @@ Se puede medir en un emulador, pero no se hizo:
 
 - Android 11 a 16.
 - Una llamada rechazada por el usuario.
-- Contestar una de dos llamadas que suenan a la vez, una llamada saliente simultánea, dos SIM y el modo No molestar. Los estados son del teléfono, no de una llamada concreta.
+- Contestar una de dos llamadas que suenan a la vez, una llamada saliente simultánea, dos SIM y el modo No molestar. Los estados son del teléfono, no de una llamada concreta. Si una segunda llamada no diera ningún estado ni llegara a la app, la duración de la primera seguiría hasta el `IDLE`, con la segunda dentro.
 - La app tras «forzar detención» o tras reiniciar el móvil sin abrirla.
 
 ## Preparación

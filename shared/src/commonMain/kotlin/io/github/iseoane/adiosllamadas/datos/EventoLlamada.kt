@@ -6,6 +6,15 @@ import io.github.iseoane.adiosllamadas.TipoNumero
 
 enum class Direccion {
     ENTRANTE,
+    SALIENTE,
+}
+
+/** Qué pasó con una llamada [Direccion.SALIENTE]. */
+enum class ResultadoSaliente {
+    CONVERSACION,
+    SIN_RESPUESTA,
+    SIN_TONO,
+    DESCONOCIDO,
 }
 
 enum class ResultadoLlamada {
@@ -27,7 +36,9 @@ enum class ModoAplicado {
  * Lo que se guarda de una llamada.
  *
  * [instanteMs] son los milisegundos desde la época Unix en que llega la llamada; [timbreMs] es lo
- * que sonó, nulo si no se pudo medir; [puntuacion] va de 0 a 100.
+ * que sonó, nulo si no se pudo medir; [puntuacion] va de 0 a 100. [duracionMs] es el tiempo conectado,
+ * nulo si no se pudo medir o no se contestó; [resultadoSaliente] solo lo tienen las salientes;
+ * [notificacionPregunta] dice si ya se mostró «¿Quién te ha llamado?».
  */
 data class DatosEvento(
     val numeroOriginal: String?,
@@ -41,6 +52,9 @@ data class DatosEvento(
     val puntuacion: Int,
     val categoria: Categoria,
     val motivos: List<String>,
+    val duracionMs: Long? = null,
+    val resultadoSaliente: ResultadoSaliente? = null,
+    val notificacionPregunta: Boolean = false,
 )
 
 /** Llamada del historial, con el identificador que le dio la base. */
