@@ -3,7 +3,7 @@
   "derivedFrom": [
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "d4332ec6a3a79efe27c456e3ac83aad435109e11602cfb237de268e8a4261fac"
+      "sha256": "46c7c76819413ddb4ff76b6a3afc2c7d3baa4b9b8dd04781f4a85b44c4244e57"
     }
   ],
   "checks": [

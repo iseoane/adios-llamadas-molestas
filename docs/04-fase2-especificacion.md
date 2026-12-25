@@ -2,7 +2,7 @@
 
 Objetivo: que la app avise de los móviles y fijos desconocidos que probablemente pertenecen a la misma campaña que un 400 reciente, que el usuario pueda decir quién le llamó, y que pueda exportar sus llamadas para denunciarlas. Todo sigue ocurriendo en el móvil: **la app sigue sin el permiso `INTERNET`**.
 
-Requisito previo: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
+El autor autorizó empezar el 25/12/2026. Se construye en la rama `fase-2` y se prueba solo en emulador. Condición para pasar a `main`: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
 Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo.
 
@@ -22,11 +22,13 @@ Incluido:
 - Exportación para denunciar: CSV y PDF compartidos con el selector del sistema.
 - Tema claro y oscuro según el sistema.
 - Ayuda opcional, según la marca del móvil, para que el sistema no pare la app (ver "Ayuda según la marca del móvil").
+- Explicación, en la bienvenida y en Ajustes, de qué pasa si el móvil, la operadora u otra app bloquean publicidad o spam (ver "Si otro bloquea la publicidad").
 
 Excluido (fases siguientes):
 
-- Cualquier envío al servidor, el interruptor "Ayudar a otras personas" y el paso de la bienvenida que lo explica (fase 3; diseño en el lienzo, "Bienvenida: ayudar"). Colaborar viene siempre desactivado y solo se activa con "Sí, quiero ayudar" o con el interruptor. En esta fase solo se crea el ajuste `colaborar` (falso) y la columna `enviada`, para no migrar después.
+- Cualquier envío al servidor, el interruptor "Ayudar a otras personas" y el paso de la bienvenida que lo explica (fase 3; diseño en el lienzo, "Bienvenida: ayudar"). Colaborar viene siempre desactivado y solo se activa con "Sí, quiero ayudar" o con el interruptor. Lo que tiene que explicar ese paso está anotado en `docs/01-diseno-general.md`, "Privacidad y RGPD". En esta fase solo se crea el ajuste `colaborar` (falso) y la columna `enviada`, para no migrar después.
 - Bloquear o silenciar automáticamente números que no sean 400. **La app nunca silencia ni rechaza un móvil ni un fijo por su puntuación: solo avisa.** La única excepción la provoca el usuario: los números que marcó como publicidad o estafa, o que silenció con el botón (ver "Silenciar un número"). Los desconocidos suenan por defecto.
+- La señal del buzón, a favor y en contra (señal 6 y «Deja mensaje en el buzón» del diseño general): Android no da a la app ese dato. Decisión del autor del 25/12/2026.
 - iOS (fase 5).
 
 ## Plazos
@@ -66,7 +68,7 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 
 | Regla | Qué hace |
 | --- | --- |
-| `ReglaCorrelacion400` | Señales a favor 1–10 y señales en contra del diseño general, con sus pesos iniciales. Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION` no puntúa |
+| `ReglaCorrelacion400` | Señales a favor 1–5 y 7–10 y señales en contra del diseño general, sin las del buzón, con sus pesos iniciales. Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION` no puntúa |
 | `ReglaGeneral` | Señales que no dependen de un 400: horario de *call center*, repetición a intervalos regulares, devoluciones sin tono |
 | `ReglaRespuestaUsuario` | `PUBLICIDAD` o `ESTAFA` del propio usuario: puntuación 100 y motivo "Marcaste este número como …". `CONOCIDO`: descarta el número (puntuación 0, sin aviso) |
 
@@ -203,6 +205,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 | Detalle de número con aviso | Lista de motivos del motor, en frases completas |
 | Ajustes | Lista "Números que silencias", con "Dejar de silenciar" en cada uno. El interruptor de colaborar llega en la fase 3 |
 | Exportar | Nueva, desde el historial: periodo y formato, y botón "Compartir" |
+| Bienvenida y Ajustes | Explicación de los bloqueos ajenos a la app (ver "Si otro bloquea la publicidad") |
 | Ayuda según la marca | Nueva, opcional: al terminar la bienvenida y desde Ajustes (ver "Ayuda según la marca del móvil") |
 
 Textos de confirmación (del lienzo):
@@ -241,6 +244,20 @@ Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo pe
 - **Lo que no hace:** no pide permisos nuevos (tampoco `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), no cambia nada por su cuenta y no dice «Hecho», porque Android no permite saber si el inicio automático está activado. No asusta: no dice que la app vaya a fallar sin estos pasos.
 - No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
 
+### Si otro bloquea la publicidad
+
+La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app bloquean antes la publicidad o el spam, la app no puede contarlas ni usarlas. Hay que decirlo claramente, sin asustar.
+
+- **Dónde:** en la propia bienvenida y en Ajustes, no solo en la ayuda según la marca. En la bienvenida sustituye al aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Quien actualiza desde la fase 1 lo encuentra en Ajustes.
+- **Qué explica:**
+    1. Quién puede estar bloqueando: el móvil, la operadora u otra app.
+    2. Qué pasa entonces con las llamadas 400: pueden no llegar a la app, no aparecer en «Mis llamadas» y no servir para avisar de las llamadas que vengan después.
+    3. Dónde revisarlo: los ajustes de la app de teléfono (números bloqueados y filtro de spam), la app o el servicio de atención al cliente de la operadora, y otras apps que bloqueen llamadas.
+    4. Qué pasa al desactivarlo: pueden volver a sonar otras llamadas que ese bloqueo frenaba y que esta app no frena.
+- **Lo que no hace:** no dice que haya un bloqueo activo, porque la app no puede saberlo; no obliga a desactivar nada ni lo cambia por su cuenta; no pide permisos.
+- Los puntos 2 y 4 se leen siempre juntos: nadie debe desactivar un bloqueo sin saber que otras llamadas pueden volver a sonar.
+- No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
+
 ### Tema claro y oscuro
 
 - `MaterialTheme` con dos esquemas fijos (claro y oscuro) que siguen `isSystemInDarkTheme()`. Sin color dinámico (Material You), para garantizar el contraste.
@@ -275,5 +292,6 @@ Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo pe
 - [ ] "¿No era publicidad?" en un 400 hace que la siguiente llamada de ese número suene.
 - [ ] El CSV exportado se abre bien en una hoja de cálculo en español.
 - [ ] La ayuda según la marca sale una vez al terminar la bienvenida, se puede saltar, se abre desde Ajustes y su botón abre los ajustes de la app.
+- [ ] La bienvenida y Ajustes explican qué pasa si el móvil, la operadora u otra app bloquean la publicidad, dónde revisarlo y que, al desactivarlo, pueden volver a sonar otras llamadas.
 - [ ] Todas las pantallas se leen bien en tema oscuro y con TalkBack.
 - [ ] El manifiesto sigue sin el permiso `INTERNET`.

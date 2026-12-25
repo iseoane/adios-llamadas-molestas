@@ -311,6 +311,8 @@ El volcado no dice cómo suena, ni los encabezados, ni los avisos que se leen so
 
 ## En tu móvil
 
+**Instala la fase 1 desde `main`, no desde `fase-2`.** La fase 2 se prueba solo en el emulador hasta que pase a `main`: cambia la base de datos, y volver después a la fase 1 obligaría a desinstalar la app y perder el historial.
+
 Aquí pruebas la app con llamadas de verdad. Ninguna de estas órdenes borra datos ni necesita `root`.
 
 ### Instalar la app

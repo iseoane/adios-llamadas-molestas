@@ -5,17 +5,18 @@ Estado: **completa** (2026-12-24). Las decisiones de configuración están tomad
 ## Seguimiento y entrega
 
 - Seguimiento: `github`, repositorio `iseoane/adios-llamadas-molestas` (público), remoto `origin`.
-- Rama de integración: `main`. El trabajo se hace en ramas o en `initiative/<id>` y llega a `main` por pull request.
+- Rama de integración de la fase 2: `fase-2`, desde el 2026-12-25 (clave local de Git `isswf.baseBranch`, que hay que poner en cada clon). El trabajo se hace en ramas o en `initiative/<id>` y llega a `fase-2` por pull request. Al crear uno se indica siempre `--base fase-2`: GitHub propone `main`.
+- `main` conserva la fase 1. La fase 2 no pasa a `main` hasta que el autor confirme dos semanas de uso de la fase 1 sin fallos y lo autorice.
 - Directorio de estado: `.isswf/`. Está en Git y es público: aquí no se anotan credenciales, datos personales ni rutas privadas.
 
 Acciones remotas concedidas por el autor el 2026-12-24, para el trabajo que él inicie:
 
 - Subir ramas de trabajo y crear o actualizar pull requests: concedido.
-- Integrar en `main` una iniciativa iniciada por el autor, solo con la CI en verde: concedido.
+- Integrar en `main` una iniciativa iniciada por el autor, solo con la CI en verde: concedido para la fase 1. Para la fase 2 el autor lo cambió el 2026-12-25: se integra en `fase-2` con la CI en verde, «nunca en main».
 - Leer, crear y editar incidencias y etiquetas: concedido.
 - Records-only direct push: granted
 
-Lo demás está denegado: publicar versiones, desplegar, auto-merge y cualquier otro push directo a `main`. Este registro no inicia ningún trabajo.
+Lo demás está denegado: publicar versiones, desplegar, auto-merge, integrar la fase 2 en `main` y cualquier otro push directo a `main` o a `fase-2`. Este registro no inicia ningún trabajo.
 
 ## Host, modelos y límites
 
@@ -51,7 +52,7 @@ Instalado el 2026-12-24 con permiso del autor, sin `sudo`: Java 21 (Temurin, con
 
 Aprobadas por el autor el 2026-12-24.
 
-- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 actual, con la huella de `.github/workflows/ci.yml` que añadió I0001/J002: `2cdfbec441aa5f21694f245e0eedf88cbf6c6cd4daf8d55c1ff5e9a6f0e4b72b`.
+- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 actual, con la huella de `.github/workflows/ci.yml` desde que la CI también cubre `fase-2`: `cc771332dbdcffc67d418b8427f7daea22dca5ad9205507f46cffbf86265b790`.
 - `.isswf/visual-surfaces.json`: los cambios de pantalla llevan capturas de antes y después, hechas en el emulador.
 - `.isswf/project-guards.json`: los cambios en la configuración de ktlint y detekt, y en los `build.gradle.kts`, se señalan en la revisión.
 - La comprobación de cierre de cada iniciativa se ejecuta en este equipo, además de la CI del pull request.
