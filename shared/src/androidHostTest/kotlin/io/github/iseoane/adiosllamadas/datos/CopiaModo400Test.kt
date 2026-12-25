@@ -79,6 +79,21 @@ class CopiaModo400Test {
     }
 
     @Test
+    fun mientrasSeGuardaEnLaBaseNoHayCopia() = runBlocking {
+        copia.guardar(Modo400.RECHAZAR)
+        var copiaAlGuardar = copia.leer()
+        val repositorio =
+            repositorio(base = {
+                copiaAlGuardar = copia.leer()
+                base
+            })
+
+        repositorio.guardarModo400(Modo400.AVISAR)
+
+        assertNull(copiaAlGuardar)
+    }
+
+    @Test
     fun siFallaLaBaseSigueLaCopiaAnterior() {
         copia.guardar(Modo400.RECHAZAR)
 

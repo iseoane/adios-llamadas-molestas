@@ -188,7 +188,7 @@ adb shell 'for i in 1 2 3 4 5 6 7 8; do timeout 170 sh -c "while :; do :; done" 
 
 La app lee qué quieres hacer con los 400 de una copia en un fichero pequeño, sin esperar a la base de datos, y por eso ya no depende de lo que tarde en abrirla. Solo si no hay copia, como en la primera llamada después de instalar, espera a la base hasta 500 ms y, si no llega, la llamada suena.
 
-Una respuesta de 500 ms o más no quiere decir que la llamada sonara: la app también espera hasta 500 ms a saber si el número está en la agenda y, con el procesador ocupado, puede tardar algo más. Con el emulador al límite, una llamada de 60 tardó 1150 ms, más del segundo que se busca, aunque tampoco sonó. Falta medirlo en un móvil real, que también puede estar ocupado.
+Una respuesta de 500 ms o más no quiere decir que la llamada sonara: la app también espera hasta 500 ms a saber si el número está en la agenda y, con el procesador ocupado, puede tardar algo más. Con el procesador del emulador de Android 17 ocupado, tardaron 500 ms o más 23 de las 60 respuestas de ahora y 16 de las 60 de antes, y una de ahora llegó a 1150 ms, más del segundo que se busca, aunque tampoco sonó. En esos casos, un 400 que tengas en la agenda puede silenciarse o colgarse. Falta medirlo en un móvil real, que también puede estar ocupado.
 
 ### Historial y detalle
 
@@ -320,7 +320,7 @@ Necesitas un ordenador con este repositorio, el JDK 17 o posterior y el Android 
 1. En el móvil, entra en Ajustes → «Información del teléfono» y pulsa siete veces «Número de compilación». Se activan las «Opciones para desarrolladores».
 2. En esas opciones, activa «Depuración por USB».
 3. Conecta el móvil al ordenador y acepta el mensaje que sale en el móvil.
-4. En el ordenador, ejecuta `./gradlew :androidApp:installRelease`. No uses `installDebug` en el móvil: esa versión es para desarrollar, va más lenta y puede no llegar a tiempo de silenciar un 400. Si ya la tenías, instala esta encima: no se pierde el historial.
+4. En el ordenador, ejecuta `./gradlew :androidApp:installRelease`. No uses `installDebug` en el móvil: esa versión es para desarrollar y va más lenta. Si ya la tenías, instala esta encima: no se pierde el historial.
 5. Puedes desactivar «Depuración por USB» si no vas a medir nada.
 
 Instálala siempre desde el mismo ordenador. Desde otro, Android la rechaza y habría que desinstalarla, con lo que se borra el historial. Lo mismo pasará el día que se publique una versión oficial, porque llevará otra firma.

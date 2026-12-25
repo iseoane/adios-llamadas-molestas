@@ -33,7 +33,7 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
 - Guarda en el móvil las llamadas de publicidad y las de números que no están en tu agenda, y las muestra por días, con un resumen de la semana. Las de número oculto no se guardan.
 - Explica en cada llamada qué hizo y, en los 400, por qué es publicidad.
 - Si le das permiso, apunta si contestaste y cuánto sonó, aproximadamente.
-- Con el permiso de contactos, no toca las llamadas de tus contactos.
+- Con el permiso de contactos, no toca las llamadas de tus contactos. Hay una excepción: si tienes guardado un número 400 y el móvil está tan ocupado que la agenda no contesta a tiempo, la app lo trata como publicidad.
 
 Los demás números suenan siempre.
 
