@@ -1,0 +1,42 @@
+# I0012: Fase 1: frenar los 400 sin esperar a la base
+
+Type: bug
+
+Integration: initiative-branch
+
+Especificación: [fase 1](../../../docs/02-fase1-especificacion.md). Reglas del proyecto: [CLAUDE.md](../../../CLAUDE.md). Origen: hallazgo de [I0011](../I0011/plan.md).
+
+Resultado: el autor empieza las dos semanas de uso con una app que frena los 400 también cuando el móvil está ocupado.
+
+## Decisions
+
+- 2026-12-25: Inicio. El director propuso al autor: "1. Sí, arréglalo con el fichero. Acepto que con la base estropeada un 400 se silencie. Pruébalo también con el ordenador muy cargado, en Android 17 y 10. / 2. Sin retrospectiva. / Autorizo integrarlo en main con la CI en verde." También le avisó de que el ajuste queda en dos sitios, de que esto no resuelve la fase 2 y de que la prueba a favor era limitada. El autor respondió: "Ok".
+- 2026-12-25: Diseño (coordinador). La base sigue mandando y el fichero es una copia del modo. El filtro lee la copia; si falta o no se entiende, lee la base y rellena la copia. Al guardar, primero se borra la copia, después se guarda en la base y al final se escribe la copia, para que un corte a mitad no deje un modo antiguo. La copia se revisa además al abrir la app.
+- 2026-12-25: Medida (coordinador), fijada antes de medir. En Android 17 y en Android 10, con la misma carga creada en el equipo, se alternan la versión actual de `main` y la nueva, 60 llamadas de cada una. Si con la nueva suena alguna, no se integra y se pregunta al autor. Una respuesta de entre 500 y 1000 ms que silencia la llamada se anota, pero no es una llamada que sonó: el filtro también espera a la agenda.
+
+## Proposals
+
+- Accepted as future action: la fase 2 leerá de la base los números silenciados con el mismo plazo de 500 ms y puede tener el mismo fallo. El autor lo conoce por la propuesta que aceptó el 2026-12-25; se decide al empezar la fase 2.
+
+## J001
+
+- Status: in-progress
+- Size: M: un riesgo acotado, el de los tiempos y el dato en dos sitios, con cambios en `shared`, `androidApp` y la especificación.
+- Objective: El modo elegido para los 400 se conoce a tiempo aunque la base tarde o falle.
+- Depends on: None
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: None.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+
+### Acceptance
+
+- Con la copia guardada, el filtro decide con el modo elegido sin abrir ni esperar a la base, también si la base falla o no responde.
+- Si la copia falta o no se entiende, el modo sale de la base, no de un valor supuesto, y la copia se rellena. Quien actualiza con «Colgarlas» o «Solo avisarme» conserva su modo desde la primera llamada.
+- Un cambio de modo vale desde la llamada siguiente. Ningún fallo al guardar, ni un corte a mitad, deja en la copia un modo distinto del de la base.
+- Sin carga añadida, `herramientas/probar-llamadas-400.sh` pasa en Android 17 y en Android 10.
+- Con el equipo muy cargado, en Android 17 y en Android 10, no suena ninguna de al menos 60 llamadas y todas se responden en menos de 1000 ms, medido en tandas alternas con la versión actual de `main`.
+- La especificación, la guía de pruebas y el `README.md` dicen lo que hace la app ahora, también con la base estropeada, y la guía explica cómo cambiar el modo en las pruebas con `sqlite3`.
+
+### Evidence
+
+- None.

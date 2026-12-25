@@ -13,6 +13,7 @@ Resultado: una orden dice en unos minutos si algún 400 suena por llegar tarde, 
 - 2026-12-25: Inicio. El director propuso al autor: "1. Una prueba automática de 30 llamadas 400 que falle si alguna suena o tarda más de 1 segundo. 2. Usar la versión final también en las pruebas de llamada con emulador de la guía. 3. Abrir dos issues en isSWF […] Recomiendo las tres. En la primera pondría el límite en 500 ms, que es el plazo real de la app, en vez de 1 segundo. […] Autorizo hacerlo e integrarlo en main con la CI en verde." El autor respondió: "Ok". Las incidencias se crean aparte, sin datos de este proyecto.
 - 2026-12-25: La prueba es un guion que se lanza a mano con un emulador en marcha (coordinador). No entra en `./gradlew build` ni en la CI: necesita un emulador y mide tiempos, que dependen de la carga del equipo.
 - 2026-12-25: Hallazgo (coordinador). La versión `release` también puede dejar sonar un 400: 4 de 60 en Android 17 con el equipo muy cargado y 1 de 30 en Android 10, sin la carga anotada. Se corrige así lo que decía I0010. Cambiar la app queda fuera de esta iniciativa y se pregunta al autor.
+- Operator 2026-12-25: retrospective skipped at close.
 
 ## J001
 
