@@ -61,7 +61,8 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ### Evidence
 
-- Build con sello; tanda completa de pantalla en Android 17 sobre el candidato; recorrido con llamadas; V001 con cuatro mejoras hechas y V002 aprobada. Sin Android 10 ni TalkBack.
+- Build con sello; recorrido con llamadas; V001 con cuatro mejoras hechas y V002 aprobada. Sin Android 10 ni TalkBack.
+- Pruebas de pantalla en Android 17: la tanda completa sobre el candidato dio 71 de 73, y el coordinador lo integró por error sin verlo. Los dos fallos venían de un número silenciado a mano antes en el emulador; con la app limpia, y el mismo código ya integrado, pasan las 73.
 - merge risk: medium (V002)
 
 ## J003
