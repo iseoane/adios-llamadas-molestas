@@ -102,7 +102,13 @@ fun BotonContorno(
             containerColor = Tema.colores.superficie,
             contentColor = Tema.colores.tinta,
         ),
-        contentPadding = PaddingValues(start = if (icono == null) 20.dp else 14.dp, end = 20.dp),
+        contentPadding =
+        PaddingValues(
+            start = if (icono == null) 20.dp else 14.dp,
+            top = 8.dp,
+            end = 20.dp,
+            bottom = 8.dp,
+        ),
     ) {
         if (icono != null) {
             Icon(painterResource(icono), contentDescription = null, Modifier.size(24.dp))

@@ -24,8 +24,11 @@ private val CASTELLANO = Locale.forLanguageTag("es-ES")
 private const val ESPACIO_DE_NO_SEPARACION = '\u00A0'
 
 /** El número con sus grupos unidos, para que un salto de línea no parta uno español. */
-fun numeroEnPantalla(datos: DatosEvento): String {
-    val numero = formatearNumero(datos.numeroOriginal, datos.numeroNacional).orEmpty()
+fun numeroEnPantalla(
+    numeroNacional: String?,
+    numeroOriginal: String? = null,
+): String {
+    val numero = formatearNumero(numeroOriginal, numeroNacional).orEmpty()
     return numero.replace(' ', ESPACIO_DE_NO_SEPARACION)
 }
 

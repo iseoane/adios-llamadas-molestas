@@ -87,7 +87,7 @@ class ModeloDetalleTest {
     }
 }
 
-private object CopiaQueNoSeBorra : CopiaSilenciados {
+internal object CopiaQueNoSeBorra : CopiaSilenciados {
     override fun leer(): Map<String, OrigenSilencio>? = null
 
     override fun guardar(valor: Map<String, OrigenSilencio>) = Unit
