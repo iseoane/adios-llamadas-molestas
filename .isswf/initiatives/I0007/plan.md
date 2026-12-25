@@ -66,13 +66,13 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: M: acciones en segundo plano con efectos sobre los datos.
 - Objective: El usuario responde "¿Quién te ha llamado?" desde la notificación, sin abrir la app.
 - Depends on: J002
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
