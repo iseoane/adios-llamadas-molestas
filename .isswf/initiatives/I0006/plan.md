@@ -41,13 +41,13 @@ Empieza cuando [I0005](../I0005/plan.md) esté cerrada.
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: S: una pantalla de detalle con una sola acción nueva.
 - Objective: El usuario silencia un número desconocido desde su detalle, lo haya contestado o no.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
