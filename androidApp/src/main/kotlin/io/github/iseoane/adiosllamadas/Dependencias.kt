@@ -58,6 +58,7 @@ class Dependencias(
             ambito = ambito,
             despachadorLecturas = Dispatchers.IO,
             estaEnAgenda = Agenda(contexto)::estaEnAgenda,
+            leerCopiaModo = { repositorioAjustes.leerCopiaModo400() },
             leerModo = { repositorioAjustes.leerModo400() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             guardar = { repositorioLlamadas.guardar(it) },

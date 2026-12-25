@@ -43,17 +43,24 @@ class RepositorioAjustes(
 
     val avisarDesconocidos: Flow<Boolean> get() = observar(CLAVE_AVISAR_DESCONOCIDOS, ::aAvisarDesconocidos)
 
+    /** Lee un fichero pequeño en el hilo de quien llama. Nulo si no hay copia: vale [leerModo400]. */
+    fun leerCopiaModo400(): Modo400? = modoConCopia.leerCopia()
+
     /** Solo mira la base si no hay copia. */
     suspend fun leerModo400(): Modo400 = withContext(despachador) { modoConCopia.leer() }
 
-    suspend fun leerAvisarDesconocidos(): Boolean = aAvisarDesconocidos(leer(CLAVE_AVISAR_DESCONOCIDOS))
+    suspend fun leerAvisarDesconocidos(): Boolean = withContext(despachador) {
+        aAvisarDesconocidos(consultas.leer(CLAVE_AVISAR_DESCONOCIDOS).executeAsOneOrNull())
+    }
 
     suspend fun guardarModo400(modo: Modo400) = withContext(despachador) { modoConCopia.guardar(modo) }
 
     /** Corrige la copia del modo si no dice lo mismo que la base. */
     suspend fun igualarCopia() = withContext(despachador) { modoConCopia.igualar() }
 
-    suspend fun guardarAvisarDesconocidos(avisar: Boolean) = guardar(CLAVE_AVISAR_DESCONOCIDOS, avisar.toString())
+    suspend fun guardarAvisarDesconocidos(avisar: Boolean) {
+        withContext(despachador) { consultas.guardar(CLAVE_AVISAR_DESCONOCIDOS, avisar.toString()) }
+    }
 
     private fun aModo400(valor: String?) = Modo400.entries.firstOrNull { it.name == valor } ?: Modo400.SILENCIAR
 
@@ -69,15 +76,6 @@ class RepositorioAjustes(
         .mapToOneOrNull(despachador)
         .map(convertir)
         .distinctUntilChanged()
-
-    private suspend fun leer(clave: String) = withContext(despachador) { consultas.leer(clave).executeAsOneOrNull() }
-
-    private suspend fun guardar(
-        clave: String,
-        valor: String,
-    ) {
-        withContext(despachador) { consultas.guardar(clave, valor) }
-    }
 
     private companion object {
         const val CLAVE_MODO_400 = "modo_400"

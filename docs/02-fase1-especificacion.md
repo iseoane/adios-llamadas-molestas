@@ -129,6 +129,12 @@ Tabla `evento_llamada`:
 
 Tabla `ajustes` (clave/valor): `modo_400` (por defecto `SILENCIAR`), `avisar_desconocidos` (por defecto falso).
 
+De `modo_400` hay además una copia en un fichero de la app, `modo_400`, con el nombre del modo. Existe para saber el modo sin abrir la base, que con el móvil ocupado puede tardar más que el plazo del filtrado. Manda la base:
+
+- Si la copia falta o no se entiende, se lee la base y se rellena la copia.
+- Al cambiar de modo se borra la copia, se guarda en la base y se escribe la copia nueva, para que un corte a mitad no deje un modo antiguo.
+- Al abrir la app, la copia se iguala con la base.
+
 Índices: por `instante_ms` y por `numero_nacional`.
 
 ## App Android
@@ -139,7 +145,7 @@ Flujo en `onScreenCall(details)`:
 
 1. Ignorar las llamadas salientes (`details.callDirection`, API 29+) con una respuesta neutra.
 2. Normalizar el número. Si es nulo u oculto, la llamada suena y no se registra ni se avisa.
-3. Consultar la agenda y leer el modo, en paralelo, fuera del hilo principal y con un plazo común de 500 ms contado desde que llega la llamada. La llamada de un contacto se permite y no se registra (ver "Contactos").
+3. Fuera del hilo principal, consultar la agenda y leer el modo de su copia (ver "Base de datos"). Si no hay copia, leerlo de la base, en paralelo con la agenda. La agenda y la base tienen un plazo común de 500 ms contado desde que llega la llamada; la copia no tiene plazo, porque se lee al momento. La llamada de un contacto se permite y no se registra (ver "Contactos").
 4. Evaluar el motor de reglas.
 5. Decidir la respuesta según la categoría y el modo:
 
@@ -150,7 +156,7 @@ Flujo en `onScreenCall(details)`:
 | `COMERCIAL` | `AVISAR` | permitir y notificar |
 | `NINGUNA` | — | permitir |
 
-`SILENCIAR` funciona igual en Android 10 que en las versiones posteriores. Si el modo no se puede leer, por un fallo de la base o porque no llega a tiempo, la llamada suena; si después se puede guardar, queda con `modo_aplicado = NINGUNO`.
+`SILENCIAR` funciona igual en Android 10 que en las versiones posteriores. Con la base estropeada o lenta, un 400 se trata con el modo de la copia. Si no hay copia y la base falla o no llega a tiempo, la llamada suena; si después se puede guardar, queda con `modo_aplicado = NINGUNO`.
 
 6. Llamar a `respondToCall` **una sola vez** y en menos de 1 segundo.
 7. Guardar el evento en la base de datos en una corrutina, **sin retrasar la respuesta**. `instante_ms` es `Call.Details.creationTimeMillis`, `timbre_ms` queda nulo y `resultado` es `SILENCIADA`, `RECHAZADA` o `DESCONOCIDO` (ver "Estados de la llamada").

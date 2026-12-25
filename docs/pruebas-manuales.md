@@ -75,11 +75,13 @@ La app nunca escribe números en el registro del sistema.
 
 ### Elegir el modo
 
-En «Mis llamadas», botón «Ajustes». Sin abrir la app, con la base ya creada por una primera llamada:
+En «Mis llamadas», botón «Ajustes». Sin abrir la app, con la base ya creada por una primera llamada, hay que cambiarlo en la base y borrar la copia que lee el filtro. Si no se borra, sigue valiendo el modo anterior:
 
 ```bash
 adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
   \"insert or replace into ajustes values('modo_400','RECHAZAR')\""   # SILENCIAR, RECHAZAR o AVISAR
+adb shell am kill io.github.iseoane.adiosllamadas
+adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/modo_400
 ```
 
 ### Contacto ficticio
@@ -136,7 +138,7 @@ adb logcat -s AdiosLlamadas   # al tocar un aviso: «Abierta desde el aviso de l
 | --- | --- |
 | `400123456`, modo `SILENCIAR` | «Llamada de publicidad silenciada», «400 123 456 · Tu móvil no sonó» |
 | `400123456`, modo `RECHAZAR` | «Llamada de publicidad colgada», «400 123 456 · La app colgó por ti» |
-| `400123456`, modo `AVISAR` o con la base que falla | «Llamada de publicidad», «400 123 456 · Puedes no cogerla», mientras suena |
+| `400123456`, modo `AVISAR`, o con la base que falla y sin copia del modo | «Llamada de publicidad», «400 123 456 · Puedes no cogerla», mientras suena |
 | `612345678` fuera de la agenda, con `avisar_desconocidos` | «Número desconocido», «612 345 678 · No está en tus contactos», mientras suena |
 | `612345678` sin `avisar_desconocidos`, o contacto | Ninguno |
 | Dos llamadas seguidas | Dos avisos; cada uno abre su llamada |
@@ -248,7 +250,11 @@ adb shell pidof io.github.iseoane.adiosllamadas   # no debe devolver nada
 
 ### Base que falla
 
-Con un directorio en el lugar de la base, cualquier llamada debe sonar, con `PERMITIR` en menos de 1 segundo, y la app no debe cerrarse.
+Con un directorio en el lugar de la base, la app no debe cerrarse y debe responder en menos de 1 segundo:
+
+- Un 400 se trata con el modo elegido, porque se lee de la copia. No se guarda en el historial.
+- Sin la copia (`adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/modo_400`), un 400 suena.
+- Las demás llamadas suenan.
 
 ```bash
 B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db

@@ -42,7 +42,8 @@ internal class ModoConCopia(
         }
     }
 
-    private fun leerCopia() = runCatching { copia.leer() }.onFailure(alFallarCopia).getOrNull()
+    /** Nulo si no hay copia o no se puede usar. */
+    fun leerCopia() = runCatching { copia.leer() }.onFailure(alFallarCopia).getOrNull()
 
     private fun copiar(modo: Modo400) {
         runCatching { copia.guardar(modo) }.onFailure(alFallarCopia)
