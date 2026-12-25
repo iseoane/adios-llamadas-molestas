@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Comprueba en un emulador que ningún 400 suena por llegar tarde.
+# Uso: herramientas/probar-llamadas-400.sh [--sin-instalar]
+#
+# Instala la versión de uso diario, hace 30 llamadas con la app parada y sale con:
+#   0  ninguna sonó y todas se respondieron en menos de 500 ms
+#   1  alguna sonó, tardó 500 ms o más o se quedó sin respuesta
+#   2  no se ha podido medir
+#
+# Con --sin-instalar mide la versión que ya esté instalada.
+set -euo pipefail
+
+readonly LLAMADAS=30
+readonly LIMITE_MS=500 # El plazo de FiltroLlamadas: después, un 400 suena.
+readonly NUMERO=400123456
+readonly APP=io.github.iseoane.adiosllamadas
+readonly ADB="${ANDROID_HOME:-}/platform-tools/adb"
+
+no_se_puede() {
+  echo "No se puede medir: $1" >&2
+  exit 2
+}
+
+# Antes de nada: `installRelease` instala en todos los dispositivos conectados, también en un móvil.
+exigir_un_emulador() {
+  local dispositivos
+  dispositivos=$("$ADB" devices | awk 'NR > 1 && NF { print $1 }')
+  [[ $dispositivos =~ ^emulator-[0-9]+$ ]] ||
+    no_se_puede "tiene que haber un solo dispositivo conectado, y ser un emulador. Hay: ${dispositivos:-ninguno}"
+  [[ $("$ADB" shell getprop sys.boot_completed) == 1 ]] || no_se_puede "el emulador no ha terminado de arrancar"
+}
+
+preparar_app() {
+  local permisos=(READ_CONTACTS READ_PHONE_STATE) permiso
+  (($("$ADB" shell getprop ro.build.version.sdk) < 33)) || permisos+=(POST_NOTIFICATIONS)
+  "$ADB" shell cmd role add-role-holder android.app.role.CALL_SCREENING "$APP"
+  for permiso in "${permisos[@]}"; do
+    "$ADB" shell pm grant "$APP" "android.permission.$permiso"
+  done
+}
+
+parar_app() {
+  # Justo después de una llamada, Android puede tardar un momento en dejar que se pare.
+  "$ADB" shell "for i in 1 2 3 4 5 6 7 8 9 10; do am kill $APP; pidof $APP >/dev/null || exit 0; sleep 0.2; done; exit 1" ||
+    no_se_puede "la app no se para. Si está abierta, vuelve a la pantalla de inicio"
+}
+
+llamar() {
+  "$ADB" emu gsm call "$NUMERO" >/dev/null
+  sleep 1.5
+  "$ADB" emu gsm cancel "$NUMERO" >/dev/null
+  sleep 0.5
+}
+
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+  "" | --sin-instalar) ;;
+  *) no_se_puede "opción desconocida: $1" ;;
+esac
+[[ -x $ADB ]] || no_se_puede "no encuentro adb. ANDROID_HOME debe ser la carpeta del Android SDK"
+exigir_un_emulador
+if [[ ${1:-} != --sin-instalar ]]; then
+  ./gradlew -q :androidApp:installRelease || no_se_puede "la instalación ha fallado"
+fi
+preparar_app || no_se_puede "no se han podido conceder el rol y los permisos"
+
+"$ADB" logcat -G 4M
+"$ADB" logcat -c
+echo "Haciendo $LLAMADAS llamadas…"
+for ((i = 0; i < LLAMADAS; i++)); do
+  parar_app
+  llamar
+done
+sleep 1
+
+# La app dice qué respondió; Telecom, si el teléfono llegó a sonar.
+"$ADB" logcat -d -s AdiosLlamadas Telecom | awk -v llamadas="$LLAMADAS" -v limite="$LIMITE_MS" '
+  /AdiosLlamadas: Respuesta / {
+    respuestas++
+    ms = $(NF - 1) + 0
+    if (ms > maximo) maximo = ms
+    if (ms >= limite) lentas++
+    if (/Respuesta PERMITIR/) permitidas++
+  }
+  /START_RINGER/ { timbres++ }
+  END {
+    sonaron = permitidas > timbres ? permitidas : timbres
+    printf "Llamadas: %d. Respondidas: %d. Sonaron: %d. Respuesta más lenta: %d ms.\n", llamadas, respuestas, sonaron, maximo
+    if (sonaron) print "FALLO: han sonado llamadas. Comprueba que en Ajustes no esté elegido «Solo avisarme»."
+    if (lentas) printf "FALLO: han tardado %d ms o más: %d.\n", limite, lentas
+    if (respuestas != llamadas) print "FALLO: el número de respuestas no coincide con el de llamadas."
+    if (sonaron || lentas || respuestas != llamadas) exit 1
+    print "BIEN"
+  }'

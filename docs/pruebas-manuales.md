@@ -46,8 +46,10 @@ Desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y
 
 ### Preparación de las llamadas
 
+Usa la versión que se usa a diario, `installRelease`. Con la de depuración, un 400 que debería silenciarse puede sonar si la app no estaba en marcha (ver «Tiempo de respuesta»).
+
 ```bash
-./gradlew :androidApp:installDebug
+./gradlew :androidApp:installRelease
 adb shell cmd role add-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas
 adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS
 adb shell pm grant io.github.iseoane.adiosllamadas android.permission.READ_PHONE_STATE
@@ -145,18 +147,17 @@ Para probar sin avisos, en Android 17 usa `adb shell pm revoke io.github.iseoane
 
 ### Tiempo de respuesta
 
-Mídelo con la versión que se usa a diario, `./gradlew :androidApp:installRelease`. Se instala encima de la de depuración.
+Con un emulador en marcha y ningún móvil conectado:
 
 ```bash
-adb logcat -c
-# repetir cada 4 segundos, unas 24 veces
-adb shell am kill io.github.iseoane.adiosllamadas
-adb emu gsm call 400123456; sleep 2; adb emu gsm cancel 400123456
-# al acabar
-adb logcat -d -s AdiosLlamadas   # «Respuesta SILENCIAR en N ms»; «PERMITIR» quiere decir que sonó
+herramientas/probar-llamadas-400.sh
 ```
 
-Medido el 24/12/2026 con avisos activos:
+Instala la versión que se usa a diario, encima de la que haya, y hace 30 llamadas desde `400123456`, con la app parada antes de cada una y los avisos permitidos. Tarda algo más de un minuto, sin contar la compilación. Termina con error si alguna suena, si alguna respuesta tarda 500 ms o más o si falta alguna respuesta. Si en «Ajustes» está elegido «Solo avisarme», falla siempre, porque entonces los 400 suenan.
+
+Los tiempos dependen de la carga del equipo. Si falla, anota el resultado, cierra lo que esté usando el procesador y repite. Si vuelve a fallar, es un fallo de la app hasta que se demuestre lo contrario. Con `--sin-instalar` mide la versión que ya esté instalada.
+
+Medido a mano el 24/12/2026, con avisos activos y una llamada cada 4 segundos:
 
 | Versión | Emulador | Llamadas | Sonaron | Respuesta más lenta |
 | --- | --- | --- | --- | --- |

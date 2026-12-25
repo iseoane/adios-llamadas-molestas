@@ -21,6 +21,7 @@ Solo lo que está en `docs/02-fase1-especificacion.md`. No implementes nada de f
 shared/       Kotlin Multiplatform: normalización, reglas, modelos, SQLDelight
 androidApp/   Android: CallScreeningService, notificaciones, UI en Compose
 docs/         diseño y especificaciones
+herramientas/ guiones para probar en el emulador
 recursos/     icono de la app ya generado (ver recursos/icono/README.md)
 ```
 
@@ -62,8 +63,9 @@ El repositorio será público en GitHub:
 ./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq y .sqm con seguimiento en Git
 ./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador
-./gradlew :androidApp:installRelease   # instala en un móvil: la de depuración responde más despacio
+./gradlew :androidApp:installRelease   # instala en un móvil, o en el emulador para probar llamadas: la de depuración responde más despacio
 ./gradlew :androidApp:connectedDebugAndroidTest  # pruebas de pantalla; necesita un emulador y desinstala la app
+herramientas/probar-llamadas-400.sh    # 30 llamadas 400 en el emulador; falla si alguna suena o tarda 500 ms o más
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```
 
