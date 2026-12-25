@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.historial
 
 import io.github.iseoane.adiosllamadas.Categoria
+import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
@@ -53,6 +54,13 @@ val DatosEvento.actuacion: Actuacion
         ModoAplicado.NINGUNO ->
             if (categoria == Categoria.COMERCIAL) Actuacion.NO_PUDO_FRENAR else Actuacion.DEJO_SONAR
     }
+
+/**
+ * El número que el usuario puede silenciar desde esta llamada. Nulo si no hay número nacional que guardar
+ * o si es un 400, que sigue el modo elegido para los 400.
+ */
+val DatosEvento.numeroSilenciable: String?
+    get() = numeroNacional?.takeIf { tipoNumero != TipoNumero.COMERCIAL_400 }
 
 /** La app frena una llamada cuando la silencia o la cuelga: el móvil no suena. */
 val ModoAplicado.frena: Boolean
