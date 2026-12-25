@@ -81,7 +81,8 @@ sealed interface Conversacion {
         val segundos: Long,
     ) : Conversacion {
         /** Los minutos, redondeados, con los que se cuenta; nulo si no llegó a uno. */
-        val minutos: Long? get() = if (segundos < SEGUNDOS_POR_MINUTO) null else (segundos / SEGUNDOS_POR_MINUTO.toDouble()).roundToLong()
+        val minutos: Long?
+            get() = (segundos / SEGUNDOS_POR_MINUTO.toDouble()).roundToLong().takeIf { segundos >= SEGUNDOS_POR_MINUTO }
     }
 
     data object SinContestar : Conversacion

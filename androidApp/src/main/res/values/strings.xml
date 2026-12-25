@@ -18,6 +18,26 @@
     <string name="aviso_marcada_publicidad_texto">%1$s · Lo marcaste como publicidad</string>
     <string name="aviso_marcada_estafa_texto">%1$s · Lo marcaste como posible estafa</string>
     <string name="aviso_ver_llamada">Ver llamada</string>
+
+    <plurals name="resumen_silenciadas">
+        <item quantity="one">%1$d llamada de publicidad silenciada</item>
+        <item quantity="other">%1$d llamadas de publicidad silenciadas</item>
+    </plurals>
+    <!-- Cuando ninguna de las agrupadas es de publicidad. -->
+    <string name="resumen_silenciadas_sin_publicidad">Llamadas silenciadas</string>
+
+    <string name="canal_preguntas">Preguntas sobre llamadas</string>
+    <string name="pregunta_titulo">¿Quién te ha llamado?</string>
+    <string name="pregunta_texto">%1$s · %2$s</string>
+    <plurals name="pregunta_segundos">
+        <item quantity="one">hablaste %1$d segundo</item>
+        <item quantity="other">hablaste %1$d segundos</item>
+    </plurals>
+    <string name="pregunta_minutos">hablaste %1$d min</string>
+    <string name="pregunta_alguien_conocido">Alguien conocido</string>
+    <string name="pregunta_otra_respuesta">Otra respuesta</string>
+    <string name="pregunta_gracias_silenciado">Gracias. Lo hemos silenciado.</string>
+
     <string name="bienvenida_titulo">Te protegemos de las llamadas de publicidad</string>
     <string name="bienvenida_entrada">Esta app reconoce las llamadas de publicidad y las silencia por ti.</string>
     <string name="paso_filtrar_titulo">Filtrar llamadas</string>
@@ -130,7 +150,7 @@
     <string name="quien_era_contestada">Tu respuesta nos ayuda a avisarte si vuelve a llamar.</string>
     <string name="quien_era_sin_contestar">Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables.</string>
     <string name="quien_era_muy_corta">Solo puedes decir que era publicidad o una estafa si hablaste un poco más. Así los avisos son fiables.</string>
-    <string name="quien_era_sin_saber">La app no ha podido medir esta llamada. Por eso solo puedes decir si era alguien que conoces.</string>
+    <string name="quien_era_sin_saber">La app no ha podido medir si hablaste ni cuánto tiempo. Por eso solo puedes decir si era alguien que conoces.</string>
     <string name="respuesta_publicidad">Publicidad</string>
     <string name="respuesta_estafa">Intento de estafa</string>
     <string name="respuesta_conocido">Alguien que conozco</string>
@@ -138,14 +158,14 @@
     <string name="puedes_responder">Puedes responder hasta %1$s.</string>
     <string name="caducada_titulo">Ya no se puede responder</string>
     <string name="caducada_texto">Solo se puede decir quién era durante el día siguiente a la llamada. Si vuelve a llamar, te lo preguntaremos otra vez.</string>
-    <string name="caducada_texto_silenciado">Solo se puede decir quién era durante el día siguiente a la llamada. El número sigue silenciado: tu móvil no sonará cuando llame.</string>
+    <string name="caducada_texto_silenciado">Solo se puede decir quién era durante el día siguiente a la llamada. El número está silenciado: tu móvil no sonará cuando llame.</string>
     <string name="gracias">Gracias</string>
     <string name="entendido">Entendido</string>
     <string name="de_acuerdo">De acuerdo</string>
     <string name="lo_hemos_silenciado">Lo hemos silenciado: tu móvil no sonará cuando llame.</string>
     <string name="conocido_texto">No te avisaremos de este número. Puedes guardarlo en tus contactos.</string>
     <string name="no_lo_se_texto">Si vuelve a llamar, te lo volveremos a preguntar.</string>
-    <string name="sigue_silenciado">Sigue silenciado: tu móvil no sonará cuando llame.</string>
+    <string name="sigue_silenciado">Está silenciado: tu móvil no sonará cuando llame.</string>
     <string name="respuesta_en_el_movil">Tu respuesta se queda solo en tu móvil.</string>
     <string name="no_permitido_titulo">Esto no está permitido</string>
     <string name="no_permitido_texto">Las empresas no pueden llamar con publicidad desde un móvil. La app guarda la fecha y la hora por si quieres denunciarlo.</string>

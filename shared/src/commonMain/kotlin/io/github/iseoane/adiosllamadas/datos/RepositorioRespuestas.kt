@@ -92,14 +92,17 @@ class RepositorioRespuestas(
         val datos = evento.datos
         val yaSeSabe =
             datos.notificacionPregunta || respuestaMasReciente(datos.numeroNacional, datos.numeroOriginal) != null
-        if (datos.direccion != Direccion.ENTRANTE || yaSeSabe) return null
         // Los mismos casos en que el detalle pregunta «¿Quién era?» y admite una acusación.
         val pregunta = preguntaSobre(evento, respuesta = null, noSonPublicidad = emptySet(), ahora = reloj.now())
         val numero = formatearNumero(datos.numeroOriginal, datos.numeroNacional)
         val conversacion = datos.conversacion as? Conversacion.Hablada
         val admite = pregunta is Pregunta.QuienEra && Respuesta.PUBLICIDAD in pregunta.opciones
-        if (!admite || numero == null || conversacion == null) return null
-        return AvisoPregunta(evento.id, numero, conversacion)
+        val toca = datos.direccion == Direccion.ENTRANTE && !yaSeSabe && admite
+        return if (toca && numero != null && conversacion != null) {
+            AvisoPregunta(evento.id, numero, conversacion)
+        } else {
+            null
+        }
     }
 
     /**
@@ -181,8 +184,10 @@ class RepositorioRespuestas(
         return estaSilenciado(numero)
     }
 
-    private fun BaseDatos.estaSilenciado(numero: String) =
-        numeroSilenciadoQueries.estaActivo(numero).executeAsOneOrNull() == true
+    private fun BaseDatos.estaSilenciado(numero: String): Boolean {
+        val activo = numeroSilenciadoQueries.estaActivo(numero).executeAsOneOrNull()
+        return activo == true
+    }
 
     private companion object {
         val ACUSACIONES = setOf(Respuesta.PUBLICIDAD, Respuesta.ESTAFA)

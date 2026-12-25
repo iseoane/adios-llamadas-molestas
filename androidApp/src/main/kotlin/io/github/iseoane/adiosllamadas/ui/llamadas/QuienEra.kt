@@ -45,9 +45,6 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 import kotlinx.datetime.toJavaLocalDate
-import kotlin.math.roundToInt
-
-private const val SEGUNDOS_POR_MINUTO = 60
 
 /** «612 345 678 te llamó hoy a las 10:41. Hablaste 1 minuto.», sin decir si habló cuando no se sabe. */
 @Composable
@@ -74,11 +71,11 @@ internal fun QuienLlamo(
 @Composable
 private fun textoDeConversacion(conversacion: Conversacion): String? = when (conversacion) {
     is Conversacion.Hablada -> {
-        val segundos = conversacion.segundos.toInt()
-        if (segundos < SEGUNDOS_POR_MINUTO) {
+        val minutos = conversacion.minutos?.toInt()
+        if (minutos == null) {
+            val segundos = conversacion.segundos.toInt()
             pluralStringResource(R.plurals.hablaste_segundos, segundos, segundos)
         } else {
-            val minutos = (segundos / SEGUNDOS_POR_MINUTO.toFloat()).roundToInt()
             pluralStringResource(R.plurals.hablaste_minutos, minutos, minutos)
         }
     }

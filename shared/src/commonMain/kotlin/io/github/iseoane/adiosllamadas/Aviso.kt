@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas
 
-import io.github.iseoane.adiosllamadas.historial.Conversacion
-
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
+import io.github.iseoane.adiosllamadas.historial.Conversacion
 
 /** Qué se le cuenta a la persona de una llamada. */
 enum class TipoAviso {

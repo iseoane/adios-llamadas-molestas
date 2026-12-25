@@ -7,12 +7,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.Icon
 import android.net.Uri
+import android.os.Bundle
 import android.provider.Settings
-import io.github.iseoane.adiosllamadas.ActividadPrincipal
 import io.github.iseoane.adiosllamadas.Avisador
 import io.github.iseoane.adiosllamadas.Aviso
+import io.github.iseoane.adiosllamadas.Plazos
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.TipoAviso
 
@@ -21,11 +21,12 @@ data class AvisoAbierto(
     val idLlamada: Long?,
 )
 
-/** Muestra un aviso por llamada. Tocarlo abre la app con el identificador de la llamada. */
+/** Muestra un aviso por llamada, que abre la app al tocarlo. Los de llamadas silenciadas se agrupan. */
 class Notificaciones(
     private val contexto: Context,
 ) : Avisador {
     private val gestor = contexto.getSystemService(NotificationManager::class.java)
+    private val resumen = ResumenSilenciadas(contexto)
 
     // Aunque la app tenga los avisos activados, el canal se puede bloquear aparte.
     private val canalBloqueado: Boolean
@@ -55,27 +56,26 @@ class Notificaciones(
         val (titulo, texto) = textos(aviso.tipo)
         val textoConNumero = contexto.getString(texto, aviso.numero)
         val datos = datos(aviso.instanteMs)
-        val abrir = abrir(datos, idLlamada = null)
-        val icono = Icon.createWithResource(contexto, R.drawable.ic_notificacion)
-        val verLlamada =
-            Notification.Action.Builder(icono, contexto.getString(R.string.aviso_ver_llamada), abrir).build()
-        val notificacion =
-            Notification.Builder(contexto, CANAL)
-                .setSmallIcon(R.drawable.ic_notificacion)
-                .setColor(contexto.getColor(R.color.acento))
-                .setContentTitle(contexto.getString(titulo))
-                .setContentText(textoConNumero)
-                // Con la letra grande el texto no cabe en una línea.
-                .setStyle(Notification.BigTextStyle().bigText(textoConNumero))
+        val abrir = contexto.abrirApp(datos, idLlamada = null)
+        val constructor =
+            contexto.constructorDeAviso(CANAL, contexto.getString(titulo), textoConNumero)
                 .setWhen(aviso.instanteMs)
                 .setShowWhen(true)
-                // Lo que se ve en la pantalla de bloqueo lo decide la persona en los ajustes del móvil.
-                .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setContentIntent(abrir)
-                .addAction(verLlamada)
-                .setAutoCancel(true)
-                .build()
-        gestor.notify(datos.toString(), ID_AVISO, notificacion)
+                .addAction(contexto.accionDeAviso(R.string.aviso_ver_llamada, abrir))
+        val silenciada = aviso.tipo in SILENCIADAS
+        val dePublicidad = aviso.tipo == TipoAviso.SILENCIADA
+        if (silenciada) {
+            constructor
+                .setTimeoutAfter(Plazos.NOTIFICACION_SILENCIADA.inWholeMilliseconds)
+                .setGroup(GRUPO_SILENCIADAS)
+                .setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN)
+                // El sistema también lo envía al caducar, y el resumen deja de contarlo.
+                .setDeleteIntent(ReceptorAvisos.alRetirar(contexto, datos))
+                .addExtras(Bundle().apply { putBoolean(EXTRA_PUBLICIDAD, dePublicidad) })
+        }
+        gestor.notify(datos.toString(), ID_AVISO, constructor.build())
+        if (silenciada) resumen.actualizar(nueva = datos.toString() to dePublicidad)
     }
 
     override fun enlazar(
@@ -83,12 +83,14 @@ class Notificaciones(
         idLlamada: Long,
     ) {
         // Cambia el extra del PendingIntent que ya tiene el aviso, sin volver a avisar.
-        abrir(datos(aviso.instanteMs), idLlamada)
+        contexto.abrirApp(datos(aviso.instanteMs), idLlamada)
     }
 
     /** Quita el aviso con el que se ha abierto [intent], si se ha abierto con uno. */
     fun retirar(intent: Intent) {
-        intent.data?.let { gestor.cancel(it.toString(), ID_AVISO) }
+        val etiqueta = intent.data?.toString() ?: return
+        gestor.cancel(etiqueta, ID_AVISO)
+        resumen.actualizar(retirada = etiqueta)
     }
 
     // El canal no suena ni vibra: una llamada silenciada o colgada no puede molestar por el aviso, y
@@ -103,19 +105,6 @@ class Notificaciones(
 
     // Distingue el aviso, y su PendingIntent, de los de otras llamadas: los extras no cuentan para eso.
     private fun datos(instanteMs: Long) = Uri.parse("$ESQUEMA://llamada/$instanteMs")
-
-    private fun abrir(
-        datos: Uri,
-        idLlamada: Long?,
-    ): PendingIntent {
-        val intent =
-            Intent(contexto, ActividadPrincipal::class.java)
-                .setData(datos)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        idLlamada?.let { intent.putExtra(EXTRA_ID_LLAMADA, it) }
-        val banderas = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        return PendingIntent.getActivity(contexto, 0, intent, banderas)
-    }
 
     private fun textos(tipo: TipoAviso) = when (tipo) {
         TipoAviso.SILENCIADA -> R.string.aviso_silenciada_titulo to R.string.aviso_silenciada_texto
@@ -137,12 +126,15 @@ class Notificaciones(
     }
 
     companion object {
-        private const val CANAL = "llamadas_comerciales"
-        private const val ESQUEMA = "adiosllamadas"
+        internal const val CANAL = "llamadas_comerciales"
 
-        // Cada aviso se distingue por su etiqueta.
-        private const val ID_AVISO = 1
-        private const val EXTRA_ID_LLAMADA = "id_llamada"
+        private val SILENCIADAS =
+            setOf(
+                TipoAviso.SILENCIADA,
+                TipoAviso.SILENCIADA_POR_TI,
+                TipoAviso.SILENCIADA_MARCADA_PUBLICIDAD,
+                TipoAviso.SILENCIADA_MARCADA_ESTAFA,
+            )
 
         /**
          * El aviso con el que se ha abierto [intent], o nulo si no se ha abierto con ninguno. La

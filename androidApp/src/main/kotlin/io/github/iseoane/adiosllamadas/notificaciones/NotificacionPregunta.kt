@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas.notificaciones
+
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.net.Uri
+import io.github.iseoane.adiosllamadas.AvisoPregunta
+import io.github.iseoane.adiosllamadas.Plazos
+import io.github.iseoane.adiosllamadas.R
+import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
+
+private const val CANAL_PREGUNTAS = "preguntas_llamadas"
+
+/** La notificación «¿Quién te ha llamado?», que se responde sin abrir la app. */
+class NotificacionPregunta(
+    private val contexto: Context,
+) {
+    private val gestor = contexto.getSystemService(NotificationManager::class.java)
+
+    /** Pregunta quién llamó, con las dos respuestas que no necesitan explicación. */
+    fun preguntar(pregunta: AvisoPregunta) {
+        if (!gestor.areNotificationsEnabled()) return
+        crearCanalPreguntas()
+
+        val datos = datosDePregunta(pregunta.idLlamada)
+        val abrir = contexto.abrirApp(datos, pregunta.idLlamada)
+        val minutos = pregunta.conversacion.minutos?.toInt()
+        val segundos = pregunta.conversacion.segundos.toInt()
+        val hablado =
+            if (minutos == null) {
+                contexto.resources.getQuantityString(R.plurals.pregunta_segundos, segundos, segundos)
+            } else {
+                contexto.getString(R.string.pregunta_minutos, minutos)
+            }
+        val texto = contexto.getString(R.string.pregunta_texto, pregunta.numero, hablado)
+        val notificacion =
+            contexto.constructorDeAviso(CANAL_PREGUNTAS, contexto.getString(R.string.pregunta_titulo), texto)
+                .setTimeoutAfter(Plazos.NOTIFICACION_PREGUNTA.inWholeMilliseconds)
+                .setContentIntent(abrir)
+                .addAction(responderCon(R.string.respuesta_publicidad, pregunta.idLlamada, Respuesta.PUBLICIDAD))
+                .addAction(responderCon(R.string.pregunta_alguien_conocido, pregunta.idLlamada, Respuesta.CONOCIDO))
+                .addAction(contexto.accionDeAviso(R.string.pregunta_otra_respuesta, abrir))
+                .build()
+        gestor.notify(datos.toString(), ID_AVISO, notificacion)
+    }
+
+    /**
+     * Sustituye la pregunta sobre la llamada [idLlamada] por lo que ha pasado al responderla. [resultado]
+     * es nulo si no se ha podido guardar.
+     */
+    fun respondida(
+        idLlamada: Long,
+        resultado: ResultadoRespuesta?,
+    ) {
+        if (!gestor.areNotificationsEnabled()) return
+        crearCanalPreguntas()
+
+        val datos = datosDePregunta(idLlamada)
+        val notificacion =
+            if (resultado is ResultadoRespuesta.Guardada) {
+                val gracias =
+                    if (resultado.silenciado) R.string.pregunta_gracias_silenciado else R.string.gracias
+                contexto.constructorDeAviso(CANAL_PREGUNTAS, contexto.getString(gracias), texto = null)
+                    .setTimeoutAfter(Plazos.NOTIFICACION_GRACIAS.inWholeMilliseconds)
+            } else {
+                val fallo =
+                    if (resultado == null) R.string.fallo_al_guardar else R.string.respuesta_fuera_de_plazo
+                val titulo = contexto.getString(R.string.pregunta_titulo)
+                contexto.constructorDeAviso(CANAL_PREGUNTAS, titulo, contexto.getString(fallo))
+                    .setTimeoutAfter(Plazos.NOTIFICACION_PREGUNTA.inWholeMilliseconds)
+            }
+        notificacion.setContentIntent(contexto.abrirApp(datos, idLlamada))
+        gestor.notify(datos.toString(), ID_AVISO, notificacion.build())
+    }
+
+    private fun responderCon(
+        texto: Int,
+        idLlamada: Long,
+        respuesta: Respuesta,
+    ) = contexto.accionDeAviso(
+        texto,
+        ReceptorAvisos.alResponder(contexto, datosDePregunta(idLlamada), idLlamada, respuesta),
+    )
+
+    private fun datosDePregunta(idLlamada: Long) = Uri.parse("$ESQUEMA://pregunta/$idLlamada")
+
+    // Sin sonido ni vibración: se pregunta justo al colgar, con el móvil en la mano.
+    private fun crearCanalPreguntas() {
+        val nombre = contexto.getString(R.string.canal_preguntas)
+        val canal = NotificationChannel(CANAL_PREGUNTAS, nombre, NotificationManager.IMPORTANCE_DEFAULT)
+        canal.setSound(null, null)
+        canal.enableVibration(false)
+        gestor.createNotificationChannel(canal)
+    }
+}

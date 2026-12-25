@@ -195,9 +195,9 @@ adb emu gsm call 612345678; sleep 3; adb emu gsm accept 612345678; sleep 7; adb 
 | Publicidad en un fijo | «Publicidad» en el detalle de `912345678` | «Gracias» y «Lo hemos silenciado…», sin «Esto no está permitido» ni nada sobre la norma |
 | Sin contestar | Llamar sin contestar y abrir el detalle | «No contestaste.» y solo «Alguien que conozco» |
 | Muy corta | Contestar y colgar a los 2 s | «Hablaste N segundos.», «Solo puedes decir que era publicidad o una estafa si hablaste un poco más…» y solo «Alguien que conozco» |
-| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no ha podido medir esta llamada…» y solo «Alguien que conozco» |
+| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no ha podido medir si hablaste ni cuánto tiempo…» y solo «Alguien que conozco» |
 | Doble pulsación | Pulsar dos veces seguidas «Alguien que conozco», y después «Cambiar respuesta» | Solo cuenta la primera: el número no queda silenciado ni cambia la respuesta |
-| Ya silenciado | «Publicidad», «Cambiar respuesta» y «No lo sé» | «Sigue silenciado: tu móvil no sonará cuando llame.» |
+| Ya silenciado | «Publicidad», «Cambiar respuesta» y «No lo sé» | «Está silenciado: tu móvil no sonará cuando llame.» |
 | Extranjero | Llamar desde `+33123456789`, contestar más de 5 s y responder «Publicidad» | «Gracias», sin prometer silencio, sin la norma y sin «Silenciar este número» |
 | Plazo que vence con la pantalla abierta | Atrasar `instante_ms` a 23 h y 59 min, abrir el detalle y esperar | La pregunta pasa sola a «Ya no se puede responder» |
 | Plazo vencido | Atrasar `instante_ms` de una llamada respondida y de otra sin responder más de 24 h, y volver a abrir la app | La primera conserva la respuesta sin «Cambiar respuesta»; la segunda dice «Ya no se puede responder» |

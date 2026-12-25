@@ -10,13 +10,16 @@ import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
+import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
+import io.github.iseoane.adiosllamadas.notificaciones.NotificacionPregunta
 import io.github.iseoane.adiosllamadas.notificaciones.Notificaciones
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.io.File
@@ -47,6 +50,8 @@ class Dependencias(
     val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
 
+    private val notificacionPregunta = NotificacionPregunta(contexto)
+
     val preferenciasBienvenida by lazy { PreferenciasBienvenida(contexto) }
 
     // Solo el tipo del error: su mensaje puede llevar un número.
@@ -62,6 +67,7 @@ class Dependencias(
             leer = { repositorioSeguimiento.leer() },
             guardar = { repositorioSeguimiento.guardar(it) },
             alFallar = alFallar,
+            alMedirDuracion = { id -> repositorioRespuestas.marcarPregunta(id)?.let(notificacionPregunta::preguntar) },
         )
 
     val filtroLlamadas =
@@ -80,6 +86,20 @@ class Dependencias(
             seguimiento = seguimientoLlamadas,
             alFallar = alFallar,
         )
+
+    /**
+     * Guarda la respuesta dada en el aviso sobre la llamada [idLlamada] y cuenta en él lo que ha pasado. No
+     * bloquea.
+     */
+    fun responderDesdeAviso(
+        idLlamada: Long,
+        respuesta: Respuesta,
+    ): Job = ambito.launch {
+        val resultado =
+            runCatching { repositorioRespuestas.responder(idLlamada, respuesta, soloSiNoHay = true) }
+                .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al guardar la respuesta: ${it.javaClass.name}") }
+        notificacionPregunta.respondida(idLlamada, resultado.getOrNull())
+    }
 
     /**
      * Deja las copias del modo de los 400 y de las marcas de los números como la base, antes de la
