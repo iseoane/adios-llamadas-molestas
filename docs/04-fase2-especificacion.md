@@ -112,6 +112,7 @@ Reglas de `opcionesPermitidas`:
 - `NO_LO_SE` no cuenta para el motor; si el número vuelve a llamar, se vuelve a preguntar.
 - `CONOCIDO` sobre una llamada no contestada queda marcada como `solo_local` y nunca se enviará al servidor.
 - "¿No era publicidad? Avísanos" en un 400 guarda `CONOCIDO` con `solo_local`, sin plazo, y deja de silenciar ese número. Es la única excepción a la regla del 400.
+- Desde entonces, las llamadas de ese 400 suenan, no llevan aviso de publicidad y no cuentan en el resumen de la semana; las anteriores siguen contando. Con la agenda sin comprobar no se registran, porque pueden ser de un contacto.
 
 ### Silenciar un número
 
@@ -134,7 +135,7 @@ Dos caminos, los dos decididos por el usuario:
 - No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en la lista "Números que silencias". Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
 - La notificación de llamada silenciada de estos números dice "Llamada silenciada: lo marcaste como publicidad" (o "como posible estafa"), para que el usuario sepa por qué no sonó. La de un número silenciado a mano dice "Llamada silenciada: silenciaste este número".
 - `MotorReglas` no decide el silencio: lo decide `CallScreeningService` consultando `numero_silenciado` antes de evaluar las reglas, para responder en menos de 1 s. Los números silenciados se tienen que conocer sin esperar a la base: en la fase 1, con el móvil ocupado, abrirla podía tardar más que el plazo de 500 ms y la llamada sonaba. Allí se resolvió con una copia en un fichero ("Base de datos" de `docs/02-fase1-especificacion.md`).
-- Aquí la copia es `filesDir/numeros_silenciados`: un objeto JSON con los números activos y su origen. Manda la base. Se borra antes de cambiar la lista y se escribe después, para que un corte a mitad no la deje distinta; al abrir la app se iguala con la base. Sin copia legible se lee la base dentro del plazo de las consultas, y si no llega, la llamada suena. Como el resto de `filesDir`, queda fuera de las copias de seguridad.
+- Aquí la copia es `filesDir/numeros_silenciados`: un objeto JSON con lo que el filtro tiene que saber de cada número, por ejemplo `{"marcas":{"612345678":"PUBLICIDAD"}}`. La marca es `SILENCIADO_A_MANO` (también el marcado cuya respuesta cambió a `NO_LO_SE`), `PUBLICIDAD`, `ESTAFA` o `NO_ES_PUBLICIDAD` (un 400 señalado como que no era publicidad, que suena). Una copia con el formato anterior vale como no tenerla. Manda la base. Se borra antes de cambiar la lista y se escribe después, para que un corte a mitad no la deje distinta; al abrir la app se iguala con la base. Sin copia legible se lee la base dentro del plazo de las consultas, y si no llega, la llamada suena. Como el resto de `filesDir`, queda fuera de las copias de seguridad.
 
 ### Base de datos
 

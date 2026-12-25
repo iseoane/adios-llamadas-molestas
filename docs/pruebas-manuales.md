@@ -148,7 +148,7 @@ Si el administrador oculta esos contactos o el perfil está en pausa, la app pue
 Con el emulador preparado como en «Preparación de las llamadas». Haz una llamada desde `612345678` sin contestar, abre la app, entra en su detalle y pulsa «Silenciar este número»; para deshacerlo, «Dejar de silenciar». Después sal de la app y comprueba la copia:
 
 ```bash
-adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"612345678":"MANUAL"} o {}
+adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"marcas":{"612345678":"SILENCIADO_A_MANO"}} o {"marcas":{}}
 adb shell input keyevent HOME
 adb shell am kill io.github.iseoane.adiosllamadas
 ```
@@ -176,6 +176,39 @@ En «Ajustes», bajo «Números que silencias»:
 | Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y su detalle ofrece «Silenciar este número»; `600000000` suena y `612345678` no |
 | Dos pulsaciones seguidas | Con dos o más silenciados, pulsar dos veces seguidas el botón del primero | Solo sale el primero y se lee «El … volverá a sonar cuando llame.» |
 | No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir Ajustes y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
+
+### Respuestas del usuario
+
+Todavía no hay pantalla para responder, así que la base se prepara a mano. Con el emulador preparado como en «Preparación de las llamadas» y en el modo «Silenciarlas», llama sin contestar desde `612345678`, `600000000`, `400123456` y `611111111`, y anota el `id` de cada llamada:
+
+```bash
+B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
+F=/data/data/io.github.iseoane.adiosllamadas/files
+adb shell "sqlite3 $B 'select id, numero_nacional from evento_llamada'"
+# Móvil marcado como publicidad (o ESTAFA): la respuesta y su silencio
+adb shell "sqlite3 $B \"insert into etiqueta_usuario(evento_id,numero_nacional,respuesta,instante_llamada_ms,instante_respuesta_ms,solo_local) values(<id>,'612345678','PUBLICIDAD',0,0,0); insert or replace into numero_silenciado select '612345678','MARCADO',id,0,1 from etiqueta_usuario where evento_id=<id>\""
+# 400 que no era publicidad, y un móvil conocido
+adb shell "sqlite3 $B \"insert into etiqueta_usuario(evento_id,numero_nacional,respuesta,instante_llamada_ms,instante_respuesta_ms,solo_local) values(<id>,'400123456','CONOCIDO',0,0,1)\""
+adb shell "sqlite3 $B \"insert into etiqueta_usuario(evento_id,numero_nacional,respuesta,instante_llamada_ms,instante_respuesta_ms,solo_local) values(<id>,'611111111','CONOCIDO',0,0,1); insert or replace into ajustes values('avisar_desconocidos','true')\""
+# Lo cambiado a mano no actualiza la copia: hay que borrarla y parar la app
+adb shell rm -f $F/numeros_silenciados
+adb shell am force-stop io.github.iseoane.adiosllamadas
+```
+
+La primera llamada después lee la base y vuelve a escribir la copia; las siguientes, también con la app recién muerta (`am kill`), usan la copia.
+
+| Llamada | Estado en Telecom | Fila nueva | Aviso |
+| --- | --- | --- | --- |
+| `612345678` | `SKIP_RINGING` | `SILENCIADA`, motivo «Lo marcaste como publicidad» (o «como posible estafa») | «Llamada silenciada», con ese motivo |
+| `612345678`, tras cambiar su respuesta a `NO_LO_SE` | `SKIP_RINGING` | motivo «Silenciaste este número» | «… · Silenciaste este número» |
+| `400123456` | `START_RINGER` | categoría `NINGUNA`, modo `NINGUNO` | Ninguno |
+| `400000000` | `SKIP_RINGING` | `SILENCIADA`, categoría `COMERCIAL` | El de publicidad silenciada |
+| `611111111` (conocido) | `START_RINGER` | `NINGUNO` | Ninguno |
+| `622222222` | `START_RINGER` | `NINGUNO` | «Número desconocido» |
+
+Con la base estropeada (ver «Base que falla») y la copia en su sitio, el marcado sigue sin sonar, el 400 que no era publicidad sigue sonando y los demás 400 siguen su modo.
+
+Recorrido el 25/12/2026 en `alm_api29` y `alm_api37`.
 
 ### Avisos
 
@@ -322,6 +355,7 @@ Con un directorio en el lugar de la base, la app no debe cerrarse y debe respond
 - Un 400 se trata con el modo elegido, porque se lee de la copia. No se guarda en el historial.
 - Sin la copia (`adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/modo_400`), un 400 suena.
 - Un número silenciado cuya copia se puede leer no suena.
+- Un 400 que no era publicidad, según la copia, suena.
 - Las demás llamadas suenan.
 
 Para probar sin la copia de los silenciados, bórrala: `adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados`.
