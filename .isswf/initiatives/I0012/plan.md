@@ -13,6 +13,7 @@ Resultado: el autor empieza las dos semanas de uso con una app que frena los 400
 - 2026-12-25: Inicio. El director propuso al autor: "1. Sí, arréglalo con el fichero. Acepto que con la base estropeada un 400 se silencie. Pruébalo también con el ordenador muy cargado, en Android 17 y 10. / 2. Sin retrospectiva. / Autorizo integrarlo en main con la CI en verde." También le avisó de que el ajuste queda en dos sitios, de que esto no resuelve la fase 2 y de que la prueba a favor era limitada. El autor respondió: "Ok".
 - 2026-12-25: Diseño (coordinador). La base sigue mandando y el fichero es una copia del modo. El filtro lee la copia; si falta o no se entiende, lee la base y rellena la copia. Al guardar, primero se borra la copia, después se guarda en la base y al final se escribe la copia, para que un corte a mitad no deje un modo antiguo. La copia se revisa además al abrir la app.
 - 2026-12-25: Medida (coordinador), fijada antes de medir. En Android 17 y en Android 10, con la misma carga creada en el equipo, se alternan la versión actual de `main` y la nueva, 60 llamadas de cada una. Si con la nueva suena alguna, no se integra y se pregunta al autor. Una respuesta de entre 500 y 1000 ms que silencia la llamada se anota, pero no es una llamada que sonó: el filtro también espera a la agenda.
+- 2026-12-25: Primera medida (coordinador), candidato 602e5f6, sin revisar todavía. Con seis bucles de procesador (carga de 10 a 17), en Android 17 sonaron 2 de 60 con la versión de `main` y 1 de 60 con la nueva: no cumple el criterio. Una versión instrumentada, con diez bucles, midió que leer la copia tarda unos pocos milisegundos, pero que su hilo puede esperar hasta 370 ms a arrancar, y el plazo se gasta ahí. Se corrige en el brief r2: el filtro lee la copia en el hilo que ya está decidiendo, y el plazo queda para la agenda y para la base cuando no hay copia. El criterio de la medida no cambia y se repite entera.
 
 ## Proposals
 
@@ -24,7 +25,7 @@ Resultado: el autor empieza las dos semanas de uso con una app que frena los 400
 - Size: M: un riesgo acotado, el de los tiempos y el dato en dos sitios, con cambios en `shared`, `androidApp` y la especificación.
 - Objective: El modo elegido para los 400 se conoce a tiempo aunque la base tarde o falle.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Brief: [brief-r2.md](jobs/J001/brief-r2.md)
 - Blocker: None.
 - Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
