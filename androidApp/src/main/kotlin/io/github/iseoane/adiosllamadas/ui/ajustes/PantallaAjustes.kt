@@ -75,7 +75,7 @@ fun PantallaAjustes(
 
 @Composable
 private fun FalloAlGuardar() {
-    TextoDeFallo(stringResource(R.string.ajustes_fallo_al_guardar))
+    TextoDeFallo(stringResource(R.string.fallo_al_guardar))
 }
 
 @Composable
