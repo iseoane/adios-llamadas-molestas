@@ -10,12 +10,13 @@ Planificación provisional: se revisa con el código y las notas de la fase 1 an
 
 Resultado: la fase 1 validada en uso real y una base de datos que admite lo que necesita la fase 2.
 
-La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](../I0006/plan.md) (silenciar números), [I0007](../I0007/plan.md) (¿quién era?), [I0008](../I0008/plan.md) (avisar de móviles sospechosos) e [I0009](../I0009/plan.md) (exportar, tema oscuro y comprobación final). Se hacen en ese orden.
+La fase 2 se reparte en cinco iniciativas: I0005 (preparar los datos), [I0006](../I0006/plan.md) (silenciar números), [I0007](../I0007/plan.md) (¿quién era?), [I0008](../I0008/plan.md) (avisar de números sospechosos) e [I0009](../I0009/plan.md) (exportar, tema oscuro, ayuda según la marca y comprobación final). Se hacen en ese orden.
 
 ## Decisions
 
 - 2026-12-24: Origen. El autor pidió preparar el proyecto y sus iniciativas. `CLAUDE.md` impide empezar esta fase hasta que el autor lo pida y la fase 1 cumpla su criterio de salida.
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
+- 2026-12-25: Añadidos a la fase 2. El autor pidió dos: la relación con los fijos, en [I0008](../I0008/plan.md) y en el J002 de [I0007](../I0007/plan.md), y la ayuda según la marca del móvil, en el J004 de [I0009](../I0009/plan.md). Sus palabras están en esos planes. No ha pedido empezar la fase 2.
 
 Duda para antes del brief de J003:
 

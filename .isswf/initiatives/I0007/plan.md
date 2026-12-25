@@ -16,6 +16,7 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
 - 2026-12-24: Textos (coordinador). Donde la especificación y el lienzo difieren, mandan los del lienzo, como dice la propia especificación. Por ejemplo, al responder "Publicidad": "Lo hemos silenciado: tu móvil no sonará cuando llame."
+- 2026-12-25: Fijos. El autor escribió: "Añade a la fase 2 que la relación con un 400 anterior incluya también los fijos españoles, con aviso como máximo amarillo. No digas en la app que un fijo incumple la norma sin confirmarlo antes." El bloque «Esto no está permitido» del lienzo habla solo de móviles: no puede salir al marcar un fijo como publicidad.
 
 ## J001
 
@@ -54,6 +55,7 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 - El detalle de un desconocido cubre los estados del lienzo: pregunta, respuesta, cambio, caducada y silenciado.
 - Una llamada no contestada solo ofrece "Alguien que conozco".
 - El detalle de un 400 tiene "¿No era publicidad? Avísanos" y su confirmación.
+- «Esto no está permitido» solo sale si llamó un móvil. Con un fijo, la confirmación no dice ni da a entender que incumple la norma, salvo que el autor lo haya confirmado antes.
 
 ### Evidence
 
