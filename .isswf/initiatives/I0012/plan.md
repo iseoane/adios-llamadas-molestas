@@ -29,7 +29,7 @@ Resultado: el autor empieza las dos semanas de uso con una app que frena los 400
 - Depends on: None
 - Brief: [brief-r2.md](jobs/J001/brief-r2.md)
 - Blocker: None.
-- Next step: Revisar la corrección A003 e integrar.
+- Next step: Integrar la iniciativa con la CI en verde.
 
 ### Acceptance
 
