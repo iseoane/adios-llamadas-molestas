@@ -58,11 +58,11 @@ Las notificaciones caducan con `NotificationCompat.Builder.setTimeoutAfter()`. E
 interface ContextoRegla {
     val ahora: Instant
     fun eventosDesde(desde: Instant): List<EventoLlamada>
-    fun respuestaPara(numeroNacional: String): EtiquetaUsuario?   // la más reciente
+    fun respuestaPara(llamada: LlamadaEntrante): EtiquetaUsuario?   // la más reciente
 }
 ```
 
-La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; las reglas no acceden a la base de datos directamente. La respuesta más reciente es la de `instante_respuesta_ms` mayor, aunque sea sobre una llamada anterior.
+La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; las reglas no acceden a la base de datos directamente. La respuesta más reciente es la de `instante_respuesta_ms` mayor, aunque sea sobre una llamada anterior. Los números sin `numero_nacional`, como los extranjeros, se buscan por el texto con el que llegaron.
 
 ### Reglas nuevas
 
@@ -112,6 +112,7 @@ Reglas de `opcionesPermitidas`:
 - `NO_LO_SE` no cuenta para el motor; si el número vuelve a llamar, se vuelve a preguntar.
 - `CONOCIDO` sobre una llamada no contestada queda marcada como `solo_local` y nunca se enviará al servidor.
 - "¿No era publicidad? Avísanos" en un 400 guarda `CONOCIDO` con `solo_local`, sin plazo, y deja de silenciar ese número. Es la única excepción a la regla del 400.
+- Desde entonces, las llamadas de ese 400 suenan, no llevan aviso de publicidad y no cuentan en el resumen de la semana; las anteriores siguen contando. Con la agenda sin comprobar no se registran, porque pueden ser de un contacto.
 
 ### Silenciar un número
 
@@ -126,7 +127,7 @@ Dos caminos, los dos decididos por el usuario:
 - Responder `PUBLICIDAD` o `ESTAFA` silencia el número **por defecto**, también cuando la respuesta llega desde la notificación. La confirmación lo dice ("Silenciado: tu móvil no sonará cuando llame.") y ofrece "Dejar de silenciar"; tras pulsarlo, "Este número volverá a sonar cuando llame." y "Volver a silenciar".
 - Solo se silencian números por esos dos caminos. Nunca por puntuación ni, en fases posteriores, por listas del servidor.
 - Solo se silencian números con `numero_nacional` que no sean 400: los 400 siguen el modo elegido para ellos.
-- Un número que el usuario dejó de silenciar solo se vuelve a silenciar si él lo pide.
+- Un número que el usuario dejó de silenciar solo se vuelve a silenciar si él lo pide. Si lo último que dijo de él, sin contar «No lo sé», es que era publicidad o estafa, conserva ese motivo.
 - No se pueden silenciar los números ocultos (no hay número que guardar) ni los de la agenda. Un número silenciado que después está en la agenda suena y no se registra.
 - Si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), el número silenciado no suena, porque lo decidió el usuario, pero no se registra ni se avisa.
 - En el detalle, sin silenciar: botón "Silenciar este número". Silenciado: fila "Silenciado" con el botón "Dejar de silenciar".
@@ -134,7 +135,7 @@ Dos caminos, los dos decididos por el usuario:
 - No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en la lista "Números que silencias". Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
 - La notificación de llamada silenciada de estos números dice "Llamada silenciada: lo marcaste como publicidad" (o "como posible estafa"), para que el usuario sepa por qué no sonó. La de un número silenciado a mano dice "Llamada silenciada: silenciaste este número".
 - `MotorReglas` no decide el silencio: lo decide `CallScreeningService` consultando `numero_silenciado` antes de evaluar las reglas, para responder en menos de 1 s. Los números silenciados se tienen que conocer sin esperar a la base: en la fase 1, con el móvil ocupado, abrirla podía tardar más que el plazo de 500 ms y la llamada sonaba. Allí se resolvió con una copia en un fichero ("Base de datos" de `docs/02-fase1-especificacion.md`).
-- Aquí la copia es `filesDir/numeros_silenciados`: un objeto JSON con los números activos y su origen. Manda la base. Se borra antes de cambiar la lista y se escribe después, para que un corte a mitad no la deje distinta; al abrir la app se iguala con la base. Sin copia legible se lee la base dentro del plazo de las consultas, y si no llega, la llamada suena. Como el resto de `filesDir`, queda fuera de las copias de seguridad.
+- Aquí la copia es `filesDir/numeros_silenciados`: un objeto JSON con lo que el filtro tiene que saber de cada número, por ejemplo `{"marcas":{"612345678":"PUBLICIDAD"}}`. La marca es `SILENCIADO_A_MANO` (también el marcado cuya respuesta cambió a `NO_LO_SE`), `PUBLICIDAD`, `ESTAFA` o `NO_ES_PUBLICIDAD` (un 400 señalado como que no era publicidad, que suena). Una copia con el formato anterior vale como no tenerla. Manda la base. Se borra antes de cambiar la lista y se escribe después, para que un corte a mitad no la deje distinta; al abrir la app se iguala con la base. Sin copia legible se lee la base dentro del plazo de las consultas, y si no llega, la llamada suena. Como el resto de `filesDir`, queda fuera de las copias de seguridad.
 
 ### Base de datos
 

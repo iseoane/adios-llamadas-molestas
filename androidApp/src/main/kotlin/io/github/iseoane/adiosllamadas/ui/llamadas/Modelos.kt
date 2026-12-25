@@ -9,7 +9,6 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.iseoane.adiosllamadas.ETIQUETA_REGISTRO
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.historial.Calendario
@@ -128,7 +127,7 @@ class ModeloDetalle(
                     withContext(Dispatchers.IO) {
                         if (silenciar) {
                             val ahora = System.currentTimeMillis()
-                            check(silenciados().silenciar(numeroNacional, OrigenSilencio.MANUAL, ahora))
+                            check(silenciados().silenciar(numeroNacional, ahora))
                         } else {
                             silenciados().dejarDeSilenciar(numeroNacional)
                         }

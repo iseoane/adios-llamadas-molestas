@@ -7,6 +7,7 @@ import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
+import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
@@ -19,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlin.time.Clock
 
 const val ETIQUETA_REGISTRO = "AdiosLlamadas"
 
@@ -38,6 +40,9 @@ class Dependencias(
     val repositorioSilenciados by lazy {
         val copia = CopiaSilenciadosEnFichero(File(contexto.filesDir, "numeros_silenciados"))
         RepositorioSilenciados({ baseDatos }, Dispatchers.IO, copia, ::anotarFalloCopia)
+    }
+    val repositorioRespuestas by lazy {
+        RepositorioRespuestas(repositorioSilenciados, { baseDatos }, Clock.System, Dispatchers.IO)
     }
     val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
@@ -66,9 +71,10 @@ class Dependencias(
             estaEnAgenda = Agenda(contexto)::estaEnAgenda,
             leerCopiaModo = { repositorioAjustes.leerCopiaModo400() },
             leerModo = { repositorioAjustes.leerModo400() },
-            leerCopiaSilenciados = { repositorioSilenciados.leerCopia() },
-            leerSilenciados = { repositorioSilenciados.leer() },
+            leerCopiaMarcas = { repositorioSilenciados.leerCopia() },
+            leerMarcas = { repositorioSilenciados.leer() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
+            esConocido = { repositorioRespuestas.esConocido(it) },
             guardar = { repositorioLlamadas.guardar(it) },
             avisador = Notificaciones(contexto),
             seguimiento = seguimientoLlamadas,
@@ -76,7 +82,7 @@ class Dependencias(
         )
 
     /**
-     * Deja las copias del modo de los 400 y de los números silenciados como la base, antes de la
+     * Deja las copias del modo de los 400 y de las marcas de los números como la base, antes de la
      * siguiente llamada. No bloquea.
      */
     fun prepararCopias() {

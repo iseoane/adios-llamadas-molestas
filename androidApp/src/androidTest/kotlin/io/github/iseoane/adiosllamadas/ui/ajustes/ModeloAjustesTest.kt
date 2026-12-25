@@ -5,8 +5,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
@@ -116,8 +116,8 @@ class ModeloAjustesTest {
     ) = ModeloAjustes(ajustes) { silenciados }
 
     private fun silenciarLosDos() = runBlocking {
-        silenciados.silenciar(NUMERO, OrigenSilencio.MANUAL, 1)
-        silenciados.silenciar(OTRO_NUMERO, OrigenSilencio.MANUAL, 2)
+        silenciados.silenciar(NUMERO, 1)
+        silenciados.silenciar(OTRO_NUMERO, 2)
     }
 
     private fun esperarLista(
@@ -125,7 +125,7 @@ class ModeloAjustesTest {
         condicion: (Set<String>) -> Boolean,
     ) = runBlocking {
         withTimeout(ESPERA_MS) {
-            modelo.numerosSilenciados.filterIsInstance<Lectura.Hecha<Map<String, OrigenSilencio>>>()
+            modelo.numerosSilenciados.filterIsInstance<Lectura.Hecha<Map<String, MarcaNumero>>>()
                 .first { condicion(it.valor.keys) }
         }
     }

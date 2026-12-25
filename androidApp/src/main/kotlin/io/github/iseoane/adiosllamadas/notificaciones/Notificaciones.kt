@@ -128,6 +128,12 @@ class Notificaciones(
 
         TipoAviso.SILENCIADA_POR_TI ->
             R.string.aviso_silenciada_por_ti_titulo to R.string.aviso_silenciada_por_ti_texto
+
+        TipoAviso.SILENCIADA_MARCADA_PUBLICIDAD ->
+            R.string.aviso_silenciada_por_ti_titulo to R.string.aviso_marcada_publicidad_texto
+
+        TipoAviso.SILENCIADA_MARCADA_ESTAFA ->
+            R.string.aviso_silenciada_por_ti_titulo to R.string.aviso_marcada_estafa_texto
     }
 
     companion object {

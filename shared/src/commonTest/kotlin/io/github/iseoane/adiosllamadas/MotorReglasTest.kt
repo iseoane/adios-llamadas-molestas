@@ -54,6 +54,7 @@ class MotorReglasTest {
                 Triple(Categoria.NINGUNA, Categoria.SOSPECHOSA, Categoria.SOSPECHOSA),
                 Triple(Categoria.NINGUNA, Categoria.COMERCIAL, Categoria.COMERCIAL),
                 Triple(Categoria.SOSPECHOSA, Categoria.COMERCIAL, Categoria.COMERCIAL),
+                Triple(Categoria.COMERCIAL, Categoria.ESTAFA, Categoria.ESTAFA),
             )
         casos.forEach { (una, otra, esperada) ->
             listOf(listOf(una, otra), listOf(otra, una)).forEach { categorias ->

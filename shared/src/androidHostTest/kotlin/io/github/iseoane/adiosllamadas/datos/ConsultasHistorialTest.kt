@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.datos
 
+import io.github.iseoane.adiosllamadas.Categoria
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -72,6 +73,9 @@ class ConsultasHistorialTest {
         val avisada = datos("400654321", instanteMs = ahora).copy(modoAplicado = ModoAplicado.AVISAR)
         repositorio.guardar(avisada)
         repositorio.guardar(datos("612345678", instanteMs = ahora))
+        // Uno que el usuario dijo que no era publicidad.
+        val conocido = datos("400123456", instanteMs = ahora)
+        repositorio.guardar(conocido.copy(categoria = Categoria.NINGUNA, modoAplicado = ModoAplicado.NINGUNO))
 
         val cuenta = repositorio.comercialesPorModoDesde(desde).first()
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas
 
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -27,10 +27,26 @@ class TipoAvisoTest {
     fun elDeUnNumeroSilenciadoNoHablaDePublicidadYSaleSinElAjuste() {
         val llamada = LlamadaEntrante("612345678", NormalizadorTelefono.normalizar("612345678"), 0)
         val decision =
-            DecisionFiltrado().decidir(llamada, EstadoAgenda.FUERA, Modo400.SILENCIAR, OrigenSilencio.MANUAL)
+            DecisionFiltrado().decidir(llamada, EstadoAgenda.FUERA, Modo400.SILENCIAR, MarcaNumero.SILENCIADO_A_MANO)
 
         val tipo = tipoDeAviso(decision.evento, decision.respuesta, avisarDesconocidos = false)
 
         assertEquals(TipoAviso.SILENCIADA_POR_TI, tipo)
+    }
+
+    @Test
+    fun elDeUnNumeroMarcadoDicePorQueLoMarco() {
+        val llamada = LlamadaEntrante("612345678", NormalizadorTelefono.normalizar("612345678"), 0)
+        val esperados =
+            mapOf(
+                MarcaNumero.PUBLICIDAD to TipoAviso.SILENCIADA_MARCADA_PUBLICIDAD,
+                MarcaNumero.ESTAFA to TipoAviso.SILENCIADA_MARCADA_ESTAFA,
+            )
+
+        for ((marca, esperado) in esperados) {
+            val decision = DecisionFiltrado().decidir(llamada, EstadoAgenda.FUERA, Modo400.SILENCIAR, marca)
+
+            assertEquals(esperado, tipoDeAviso(decision.evento, decision.respuesta, avisarDesconocidos = false))
+        }
     }
 }

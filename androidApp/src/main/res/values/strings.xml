@@ -15,6 +15,8 @@
     <string name="aviso_desconocido_texto">%1$s · No está en tus contactos</string>
     <string name="aviso_silenciada_por_ti_titulo">Llamada silenciada</string>
     <string name="aviso_silenciada_por_ti_texto">%1$s · Silenciaste este número</string>
+    <string name="aviso_marcada_publicidad_texto">%1$s · Lo marcaste como publicidad</string>
+    <string name="aviso_marcada_estafa_texto">%1$s · Lo marcaste como posible estafa</string>
     <string name="aviso_ver_llamada">Ver llamada</string>
     <string name="bienvenida_titulo">Te protegemos de las llamadas de publicidad</string>
     <string name="bienvenida_entrada">Esta app reconoce las llamadas de publicidad y las silencia por ti.</string>
@@ -57,6 +59,7 @@
     </plurals>
 
     <string name="categoria_publicidad">Publicidad</string>
+    <string name="categoria_estafa">Posible estafa</string>
     <string name="categoria_desconocido">Número desconocido</string>
     <string name="desenlace_no_sono">No sonó</string>
     <string name="desenlace_colgada">La app colgó</string>

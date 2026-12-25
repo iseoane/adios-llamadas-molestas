@@ -21,13 +21,13 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ## J001
 
-- Status: blocked
+- Status: in-progress
 - Size: M: reglas de validación con plazos y efectos sobre el motor.
 - Objective: El usuario puede decir quién era con las opciones y los plazos correctos, y la app lo tiene en cuenta.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
-- Blocker: Falta cerrar I0006.
-- Next step: Preparar el brief cuando I0006 esté cerrada.
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: None.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 

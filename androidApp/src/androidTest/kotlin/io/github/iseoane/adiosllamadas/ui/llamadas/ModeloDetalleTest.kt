@@ -5,7 +5,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciados
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
@@ -88,9 +88,9 @@ class ModeloDetalleTest {
 }
 
 internal object CopiaQueNoSeBorra : CopiaSilenciados {
-    override fun leer(): Map<String, OrigenSilencio>? = null
+    override fun leer(): Map<String, MarcaNumero>? = null
 
-    override fun guardar(valor: Map<String, OrigenSilencio>) = Unit
+    override fun guardar(valor: Map<String, MarcaNumero>) = Unit
 
     override fun borrar() = error("no se puede borrar")
 }

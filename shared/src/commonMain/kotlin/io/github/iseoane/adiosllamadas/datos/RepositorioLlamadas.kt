@@ -4,6 +4,7 @@ package io.github.iseoane.adiosllamadas.datos
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.TipoNumero
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
@@ -71,9 +72,12 @@ class RepositorioLlamadas(
         return consulta.asFlow().mapToList(despachador)
     }
 
-    /** Cuántas llamadas de números 400 hay desde [desdeMs], incluido, con cada modo aplicado. */
+    /**
+     * Cuántas llamadas de publicidad hay desde [desdeMs], incluido, con cada modo aplicado. Las de un 400
+     * que el usuario dijo que no era publicidad no cuentan desde que lo dijo.
+     */
     fun comercialesPorModoDesde(desdeMs: Long): Flow<Map<ModoAplicado, Int>> = consultas
-        .contarPorModoDesde(TipoNumero.COMERCIAL_400, desdeMs)
+        .contarPorModoDesde(Categoria.COMERCIAL, desdeMs)
         .asFlow()
         .mapToList(despachador)
         .map { filas -> filas.associate { it.modo_aplicado to it.total.toInt() } }

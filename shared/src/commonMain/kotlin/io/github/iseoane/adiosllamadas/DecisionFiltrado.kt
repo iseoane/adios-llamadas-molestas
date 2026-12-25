@@ -3,9 +3,9 @@ package io.github.iseoane.adiosllamadas
 
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Direccion
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 
 /** Lo que se sabe de un número respecto de la agenda. [SIN_COMPROBAR]: sin permiso, con error o sin tiempo. */
@@ -41,41 +41,47 @@ class DecisionFiltrado(
      * [EstadoAgenda.SIN_COMPROBAR] solo se registran las comerciales, porque cualquier otra puede ser de
      * un contacto.
      *
-     * Las comerciales siguen [modo]; con [modo] nulo, porque no se ha podido leer, suenan. Las demás solo
-     * se silencian con [silencio], que dice que el usuario silenció el número y por qué camino; también
-     * con la agenda sin comprobar, porque lo decidió él. La puntuación no frena ninguna.
+     * [marca] es lo que el usuario decidió del número. Los números 400 siguen [modo]; con [modo] nulo,
+     * porque no se ha podido leer, suenan, y también los que dijo que no eran publicidad, que no cuentan
+     * como tal. Las demás solo se silencian si el usuario silenció el número; también con la agenda sin
+     * comprobar, porque lo decidió él. La puntuación no frena ninguna.
      */
     fun decidir(
         llamada: LlamadaEntrante,
         agenda: EstadoAgenda,
         modo: Modo400?,
-        silencio: OrigenSilencio? = null,
+        marca: MarcaNumero? = null,
     ): Decision {
         if (llamada.numero.tipo == TipoNumero.OCULTO || agenda == EstadoAgenda.EN_AGENDA) {
             return Decision.SUENA_SIN_REGISTRO
         }
-        val resultado = motor.evaluar(llamada, contexto)
-        val comercial = resultado.categoria == Categoria.COMERCIAL
+        val es400 = llamada.numero.tipo == TipoNumero.COMERCIAL_400
+        val descartado = es400 && marca == MarcaNumero.NO_ES_PUBLICIDAD
+        val publicidad = es400 && !descartado
+        val motivoSilencio = marca?.takeIf { !es400 }?.let(::motivoSilencio)
+        val evaluado = if (descartado) SIN_OPINION else motor.evaluar(llamada, contexto)
         val aplicado =
             when {
-                comercial -> aplicar(modo)
-                silencio != null -> ModoAplicado.SILENCIAR
+                publicidad -> aplicar(modo)
+                motivoSilencio != null -> ModoAplicado.SILENCIAR
                 else -> ModoAplicado.NINGUNO
             }
-        val motivos =
-            if (!comercial && silencio == OrigenSilencio.MANUAL) {
-                resultado.motivos + Motivos.SILENCIADO_A_MANO
-            } else {
-                resultado.motivos
-            }
+        val resultado = evaluado.copy(motivos = evaluado.motivos + listOfNotNull(motivoSilencio))
         val respuesta =
             when (aplicado) {
                 ModoAplicado.SILENCIAR -> RespuestaFiltrado.SILENCIAR
                 ModoAplicado.RECHAZAR -> RespuestaFiltrado.COLGAR
                 ModoAplicado.AVISAR, ModoAplicado.NINGUNO -> RespuestaFiltrado.PERMITIR
             }
-        val seRegistra = agenda == EstadoAgenda.FUERA || comercial
-        return Decision(respuesta, evento(llamada, resultado.copy(motivos = motivos), aplicado).takeIf { seRegistra })
+        val seRegistra = agenda == EstadoAgenda.FUERA || publicidad
+        return Decision(respuesta, evento(llamada, resultado, aplicado).takeIf { seRegistra })
+    }
+
+    private fun motivoSilencio(marca: MarcaNumero) = when (marca) {
+        MarcaNumero.SILENCIADO_A_MANO -> Motivos.SILENCIADO_A_MANO
+        MarcaNumero.PUBLICIDAD -> Motivos.SILENCIADO_PUBLICIDAD
+        MarcaNumero.ESTAFA -> Motivos.SILENCIADO_ESTAFA
+        MarcaNumero.NO_ES_PUBLICIDAD -> null
     }
 
     private fun aplicar(modo: Modo400?) = when (modo) {
@@ -107,4 +113,8 @@ class DecisionFiltrado(
         categoria = resultado.categoria,
         motivos = resultado.motivos,
     )
+
+    private companion object {
+        val SIN_OPINION = ResultadoRegla(MotorReglas.PUNTUACION_MINIMA, emptyList(), Categoria.NINGUNA)
+    }
 }
