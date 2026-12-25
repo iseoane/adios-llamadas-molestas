@@ -9,7 +9,8 @@ import kotlin.test.assertEquals
 
 class RepositorioAjustesTest {
     private val driver = driverEnMemoria()
-    private val repositorio = RepositorioAjustes(crearBaseDatos(driver), Dispatchers.Unconfined)
+    private val repositorio =
+        RepositorioAjustes({ crearBaseDatos(driver) }, Dispatchers.Unconfined, SinCopia, alFallarCopia = { throw it })
 
     @Test
     fun sinNadaGuardadoValenLosValoresPorDefecto() = runBlocking {
@@ -45,4 +46,13 @@ class RepositorioAjustesTest {
         assertEquals(avisar, repositorio.leerAvisarDesconocidos())
         assertEquals(avisar, repositorio.avisarDesconocidos.first())
     }
+}
+
+/** Para probar solo la base. La copia tiene sus pruebas en [CopiaModo400Test]. */
+private object SinCopia : CopiaModo400 {
+    override fun leer(): Modo400? = null
+
+    override fun guardar(modo: Modo400) = Unit
+
+    override fun borrar() = Unit
 }

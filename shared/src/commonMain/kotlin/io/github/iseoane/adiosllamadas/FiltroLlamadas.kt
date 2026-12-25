@@ -19,7 +19,8 @@ import kotlin.time.TimeMark
  * Filtra las llamadas entrantes: consulta la agenda y el modo, responde, avisa y guarda el evento.
  *
  * [ambito] debe vivir tanto como la app, para que el guardado no se corte al destruirse quien pide el
- * filtrado. [estaEnAgenda] puede bloquear; devuelve nulo si no puede comprobarlo. [alFallar] recibe
+ * filtrado. [estaEnAgenda] puede bloquear; devuelve nulo si no puede comprobarlo. [leerCopiaModo] tiene
+ * que ser inmediata; si devuelve nulo, el modo se pide a [leerModo], que puede tardar. [alFallar] recibe
  * los errores de las consultas, de la respuesta, del aviso y del guardado, que no salen de aquí.
  */
 @Suppress("LongParameterList") // Son sus dependencias, y las pruebas sustituyen cada una.
@@ -27,6 +28,7 @@ class FiltroLlamadas(
     private val ambito: CoroutineScope,
     private val despachadorLecturas: CoroutineDispatcher,
     private val estaEnAgenda: (String) -> Boolean?,
+    private val leerCopiaModo: () -> Modo400?,
     private val leerModo: suspend () -> Modo400,
     private val leerAvisarDesconocidos: suspend () -> Boolean,
     private val guardar: suspend (DatosEvento) -> Long,
@@ -102,13 +104,15 @@ class FiltroLlamadas(
         // Las lecturas cuelgan de [ambito] y no del plazo: una consulta bloqueada no se puede
         // cancelar, y esperarla retrasaría la respuesta.
         val lecturaAgenda = leer { numeroOriginal?.let(estaEnAgenda) }
-        val lecturaModo = leer { leerModo() }
+        // En este mismo hilo y sin plazo: con el móvil ocupado, otro hilo puede tardar más en arrancar
+        // que en leerla.
+        var modo = runCatching(leerCopiaModo).onFailure(alFallar).getOrNull()
+        val lecturaModo = if (modo == null) leer { leerModo() } else null
 
         var enAgenda: Boolean? = null
-        var modo: Modo400? = null
         withTimeoutOrNull(plazo - llegada.elapsedNow()) {
             launch { enAgenda = lecturaAgenda.await() }
-            launch { modo = lecturaModo.await() }
+            lecturaModo?.let { launch { modo = it.await() } }
         }
         val agenda =
             when (enAgenda) {
