@@ -1,6 +1,6 @@
 # Qué puede saber la app de las llamadas que devuelve el usuario
 
-Mediciones del 26/12/2026 en los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17), con una app de prueba desechable que no forma parte del repositorio. Sirven para decidir, antes de implementar la señal 10, cómo saber si el usuario devolvió la llamada a un número sospechoso y qué pasó. **La decisión es del autor**; la [recomendación](#recomendación) está al final.
+Mediciones del 26/12/2026 en los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17), con una app de prueba desechable que no forma parte del repositorio. Sirven para decidir, antes de implementar la señal 10, cómo saber si el usuario devolvió la llamada a un número sospechoso y qué pasó. **La decisión es del autor** y ya está tomada (ver [Decisión del autor](#decisión-del-autor)); la [recomendación](#recomendación) que la precede se mantiene como se escribió.
 
 Cada afirmación lleva su medición o su enlace. «Medido» es lo visto en los emuladores, no en un móvil real. «Documentado» es lo que dice la fuente oficial y no se ha comprobado aquí.
 
@@ -222,12 +222,17 @@ Aun así se mantiene la recomendación: lo que se pierde es puntería en algunos
 
 Si se quiere detectarlo sin preguntar, **la opción B antes que la A**. La A no distingue una conversación de que nadie conteste, y un fallo suyo impide llamar, algo que no conviene arriesgar con personas mayores. La B da los datos que necesita la señal 10, pero antes de usarla hay que: confirmar que Google Play admite el permiso para esta app, descartar los estados repetidos y aceptar que la app podrá leer todo el historial.
 
+## Decisión del autor
+
+El 26/12/2026 el autor eligió preguntar en el detalle (la opción C de esta nota), «de momento»: la app no pide permisos nuevos ni detecta las llamadas salientes. Leer el registro de llamadas (opción B) queda abierto para más adelante, solo si el autor lo pide. Lo que se pregunta y cuánto cuenta está en `docs/04-fase2-especificacion.md`, «Llamadas salientes».
+
 ## Cómo repetirlo
 
 Imágenes sin servicios de Google (`default`, `x86_64`), emulador 37.3.10, `minSdk` 29 y `targetSdk` 37. La app de prueba y los guiones van en una carpeta fuera del repositorio, con los ficheros de [Anexo: código](#anexo-código) (`p/*.java` en `app/src/p/`, el manifiesto y `compilar.sh` en `app/`, el resto arriba).
 
 ```bash
 emulator -avd alm_api29 -no-window -no-audio -no-boot-anim -read-only -no-snapshot
+chmod +x *.sh app/compilar.sh
 app/compilar.sh
 adb install --no-incremental -r app/sal/prueba.apk
 adb shell pm grant io.github.iseoane.pruebasalientes android.permission.READ_PHONE_STATE
@@ -259,6 +264,8 @@ chmod +x medir37.sh tanda37.sh
 ```
 
 En Android 17 se usa `extras37.sh`, que se saca de `extras.sh` con [este cambio](#extras37parche): `patch -o extras37.sh extras.sh extras37.parche && chmod +x extras37.sh`. Fuerza la detención de la app antes de cambiar de modo y cuelga la saliente desde el móvil, porque la consola no la gobierna.
+
+**El retraso entre las dos copias** ([mediciones](#retraso-entre-las-dos-copias)) se mide con `./copias.sh`, con la app ya instalada. Deja la app en el modo `normal` al acabar, para que las demás tandas respondan a las llamadas.
 
 La segunda app es la misma con otro nombre. `compilar.sh` borra `sal/`, así que se compila primero y se guarda fuera:
 
@@ -398,9 +405,11 @@ Mismas horas y unidades. «Telecom» es lo que anota el propio Android; en la se
 | 17 | saliente durante una entrante, B, 2 | 04:06:50 | gsm accept (entrante) +4,48; marcar (saliente) +14,53; colgar saliente +39,61; gsm cancel (entrante) +45,68 | RINGING +0,20; RINGING (con número) +0,21; OFFHOOK +6,00; OFFHOOK (con número) +6,01; IDLE +45,79; IDLE (con número) +46,22 | — | saliente 20 s; entrante 39 s |
 | 17 | saliente durante una entrante, B, 3 | 04:07:56 | gsm accept (entrante) +4,15; marcar (saliente) +14,24; colgar saliente +39,37; gsm cancel (entrante) +45,53 | RINGING +0,22; RINGING (con número) +0,22; OFFHOOK +5,09; OFFHOOK (con número) +5,10; IDLE +45,57; IDLE (con número) +45,63 | — | saliente 20 s; entrante 40 s |
 
+Las repeticiones 2 y 3 del 112 en Android 17 no tienen ningún aviso, ni siquiera `OFFHOOK`, y la 3 empieza con un `SET_DISCONNECTED` anterior a la llamada. Lo probable es que el guion recogiera los datos antes de que llegase `OFFHOOK` y que ese corte sea de la llamada anterior; no se comprobó. En esas dos, la prueba de que el 112 no pasó por la app es lo que anota Telecom, que llega a `SET_DIALING` sin ningún evento `REDIRECTION_`, no la falta de avisos.
+
 ### Retraso entre las dos copias
 
-Llamadas entrantes con `READ_CALL_LOG`, con la app de prueba en modo `sinleer` (guion `copias.sh`). Contestadas a los 4 s y cortadas 8 s después. La repetición 0 es la de calentamiento; se incluye porque salió bien.
+Llamadas entrantes con `READ_CALL_LOG`, con la app de prueba en modo `sinleer` (guion `copias.sh`). Contestadas a los 4 s y cortadas 8 s después. La repetición 0 es la de calentamiento; se incluye porque salió bien. Se midieron con una versión de `copias.sh` que no paraba la app antes de fijar el modo ni lo devolvía al acabar; el guion del anexo ya lo hace y no se ha vuelto a ejecutar.
 
 | Android | Repetición | Hora | Avisos sin número (s) | Segunda copia, con número (ms después) |
 | --- | --- | --- | --- | --- |
@@ -794,14 +803,20 @@ esac
 
 ```bash
 #!/usr/bin/env bash
-# Retraso entre las dos copias de cada estado en llamadas entrantes, sin leer el registro. Uso: copias.sh 29|37
+# Retraso entre las dos copias de cada estado en llamadas entrantes, sin leer el registro. Uso: copias.sh
 A=$ANDROID_HOME/platform-tools/adb
 P=io.github.iseoane.pruebasalientes
 T=612345678
 $A shell pm grant $P android.permission.READ_PHONE_STATE
 $A shell pm grant $P android.permission.READ_CALL_LOG
-$A shell am start -W -n $P/p.Inicio --es modo sinleer >/dev/null
-$A shell input keyevent HOME
+# Sin parar la app, una actividad que siga abierta no recibe el modo nuevo.
+fijar_modo() {
+  $A shell am force-stop $P
+  $A shell am start -W -f 0x10008000 -n $P/p.Inicio --es modo $1 >/dev/null
+  $A shell input keyevent HOME
+}
+trap 'fijar_modo normal' EXIT
+fijar_modo sinleer
 for rep in 0 1 2 3 4 5; do
   $A shell am kill $P; sleep 2
   t0=$($A shell date +%s%3N | tr -d '\r')
