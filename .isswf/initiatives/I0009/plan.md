@@ -32,13 +32,13 @@ Duda para antes del brief de J004:
 
 ## J001
 
-- Status: pending
+- Status: in-progress
 - Size: M: dos formatos de fichero con datos personales que se comparten fuera de la app.
 - Objective: El usuario exporta sus llamadas para denunciarlas.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
