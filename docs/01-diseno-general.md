@@ -134,7 +134,7 @@ El sistema concede pocos segundos para responder: la decisión se basa en datos 
 | Rechazar y registrar | `setRejectCall`: corta al instante | Todo salvo el tiempo de timbre |
 | Avisar | Suena y muestra la notificación “Llamada de publicidad” | Todo |
 
-Los móviles y fijos desconocidos solo se avisan, nunca se bloquean automáticamente.
+Los móviles y fijos desconocidos solo se avisan: la app nunca los bloquea por la puntuación que calcula. Desde la fase 3, la persona podrá activar que se silencien solos los móviles que muchos otros usuarios marcaron (ver [Silencio automático](#silencio-automático-por-lo-que-marcan-otros-usuarios-fase-3)).
 
 ### Dónde bloquear
 
@@ -175,7 +175,7 @@ El usuario dice quién le llamó solo si contestó la llamada, porque sin hablar
 - Se pregunta en dos sitios: una notificación justo después de colgar y el detalle de la llamada en el historial.
 - Las llamadas 400 no se preguntan: ya son publicidad por ley. Su detalle tiene el botón “¿No era publicidad? Avísanos”, que deja de silenciar ese número.
 - La respuesta se puede cambiar dentro del mismo plazo de 24 horas.
-- Los desconocidos suenan por defecto. Un móvil solo se silencia si el propio usuario lo marcó como publicidad o estafa (queda silenciado por defecto) o pulsó "Silenciar este número" en su detalle, lo contestara o no. Se deshace con "Dejar de silenciar" en el detalle o en Ajustes. Es la única excepción a no silenciar números que no sean 400. Nunca se silencia por puntuación ni por listas del servidor, y la llamada se sigue registrando.
+- Los desconocidos suenan por defecto. Un móvil solo se silencia si el propio usuario lo marcó como publicidad o estafa (queda silenciado por defecto) o pulsó "Silenciar este número" en su detalle, lo contestara o no. Se deshace con "Dejar de silenciar" en el detalle o en Ajustes. Hasta la fase 2 incluida, es la única excepción a no silenciar números que no sean 400, y la llamada se sigue registrando. Nunca se silencia por la puntuación que calcula la app. En la fase 3 se añadirá otra excepción, que la persona tiene que activar: el [silencio automático](#silencio-automático-por-lo-que-marcan-otros-usuarios-fase-3) por lo que marcan otros usuarios.
 
 ### Plazos y caducidad
 
@@ -277,7 +277,7 @@ Los pesos son iniciales y se recalibran con las respuestas de los usuarios (ver 
 
 ### Fijos españoles
 
-Un fijo desconocido que llega después de un 400 se puntúa con las mismas señales, pero su aviso es amarillo como máximo y sin un 400 previo no hay aviso. La cercanía y el horario laboral no bastan: hace falta otra señal, para no avisar de un médico o un colegio. La app no dice que un fijo incumple la norma mientras no se confirme en el BOE. El detalle está en `docs/04-fase2-especificacion.md`.
+Un fijo desconocido que llega después de un 400 se puntúa con las mismas señales, pero su aviso es amarillo como máximo y sin un 400 previo no hay aviso. La cercanía y el horario laboral no bastan: hace falta otra señal propia de ese número (la 3, la 5, la 9 o la 10), para no avisar de un médico o un colegio. La app no dice que un fijo incumple la norma mientras no se confirme en el BOE. El detalle está en `docs/04-fase2-especificacion.md`.
 
 ## Llamadas salientes del usuario
 
@@ -297,6 +297,8 @@ Android no avisa a las apps de terceros de cuándo contesta el otro lado: el est
 3. Duración en el registro de llamadas (`READ_CALL_LOG`, opcional): 0 s significa que no contestaron. Es la fuente más precisa.
 
 La app solo registra las llamadas salientes a números que ya están en su historial de sospechosos, nunca todas.
+
+**En la fase 2 no se usa ninguna de las tres fuentes**: la app no detecta las llamadas salientes ni pide permisos para ello (decisión del autor del 26/12/2026, «de momento»; ver `docs/notas-salientes.md`). La persona lo dice, si quiere, en el detalle de la llamada con aviso: «Le devolví la llamada» y qué pasó.
 
 ## Backend: eventos, reglas de asociación, grafo de campañas
 
@@ -357,6 +359,22 @@ Los números son nodos y los pares que superan los umbrales son aristas, con su 
 - Lista de números marcados con nivel y campaña, enviada en deltas comprimidos.
 - Consulta puntual con un tiempo máximo de 500 ms para los números que no están en la lista local.
 - Puntuación final en el móvil: el máximo entre la puntuación local y la del backend, con un extra si ambas coinciden.
+
+### Silencio automático por lo que marcan otros usuarios (fase 3)
+
+Es solo diseño: **en la fase 2 no existe**, porque la app no recibe datos de nadie.
+
+Un móvil que muchos usuarios distintos marcaron como publicidad o estafa, sumadas las dos respuestas, se podrá silenciar solo.
+
+- **Se activa a propósito.** Es un interruptor apagado al principio, que la app ofrece explicándolo.
+- **Avisa de lo que se arriesga.** Antes de activarlo, y junto al interruptor, dice claramente que **se pueden perder llamadas válidas**, porque se basa en lo que dicen otros usuarios, que pueden equivocarse. Dice también dónde ver las llamadas silenciadas y cómo deshacerlo.
+- **Por defecto.** Se activará por defecto solo cuando se vea que casi no se equivoca, y ese día el aviso se enseña igual.
+- **Muchos usuarios.** El mínimo es mayor que los 5 usuarios distintos que ya hacen falta para marcar un número, y se ajusta con datos.
+- **Caduca** si dejan de marcarlo.
+- **Nunca** contactos ni números que la persona marcó como conocidos. Los fijos quedan fuera al empezar.
+- **A la vista y reversible.** La llamada sale en «Mis llamadas» con el motivo y se puede deshacer.
+
+Lo que decide el silencio es lo que marcaron otras personas, nunca la puntuación que calcula la app.
 
 ### Calibración
 
@@ -526,8 +544,8 @@ El mayor riesgo es el arranque: con pocos usuarios el backend no ve patrones, as
 | Riesgo | Mitigación |
 | --- | --- |
 | Arranque sin datos | Regla del 400 y correlación local desde el primer día |
-| Falsos positivos: repartidor, técnico, médico | Los móviles solo se avisan; aviso rojo con varias señales; etiqueta “no era spam” |
-| La propia compañía del usuario llama por un 400 y por otro número para una incidencia real | Las etiquetas del usuario deciden; no se bloquea el móvil |
+| Falsos positivos: repartidor, técnico, médico | La puntuación solo avisa, nunca silencia; aviso rojo con varias señales; etiqueta “no era spam”. El silencio automático de la fase 3 se activa a propósito, avisa de que se pueden perder llamadas válidas y se deshace |
+| La propia compañía del usuario llama por un 400 y por otro número para una incidencia real | Las etiquetas del usuario deciden; la puntuación nunca bloquea el móvil |
 | El móvil, la operadora u otra app bloquean los 400 antes que la app | Desde la fase 2, la bienvenida y Ajustes explican qué se pierde, dónde revisarlo y que, al desactivarlo, pueden volver a sonar otras llamadas; el backend sigue aportando la correlación colectiva |
 | Google Play rechaza `READ_CALL_LOG` | El permiso es opcional; hay fuentes alternativas para las llamadas salientes |
 | Poco historial en instalaciones nuevas | Puntuación prudente hasta tener 7 días de historial |

@@ -5,6 +5,7 @@ import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Direccion
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -17,6 +18,12 @@ internal fun ContextoRegla.historialDe(llamada: LlamadaEntrante): List<EventoLla
 }
 
 internal val EventoLlamada.esEntrante get() = datos.direccion == Direccion.ENTRANTE
+
+/** Si hubo una conversación real, medida al contestar o dicha por el usuario al devolver la llamada. */
+internal val EventoLlamada.conConversacion
+    get() =
+        datos.resultadoSaliente == ResultadoSaliente.CONVERSACION ||
+            (datos.duracionMs ?: 0) > Plazos.CONVERSACION_REAL.inWholeMilliseconds
 
 /** Las llamadas de números que el usuario no ha dicho que conoce. Pregunta una vez por número. */
 internal fun List<EventoLlamada>.sinConocidos(contexto: ContextoRegla): List<EventoLlamada> {

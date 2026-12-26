@@ -175,7 +175,7 @@ private fun textoDeRespuesta(respuesta: Respuesta): Int = when (respuesta) {
 }
 
 @Composable
-private fun Opcion(
+internal fun Opcion(
     @StringRes texto: Int,
     alPulsar: () -> Unit,
 ) {

@@ -39,8 +39,7 @@ class ReglaGeneral(
             .apply {
                 horario(llamada)
                 intervalos(llamada, delNumero)
-                devolucion(delNumero)
-                conversacion(delNumero)
+                conversacionODevolucion(delNumero)
             }.resultado()
     }
 
@@ -76,23 +75,18 @@ class ReglaGeneral(
         }
     }
 
-    // Cuenta una vez: la que más diga de las devoluciones hechas.
-    private fun Puntos.devolucion(delNumero: List<EventoLlamada>) {
+    // Una conversación, recibida o devuelta, cuenta una vez, y con ella no suman las devoluciones sin éxito.
+    private fun Puntos.conversacionODevolucion(delNumero: List<EventoLlamada>) {
         val resultados = delNumero.map { it.datos.resultadoSaliente }.toSet()
-        val senal = Senal.DEVOLUCION_SIN_EXITO
+        val sinExito = Senal.DEVOLUCION_SIN_EXITO
         when {
+            delNumero.any { it.conConversacion } -> anotar(Senal.CONVERSACION_REAL, PesosCorrelacion.CONVERSACION_REAL)
+
             ResultadoSaliente.SIN_TONO in resultados ->
-                anotar(senal, PesosCorrelacion.DEVOLUCION_SIN_TONO, Motivos.DEVOLUCION_SIN_TONO)
+                anotar(sinExito, PesosCorrelacion.DEVOLUCION_SIN_TONO, Motivos.DEVOLUCION_SIN_TONO)
 
             ResultadoSaliente.SIN_RESPUESTA in resultados ->
-                anotar(senal, PesosCorrelacion.DEVOLUCION_SIN_RESPUESTA, Motivos.DEVOLUCION_SIN_RESPUESTA)
-        }
-    }
-
-    private fun Puntos.conversacion(delNumero: List<EventoLlamada>) {
-        val minimo = Plazos.CONVERSACION_REAL.inWholeMilliseconds
-        if (delNumero.any { (it.datos.duracionMs ?: 0) > minimo }) {
-            anotar(Senal.CONVERSACION_REAL, PesosCorrelacion.CONVERSACION_REAL)
+                anotar(sinExito, PesosCorrelacion.DEVOLUCION_SIN_RESPUESTA, Motivos.DEVOLUCION_SIN_RESPUESTA)
         }
     }
 }

@@ -62,14 +62,14 @@ internal fun evento(
     return EventoLlamada(0, datos)
 }
 
-internal fun devolucion(
+/** Una llamada de [numero] sobre la que el usuario dijo qué pasó al devolverla. */
+internal fun devuelta(
     numero: String,
     hora: String,
     resultado: ResultadoSaliente,
-    duracionMs: Long? = null,
 ): EventoLlamada {
-    val datos = evento(numero, hora, ResultadoLlamada.DESCONOCIDO, duracionMs = duracionMs).datos
-    return EventoLlamada(0, datos.copy(direccion = Direccion.SALIENTE, resultadoSaliente = resultado))
+    val llamada = evento(numero, hora)
+    return llamada.copy(datos = llamada.datos.copy(resultadoSaliente = resultado))
 }
 
 internal class HistorialDePrueba(

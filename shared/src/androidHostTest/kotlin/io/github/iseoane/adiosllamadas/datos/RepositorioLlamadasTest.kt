@@ -55,6 +55,24 @@ class RepositorioLlamadasTest {
     }
 
     @Test
+    fun laDevolucionSeCambiaYSeQuitaSinTocarElHistorial() = runBlocking {
+        val original = datos("612345678", instanteMs = 1_000)
+        val id = repositorio.guardar(original)
+        val otra = repositorio.guardar(original)
+
+        val sinTono = ResultadoSaliente.SIN_TONO
+
+        // Repetida, cambiada y quitada.
+        for (resultado in listOf(sinTono, sinTono, ResultadoSaliente.CONVERSACION, null)) {
+            repositorio.anotarDevolucion(id, resultado)
+
+            assertEquals(original.copy(resultadoSaliente = resultado), repositorio.porId(id).first()?.datos)
+            assertEquals(original, repositorio.porId(otra).first()?.datos)
+            assertEquals(listOf(otra, id), repositorio.recientes(10).first().map { it.id })
+        }
+    }
+
+    @Test
     fun unMotivoIlegibleNoImpideLeerElHistorial() = runBlocking {
         repositorio.guardar(datos("400123456"))
         for (ilegible in listOf("no es JSON", "{\"a\":1}", "[\"sin cerrar\"", "")) {

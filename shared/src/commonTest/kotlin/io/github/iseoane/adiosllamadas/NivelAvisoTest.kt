@@ -63,10 +63,30 @@ class NivelAvisoTest {
         val conversado = habladoDurante(60_001)
         val justo = habladoDurante(60_000)
 
-        assertEquals(Senal.entries.filter { it.aFavor }.toSet() + Senal.CONVERSACION_REAL, conversado.senales)
+        val sinLaDevolucion = Senal.entries.filter { it.aFavor && it != Senal.DEVOLUCION_SIN_EXITO }.toSet()
+        assertEquals(sinLaDevolucion + Senal.CONVERSACION_REAL, conversado.senales)
         assertEquals(true, conversado.puntuacion > UmbralesAviso.ROJO_DESDE_MAS_DE)
         assertEquals(NivelAviso.AMARILLO, conversado.nivel)
         assertEquals(NivelAviso.ROJO, justo.nivel)
+    }
+
+    @Test
+    fun laDevolucionCambiaElNivelDeLaSiguienteLlamada() {
+        fun tras(resultado: ResultadoSaliente) = evaluar(
+            todoEnContraDe(MOVIL).map {
+                val anotado = resultado.takeIf { _ -> it.datos.resultadoSaliente != null }
+                it.copy(datos = it.datos.copy(resultadoSaliente = anotado))
+            },
+            llamada(MOVIL),
+        )
+
+        val poco = tras(ResultadoSaliente.DESCONOCIDO)
+        val conversacion = tras(ResultadoSaliente.CONVERSACION)
+
+        assertEquals(false, Senal.DEVOLUCION_SIN_EXITO in poco.senales || Senal.CONVERSACION_REAL in poco.senales)
+        assertEquals(NivelAviso.ROJO, poco.nivel)
+        assertEquals(true, conversacion.puntuacion > UmbralesAviso.ROJO_DESDE_MAS_DE)
+        assertEquals(NivelAviso.AMARILLO, conversacion.nivel)
     }
 
     @Test
@@ -115,7 +135,7 @@ class NivelAvisoTest {
                         evento(FIJO, "2026-11-03T10:00", ResultadoLlamada.CONTESTADA),
                     ),
                 Senal.DEVOLUCION_SIN_EXITO to
-                    listOf(devolucion(FIJO, "2026-11-03T12:00", ResultadoSaliente.SIN_RESPUESTA)),
+                    listOf(devuelta(FIJO, "2026-11-03T12:00", ResultadoSaliente.SIN_RESPUESTA)),
             )
 
         senalesPropias.forEach { (senal, eventos) ->
@@ -228,13 +248,14 @@ class NivelAvisoTest {
         assertEquals(emptyList(), motivos.filter { prohibido.containsMatchIn(it) })
     }
 
+    private fun EventoLlamada.conTimbre(ms: Long) = copy(datos = datos.copy(timbreMs = ms))
+
     private fun es400(evento: EventoLlamada) = evento.datos.tipoNumero == TipoNumero.COMERCIAL_400
 
     // Todas las señales a favor a la vez para una llamada de [numero] a las [AHORA].
     private fun todoEnContraDe(numero: String) = listOf(
         evento(numero, "2026-11-02T10:00", timbreMs = 20_000),
-        evento(numero, "2026-11-03T10:00", timbreMs = 20_000),
-        devolucion(numero, "2026-11-03T12:00", ResultadoSaliente.SIN_TONO),
+        devuelta(numero, "2026-11-03T10:00", ResultadoSaliente.SIN_TONO).conTimbre(20_000),
         evento(COMERCIAL, "2026-11-04T09:40", timbreMs = 20_000),
         evento(COMERCIAL, "2026-11-04T09:50", timbreMs = 20_000),
         evento(OTRO_MOVIL, "2026-11-04T09:55"),

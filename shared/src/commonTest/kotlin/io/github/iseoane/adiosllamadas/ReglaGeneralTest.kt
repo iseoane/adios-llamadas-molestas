@@ -98,13 +98,13 @@ class ReglaGeneralTest {
     @Test
     fun devolverLaLlamadaSinExitoSumaUnaVez() {
         fun puntosCon(vararg resultados: ResultadoSaliente) = evaluar(
-            historial = resultados.map { devolucion(MOVIL, "2026-11-03T12:00", it) },
+            historial = resultados.map { devuelta(MOVIL, "2026-11-03T12:00", it) },
         )?.puntuacion
 
         assertEquals(10, puntosCon(ResultadoSaliente.SIN_TONO))
         assertEquals(5, puntosCon(ResultadoSaliente.SIN_RESPUESTA))
         assertEquals(10, puntosCon(ResultadoSaliente.SIN_RESPUESTA, ResultadoSaliente.SIN_TONO))
-        assertNull(puntosCon(ResultadoSaliente.CONVERSACION, ResultadoSaliente.DESCONOCIDO))
+        assertNull(puntosCon(ResultadoSaliente.DESCONOCIDO))
     }
 
     @Test
@@ -112,17 +112,31 @@ class ReglaGeneralTest {
         fun contestada(ms: Long) = listOf(
             evento(MOVIL, "2026-11-03T12:00", ResultadoLlamada.CONTESTADA, duracionMs = ms),
         )
-        val devuelta =
-            listOf(devolucion(MOVIL, "2026-11-03T12:00", ResultadoSaliente.CONVERSACION, duracionMs = 61_000))
+        val alDevolverla = listOf(devuelta(MOVIL, "2026-11-03T12:00", ResultadoSaliente.CONVERSACION))
 
         assertNull(evaluar(historial = contestada(60_000)))
         assertEquals(-40, evaluar(historial = contestada(60_001))?.puntuacion)
-        assertEquals(-40, evaluar(historial = devuelta)?.puntuacion)
+        assertEquals(-40, evaluar(historial = alDevolverla)?.puntuacion)
+        assertEquals(-40, evaluar(historial = alDevolverla + contestada(90_000))?.puntuacion)
+    }
+
+    @Test
+    fun conUnaConversacionNoSumaLaDevolucionSinExito() {
+        val sinTono = devuelta(MOVIL, "2026-11-03T12:00", ResultadoSaliente.SIN_TONO)
+        val recibida = evento(MOVIL, "2026-10-31T12:00", ResultadoLlamada.CONTESTADA, duracionMs = 61_000)
+        val alDevolverla = devuelta(MOVIL, "2026-10-31T12:00", ResultadoSaliente.CONVERSACION)
+
+        listOf(recibida, alDevolverla).forEach {
+            val resultado = evaluar(historial = listOf(sinTono, it))
+
+            assertEquals(setOf(Senal.CONVERSACION_REAL), resultado?.senales)
+            assertEquals(emptyList(), resultado?.motivos)
+        }
     }
 
     @Test
     fun loDeHaceMasDeTreintaDiasNoCuenta() {
-        fun sinTono(hora: String) = listOf(devolucion(MOVIL, hora, ResultadoSaliente.SIN_TONO))
+        fun sinTono(hora: String) = listOf(devuelta(MOVIL, hora, ResultadoSaliente.SIN_TONO))
 
         // El 25 de octubre tiene una hora más: treinta días antes de las 15:00 son las 16:00.
         assertEquals(10, evaluar(historial = sinTono("2026-10-05T16:00"))?.puntuacion)

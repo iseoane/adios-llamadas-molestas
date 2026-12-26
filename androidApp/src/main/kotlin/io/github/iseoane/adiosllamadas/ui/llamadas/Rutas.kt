@@ -53,13 +53,14 @@ fun RutaDetalle(
     val estado by modelo.estado.collectAsStateWithLifecycle()
     PantallaDetalle(
         estado = estado,
-        fallos = FallosDetalle(modelo.sinGuardar, modelo.falloRespuesta),
+        fallos = FallosDetalle(modelo.sinGuardar, modelo.falloRespuesta, modelo.sinGuardarDevolucion),
         acciones =
         AccionesDetalle(
             volver = alVolver,
             cambiarSilencio = modelo::cambiarSilencio,
             responder = { modelo.responder(it) },
             noEraPublicidad = { modelo.noEraPublicidad() },
+            anotarDevolucion = { modelo.anotarDevolucion(it) },
         ),
     )
     LaunchedEffect(estado) {
