@@ -120,13 +120,13 @@ Duda para antes del brief de J004:
 
 ## J005
 
-- Status: pending
+- Status: in-progress
 - Size: S: textos nuevos en dos pantallas existentes, sin lógica nueva.
 - Objective: El usuario sabe qué se pierde si otro bloquea la publicidad antes que la app, y dónde revisarlo.
 - Depends on: J002
-- Brief: [brief-r1.md](jobs/J005/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J005/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
