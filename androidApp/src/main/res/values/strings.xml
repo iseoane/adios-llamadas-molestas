@@ -73,18 +73,19 @@
     <string name="historial_titulo">Mis llamadas</string>
     <string name="historial_vacio">Aún no hay llamadas de números desconocidos.</string>
     <string name="fallo_al_leer">No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.</string>
-    <string name="historial_pie">Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.</string>
-    <string name="resumen_titulo">Esta semana</string>
-    <string name="resumen_sin_publicidad">Ninguna llamada de publicidad</string>
-    <string name="resumen_ninguna_frenada">Ninguna llamada de publicidad frenada</string>
+    <!-- Sale con la lista vacía. -->
+    <string name="historial_contactos">Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.</string>
+    <string name="toca_activar">Toca para activarla</string>
+    <string name="toca_revisar">Toca para revisarlo</string>
+    <string name="numero_oculto">Número oculto</string>
+    <string name="resumen_ninguna_frenada">Ninguna llamada frenada esta semana</string>
     <plurals name="resumen_frenadas">
-        <item quantity="one">%1$d llamada de publicidad frenada</item>
-        <item quantity="other">%1$d llamadas de publicidad frenadas</item>
+        <item quantity="one">%1$d llamada frenada esta semana</item>
+        <item quantity="other">%1$d llamadas frenadas esta semana</item>
     </plurals>
-    <string name="resumen_no_sono_ninguna">No ha sonado ninguna.</string>
     <plurals name="resumen_sonaron">
-        <item quantity="one">%1$d sonó.</item>
-        <item quantity="other">%1$d sonaron.</item>
+        <item quantity="one">%1$d llamada de publicidad sonó.</item>
+        <item quantity="other">%1$d llamadas de publicidad sonaron.</item>
     </plurals>
 
     <string name="categoria_publicidad">Publicidad</string>

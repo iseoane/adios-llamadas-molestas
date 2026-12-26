@@ -32,8 +32,6 @@ data class Colores(
     val sobreAcento: Color,
     val acentoSuave: Color,
     val acentoTexto: Color,
-    val resumenFondo: Color,
-    val resumenTinta: Color,
 )
 
 internal val coloresClaros =
@@ -57,33 +55,29 @@ internal val coloresClaros =
         sobreAcento = Color(0xFFFFFFFF),
         acentoSuave = Color(0xFFE8EEF7),
         acentoTexto = Color(0xFF0B4F96),
-        resumenFondo = Color(0xFF0B4F96),
-        resumenTinta = Color(0xFFFFFFFF),
     )
 
 internal val coloresOscuros =
     Colores(
-        fondo = Color(0xFF111418),
-        superficie = Color(0xFF1C2027),
-        tinta = Color(0xFFECEFF3),
-        sobreTinta = Color(0xFF111418),
-        texto = Color(0xFFD5DAE1),
-        secundario = Color(0xFFB4BBC6),
-        borde = Color(0xFF727A87),
-        separador = Color(0xFF2E343D),
-        neutro = Color(0xFF2A3039),
-        publicidadFondo = Color(0xFF3D2A17),
+        fondo = Color(0xFF0E1B33),
+        superficie = Color(0xFF182844),
+        tinta = Color(0xFFEEF2F8),
+        sobreTinta = Color(0xFF0E1B33),
+        texto = Color(0xFFD6DEEA),
+        secundario = Color(0xFFB7C3D6),
+        borde = Color(0xFF7F90AD),
+        separador = Color(0xFF2A3C5C),
+        neutro = Color(0xFF263858),
+        publicidadFondo = Color(0xFF43301F),
         publicidadTinta = Color(0xFFFFC48A),
         bien = Color(0xFF8FD9B6),
-        bienFondo = Color(0xFF15322A),
+        bienFondo = Color(0xFF143A38),
         bienTinta = Color(0xFF9FE2C2),
-        control = Color(0xFF9AA3AF),
+        control = Color(0xFF9AA8C2),
         acento = Color(0xFF9CC3F5),
-        sobreAcento = Color(0xFF111418),
-        acentoSuave = Color(0xFF22324A),
+        sobreAcento = Color(0xFF0E1B33),
+        acentoSuave = Color(0xFF213659),
         acentoTexto = Color(0xFF9CC3F5),
-        resumenFondo = Color(0xFF0B4F96),
-        resumenTinta = Color(0xFFFFFFFF),
     )
 
 private val LocalColores = staticCompositionLocalOf { coloresClaros }

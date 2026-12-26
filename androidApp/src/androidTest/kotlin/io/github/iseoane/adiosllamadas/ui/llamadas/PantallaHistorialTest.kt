@@ -3,8 +3,12 @@ package io.github.iseoane.adiosllamadas.ui.llamadas
 
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
@@ -14,12 +18,17 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.then
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.NivelAviso
+import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.historial.Historial
 import io.github.iseoane.adiosllamadas.historial.ResumenSemanal
 import io.github.iseoane.adiosllamadas.historial.agruparPorDia
+import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
+import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -42,11 +51,16 @@ class PantallaHistorialTest {
     private fun mostrar(
         historial: Lectura<Historial>,
         escalaLetra: Float = 1f,
+        permisos: EstadoBienvenida = TODO_CONCEDIDO,
+        medida: DpSize? = null,
     ) = compose.setContent {
-        DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(escalaLetra)) {
+        val letra = DeviceConfigurationOverride.FontScale(escalaLetra)
+        val pantalla = medida?.let { DeviceConfigurationOverride.ForcedSize(it) then letra } ?: letra
+        DeviceConfigurationOverride(pantalla) {
             TemaAdiosLlamadas {
                 PantallaHistorial(
                     historial,
+                    permisos,
                     alAbrir = { abiertas += it },
                     alLlegarAlFinal = {},
                     alAjustes = { ajustes++ },
@@ -62,11 +76,10 @@ class PantallaHistorialTest {
     private fun leido(
         llamadas: List<EventoLlamada>,
         resumen: ResumenSemanal,
+        pendiente: EventoLlamada? = null,
     ) = Lectura.Hecha(
-        Historial(CALENDARIO, CALENDARIO.agruparPorDia(llamadas), resumen, llamadas.size, hayMas = false),
+        Historial(CALENDARIO, CALENDARIO.agruparPorDia(llamadas), resumen, llamadas.size, hayMas = false, pendiente),
     )
-
-    private fun verEnLaLista(texto: String) = compose.onNode(hasScrollAction()).performScrollToNode(hasText(texto))
 
     @Test
     fun agrupaPorDiaYCadaFilaSeLeeComoUnaFrase() {
@@ -116,36 +129,100 @@ class PantallaHistorialTest {
     }
 
     @Test
-    fun elResumenDiceLasFrenadasYSiNoSonoNinguna() {
+    fun conTodoConcedidoDiceQueProtegeYCuantasHaFrenado() {
         mostrar(historial())
 
-        compose.onNodeWithText("2 llamadas de publicidad frenadas", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("No ha sonado ninguna.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Protección activada").assertIsDisplayed().assert(hasClickAction().not())
+        compose.onNodeWithText("2 llamadas frenadas esta semana", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("sonó", substring = true).assertDoesNotExist()
     }
 
     @Test
-    fun elResumenNoDiceQueNoSonoNingunaSiAlgunaSono() {
+    fun siAlgunaDePublicidadSonoLoDice() {
         mostrar(historial(ResumenSemanal(frenadas = 1, sonaron = 2)))
 
-        compose.onNodeWithText("1 llamada de publicidad frenada", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("2 sonaron.", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("No ha sonado ninguna.", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("1 llamada frenada esta semana", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("2 llamadas de publicidad sonaron.", substring = true).assertIsDisplayed()
     }
 
     @Test
-    fun sinLlamadasSaleElTextoDeHistorialVacio() {
+    fun sinElRolNoDiceQueProtegeYLlevaAAjustes() {
+        mostrar(historial(), permisos = TODO_CONCEDIDO.copy(filtrar = EstadoPaso.PENDIENTE))
+
+        compose.onNodeWithText("Protección activada").assertDoesNotExist()
+        compose.onNodeWithText("Protección desactivada")
+            .assertTextContains("Toca para activarla")
+            .assertHeightIsAtLeast(56.dp)
+            .performClick()
+        assertEquals(1, ajustes)
+    }
+
+    @Test
+    fun siFaltaUnPermisoLoDiceYLlevaAAjustes() {
+        mostrar(historial(), permisos = TODO_CONCEDIDO.copy(contactos = EstadoPaso.PENDIENTE))
+
+        compose.onNodeWithText("Protección activada").assertDoesNotExist()
+        compose.onNodeWithText("Falta algún permiso").performClick()
+        assertEquals(1, ajustes)
+    }
+
+    @Test
+    fun laPreguntaPendienteDiceElNumeroYAbreSuLlamada() {
+        mostrar(leido(llamadas, ResumenSemanal(0, 0), pendiente = llamadas.first()))
+
+        compose.onNodeWithText("¿Quién era?")
+            .assertTextContains("612 345 678".conGruposUnidos())
+            .assertHeightIsAtLeast(56.dp)
+            .performClick()
+
+        assertEquals(listOf(3L), abiertas)
+    }
+
+    @Test
+    fun sinPreguntaPendienteNoPreguntaQuienEra() {
+        mostrar(historial())
+
+        compose.onNodeWithText("¿Quién era?").assertDoesNotExist()
+    }
+
+    @Test
+    fun enUnaPantallaPequenaSeVenTresLlamadasSinDesplazar() {
+        mostrar(
+            leido(llamadas, ResumenSemanal(2, 0), pendiente = llamadas.first()),
+            medida = DpSize(360.dp, 640.dp),
+        )
+
+        listOf("10:41", "17:02", "10:20").forEach {
+            compose.onNode(hasContentDescription(it, substring = true)).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun unNumeroOcultoSeDice() {
+        val oculta = desconocida(1, "2026-12-20T10:41:00")
+        val sinNumero = oculta.datos.copy(numeroOriginal = null, numeroNacional = null, tipoNumero = TipoNumero.OCULTO)
+        mostrar(leido(listOf(oculta.copy(datos = sinNumero)), ResumenSemanal(0, 0)))
+
+        compose.onNodeWithContentDescription("Número desconocido, Número oculto, Contestaste, 10:41.")
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun sinLlamadasSaleElTextoDeHistorialVacioYLoDeLosContactos() {
         mostrar(leido(emptyList(), ResumenSemanal(0, 0)))
 
         compose.onNodeWithText("Aún no hay llamadas de números desconocidos.").assertIsDisplayed()
-        compose.onNodeWithText("Esta semana", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Las llamadas de tus contactos suenan", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Ninguna llamada frenada esta semana", substring = true).assertIsDisplayed()
     }
 
     @Test
-    fun siNoSePuedeLeerLoDiceYNoDaElHistorialPorVacio() {
+    fun siNoSePuedeLeerLoDiceYNoAseguraQueProtege() {
         mostrar(Lectura.Fallida)
 
         compose.onNodeWithText("No se han podido leer tus llamadas.", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Aún no hay llamadas", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Protección activada").assertDoesNotExist()
     }
 
     @Test
@@ -155,12 +232,11 @@ class PantallaHistorialTest {
         val ultima = "Publicidad, 400 123 456, No sonó, 10:20.".conGruposUnidos()
         compose.onNode(hasScrollAction()).performScrollToNode(hasContentDescription(ultima))
         compose.onNodeWithContentDescription(ultima).assertIsDisplayed()
-        verEnLaLista(
-            "Las llamadas de tus contactos suenan y no aparecen aquí. " +
-                "La única excepción puede ser un número 400.",
-        )
     }
 }
+
+private val TODO_CONCEDIDO =
+    EstadoBienvenida(EstadoPaso.HECHO, EstadoPaso.HECHO, EstadoPaso.HECHO, EstadoPaso.HECHO)
 
 /** El número va en pantalla con espacios que no dejan partirlo. */
 private fun String.conGruposUnidos() = replace(Regex("(?<=\\d) (?=\\d)"), "\u00A0")

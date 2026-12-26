@@ -28,10 +28,12 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 /** Cómo se enseña un nivel de aviso: el rojo se distingue por el texto y el icono, además del color. */
 internal enum class AspectoNivel(
     val texto: Int,
+    /** El nivel en una o dos palabras, para las filas del historial. */
+    val palabra: Int,
     val icono: Int,
 ) {
-    AMARILLO(R.string.nivel_amarillo, R.drawable.ic_sospechosa),
-    ROJO(R.string.nivel_rojo, R.drawable.ic_muy_sospechosa),
+    AMARILLO(R.string.nivel_amarillo, R.string.aviso_sospechosa_titulo, R.drawable.ic_sospechosa),
+    ROJO(R.string.nivel_rojo, R.string.aviso_muy_sospechosa_titulo, R.drawable.ic_muy_sospechosa),
 }
 
 internal val NivelAviso.aspecto: AspectoNivel?

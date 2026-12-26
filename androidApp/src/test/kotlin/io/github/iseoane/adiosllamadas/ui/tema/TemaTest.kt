@@ -11,6 +11,9 @@ import kotlin.test.assertTrue
 private const val CONTRASTE_DE_TEXTO = 6.3f
 private const val CONTRASTE_DE_BORDE = 3f
 
+// Un fondo con sus tres canales por debajo se ve negro: 48 de 255.
+private const val MINIMO_DE_UN_FONDO = 48 / 255f
+
 private class Pareja(
     val nombre: String,
     val tinta: (Colores) -> Color,
@@ -30,7 +33,7 @@ private val TEXTOS =
         Pareja("secundario sobre neutro", { it.secundario }, { it.neutro }),
         Pareja("sobreTinta sobre tinta", { it.sobreTinta }, { it.tinta }),
         Pareja("sobreAcento sobre acento", { it.sobreAcento }, { it.acento }),
-        Pareja("resumenTinta sobre resumenFondo", { it.resumenTinta }, { it.resumenFondo }),
+        Pareja("acentoTexto sobre acentoSuave", { it.acentoTexto }, { it.acentoSuave }),
         Pareja("publicidadTinta sobre publicidadFondo", { it.publicidadTinta }, { it.publicidadFondo }),
         Pareja("bien sobre superficie", { it.bien }, { it.superficie }),
         Pareja("bienTinta sobre bienFondo", { it.bienTinta }, { it.bienFondo }),
@@ -66,6 +69,14 @@ class TemaTest {
 
     @Test
     fun losBotonesRellenosSeDistinguenDelFondo() = comprobarContraste(RELLENOS, CONTRASTE_DE_BORDE)
+
+    @Test
+    fun enOscuroNingunFondoEsNegroNiCasiNegro() {
+        val fondos =
+            with(coloresOscuros) { listOf(fondo, superficie, neutro, publicidadFondo, bienFondo, acentoSuave) }
+        val negros = fondos.filter { maxOf(it.red, it.green, it.blue) < MINIMO_DE_UN_FONDO }
+        assertEquals(emptyList(), negros)
+    }
 
     @Test
     fun materialNoUsaColoresDeFueraDeLaPaleta() {

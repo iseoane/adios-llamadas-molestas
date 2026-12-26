@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas.ui.llamadas
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.iseoane.adiosllamadas.R
+import io.github.iseoane.adiosllamadas.datos.DatosEvento
+import io.github.iseoane.adiosllamadas.datos.EventoLlamada
+import io.github.iseoane.adiosllamadas.historial.ResumenSemanal
+import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
+import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
+import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
+import io.github.iseoane.adiosllamadas.ui.tema.Letra
+import io.github.iseoane.adiosllamadas.ui.tema.Tema
+
+internal val DIAMETRO_DE_ICONO = 44.dp
+
+private val FORMA_DE_FILA = RoundedCornerShape(18.dp)
+
+/** El fondo y la zona táctil de una fila del historial; sin [alPulsar], no se puede pulsar. */
+internal fun Modifier.marcoDeFila(
+    color: Color,
+    alPulsar: (() -> Unit)?,
+    contorno: BorderStroke? = null,
+): Modifier = fillMaxWidth()
+    .clip(FORMA_DE_FILA)
+    .background(color)
+    .then(if (contorno == null) Modifier else Modifier.border(contorno, FORMA_DE_FILA))
+    .then(if (alPulsar == null) Modifier else Modifier.clickable(role = Role.Button, onClick = alPulsar))
+    .heightIn(min = 72.dp)
+    .padding(horizontal = 14.dp, vertical = 12.dp)
+
+/** El icono a la izquierda del texto; con la letra muy grande, encima, para que el número no se parta. */
+@Composable
+internal fun DisposicionDeFila(
+    modifier: Modifier,
+    icono: @Composable () -> Unit,
+    alFinal: @Composable () -> Unit = {},
+    textos: @Composable (Modifier) -> Unit,
+) {
+    if (letraMuyGrande()) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                icono()
+                alFinal()
+            }
+            textos(Modifier)
+        }
+    } else {
+        Row(modifier, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            icono()
+            textos(Modifier.weight(1f))
+            alFinal()
+        }
+    }
+}
+
+@Composable
+private fun Siguiente() {
+    Icon(painterResource(R.drawable.ic_siguiente), contentDescription = null, Modifier.size(24.dp))
+}
+
+/** Si están concedidos el rol y todos los permisos. */
+internal fun protege(permisos: EstadoBienvenida): Boolean = Paso.entries.all { permisos[it] == EstadoPaso.HECHO }
+
+/**
+ * Si la app protege y cuánto ha frenado esta semana. Sin el rol o sin algún permiso lo dice y lleva a
+ * Ajustes. Con [resumen] nulo, porque no se han podido leer las llamadas, no cuenta nada.
+ */
+@Composable
+internal fun TarjetaEstado(
+    permisos: EstadoBienvenida,
+    resumen: ResumenSemanal?,
+    alAjustes: () -> Unit,
+) {
+    val colores = Tema.colores
+    val sinRol = permisos.filtrar != EstadoPaso.HECHO
+    val completa = protege(permisos)
+    val tinta = if (completa) colores.bienTinta else colores.publicidadTinta
+    val titulo =
+        when {
+            sinRol -> R.string.proteccion_desactivada
+            completa -> R.string.proteccion_activada
+            else -> R.string.falta_permiso
+        }
+    val marco =
+        Modifier
+            .marcoDeFila(
+                if (completa) colores.bienFondo else colores.publicidadFondo,
+                alPulsar = alAjustes.takeUnless { completa },
+            ).semantics(mergeDescendants = true) {}
+    DisposicionDeFila(
+        marco,
+        icono = {
+            val dibujo = if (completa) R.drawable.ic_proteccion else R.drawable.ic_sospechosa
+            Icon(painterResource(dibujo), contentDescription = null, Modifier.size(32.dp), tint = tinta)
+        },
+    ) { modifier ->
+        Column(modifier) {
+            Text(stringResource(titulo), color = tinta, style = Letra.tituloTarjeta)
+            if (sinRol) {
+                Text(stringResource(R.string.toca_activar), color = tinta, style = Letra.cuerpo)
+            } else {
+                resumen?.let { Recuento(it, tinta) }
+                if (!completa) Text(stringResource(R.string.toca_revisar), color = tinta, style = Letra.cuerpo)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Recuento(
+    resumen: ResumenSemanal,
+    tinta: Color,
+) {
+    val frenadas =
+        if (resumen.frenadas > 0) {
+            pluralStringResource(R.plurals.resumen_frenadas, resumen.frenadas, resumen.frenadas)
+        } else {
+            stringResource(R.string.resumen_ninguna_frenada)
+        }
+    Text(frenadas, color = tinta, style = Letra.cuerpo)
+    if (resumen.sonaron > 0) {
+        val sonaron = pluralStringResource(R.plurals.resumen_sonaron, resumen.sonaron, resumen.sonaron)
+        Text(sonaron, color = tinta, style = Letra.cuerpo)
+    }
+}
+
+/** «¿Quién era?» sobre [llamada]: lleva a su detalle, donde se responde. */
+@Composable
+internal fun AccesoPregunta(
+    llamada: EventoLlamada,
+    alPulsar: () -> Unit,
+) {
+    val colores = Tema.colores
+    val marco =
+        Modifier
+            .marcoDeFila(colores.superficie, alPulsar, BorderStroke(2.5.dp, colores.acento))
+            .semantics(mergeDescendants = true) {}
+    DisposicionDeFila(
+        marco,
+        icono = { IconoEnCirculo(R.drawable.ic_pregunta, colores.neutro, colores.secundario, DIAMETRO_DE_ICONO) },
+        alFinal = { Siguiente() },
+    ) { modifier ->
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.quien_era), style = Letra.tituloTarjeta)
+            Text(numeroDeFila(llamada.datos), color = colores.secundario, style = Letra.cuerpo)
+        }
+    }
+}
+
+/** El número de una llamada como se ve en el historial; de uno oculto, que lo es. */
+@Composable
+internal fun numeroDeFila(datos: DatosEvento): String {
+    val numero = numeroEnPantalla(datos.numeroNacional, datos.numeroOriginal)
+    return numero.ifEmpty { stringResource(R.string.numero_oculto) }
+}

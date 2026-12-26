@@ -70,6 +70,27 @@ class PreguntaTest {
     }
 
     @Test
+    fun elHistorialPreguntaPorLaContestadaMasRecienteDentroDelPlazo() {
+        val reciente = evento()
+        val anterior = EventoLlamada(2, reciente.datos.copy(instanteMs = reciente.datos.instanteMs - 1))
+
+        assertEquals(reciente, llamadaPorResponder(listOf(reciente, anterior), LLAMADA + 24.hours))
+        assertEquals(null, llamadaPorResponder(listOf(reciente, anterior), LLAMADA + 24.hours + 1.milliseconds))
+    }
+
+    @Test
+    fun elHistorialNoPreguntaPorUnaCortaNiPorUnaSinContestarNiPorUnOculto() {
+        val corta = evento(duracionMs = 4_999)
+        val sinContestar = evento(duracionMs = null)
+        val oculto = evento(TipoNumero.OCULTO, nacional = null, original = null)
+        val contestada = evento(duracionMs = 5_000)
+        val ahora = LLAMADA + 1.hours
+
+        assertEquals(null, llamadaPorResponder(listOf(corta, sinContestar, oculto), ahora))
+        assertEquals(contestada, llamadaPorResponder(listOf(corta, contestada), ahora))
+    }
+
+    @Test
     fun deUn400SePreguntaSiNoEraPublicidad() {
         val de400 = evento(TipoNumero.COMERCIAL_400, "400123456")
 

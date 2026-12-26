@@ -70,6 +70,14 @@ FROM evento_llamada
 ORDER BY instante_ms DESC, id DESC
 LIMIT :limite;
 
+-- Para preguntar «¿Quién era?» desde el historial.
+sinRespuestaDesde:
+SELECT evento_llamada.*
+FROM evento_llamada
+LEFT JOIN etiqueta_usuario ON etiqueta_usuario.evento_id = evento_llamada.id
+WHERE instante_ms >= :desde_ms AND etiqueta_usuario.id IS NULL
+ORDER BY instante_ms DESC, evento_llamada.id DESC;
+
 porId:
 SELECT *
 FROM evento_llamada
