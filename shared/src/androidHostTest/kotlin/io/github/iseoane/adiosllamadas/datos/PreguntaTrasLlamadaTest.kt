@@ -90,15 +90,26 @@ class PreguntaTrasLlamadaTest {
     @Test
     fun unToqueRepetidoNoCambiaLoGuardado() = runBlocking {
         val id = guardar()
-        val primera = respuestas.responder(id, Respuesta.PUBLICIDAD, soloSiNoHay = true)
+        val primera = respuestas.responder(id, Respuesta.PUBLICIDAD, desdeAviso = true)
         val guardada = base.etiquetaUsuarioQueries.porEvento(id).executeAsOne()
         hora += 1.minutes
 
-        val segunda = respuestas.responder(id, Respuesta.CONOCIDO, soloSiNoHay = true)
+        val segunda = respuestas.responder(id, Respuesta.PUBLICIDAD, desdeAviso = true)
 
         assertEquals(ResultadoRespuesta.Guardada(silenciado = true), primera)
         assertEquals(primera, segunda)
         assertEquals(guardada, base.etiquetaUsuarioQueries.porEvento(id).executeAsOne())
+    }
+
+    @Test
+    fun otraRespuestaDesdeElAvisoSustituyeALaGuardada() = runBlocking {
+        val id = guardar()
+        respuestas.responder(id, Respuesta.CONOCIDO)
+
+        val resultado = respuestas.responder(id, Respuesta.PUBLICIDAD, desdeAviso = true)
+
+        assertEquals(ResultadoRespuesta.Guardada(silenciado = true), resultado)
+        assertEquals(Respuesta.PUBLICIDAD, respuestas.respuestaDe(id).first())
     }
 
     @Test

@@ -96,7 +96,7 @@ class Dependencias(
         respuesta: Respuesta,
     ): Job = ambito.launch {
         val resultado =
-            runCatching { repositorioRespuestas.responder(idLlamada, respuesta, soloSiNoHay = true) }
+            runCatching { repositorioRespuestas.responder(idLlamada, respuesta, desdeAviso = true) }
                 .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al guardar la respuesta: ${it.javaClass.name}") }
         notificacionPregunta.respondida(idLlamada, resultado.getOrNull())
     }

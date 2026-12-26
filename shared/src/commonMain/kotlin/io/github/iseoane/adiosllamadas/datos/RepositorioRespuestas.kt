@@ -51,18 +51,18 @@ class RepositorioRespuestas(
     /**
      * Responde, o cambia la respuesta, sobre la llamada [eventoId]. Los plazos se cuentan hasta ahora.
      *
-     * Con [soloSiNoHay], una respuesta ya guardada no cambia y se cuenta lo que hay, que es lo que hace un
+     * Con [desdeAviso], repetir la respuesta guardada no la vuelve a guardar y se cuenta lo que hay: es un
      * toque repetido en la notificación.
      */
     suspend fun responder(
         eventoId: Long,
         respuesta: Respuesta,
-        soloSiNoHay: Boolean = false,
+        desdeAviso: Boolean = false,
     ): ResultadoRespuesta = silenciados.cambiar { base ->
         val evento = base.evento(eventoId)
         val ahora = reloj.now()
         val anterior = base.etiquetaUsuarioQueries.porEvento(eventoId).executeAsOneOrNull()?.respuesta
-        if (evento != null && soloSiNoHay && anterior != null) {
+        if (evento != null && desdeAviso && anterior == respuesta) {
             ResultadoRespuesta.Guardada(evento.datos.numeroSilenciable?.let { base.estaSilenciado(it) } == true)
         } else if (evento == null || respuesta !in validador.opcionesPermitidas(evento, ahora)) {
             ResultadoRespuesta.NoPermitida
