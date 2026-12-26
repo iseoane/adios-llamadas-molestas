@@ -96,13 +96,13 @@ Duda para antes del brief de J004:
 
 ## J004
 
-- Status: in-progress
+- Status: completed
 - Size: M: una pantalla nueva en dos recorridos, con pasos distintos por marca que hay que documentar.
 - Objective: El usuario sabe cómo evitar que su móvil pare la app, con los pasos de su marca.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -115,7 +115,8 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- Compilación completa en verde, 129 pruebas de pantalla y recorrido en alm_api37, 30 llamadas 400 sin que sonara ninguna y revisión V003 pass
+- merge risk: low (V003)
 
 ## J005
 
