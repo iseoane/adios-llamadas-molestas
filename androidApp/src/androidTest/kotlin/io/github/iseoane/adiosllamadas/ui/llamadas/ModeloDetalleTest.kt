@@ -43,6 +43,7 @@ private const val PLAZO_MS = 5_000L
 private const val NUMERO = "612345678"
 private const val RESPONDIDO = "600000001"
 private const val NUMERO_400 = "400000000"
+private const val DEVUELTO = "600000002"
 
 class ModeloDetalleTest {
     private val instrumentacion = InstrumentationRegistry.getInstrumentation()
@@ -75,7 +76,7 @@ class ModeloDetalleTest {
     private val segunda = guardar("2026-12-19T01:05:00")
 
     private fun contestadaConAviso() = runBlocking {
-        val datos = desconocida(0, "2026-12-18T01:05:00", RESPONDIDO, duracionMs = 60_000).datos
+        val datos = desconocida(0, "2026-12-18T01:05:00", DEVUELTO, duracionMs = 60_000).datos
         llamadas.guardar(datos.copy(nivel = NivelAviso.AMARILLO))
     }
 
@@ -123,8 +124,10 @@ class ModeloDetalleTest {
     @After
     fun cerrar() {
         modelos.forEach { it.viewModelScope.cancel() }
-        // Un 400 que no era publicidad no se deshace desde la app, y las demás pruebas leen todas las marcas.
-        driver.execute(null, "DELETE FROM etiqueta_usuario WHERE numero_nacional = '$NUMERO_400'", 0)
+        // La marca de un número no se deshace desde la app, y la base la comparten todas las pruebas.
+        listOf(NUMERO_400, DEVUELTO).forEach {
+            driver.execute(null, "DELETE FROM etiqueta_usuario WHERE numero_nacional = '$it'", 0)
+        }
         runBlocking {
             silenciados.dejarDeSilenciar(NUMERO)
             silenciados.dejarDeSilenciar(RESPONDIDO)
