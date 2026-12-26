@@ -33,13 +33,13 @@ Duda para antes del brief de J004:
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: dos formatos de fichero con datos personales que se comparten fuera de la app.
 - Objective: El usuario exporta sus llamadas para denunciarlas.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -50,17 +50,18 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- Compilación completa en verde, 108 pruebas de pantalla en alm_api37 y revisión V002 pass
+- merge risk: low (V002)
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: S: añade una columna de colores a los tokens existentes.
 - Objective: La app sigue el tema claro u oscuro del sistema.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
