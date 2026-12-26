@@ -25,6 +25,8 @@
     </plurals>
     <!-- Cuando ninguna de las agrupadas es de publicidad. -->
     <string name="resumen_silenciadas_sin_publicidad">Llamadas silenciadas</string>
+    <!-- Cuando ninguna es de publicidad silenciada y alguna sonó o se colgó. -->
+    <string name="resumen_avisos">Avisos de llamadas</string>
 
     <string name="canal_preguntas">Preguntas sobre llamadas</string>
     <string name="pregunta_titulo">¿Quién te ha llamado?</string>

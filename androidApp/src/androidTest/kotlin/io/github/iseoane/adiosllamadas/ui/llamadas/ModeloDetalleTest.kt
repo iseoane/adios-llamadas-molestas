@@ -16,6 +16,7 @@ import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.historial.Pregunta
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
@@ -72,12 +73,13 @@ class ModeloDetalleTest {
 
     private fun modelo(
         id: Long,
+        alResponder: (String) -> Unit = {},
         repositorio: () -> RepositorioSilenciados = { silenciados },
     ): ModeloDetalle {
         val respuestas =
             RepositorioRespuestas(repositorio(), { baseDatos }, reloj, Dispatchers.IO)
         val fuentes = FuentesDetalle({ llamadas }, repositorio, { respuestas }, { ajustes })
-        return ModeloDetalle(fuentes, flowOf(CALENDARIO), id, reloj)
+        return ModeloDetalle(fuentes, flowOf(CALENDARIO), id, reloj, alResponder)
     }
 
     private fun contestada(momento: String = "2026-12-18T01:05:00") = runBlocking {
@@ -147,7 +149,8 @@ class ModeloDetalleTest {
     @Test
     fun laRespuestaSeGuardaSilenciaYSigueAlVolverAAbrir() {
         val id = contestada()
-        val modelo = modelo(id)
+        val respondidos = MutableStateFlow(emptyList<String>())
+        val modelo = modelo(id, { respondidos.value += it })
         esperarCargado(modelo) { it.quienEra().respuesta == null }
 
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.PUBLICIDAD) }
@@ -157,6 +160,7 @@ class ModeloDetalleTest {
         }
         esperarCargado(modelo, marcado)
         esperarCargado(modelo(id), marcado)
+        runBlocking { withTimeout(PLAZO_MS) { respondidos.first { it == listOf("600 000 001") } } }
 
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.CONOCIDO) }
         esperarCargado(modelo) { it.quienEra().respuesta == Respuesta.CONOCIDO && !it.silenciado }
@@ -165,7 +169,8 @@ class ModeloDetalleTest {
     @Test
     fun conElPlazoVencidoNoSeGuardaYLoDice() {
         val id = contestada()
-        val modelo = modelo(id)
+        val respondidos = mutableListOf<String>()
+        val modelo = modelo(id, { respondidos += it })
         esperarCargado(modelo) { it.quienEra().opciones.isNotEmpty() }
 
         ponerEnHora(instante("2026-12-19T01:06:00"))
@@ -179,6 +184,7 @@ class ModeloDetalleTest {
         val estado = esperarCargado(modelo) { it.quienEra().opciones.isEmpty() }
         assertEquals(null, estado.quienEra().respuesta)
         assertEquals(false, estado.silenciado)
+        assertEquals(emptyList<String>(), respondidos)
     }
 
     @Test

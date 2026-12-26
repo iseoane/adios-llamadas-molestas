@@ -7,6 +7,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
+import android.service.notification.StatusBarNotification
 import io.github.iseoane.adiosllamadas.AvisoPregunta
 import io.github.iseoane.adiosllamadas.Plazos
 import io.github.iseoane.adiosllamadas.R
@@ -14,6 +16,7 @@ import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
 
 private const val CANAL_PREGUNTAS = "preguntas_llamadas"
+private const val EXTRA_NUMERO = "numero"
 
 /** La notificación «¿Quién te ha llamado?», que se responde sin abrir la app. */
 class NotificacionPregunta(
@@ -41,6 +44,7 @@ class NotificacionPregunta(
             contexto.constructorDeAviso(CANAL_PREGUNTAS, contexto.getString(R.string.pregunta_titulo), texto)
                 .setTimeoutAfter(Plazos.NOTIFICACION_PREGUNTA.inWholeMilliseconds)
                 .setContentIntent(abrir)
+                .addExtras(Bundle().apply { putString(EXTRA_NUMERO, pregunta.numero) })
         botones(pregunta.idLlamada, abrir).forEach(notificacion::addAction)
         gestor.notify(datos.toString(), ID_AVISO, notificacion.build())
     }
@@ -89,8 +93,26 @@ class NotificacionPregunta(
                     .setTimeoutAfter(Plazos.NOTIFICACION_PREGUNTA.inWholeMilliseconds)
             }
         notificacion.setContentIntent(contexto.abrirApp(datos, idLlamada))
-        gestor.notify(datos.toString(), ID_AVISO, notificacion.build())
+        val etiqueta = datos.toString()
+        val numero = pendientes().find { it.tag == etiqueta }?.numero
+        gestor.notify(etiqueta, ID_AVISO, notificacion.build())
+        if (resultado is ResultadoRespuesta.Guardada) numero?.let { retirarDe(it, salvo = etiqueta) }
     }
+
+    /**
+     * Quita las preguntas sobre [numero], formateado como en la pregunta, porque ya se ha respondido. Queda la
+     * de la etiqueta [salvo].
+     */
+    fun retirarDe(
+        numero: String,
+        salvo: String? = null,
+    ) = pendientes().filter { it.numero == numero && it.tag != salvo }.forEach { gestor.cancel(it.tag, ID_AVISO) }
+
+    private fun pendientes() = gestor.activeNotifications.filter { it.numero != null }
+
+    // Solo lo llevan las preguntas sin responder.
+    private val StatusBarNotification.numero: String?
+        get() = notification.extras.getString(EXTRA_NUMERO)
 
     private fun responderCon(
         texto: Int,

@@ -18,6 +18,9 @@ internal const val ID_RESUMEN = 2
 
 internal const val EXTRA_ID_LLAMADA = "id_llamada"
 
+/** Distingue el aviso de una llamada, y su PendingIntent, de los de otras: los extras no cuentan para eso. */
+internal fun datosDeLlamada(instanteMs: Long): Uri = Uri.parse("$ESQUEMA://llamada/$instanteMs")
+
 /** Lo que comparten todos los avisos. */
 internal fun Context.constructorDeAviso(
     canal: String,

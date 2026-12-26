@@ -35,6 +35,8 @@ data class AvisoPregunta(
     /** Ya formateado. */
     val numero: String,
     val conversacion: Conversacion.Hablada,
+    /** Cuándo llegó la llamada: identifica su aviso. */
+    val instanteMs: Long,
 )
 
 /** Enseña los avisos a la persona. */

@@ -7,7 +7,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import io.github.iseoane.adiosllamadas.Avisador
@@ -21,12 +20,12 @@ data class AvisoAbierto(
     val idLlamada: Long?,
 )
 
-/** Muestra un aviso por llamada, que abre la app al tocarlo. Los de llamadas silenciadas se agrupan. */
+/** Muestra un aviso por llamada, que abre la app al tocarlo. Todos van en un grupo con resumen. */
 class Notificaciones(
     private val contexto: Context,
 ) : Avisador {
     private val gestor = contexto.getSystemService(NotificationManager::class.java)
-    private val resumen = ResumenSilenciadas(contexto)
+    private val resumen = ResumenAvisos(contexto)
 
     // Aunque la app tenga los avisos activados, el canal se puede bloquear aparte.
     private val canalBloqueado: Boolean
@@ -55,27 +54,22 @@ class Notificaciones(
 
         val (titulo, texto) = textos(aviso.tipo)
         val textoConNumero = contexto.getString(texto, aviso.numero)
-        val datos = datos(aviso.instanteMs)
+        val datos = datosDeLlamada(aviso.instanteMs)
         val abrir = contexto.abrirApp(datos, idLlamada = null)
         val constructor =
             contexto.constructorDeAviso(CANAL, contexto.getString(titulo), textoConNumero)
                 .setWhen(aviso.instanteMs)
                 .setShowWhen(true)
                 .setTimeoutAfter(Plazos.NOTIFICACION_SILENCIADA.inWholeMilliseconds)
-                .setContentIntent(abrir)
-                .addAction(contexto.accionDeAviso(R.string.aviso_ver_llamada, abrir))
-        val silenciada = aviso.tipo in SILENCIADAS
-        val dePublicidad = aviso.tipo == TipoAviso.SILENCIADA
-        if (silenciada) {
-            constructor
-                .setGroup(GRUPO_SILENCIADAS)
+                .setGroup(GRUPO_AVISOS)
                 .setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN)
                 // El sistema también lo envía al caducar, y el resumen deja de contarlo.
                 .setDeleteIntent(ReceptorAvisos.alRetirar(contexto, datos))
-                .addExtras(Bundle().apply { putBoolean(EXTRA_PUBLICIDAD, dePublicidad) })
-        }
+                .addExtras(Bundle().apply { putString(EXTRA_TIPO, aviso.tipo.name) })
+                .setContentIntent(abrir)
+                .addAction(contexto.accionDeAviso(R.string.aviso_ver_llamada, abrir))
         gestor.notify(datos.toString(), ID_AVISO, constructor.build())
-        if (silenciada) resumen.actualizar(nueva = datos.toString() to dePublicidad)
+        resumen.actualizar(nuevo = datos.toString() to aviso.tipo)
     }
 
     override fun enlazar(
@@ -83,14 +77,20 @@ class Notificaciones(
         idLlamada: Long,
     ) {
         // Cambia el extra del PendingIntent que ya tiene el aviso, sin volver a avisar.
-        contexto.abrirApp(datos(aviso.instanteMs), idLlamada)
+        contexto.abrirApp(datosDeLlamada(aviso.instanteMs), idLlamada)
     }
 
     /** Quita el aviso con el que se ha abierto [intent], si se ha abierto con uno. */
     fun retirar(intent: Intent) {
-        val etiqueta = intent.data?.toString() ?: return
+        intent.data?.toString()?.let(::retirar)
+    }
+
+    /** Quita el aviso de la llamada que llegó en [instanteMs], si sigue. */
+    fun retirar(instanteMs: Long) = retirar(datosDeLlamada(instanteMs).toString())
+
+    private fun retirar(etiqueta: String) {
         gestor.cancel(etiqueta, ID_AVISO)
-        resumen.actualizar(retirada = etiqueta)
+        resumen.actualizar(retirado = etiqueta)
     }
 
     // El canal no suena ni vibra: una llamada silenciada o colgada no puede molestar por el aviso, y
@@ -102,9 +102,6 @@ class Notificaciones(
         canal.enableVibration(false)
         gestor.createNotificationChannel(canal)
     }
-
-    // Distingue el aviso, y su PendingIntent, de los de otras llamadas: los extras no cuentan para eso.
-    private fun datos(instanteMs: Long) = Uri.parse("$ESQUEMA://llamada/$instanteMs")
 
     private fun textos(tipo: TipoAviso) = when (tipo) {
         TipoAviso.SILENCIADA -> R.string.aviso_silenciada_titulo to R.string.aviso_silenciada_texto
@@ -127,14 +124,6 @@ class Notificaciones(
 
     companion object {
         internal const val CANAL = "llamadas_comerciales"
-
-        private val SILENCIADAS =
-            setOf(
-                TipoAviso.SILENCIADA,
-                TipoAviso.SILENCIADA_POR_TI,
-                TipoAviso.SILENCIADA_MARCADA_PUBLICIDAD,
-                TipoAviso.SILENCIADA_MARCADA_ESTAFA,
-            )
 
         /**
          * El aviso con el que se ha abierto [intent], o nulo si no se ha abierto con ninguno. La

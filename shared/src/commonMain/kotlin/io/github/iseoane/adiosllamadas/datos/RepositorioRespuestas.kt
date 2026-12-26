@@ -99,7 +99,7 @@ class RepositorioRespuestas(
         val admite = pregunta is Pregunta.QuienEra && Respuesta.PUBLICIDAD in pregunta.opciones
         val toca = datos.direccion == Direccion.ENTRANTE && !yaSeSabe && admite
         return if (toca && numero != null && conversacion != null) {
-            AvisoPregunta(evento.id, numero, conversacion)
+            AvisoPregunta(evento.id, numero, conversacion, datos.instanteMs)
         } else {
             null
         }

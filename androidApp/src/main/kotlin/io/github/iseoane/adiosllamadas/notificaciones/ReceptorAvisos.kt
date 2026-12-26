@@ -20,7 +20,7 @@ class ReceptorAvisos : BroadcastReceiver() {
         intent: Intent,
     ) {
         when (intent.action) {
-            ACCION_RETIRADO -> intent.data?.let { ResumenSilenciadas(context).actualizar(retirada = it.toString()) }
+            ACCION_RETIRADO -> intent.data?.let { ResumenAvisos(context).actualizar(retirado = it.toString()) }
 
             ACCION_RESPONDER -> {
                 val idLlamada = intent.getLongExtra(EXTRA_ID_LLAMADA, 0)

@@ -51,7 +51,7 @@ class PreguntaTrasLlamadaTest {
 
         val pregunta = respuestas.marcarPregunta(id)
 
-        assertEquals(AvisoPregunta(id, "612 345 678", Conversacion.Hablada(5)), pregunta)
+        assertEquals(AvisoPregunta(id, "612 345 678", Conversacion.Hablada(5), instanteMs = 1_000_000), pregunta)
         assertEquals(true, llamadas.porId(id).first()?.datos?.notificacionPregunta)
         assertNull(respuestas.marcarPregunta(id))
     }

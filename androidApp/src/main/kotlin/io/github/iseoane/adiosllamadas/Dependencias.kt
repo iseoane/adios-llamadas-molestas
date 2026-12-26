@@ -50,7 +50,8 @@ class Dependencias(
     val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
 
-    private val notificacionPregunta = NotificacionPregunta(contexto)
+    private val notificaciones = Notificaciones(contexto)
+    val notificacionPregunta = NotificacionPregunta(contexto)
 
     val preferenciasBienvenida by lazy { PreferenciasBienvenida(contexto) }
 
@@ -67,7 +68,13 @@ class Dependencias(
             leer = { repositorioSeguimiento.leer() },
             guardar = { repositorioSeguimiento.guardar(it) },
             alFallar = alFallar,
-            alMedirDuracion = { id -> repositorioRespuestas.marcarPregunta(id)?.let(notificacionPregunta::preguntar) },
+            alMedirDuracion = { id ->
+                repositorioRespuestas.marcarPregunta(id)?.let {
+                    // Con la pregunta, el aviso de la misma llamada ya no aporta nada.
+                    notificaciones.retirar(it.instanteMs)
+                    notificacionPregunta.preguntar(it)
+                }
+            },
         )
 
     val filtroLlamadas =
@@ -82,7 +89,7 @@ class Dependencias(
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             esConocido = { repositorioRespuestas.esConocido(it) },
             guardar = { repositorioLlamadas.guardar(it) },
-            avisador = Notificaciones(contexto),
+            avisador = notificaciones,
             seguimiento = seguimientoLlamadas,
             alFallar = alFallar,
         )
