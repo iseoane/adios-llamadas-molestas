@@ -241,6 +241,53 @@
     <string name="sin_avisos_efecto">No verás todos los avisos de la app.</string>
     <string name="sin_llamadas_efecto">No sabrás si contestaste.</string>
 
+    <string name="exportar_titulo">Guardar o compartir mis llamadas</string>
+    <string name="exportar_periodo">¿De qué días?</string>
+    <string name="exportar_siete_dias">Últimos 7 días</string>
+    <string name="exportar_treinta_dias">Últimos 30 días</string>
+    <string name="exportar_todas">Todas</string>
+    <string name="exportar_formato">¿Para qué lo quieres?</string>
+    <string name="exportar_pdf">Para leer o imprimir (PDF)</string>
+    <string name="exportar_csv">Para una hoja de cálculo (CSV)</string>
+    <string name="exportar_contenido">El fichero lleva, de cada llamada, la fecha, la hora, el número, el tipo, qué pasó, qué hizo la app y lo que respondiste. No lleva las llamadas de quien estaba en tus contactos cuando llamó; la única excepción puede ser un número 400.</string>
+    <string name="exportar_aviso">La app no envía nada por su cuenta. Cuando eliges una app para compartirlo, le das el fichero y puede salir de tu móvil.</string>
+    <string name="exportar_compartir">Compartir</string>
+    <string name="exportar_preparando">Preparando el fichero…</string>
+    <string name="exportar_sin_llamadas">No hay llamadas que guardar en esos días. No se ha creado ningún fichero.</string>
+    <string name="exportar_fallo">No se ha podido crear el fichero. Puedes intentarlo otra vez.</string>
+    <string name="exportar_elegir_app">Compartir mis llamadas</string>
+
+    <!-- Lo que va escrito dentro del fichero. -->
+    <string name="fichero_titulo">Mis llamadas</string>
+    <string name="fichero_periodo">Periodo: %1$s</string>
+    <string name="fichero_periodo_desde">%1$s, desde el %2$s</string>
+    <string name="fichero_periodo_todas">Todas las llamadas guardadas en la app</string>
+    <string name="fichero_creado">Creado el %1$s</string>
+    <string name="fichero_pagina">Página %1$d</string>
+    <string name="fichero_reclamar_titulo">Dónde reclamar</string>
+    <string name="fichero_reclamar_numeracion">Por usar un número que no es 400: Oficina de Atención al Usuario de Telecomunicaciones o CNMC.</string>
+    <string name="fichero_reclamar_datos">Por usar tus datos sin permiso o llamar sin consentimiento: AEPD, en su sede electrónica.</string>
+    <string name="columna_fecha">Fecha</string>
+    <string name="columna_hora">Hora</string>
+    <string name="columna_numero">Número</string>
+    <string name="columna_tipo">Tipo</string>
+    <string name="columna_resultado">Qué pasó</string>
+    <string name="columna_modo">Qué hizo la app</string>
+    <string name="columna_respuesta">Tu respuesta</string>
+    <string name="tipo_comercial">Número 400</string>
+    <string name="tipo_movil">Móvil</string>
+    <string name="tipo_fijo">Fijo</string>
+    <string name="tipo_gratuito">Gratuito (800 o 900)</string>
+    <string name="tipo_tarifa_especial">Tarifa especial</string>
+    <string name="tipo_extranjero">Extranjero</string>
+    <string name="tipo_oculto">Oculto</string>
+    <string name="tipo_sin_identificar">Sin identificar</string>
+    <string name="modo_aplicado_silenciar">Silenciar</string>
+    <string name="modo_aplicado_rechazar">Colgar</string>
+    <string name="modo_aplicado_avisar">Solo avisar</string>
+    <string name="modo_aplicado_ninguno">Nada</string>
+    <string name="respuesta_no_era_publicidad">Dijiste que no era publicidad</string>
+
     <string name="acerca_titulo">Acerca de la app</string>
     <string name="acerca_version">Versión %1$s</string>
     <string name="acerca_licencia">Es software libre, con la licencia GPLv3 o posterior.</string>

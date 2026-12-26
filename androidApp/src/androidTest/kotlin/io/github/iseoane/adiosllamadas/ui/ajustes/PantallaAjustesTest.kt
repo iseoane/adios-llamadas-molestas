@@ -49,6 +49,7 @@ class PantallaAjustesTest {
     private val interruptor = mutableListOf<Boolean>()
     private val pedidos = mutableListOf<Paso>()
     private val dejados = mutableListOf<String>()
+    private var exportaciones = 0
 
     private val ninguno = EstadoSilenciados(Lectura.Hecha(emptyMap()))
     private var silenciados by mutableStateOf(ninguno)
@@ -81,6 +82,7 @@ class PantallaAjustesTest {
                         avisarDeDesconocidos = { interruptor += it },
                         dejarDeSilenciar = { dejados += it },
                         pedirPermiso = { pedidos += it },
+                        exportar = { exportaciones++ },
                         volver = {},
                         verAcerca = {},
                     ),
@@ -114,6 +116,16 @@ class PantallaAjustesTest {
         ver("Protección activada")
         noSale("Falta algún permiso")
         noSale("Ayudar a otras personas")
+    }
+
+    @Test
+    fun desdeAquiSeLlegaAGuardarOCompartirLasLlamadas() {
+        mostrar()
+
+        compose.onNodeWithText("Guardar o compartir mis llamadas").performScrollTo().assertHeightIsAtLeast(56.dp)
+            .performClick()
+
+        assertEquals(1, exportaciones)
     }
 
     @Test

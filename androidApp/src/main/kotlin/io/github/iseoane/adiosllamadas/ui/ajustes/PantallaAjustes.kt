@@ -1,27 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -29,6 +17,7 @@ import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
+import io.github.iseoane.adiosllamadas.ui.componentes.Opcion
 import io.github.iseoane.adiosllamadas.ui.componentes.PantallaConVolver
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
@@ -59,6 +48,12 @@ fun PantallaAjustes(
         }
         // Sin poder leer los ajustes las llamadas suenan: no se dice que la app protege.
         Proteccion(permisos, todoLeido = ajustes is Lectura.Hecha, acciones.pedirPermiso)
+        BotonContorno(
+            stringResource(R.string.exportar_titulo),
+            icono = null,
+            acciones.exportar,
+            Modifier.fillMaxWidth(),
+        )
         // Debajo de los ajustes: una lista larga no los empuja fuera de la vista.
         Silenciados(silenciados, acciones.dejarDeSilenciar)
         Text(
@@ -93,49 +88,13 @@ private fun Modos(
     )
     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Modo400.entries.forEach { modo ->
-            OpcionModo(modo, modo == elegido, alElegir = { alElegir(modo) })
-        }
-    }
-}
-
-@Composable
-private fun OpcionModo(
-    modo: Modo400,
-    elegido: Boolean,
-    alElegir: () -> Unit,
-) {
-    val colores = Tema.colores
-    val (titulo, explicacion) = textosDe(modo)
-    val forma = RoundedCornerShape(20.dp)
-    Row(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .clip(forma)
-            .background(colores.superficie)
-            .border(
-                if (elegido) 2.5.dp else 1.5.dp,
-                if (elegido) colores.acentoTexto else colores.borde,
-                forma,
+            val (titulo, explicacion) = textosDe(modo)
+            Opcion(
+                stringResource(titulo),
+                elegida = modo == elegido,
+                alElegir = { alElegir(modo) },
+                explicacion = stringResource(explicacion),
             )
-            .selectable(selected = elegido, role = Role.RadioButton, onClick = alElegir)
-            .heightIn(min = 64.dp)
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier =
-            Modifier
-                .size(28.dp)
-                .border(2.5.dp, if (elegido) colores.acentoTexto else colores.control, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (elegido) Box(Modifier.size(14.dp).background(colores.acentoTexto, CircleShape))
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(titulo), style = Letra.tituloTarjeta)
-            Text(stringResource(explicacion), color = colores.secundario, style = Letra.cuerpo)
         }
     }
 }

@@ -18,6 +18,7 @@ import io.github.iseoane.adiosllamadas.ui.ajustes.RutaAjustes
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.RutaBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.tieneRolDeFiltrado
+import io.github.iseoane.adiosllamadas.ui.exportar.RutaExportar
 import io.github.iseoane.adiosllamadas.ui.llamadas.RutaDetalle
 import io.github.iseoane.adiosllamadas.ui.llamadas.RutaHistorial
 
@@ -25,6 +26,7 @@ private const val BIENVENIDA = "bienvenida"
 private const val HISTORIAL = "historial"
 private const val AJUSTES = "ajustes"
 private const val ACERCA = "acerca"
+private const val EXPORTAR = "exportar"
 private const val ARGUMENTO_ID = "id"
 private const val DETALLE = "llamada/{$ARGUMENTO_ID}"
 
@@ -59,7 +61,11 @@ fun Navegacion(
                 preferencias,
                 alVolver = { navegador.popBackStack(HISTORIAL, inclusive = false) },
                 alVerAcerca = { navegador.abrir(ACERCA) },
+                alExportar = { navegador.abrir(EXPORTAR) },
             )
+        }
+        composable(EXPORTAR) {
+            RutaExportar(alVolver = { navegador.popBackStack(AJUSTES, inclusive = false) })
         }
         composable(ACERCA) {
             RutaAcerca(alVolver = { navegador.popBackStack(AJUSTES, inclusive = false) })
