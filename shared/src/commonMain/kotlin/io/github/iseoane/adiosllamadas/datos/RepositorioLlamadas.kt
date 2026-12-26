@@ -40,6 +40,7 @@ class RepositorioLlamadas(
                 duracion_ms = datos.duracionMs,
                 resultado_saliente = datos.resultadoSaliente,
                 notificacion_pregunta = datos.notificacionPregunta,
+                nivel_aviso = datos.nivel,
             )
             consultas.ultimoId().executeAsOne()
         }

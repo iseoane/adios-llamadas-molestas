@@ -50,14 +50,16 @@ class Notificaciones(
     override fun mostrar(aviso: Aviso) {
         // Falso sin el permiso o con los avisos de la app desactivados.
         if (!gestor.areNotificationsEnabled()) return
-        crearCanal()
+        crearCanales()
 
+        val sospecha = SOSPECHAS[aviso.tipo]
+        val canal = if (sospecha == null) CANAL else CANAL_SOSPECHOSAS
         val (titulo, texto) = textos(aviso.tipo)
-        val textoConNumero = contexto.getString(texto, aviso.numero)
+        val textoConNumero = contexto.getString(texto, aviso.numero, aviso.motivo.orEmpty())
         val datos = datosDeLlamada(aviso.instanteMs)
         val abrir = contexto.abrirApp(datos, idLlamada = null)
         val constructor =
-            contexto.constructorDeAviso(CANAL, contexto.getString(titulo), textoConNumero)
+            contexto.constructorDeAviso(canal, contexto.getString(titulo), textoConNumero)
                 .setWhen(aviso.instanteMs)
                 .setShowWhen(true)
                 .setTimeoutAfter(Plazos.NOTIFICACION_SILENCIADA.inWholeMilliseconds)
@@ -68,6 +70,8 @@ class Notificaciones(
                 .addExtras(Bundle().apply { putString(EXTRA_TIPO, aviso.tipo.name) })
                 .setContentIntent(abrir)
                 .addAction(contexto.accionDeAviso(R.string.aviso_ver_llamada, abrir))
+        // El icono distingue el nivel, además del título.
+        sospecha?.let { constructor.setSmallIcon(it) }
         gestor.notify(datos.toString(), ID_AVISO, constructor.build())
         resumen.actualizar(nuevo = datos.toString() to aviso.tipo)
     }
@@ -93,14 +97,17 @@ class Notificaciones(
         resumen.actualizar(retirado = etiqueta)
     }
 
-    // El canal no suena ni vibra: una llamada silenciada o colgada no puede molestar por el aviso, y
+    // Los canales no suenan ni vibran: una llamada silenciada o colgada no puede molestar por el aviso, y
     // mientras suena una llamada ya se oye el timbre.
-    private fun crearCanal() {
-        val nombre = contexto.getString(R.string.canal_llamadas_comerciales)
-        val canal = NotificationChannel(CANAL, nombre, NotificationManager.IMPORTANCE_HIGH)
-        canal.setSound(null, null)
-        canal.enableVibration(false)
-        gestor.createNotificationChannel(canal)
+    private fun crearCanales() {
+        val nombres =
+            listOf(CANAL to R.string.canal_llamadas_comerciales, CANAL_SOSPECHOSAS to R.string.canal_sospechosas)
+        for ((id, nombre) in nombres) {
+            val canal = NotificationChannel(id, contexto.getString(nombre), NotificationManager.IMPORTANCE_HIGH)
+            canal.setSound(null, null)
+            canal.enableVibration(false)
+            gestor.createNotificationChannel(canal)
+        }
     }
 
     private fun textos(tipo: TipoAviso) = when (tipo) {
@@ -111,6 +118,10 @@ class Notificaciones(
         TipoAviso.PUBLICIDAD -> R.string.aviso_publicidad_titulo to R.string.aviso_publicidad_texto
 
         TipoAviso.DESCONOCIDO -> R.string.aviso_desconocido_titulo to R.string.aviso_desconocido_texto
+
+        TipoAviso.SOSPECHOSA -> R.string.aviso_sospechosa_titulo to R.string.aviso_sospechosa_texto
+
+        TipoAviso.MUY_SOSPECHOSA -> R.string.aviso_muy_sospechosa_titulo to R.string.aviso_sospechosa_texto
 
         TipoAviso.SILENCIADA_POR_TI ->
             R.string.aviso_silenciada_por_ti_titulo to R.string.aviso_silenciada_por_ti_texto
@@ -124,6 +135,13 @@ class Notificaciones(
 
     companion object {
         internal const val CANAL = "llamadas_comerciales"
+        internal const val CANAL_SOSPECHOSAS = "numeros_sospechosos"
+
+        private val SOSPECHAS =
+            mapOf(
+                TipoAviso.SOSPECHOSA to R.drawable.ic_sospechosa,
+                TipoAviso.MUY_SOSPECHOSA to R.drawable.ic_muy_sospechosa,
+            )
 
         /**
          * El aviso con el que se ha abierto [intent], o nulo si no se ha abierto con ninguno. La

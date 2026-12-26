@@ -6,6 +6,7 @@ import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
+import io.github.iseoane.adiosllamadas.historial.motivosDelAviso
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -314,6 +315,69 @@ class FiltroLlamadasTest {
         assertEquals("SILENCIAR", pasos.first())
     }
 
+    @Test
+    fun conElCalculoLentoLaLlamadaSuenaYElAvisoSaleDespues() {
+        val respondida = CountDownLatch(1)
+
+        // El cálculo no acaba hasta que se ha respondido: si la respuesta lo esperara, no llegaría.
+        filtrar(
+            numero = "612345678",
+            responder = {
+                pasos.add(it.name)
+                respondida.countDown()
+            },
+            puntuar = {
+                if (respondida.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)) pasos.add("puntuada")
+                AMARILLA
+            },
+        )
+
+        assertEquals(listOf("PERMITIR", "puntuada", "guardado"), pasos)
+        assertEquals(listOf(TipoAviso.SOSPECHOSA), avisos.map { it.tipo })
+    }
+
+    @Test
+    fun elAvisoDeSospechosaSustituyeAlDeDesconocidosYNoDependeDeSuAjuste() {
+        for (ajuste in listOf(true, false)) {
+            filtrar(numero = "612345678", avisarDesconocidos = { ajuste }, puntuar = { AMARILLA })
+        }
+
+        val aviso = Aviso(TipoAviso.SOSPECHOSA, "612 345 678", 0, Motivos.HORA_PARECIDA)
+        assertEquals(listOf(aviso, aviso), avisos)
+        assertEquals(listOf(aviso to ID_GUARDADO, aviso to ID_GUARDADO), enlaces)
+        assertEquals(NivelAviso.AMARILLO, guardados.last().nivel)
+        assertEquals(45, guardados.last().puntuacion)
+        assertEquals(Categoria.SOSPECHOSA, guardados.last().categoria)
+    }
+
+    @Test
+    fun unSilenciadoConNivelSoloRecibeElAvisoDeSilenciado() {
+        filtrar(numero = "612345678", copiaSilenciados = { SILENCIADOS }, puntuar = { AMARILLA })
+
+        assertEquals(listOf(TipoAviso.SILENCIADA_POR_TI), avisos.map { it.tipo })
+        assertEquals(listOf(Motivos.HORA_PARECIDA, Motivos.SILENCIADO_A_MANO), guardados.single().motivos)
+        assertEquals(listOf(Motivos.HORA_PARECIDA), guardados.single().motivosDelAviso)
+    }
+
+    @Test
+    fun siElCalculoFallaSeGuardaSinNivelYNoSePuntuanLos400() {
+        filtrar(numero = "612345678", puntuar = { error("base") })
+        filtrar(puntuar = { AMARILLA })
+
+        assertEquals(listOf(NivelAviso.NINGUNO, NivelAviso.NINGUNO), guardados.map { it.nivel })
+        assertEquals(1, fallos.size)
+    }
+
+    @Test
+    fun sinSaberSiEsUnContactoNoSeCalculaNiSeAvisa() {
+        for (agenda in listOf(true, null)) {
+            filtrar(numero = "612345678", agenda = { agenda }, puntuar = { error("no se puntúa") })
+        }
+
+        assertEquals(emptyList(), avisos)
+        assertEquals(emptyList(), fallos)
+    }
+
     private fun esperar(): Boolean {
         atasco.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)
         return false
@@ -335,6 +399,7 @@ class FiltroLlamadasTest {
         avisarDesconocidos: () -> Boolean = { false },
         alAvisar: () -> Unit = {},
         conocido: (DatosEvento) -> Boolean = { false },
+        puntuar: (LlamadaEntrante) -> Evaluacion = { Evaluacion.SIN_OPINION },
         llegada: TimeMark = TimeSource.Monotonic.markNow(),
     ) {
         val seguimiento = seguimiento()
@@ -349,6 +414,7 @@ class FiltroLlamadasTest {
                 leerMarcas = { silenciados() },
                 leerAvisarDesconocidos = { avisarDesconocidos() },
                 esConocido = { conocido(it) },
+                puntuar = { puntuar(it) },
                 guardar = {
                     guardar(it)
                     ID_GUARDADO
@@ -393,6 +459,8 @@ class FiltroLlamadasTest {
 
     private companion object {
         const val ID_GUARDADO = 7L
+        val AMARILLA =
+            Evaluacion(45, listOf(Motivos.HORA_PARECIDA), Categoria.SOSPECHOSA, nivel = NivelAviso.AMARILLO)
         val SILENCIADOS = mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO)
         const val ESPERA_MAXIMA_S = 30L
     }

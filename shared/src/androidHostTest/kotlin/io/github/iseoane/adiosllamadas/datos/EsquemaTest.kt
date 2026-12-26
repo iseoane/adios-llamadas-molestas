@@ -27,6 +27,7 @@ class EsquemaTest {
                 "duracion_ms INTEGER",
                 "resultado_saliente TEXT",
                 "notificacion_pregunta INTEGER obligatoria",
+                "nivel_aviso TEXT obligatoria",
             ),
             columnas("evento_llamada"),
         )

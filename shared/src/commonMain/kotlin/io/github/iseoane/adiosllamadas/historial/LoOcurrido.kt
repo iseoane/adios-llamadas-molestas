@@ -3,6 +3,7 @@ package io.github.iseoane.adiosllamadas.historial
 
 import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.Motivos
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
@@ -66,6 +67,13 @@ val DatosEvento.actuacion: Actuacion
         ModoAplicado.NINGUNO ->
             if (categoria == Categoria.COMERCIAL) Actuacion.NO_PUDO_FRENAR else Actuacion.DEJO_SONAR
     }
+
+private val MOTIVOS_DEL_SILENCIO =
+    setOf(Motivos.SILENCIADO_A_MANO, Motivos.SILENCIADO_PUBLICIDAD, Motivos.SILENCIADO_ESTAFA)
+
+/** Lo que explica el nivel de aviso de la llamada; vacío si no lo tiene. */
+val DatosEvento.motivosDelAviso: List<String>
+    get() = if (nivel == NivelAviso.NINGUNO) emptyList() else motivos.filterNot { it in MOTIVOS_DEL_SILENCIO }
 
 /**
  * El número que el usuario puede silenciar desde esta llamada. Nulo si no hay número nacional que guardar

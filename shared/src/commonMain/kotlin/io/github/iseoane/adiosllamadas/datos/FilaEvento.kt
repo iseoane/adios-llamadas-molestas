@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.datos
 
 import io.github.iseoane.adiosllamadas.Categoria
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.TipoNumero
 
 @Suppress("LongParameterList") // Una columna por parámetro, como las entrega la consulta.
@@ -21,6 +22,7 @@ internal fun aEvento(
     duracionMs: Long?,
     resultadoSaliente: ResultadoSaliente?,
     notificacionPregunta: Boolean,
+    nivel: NivelAviso,
 ) = EventoLlamada(
     id = id,
     datos =
@@ -39,5 +41,6 @@ internal fun aEvento(
         duracionMs = duracionMs,
         resultadoSaliente = resultadoSaliente,
         notificacionPregunta = notificacionPregunta,
+        nivel = nivel,
     ),
 )

@@ -3,6 +3,11 @@ package io.github.iseoane.adiosllamadas
 
 import android.content.Context
 import android.util.Log
+import io.github.iseoane.adiosllamadas.MotorReglas
+import io.github.iseoane.adiosllamadas.ReglaCorrelacion400
+import io.github.iseoane.adiosllamadas.ReglaGeneral
+import io.github.iseoane.adiosllamadas.ReglaRespuestaUsuario
+import io.github.iseoane.adiosllamadas.datos.ContextoHistorial
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
@@ -22,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
 import java.io.File
 import kotlin.time.Clock
 
@@ -52,6 +58,11 @@ class Dependencias(
 
     private val notificaciones = Notificaciones(contexto)
     val notificacionPregunta = NotificacionPregunta(contexto)
+
+    private val motorSospecha by lazy {
+        val zona = { TimeZone.currentSystemDefault() }
+        MotorReglas(listOf(ReglaRespuestaUsuario, ReglaCorrelacion400(zona), ReglaGeneral(zona)))
+    }
 
     val preferenciasBienvenida by lazy { PreferenciasBienvenida(contexto) }
 
@@ -88,6 +99,7 @@ class Dependencias(
             leerMarcas = { repositorioSilenciados.leer() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             esConocido = { repositorioRespuestas.esConocido(it) },
+            puntuar = { motorSospecha.evaluar(it, ContextoHistorial(baseDatos, Clock.System)) },
             guardar = { repositorioLlamadas.guardar(it) },
             avisador = notificaciones,
             seguimiento = seguimientoLlamadas,

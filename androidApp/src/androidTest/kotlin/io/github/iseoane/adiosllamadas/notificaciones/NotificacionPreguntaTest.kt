@@ -86,6 +86,9 @@ class NotificacionPreguntaTest {
 
         pregunta.respondida(ahoraMs + 1, ResultadoRespuesta.Guardada(silenciado = false))
         esperar("Gracias" to null)
+
+        pregunta.respondida(ahoraMs + 1, ResultadoRespuesta.Guardada(silenciado = true))
+        esperar("Gracias. Lo hemos silenciado." to null)
     }
 
     @Test
@@ -104,6 +107,27 @@ class NotificacionPreguntaTest {
     private fun preguntadas(): List<Long> {
         val etiquetas = gestor.activeNotifications.filter { it.id == ID_AVISO }.map { it.tag }
         return etiquetas.map { it.substringAfterLast('/').toLong() }.sorted()
+    }
+
+    @Test
+    fun elAvisoDeSospechosaDiceElNivelYElMotivoYCaducaEnSuCanal() {
+        val motivo = "Recibiste una llamada 400 el mismo día, antes de esta llamada"
+        avisos.mostrar(Aviso(TipoAviso.SOSPECHOSA, "912 345 678", ahoraMs + 1, motivo))
+        avisos.mostrar(Aviso(TipoAviso.MUY_SOSPECHOSA, "612 345 678", ahoraMs + 2, motivo))
+
+        esperar(
+            "Llamada sospechosa" to "912 345 678 · $motivo",
+            "Llamada muy sospechosa" to "612 345 678 · $motivo",
+        )
+        val puestos = gestor.activeNotifications.filter { it.id == ID_AVISO }.map { it.notification }
+        assertEquals(setOf("numeros_sospechosos"), puestos.map { it.channelId }.toSet())
+        assertEquals(setOf(7_200_000L), puestos.map { it.timeoutAfter }.toSet())
+        assertEquals(setOf(GRUPO_AVISOS), puestos.map { it.group }.toSet())
+        // El rojo y el amarillo no comparten icono.
+        assertEquals(2, puestos.map { it.smallIcon.resId }.toSet().size)
+        val canal = gestor.getNotificationChannel("numeros_sospechosos")
+        assertEquals("Avisos de llamadas", canal.name.toString())
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, canal.importance)
     }
 
     @Test
