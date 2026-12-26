@@ -118,7 +118,7 @@ fun PantallaDetalle(
             if (estado.admiteDevolucion) {
                 item(key = "devolucion") {
                     Devolucion(
-                        VistaDevolucion(datos.resultadoSaliente, contandoDevolucion, fallos.devolucion),
+                        VistaDevolucion(estado, contandoDevolucion, fallos.devolucion),
                         accionesDevolucion(atender, { contandoDevolucion = it }, acciones.anotarDevolucion),
                     )
                 }

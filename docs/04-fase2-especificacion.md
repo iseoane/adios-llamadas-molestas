@@ -144,7 +144,7 @@ Dos caminos, los dos decididos por el usuario:
 
 
 - Responder `PUBLICIDAD` o `ESTAFA` silencia el número **por defecto**, también cuando la respuesta llega desde la notificación. La confirmación lo dice ("Silenciado: tu móvil no sonará cuando llame.") y ofrece "Dejar de silenciar"; tras pulsarlo, "Este número volverá a sonar cuando llame." y "Volver a silenciar".
-- Solo se silencian números por esos dos caminos. Nunca por puntuación ni, en fases posteriores, por listas del servidor.
+- Solo se silencian números por esos dos caminos. Nunca por la puntuación que calcula la app. Lo que se podrá activar en la fase 3 está en `docs/01-diseno-general.md`, "Silencio automático por lo que marcan otros usuarios".
 - Solo se silencian números con `numero_nacional` que no sean 400: los 400 siguen el modo elegido para ellos.
 - Un número que el usuario dejó de silenciar solo se vuelve a silenciar si él lo pide. Si lo último que dijo de él, sin contar «No lo sé», es que era publicidad o estafa, conserva ese motivo.
 - No se pueden silenciar los números ocultos (no hay número que guardar) ni los de la agenda. Un número silenciado que después está en la agenda suena y no se registra.
@@ -263,6 +263,7 @@ La app no detecta las llamadas salientes: **pregunta**. Decisión del autor del 
 - **Qué se guarda:** en `resultado_saliente` de la llamada entrante sobre la que se pregunta: `CONVERSACION`, `DESCONOCIDO`, `SIN_RESPUESTA` y `SIN_TONO`, en ese orden. No hace falta migración.
 - **Qué cuenta:** vale para las siguientes llamadas del número; el nivel de la que se está viendo no cambia. «Nadie contestó» y «No dio tono o se cortó» activan la señal 10; «Hablamos más de un minuto», la señal en contra de la conversación; «Hablamos poco», nada.
 - Como el motor solo mira `HISTORIAL_PUNTUACION`, lo dicho de una llamada deja de contar 30 días después de ella.
+- **Qué promete la confirmación:** «Lo tendremos en cuenta si vuelve a llamar.» solo si cambiaría el aviso de una llamada que llegara ahora. Si no (hablaron poco, la llamada es de hace más de 30 días o no hubo respuesta pero ya se habló con el número más de un minuto), «Esto no cambia los avisos de este número.».
 - La app no recomienda devolver la llamada.
 
 ### Exportación para denunciar

@@ -23,9 +23,9 @@ import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-/** [resultado] es lo guardado; con [contando] salen las respuestas. */
+/** Lo guardado de la devolución está en [estado]; con [contando] salen las respuestas. */
 internal data class VistaDevolucion(
-    val resultado: ResultadoSaliente?,
+    val estado: EstadoDetalle.Cargado,
     val contando: Boolean,
     val sinGuardar: Boolean,
 )
@@ -63,13 +63,14 @@ internal fun Devolucion(
         Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        val resultado = vista.estado.detalle.llamada.datos.resultadoSaliente
         when {
-            vista.contando -> QuePaso(vista.resultado != null, acciones)
+            vista.contando -> QuePaso(resultado != null, acciones)
 
-            vista.resultado == null ->
+            resultado == null ->
                 BotonContorno(stringResource(R.string.devolvi_la_llamada), icono = null, acciones.abrir)
 
-            else -> Anotada(vista.resultado, acciones)
+            else -> Anotada(resultado, vista.estado.devolucionCuenta, acciones)
         }
         if (vista.sinGuardar) TextoDeFallo(stringResource(R.string.fallo_al_guardar))
     }
@@ -94,6 +95,7 @@ private fun QuePaso(
 @Composable
 private fun Anotada(
     resultado: ResultadoSaliente,
+    cuenta: Boolean,
     acciones: AccionesDevolucion,
 ) {
     Tarjeta(color = Tema.colores.bienFondo) {
@@ -103,13 +105,7 @@ private fun Anotada(
         ) {
             val tinta = Tema.colores.bienTinta
             val dijo = stringResource(R.string.devolucion_dijiste, stringResource(textoDeDevolucion(resultado)))
-            // De una conversación corta no se promete nada: no cambia la puntuación.
-            val efecto =
-                if (resultado == ResultadoSaliente.DESCONOCIDO) {
-                    R.string.devolucion_sin_efecto
-                } else {
-                    R.string.devolucion_en_cuenta
-                }
+            val efecto = if (cuenta) R.string.devolucion_en_cuenta else R.string.devolucion_sin_efecto
             Text(stringResource(R.string.devolucion_anotada), color = tinta, style = Letra.destacado)
             Text(dijo, color = tinta, style = Letra.entrada)
             Text(stringResource(efecto), color = tinta, style = Letra.entrada)

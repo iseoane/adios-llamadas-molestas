@@ -60,6 +60,8 @@ El retraso desde la orden incluye lo que tarda el propio emulador en atenderla. 
 | `SIN_TONO` | En parte: menos de 5 s entre marcar y colgar. También cae aquí quien cuelga enseguida | En parte: 0 s y menos de 5 s. Misma limitación | Sí, si contesta «No había tono» |
 | `DESCONOCIDO` | Todo lo que dure 5 s o más | Sin fila en el registro | Sin respuesta del usuario |
 
+La tabla es de antes de la decisión. Tal como se ha hecho C, `DESCONOCIDO` significa que hablaron poco, y la falta de respuesta se guarda como nulo.
+
 - Con A, «nadie contesta durante 30 s» y «hablaron 25 s» dan el mismo dato. La señal 10 quedaría en «suma 10» si duró menos de 5 s y en nada en los demás casos.
 - Con B hay que mirar primero el registro: una conversación contestada y colgada en menos de 5 s es `CONVERSACION`, no `SIN_TONO`. La especificación no dice qué regla gana.
 - B da por conversación cualquier llamada que la operadora dé por contestada. Un contestador o una locución que descuelguen contarían como conversación. No se ha medido: el emulador no lo simula.

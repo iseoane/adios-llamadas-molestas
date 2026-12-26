@@ -545,7 +545,7 @@ El mayor riesgo es el arranque: con pocos usuarios el backend no ve patrones, as
 | --- | --- |
 | Arranque sin datos | Regla del 400 y correlación local desde el primer día |
 | Falsos positivos: repartidor, técnico, médico | La puntuación solo avisa, nunca silencia; aviso rojo con varias señales; etiqueta “no era spam”. El silencio automático de la fase 3 se activa a propósito, avisa de que se pueden perder llamadas válidas y se deshace |
-| La propia compañía del usuario llama por un 400 y por otro número para una incidencia real | Las etiquetas del usuario deciden; no se bloquea el móvil |
+| La propia compañía del usuario llama por un 400 y por otro número para una incidencia real | Las etiquetas del usuario deciden; la puntuación nunca bloquea el móvil |
 | El móvil, la operadora u otra app bloquean los 400 antes que la app | Desde la fase 2, la bienvenida y Ajustes explican qué se pierde, dónde revisarlo y que, al desactivarlo, pueden volver a sonar otras llamadas; el backend sigue aportando la correlación colectiva |
 | Google Play rechaza `READ_CALL_LOG` | El permiso es opcional; hay fuentes alternativas para las llamadas salientes |
 | Poco historial en instalaciones nuevas | Puntuación prudente hasta tener 7 días de historial |

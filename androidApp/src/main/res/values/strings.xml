@@ -150,7 +150,7 @@
     <string name="devolucion_anotada">Le devolviste la llamada</string>
     <string name="devolucion_dijiste">Dijiste: %1$s.</string>
     <string name="devolucion_en_cuenta">Lo tendremos en cuenta si vuelve a llamar.</string>
-    <string name="devolucion_sin_efecto">Una llamada corta no cambia los avisos.</string>
+    <string name="devolucion_sin_efecto">Esto no cambia los avisos de este número.</string>
     <string name="devolucion_cambiar">Cambiar lo que pasó</string>
     <string name="devolucion_quitar">Quitar esta respuesta</string>
     <string name="detalle_sin_otras">No hay más llamadas de este número en la app.</string>

@@ -77,13 +77,10 @@ class ReglaGeneral(
 
     // Una conversación, recibida o devuelta, cuenta una vez, y con ella no suman las devoluciones sin éxito.
     private fun Puntos.conversacionODevolucion(delNumero: List<EventoLlamada>) {
-        val minimo = Plazos.CONVERSACION_REAL.inWholeMilliseconds
         val resultados = delNumero.map { it.datos.resultadoSaliente }.toSet()
-        val conversado =
-            ResultadoSaliente.CONVERSACION in resultados || delNumero.any { (it.datos.duracionMs ?: 0) > minimo }
         val sinExito = Senal.DEVOLUCION_SIN_EXITO
         when {
-            conversado -> anotar(Senal.CONVERSACION_REAL, PesosCorrelacion.CONVERSACION_REAL)
+            delNumero.any { it.conConversacion } -> anotar(Senal.CONVERSACION_REAL, PesosCorrelacion.CONVERSACION_REAL)
 
             ResultadoSaliente.SIN_TONO in resultados ->
                 anotar(sinExito, PesosCorrelacion.DEVOLUCION_SIN_TONO, Motivos.DEVOLUCION_SIN_TONO)

@@ -24,6 +24,7 @@ import io.github.iseoane.adiosllamadas.historial.Detalle
 import io.github.iseoane.adiosllamadas.historial.Historial
 import io.github.iseoane.adiosllamadas.historial.Pregunta
 import io.github.iseoane.adiosllamadas.historial.admiteDevolucion
+import io.github.iseoane.adiosllamadas.historial.cuentaLaDevolucion
 import io.github.iseoane.adiosllamadas.historial.detalle
 import io.github.iseoane.adiosllamadas.historial.historial
 import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
@@ -103,6 +104,8 @@ sealed interface EstadoDetalle {
         val modo400: Modo400,
         /** Si se puede decir que se devolvió esta llamada. */
         val admiteDevolucion: Boolean,
+        /** Si lo dicho de la devolución se tendrá en cuenta. */
+        val devolucionCuenta: Boolean,
     ) : EstadoDetalle
 }
 
@@ -274,6 +277,7 @@ class ModeloDetalle(
             pregunta = preguntaSobre(detalle.llamada, guardado.respuesta, guardado.noSonPublicidad, reloj.now()),
             modo400 = guardado.modo400,
             admiteDevolucion = admiteDevolucion(detalle.llamada.datos, guardado.llamada.marca),
+            devolucionCuenta = detalle.cuentaLaDevolucion(reloj.now()),
         )
     }
 }

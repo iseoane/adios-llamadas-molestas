@@ -35,6 +35,7 @@ import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.historial.Detalle
 import io.github.iseoane.adiosllamadas.historial.Pregunta
 import io.github.iseoane.adiosllamadas.historial.admiteDevolucion
+import io.github.iseoane.adiosllamadas.historial.cuentaLaDevolucion
 import io.github.iseoane.adiosllamadas.historial.preguntaSobre
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 import org.junit.Assert.assertEquals
@@ -73,7 +74,15 @@ class PantallaDetalleTest {
         val pregunta = preguntaSobre(llamada, respuesta, emptySet(), ahora)
         val detalle = Detalle(llamada, emptyList())
         val admite = admiteDevolucion(llamada.datos, respuesta)
-        return EstadoDetalle.Cargado(CALENDARIO, detalle, silenciado, pregunta, Modo400.SILENCIAR, admite)
+        return EstadoDetalle.Cargado(
+            calendario = CALENDARIO,
+            detalle = detalle,
+            silenciado = silenciado,
+            pregunta = pregunta,
+            modo400 = Modo400.SILENCIAR,
+            admiteDevolucion = admite,
+            devolucionCuenta = detalle.cuentaLaDevolucion(ahora),
+        )
     }
 
     private fun mostrar(
@@ -541,8 +550,13 @@ class PantallaDetalleTest {
         noHayNadaDeSilencio()
     }
 
-    private fun conAviso(resultado: ResultadoSaliente? = null) = contestada().let {
-        it.copy(datos = it.datos.copy(nivel = NivelAviso.AMARILLO, resultadoSaliente = resultado))
+    private fun conAviso(
+        resultado: ResultadoSaliente? = null,
+        duracionMs: Long = 40_000,
+    ) = contestada().let {
+        val datos =
+            it.datos.copy(nivel = NivelAviso.AMARILLO, resultadoSaliente = resultado, duracionMs = duracionMs)
+        it.copy(datos = datos)
     }
 
     @Test
@@ -581,11 +595,28 @@ class PantallaDetalleTest {
         esperarPausa()
         pulsar("Hablamos poco")
         estado = estado(conAviso(ResultadoSaliente.DESCONOCIDO))
-        ver("Una llamada corta no cambia los avisos.")
+        ver("Esto no cambia los avisos de este número.")
         noSale("Lo tendremos en cuenta")
         esperarPausa()
         pulsar("Quitar esta respuesta")
         assertEquals(listOf(ResultadoSaliente.DESCONOCIDO, null), devoluciones)
+    }
+
+    @Test
+    fun noPrometeTenerEnCuentaLoQueNoCambiaraLosAvisos() {
+        val trasHablar = conAviso(ResultadoSaliente.SIN_RESPUESTA, duracionMs = 61_000)
+        val meses = instante("2027-02-20T11:00:00")
+        var estado by mutableStateOf(estado(trasHablar))
+        compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
+
+        ver("Dijiste: Nadie contestó.")
+        ver("Esto no cambia los avisos de este número.")
+        noSale("Lo tendremos en cuenta")
+
+        estado = estado(conAviso(ResultadoSaliente.CONVERSACION), ahora = meses)
+        ver("Dijiste: Hablamos más de un minuto.")
+        ver("Esto no cambia los avisos de este número.")
+        noSale("Lo tendremos en cuenta")
     }
 
     @Test
