@@ -55,13 +55,13 @@ Duda para antes del brief de J004:
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: S: añade una columna de colores a los tokens existentes.
 - Objective: La app sigue el tema claro u oscuro del sistema.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
