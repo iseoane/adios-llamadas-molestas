@@ -1,0 +1,48 @@
+# alm_api37: actualización desde la fase 1
+Success
+Success
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 45
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 9
+600000000 telecom=START_RINGER  app=Respuesta PERMITIR en 10
+Mis llamadas
+Ajustes
+Esta semana
+1 llamada de publicidad frenada
+No ha sonado ninguna.
+Hoy
+Número desconocido, 600 000 000, No contestaste, 17:56.
+Número desconocido, 612 345 678, Contestaste, 17:56.
+Publicidad, 400 123 456, No sonó, 17:56.
+Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.
+1
+1|400123456|400123456|COMERCIAL_400|ENTRANTE|1798304191233|4016|SILENCIADA|SILENCIAR|100|COMERCIAL|["Prefijo 400: llamada comercial"]
+2|612345678|612345678|MOVIL|ENTRANTE|1798304199655|3018|CONTESTADA|NINGUNO|0|NINGUNA|[]
+3|600000000|600000000|MOVIL|ENTRANTE|1798304212274|3984|PERDIDA|NINGUNO|0|NINGUNA|[]
+avisar_desconocidos|true
+modo_400|RECHAZAR
+seguimiento_llamada|EN_REPOSO;;;;;;
+Success
+400123456 telecom=REQUEST_REJECT  app=Respuesta COLGAR en 95
+1c1
+< 1
+---
+> 3
+4a5
+> 4|400123456|400123456|COMERCIAL_400|ENTRANTE|1798304256781||RECHAZADA|RECHAZAR|100|COMERCIAL|["Prefijo 400: llamada comercial"]
+7c8
+< seguimiento_llamada|EN_REPOSO;;;;;;
+---
+> seguimiento_llamada|EN_REPOSO;;;;;;;;
+Mis llamadas
+Ajustes
+Esta semana
+2 llamadas de publicidad frenadas
+No ha sonado ninguna.
+Hoy
+Publicidad, 400 123 456, La app colgó, 17:57.
+Número desconocido, 600 000 000, No contestaste, 17:56.
+Número desconocido, 612 345 678, Contestaste, 17:56.
+Publicidad, 400 123 456, No sonó, 17:56.
+Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.
+marcado: Colgarlas Se cortan al momento.
+marcado: Números desconocidos Avisarme también de ellos

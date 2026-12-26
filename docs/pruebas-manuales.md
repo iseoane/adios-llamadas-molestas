@@ -2,12 +2,12 @@
 
 Esta guía tiene dos partes:
 
-- [En el emulador](#en-el-emulador): cómo repetir las pruebas de la fase 1 en Android 10 y en Android 17.
+- [En el emulador](#en-el-emulador): cómo repetir las pruebas de las fases 1 y 2 en Android 10 y en Android 17. Los criterios de la fase 2 están en [Criterios de la fase 2](#criterios-de-la-fase-2).
 - [En tu móvil](#en-tu-móvil): cómo instalar la app, usarla dos semanas y comprobar lo que el emulador no puede demostrar.
 
 ## En el emulador
 
-El 24/12/2026 se recorrieron estas pruebas en los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17), con imágenes sin servicios de Google (`default`). El rol y los permisos se conceden en la bienvenida; para las pruebas de llamadas es más rápido hacerlo con `adb`.
+El 24/12/2026 se recorrieron las pruebas de la fase 1 en los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17), con imágenes sin servicios de Google (`default`). El rol y los permisos se conceden en la bienvenida; para las pruebas de llamadas es más rápido hacerlo con `adb`.
 
 > **Solo en el emulador.** Las órdenes `adb` de esta parte borran la app, conceden permisos, cambian la base y la hora del sistema y algunas necesitan `root`. No las ejecutes en un móvil con datos reales.
 
@@ -18,6 +18,8 @@ $ANDROID_HOME/emulator/emulator -avd alm_api29 -no-window -no-audio -no-boot-ani
 ```
 
 Espera a que termine de arrancar (`adb shell getprop sys.boot_completed` devuelve `1`). Una llamada lanzada nada más arrancar puede no llegar a la app. Usa un solo emulador cada vez.
+
+Con `-read-only`, el emulador escribe en la carpeta temporal. Si `/tmp` es pequeño o tiene cuota y se llena, Android se reinicia solo en mitad de las pruebas; para evitarlo, arráncalo con `ANDROID_TMP` apuntando a una carpeta del disco. Si Android 17 enseña «Phone isn't responding», pulsa «Wait», espera un minuto y empieza la prueba de nuevo.
 
 ### Actualizar desde la fase 1
 
@@ -37,6 +39,42 @@ La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada,
 6. Repite la orden del paso 4.
 
 Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 3, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
+
+### Criterios de la fase 2
+
+Cada prueba empieza con la app limpia: `adb shell pm clear io.github.iseoane.adiosllamadas` y las órdenes del rol y los permisos de «Preparación de las llamadas», sin reinstalar. Los avisos de números sospechosos dependen de la hora, así que fija antes un día de diario en horario de trabajo:
+
+```bash
+adb shell settings put global auto_time 0
+adb shell date 122810002026.00      # lunes 28/12/2026 a las 10:00
+# al acabar: adb shell settings put global auto_time 1
+```
+
+Usa la versión `release` y haz una llamada de calentamiento nada más arrancar el emulador. «Sin contestar» es `adb emu gsm call <número>`, unos segundos y `adb emu gsm cancel <número>`.
+
+| Criterio | Pasos | Resultado |
+| --- | --- | --- |
+| Móvil tras un 400 | `400123456` y, media hora después, `612345678`, sin contestar | La segunda suena y avisa «Sospechosa», con motivos. Sin la llamada 400, o con `612345678` en la agenda, no hay aviso |
+| Fijo tras un 400 | `400123456` y, media hora después, `912345678` | Suena y avisa «Sospechosa» |
+| Fijo con muchas señales | `912345678`; al día siguiente, `400123456`, `400000000`, `687654321` y `912345678` | El último suma más de 60 puntos y sigue en «Sospechosa», nunca «Muy sospechosa» |
+| Fijo sin otra señal | `400123456` y, dos horas después, `912345678` | Suena sin aviso |
+| Móvil en rojo | `400123456`, `400000000`, `687654321` y `612345678`, seguidas | La última suena y avisa «Muy sospechosa» |
+| Nada sobre la norma de un fijo | Contestar 7 s a `912345678` y responder «Publicidad» en su detalle | No sale «Esto no está permitido» |
+| La pregunta y su caducidad | Contestar 7 s a un desconocido y no tocar la app durante 31 minutos de reloj (cambiar la hora no vale) | A los 29 minutos la pregunta sigue; a los 31, ya no. No la pares ni reinstales entretanto: se borran los avisos |
+| «Publicidad» desde la notificación | Ver «¿Quién te ha llamado?». Los botones salen en mayúsculas y, en Android 17, puede que haya que desplegar el aviso | Se guarda sin abrir la app y la siguiente llamada no suena |
+| Sin contestar | Detalle de una llamada sin contestar | Solo «Alguien que conozco» |
+| Plazo de 24 h | Contestar 7 s, adelantar la hora 23 h y abrir el detalle; adelantarla 2 h más y volver a abrirlo | Primero las opciones; después, «Ya no se puede responder» |
+| Conocido | En el detalle de un número con aviso, «Alguien que conozco»; activar «Avisarme también de ellos» y volver a llamar después de un 400 | Suena sin ningún aviso, tampoco el de número desconocido, y al contestar no pregunta |
+| Publicidad y estafa | Ver «Respuestas del usuario». Tras «Dejar de silenciar», llamar tres veces, una contestada | No suena mientras está marcado; después suena siempre |
+| Silenciar un no contestado | Ver «Números silenciados» | La siguiente llamada no suena; otro número, sí |
+| «¿No era publicidad?» | `400123456`, pulsarlo en su detalle y volver a llamar | Suena. `400000000` sigue sin sonar |
+| CSV | Ver «Guardar o compartir las llamadas» | Columnas y tildes correctas |
+| Ayuda según la marca | Ver «Ayuda según la marca» | Sale una vez |
+| Bloqueos ajenos | Ver «Bienvenida» | La tarjeta, en la bienvenida y en «Ajustes» |
+| Tema oscuro y letra grande | Ver «Letra grande, pantalla pequeña y lectura en voz alta» | Todo se lee. TalkBack se prueba en un móvil |
+| Sin `INTERNET` | `$ANDROID_HOME/build-tools/<versión>/aapt2 dump permissions androidApp/build/outputs/apk/release/androidApp-release.apk` | Solo `READ_CONTACTS`, `READ_PHONE_STATE`, `POST_NOTIFICATIONS` y el permiso interno de AndroidX |
+
+Si haces varias pruebas seguidas y cambias la hora hacia atrás, `adb logcat -c` puede dejar líneas antiguas: compara lo nuevo con lo que había antes de la llamada.
 
 ### Pruebas de pantalla
 
@@ -200,11 +238,11 @@ Con algunas llamadas guardadas, en «Ajustes» pulsa «Guardar o compartir mis l
 | --- | --- | --- |
 | Sin llamadas | Con la app recién instalada, «Compartir» | «No hay llamadas que guardar en esos días. No se ha creado ningún fichero.» |
 | PDF | «Para leer o imprimir (PDF)», «Compartir» y, en el selector, «Print» | La vista previa enseña la tabla, «Dónde reclamar» y el número de página |
-| CSV | «Para una hoja de cálculo (CSV)» y «Compartir» | Sale el selector. Las imágenes `default` no traen ninguna app que abra un CSV |
+| CSV | «Para una hoja de cálculo (CSV)» y «Compartir» | Sale el selector o, si solo hay una app que lo admita (en Android 10, el correo), esa app. El fichero queda creado |
 | Muchas llamadas | Insertarlas como en «Avisos de llamadas sospechosas», elegir «Todas» y compartir | «Preparando el fichero…» y después el selector; en el PDF, la cabecera se repite y ninguna fila se corta |
 | Girar mientras prepara | Girar el móvil antes de que salga el selector | El selector sale igual |
 
-Para comprobar los ficheros, con la versión de depuración:
+Para comprobar los ficheros, con la versión de depuración (con `release` y `adb root`, se leen de `/data/data/$P/cache/exportaciones`):
 
 ```bash
 P=io.github.iseoane.adiosllamadas
@@ -216,6 +254,8 @@ pdftoppm -r 90 -png llamadas.pdf pagina
 adb unroot
 adb shell content read --uri content://$P.exportaciones/exportaciones/<fichero>
 ```
+
+Esa orden de `soffice` fija el separador. Para ver si lo reconoce solo, pon `CSV:DETECT,34,76,1,,3082` y convierte a PDF. En la ventana de LibreOffice, en español, elige «Separado por punto y coma» y el juego de caracteres UTF-8.
 
 Mientras la app elegida lo tiene abierto, `adb shell dumpsys activity permissions` enseña un permiso `mode=0x1` (solo lectura) sobre ese fichero.
 
@@ -523,7 +563,7 @@ adb shell "rmdir $B; mv $B.bien $B"
 
 ### Letra grande, pantalla pequeña y lectura en voz alta
 
-Recorre todas las pantallas (bienvenida, historial, detalle, ajustes y «Acerca de la app») con la letra al 200 % y una pantalla de 360 × 640 dp:
+Recorre todas las pantallas (bienvenida, ayuda según la marca, historial, cada clase de detalle, ajustes, exportar, «Acerca de la app» y los avisos) en claro, en oscuro (`adb shell cmd uimode night yes`; en Android 10, tras `adb root`) y con la letra al 200 %, con una pantalla de 360 × 640 dp:
 
 ```bash
 adb shell settings put system font_scale 2.0
@@ -533,7 +573,10 @@ adb shell wm density 320
 adb shell settings put system font_scale 1.0
 adb shell wm size reset
 adb shell wm density reset
+adb shell cmd uimode night no
 ```
+
+Con la letra al 200 %, el reloj del sistema es más alto que su barra y tapa un poco lo que queda recortado debajo al desplazar.
 
 Las pantallas se desplazan, no se corta ningún texto ni se parte ninguna palabra y todos los botones miden al menos 56 dp.
 
@@ -543,13 +586,20 @@ Las imágenes `default` no traen TalkBack. Para ver qué elementos y textos enco
 adb shell uiautomator dump /sdcard/pantalla.xml && adb exec-out cat /sdcard/pantalla.xml
 ```
 
-El volcado no dice cómo suena, ni los encabezados, ni los avisos que se leen solos. Eso se prueba en un móvil.
+El volcado no dice cómo suena, ni los encabezados, ni los avisos que se leen solos. Eso se prueba en un móvil. Que «El … volverá a sonar cuando llame.» y «No se ha podido guardar el cambio.» se anuncian se puede comprobar sin TalkBack con una sonda: un servicio de accesibilidad sin voz que anota cada cambio de una región anunciada. `uiautomator` y las pruebas de pantalla no sirven para esto, porque sin un servicio activo la app no emite los sucesos. Solo para el emulador:
+
+1. Instálala y actívala con `.isswf/initiatives/I0009/jobs/J003/evidencia/sonda/construir.sh`. Necesita `ANDROID_HOME`, el JDK y la clave de depuración del equipo.
+2. Antes de pulsar, mira cuántas líneas hay con `adb logcat -d -s SONDA`; después de pulsar, vuelve a mirarlas.
+3. Control: en el detalle de un número desconocido, «Silenciar este número» deja una línea «ANUNCIADO … Silenciado / Dejar de silenciar».
+4. En «Ajustes», «Dejar de silenciar» deja «ANUNCIADO … El … volverá a sonar cuando llame.».
+5. Con «No se puede guardar» (ver «Números silenciados»; con `release`, haz las mismas órdenes tras `adb root`, sin `run-as`), cada botón que falla deja «ANUNCIADO … No se ha podido guardar el cambio.». Si vuelve a fallar con el mensaje ya en pantalla, no hay línea nueva.
+6. Desactívala: `adb shell settings delete secure enabled_accessibility_services` y `adb uninstall ejemplo.sonda`.
 
 ## En tu móvil
 
 **Instala la fase 1 desde `main`, no desde `fase-2`.** La fase 2 se prueba solo en el emulador hasta que pase a `main`: cambia la base de datos, y volver después a la fase 1 obligaría a desinstalar la app y perder el historial.
 
-Aquí pruebas la app con llamadas de verdad. Ninguna de estas órdenes borra datos ni necesita `root`.
+Aquí pruebas la app con llamadas de verdad. Ninguna de estas órdenes borra datos ni necesita `root`. Las [comprobaciones de la fase 2](#comprobaciones-de-la-fase-2-en-el-móvil) esperan a que la fase 2 esté en `main`.
 
 ### Instalar la app
 
@@ -634,3 +684,24 @@ Lee los tiempos cuanto antes: el móvil borra las líneas antiguas a medida que 
 | TalkBack y un fallo al guardar | No se puede provocar. Si alguna vez ves «No se ha podido guardar el cambio.», fíjate en si TalkBack lo lee | Lo lee solo |
 | Ayuda según la marca | Solo cuando la fase 2 esté en `main` y en tu móvil: abre «Evitar que el móvil pare la app» en «Ajustes» y sigue los pasos | Los menús existen y se llaman así. Anota la marca, el modelo, la versión y lo que no coincida |
 | Letra muy grande | Pon la letra del móvil al máximo y recorre las pantallas | Nada cortado y todos los botones se pueden pulsar |
+
+### Comprobaciones de la fase 2 en el móvil
+
+Hazlas solo cuando la fase 2 esté en `main`. Instálala encima de la fase 1, desde el mismo ordenador: se conserva el historial. No se puede volver a la fase 1 sin desinstalar y perderlo.
+
+Para las que necesitan una llamada, pide a alguien que te llame desde un número que no tengas guardado.
+
+| Comprobación | Pasos | Qué esperar |
+| --- | --- | --- |
+| Actualizar | Antes de instalar, apunta cuántas llamadas hay y qué tienes elegido en «Ajustes» | Las mismas llamadas y los mismos ajustes; el siguiente 400 no suena |
+| Timbre y conversación reales | Que te llamen y deja sonar unos 10 segundos sin coger; que vuelvan a llamar, coge y habla 20 segundos | «Cuánto sonó» y «Hablaste …» se parecen a lo real |
+| La pregunta | Contesta una llamada de más de 5 segundos | Sale «¿Quién te ha llamado?» y, si no la tocas, se va a los 30 minutos |
+| Avisos con la pantalla bloqueada | Lo mismo, con el móvil bloqueado. Pulsa «Conocido» sin desbloquear, si tu móvil lo permite | Sale el aviso según lo que permitas ver en la pantalla bloqueada; anota si pide desbloquear y si la respuesta queda guardada |
+| Devolver una llamada sospechosa | Solo si te llega un aviso: en su detalle, «Le devolví la llamada» y lo que pasó. No devuelvas una llamada solo para probar | La respuesta sigue al volver a abrir la app |
+| Silenciar | En el detalle de la persona que te ayuda, «Silenciar este número», que te llame, y «Dejar de silenciar» | No suena y, después, vuelve a sonar |
+| TalkBack | Actívalo y recorre la ayuda, el historial, un detalle con «¿Quién era?», Ajustes y «Guardar o compartir mis llamadas». Silencia un número y deja de silenciarlo desde «Ajustes» | Se llega a todos los botones; al quitarlo de la lista se oye «El … volverá a sonar cuando llame.» sin tocar nada |
+| TalkBack y un fallo al guardar | No se puede provocar | Si sale «No se ha podido guardar el cambio.», se oye solo |
+| Ayuda de tu marca | «Ajustes» → «Evitar que el móvil pare la app» y sigue los pasos | Los menús existen y se llaman así. Anota marca, modelo, versión y lo que no coincida |
+| Bloqueos de tu operadora | Mira en la app o la atención al cliente de tu operadora, en la app Teléfono y en otras apps si hay un filtro de publicidad o spam | Anota qué hay. Si lo desactivas, pueden volver a sonar otras llamadas que frenaba |
+| Guardar las llamadas | Comparte el PDF y el CSV contigo y ábrelos | Se leen; el CSV también en Excel, si lo usas. Excel no se ha probado |
+| Tema oscuro y letra muy grande | Pon el móvil en oscuro y con la letra al máximo, y recorre las pantallas | Nada cortado y todos los botones se pueden pulsar |

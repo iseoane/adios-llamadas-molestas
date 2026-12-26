@@ -1,0 +1,87 @@
+== C8 plazo de 24 h
+date: Max 1 argument (see "date --help")
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 32
+600000000 telecom=START_RINGER  app=Respuesta PERMITIR en 8
+date: Max 1 argument (see "date --help")
+-- 612345678
+612 345 678 te llamó ayer a las 10:00. Hablaste 7 segundos.
+Publicidad
+Intento de estafa
+Alguien que conozco
+No lo sé
+Puedes responder hasta hoy a las 10:00.
+Silenciar este número
+-- 600000000
+600 000 000 te llamó ayer a las 10:00. No contestaste.
+Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables.
+Alguien que conozco
+Puedes responder hasta hoy a las 10:00.
+Silenciar este número
+date: Max 1 argument (see "date --help")
+-- 612345678
+612 345 678 te llamó ayer a las 10:00. Hablaste 7 segundos.
+Ya no se puede responder
+Silenciar este número
+-- 600000000
+600 000 000 te llamó ayer a las 10:00. No contestaste.
+Ya no se puede responder
+Silenciar este número
+== C15 y C16
+Si otro bloquea la publicidad
+Esta app solo ve las llamadas que le llegan. Tu móvil, tu operadora u otra app pueden bloquear antes la publicidad, también la de los números que empiezan por 400, o las llamadas no deseadas (spam).
+Si lo hacen, las llamadas 400 pueden no llegar a esta app. Entonces no salen en «Mis llamadas» y no sirven para avisarte de las llamadas que vengan después.
+Puedes revisarlo en los ajustes de la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.
+Si desactivas un bloqueo, pueden volver a sonar otras llamadas que esta app no frena.
+Continuar
+La app no envía nada por su cuenta.
+-- tras Continuar
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.
+1
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.
+1
+Pulsa el botón de abajo para ver esta app en los ajustes del móvil.
+2
+Entra en «Uso de batería de la aplicación» o «Batería».
+3
+Activa «Permitir en segundo plano». Si te deja elegir, marca «Sin restricciones».
+4
+Si tu móvil tiene un ajuste llamado «Inicio automático», actívalo también para «Adiós Llamadas Molestas».
+Los nombres cambian de un móvil a otro. Si no ves uno igual, busca uno parecido.
+Abrir esta app en los ajustes del móvil
+Ahora no
+-- con la ayuda delante, se cierra la app
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.
+-- tras Ahora no
+Mis llamadas
+Ajustes
+Aún no hay llamadas de números desconocidos.
+-- al volver a abrir
+Mis llamadas
+Ajustes
+Aún no hay llamadas de números desconocidos.
+-- desde Ajustes
+Volver
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.
+1
+0
+Adiós Llamadas Molestas
+Archive
+Uninstall
+Force stop
+Notifications
+-- atrás
+Volver
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.
+-- Ajustes: bloqueos
+Si otro bloquea la publicidad
+Esta app solo ve las llamadas que le llegan. Tu móvil, tu operadora u otra app pueden bloquear antes la publicidad, también la de los números que empiezan por 400, o las llamadas no deseadas (spam).
+Si lo hacen, las llamadas 400 pueden no llegar a esta app. Entonces no salen en «Mis llamadas» y no sirven para avisarte de las llamadas que vengan después.
+Puedes revisarlo en los ajustes de la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.
+Si desactivas un bloqueo, pueden volver a sonar otras llamadas que esta app no frena.
+La app no envía nada por su cuenta.
+Acerca de la app

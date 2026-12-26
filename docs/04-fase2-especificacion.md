@@ -324,21 +324,21 @@ La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app
 
 ## Criterios de aceptación
 
-- [ ] Un móvil que llama tras un 400 perdido en la misma franja horaria recibe aviso con motivos, y **suena**.
-- [ ] Un fijo español que llama tras un 400 perdido en la misma franja horaria recibe un aviso amarillo con motivos, nunca rojo, y **suena**.
-- [ ] Un fijo español que llama en horario laboral poco después de un 400, sin ninguna otra señal, suena sin aviso.
-- [ ] Ningún texto de la app dice ni da a entender que un fijo incumple la norma, salvo que se haya confirmado antes.
-- [ ] Tras una llamada contestada de 5 s o más aparece "¿Quién te ha llamado?" y desaparece sola a los 30 minutos.
-- [ ] Desde la notificación, "Publicidad" guarda la respuesta sin abrir la app.
-- [ ] En una llamada no contestada, el detalle solo ofrece "Alguien que conozco".
-- [ ] Pasadas 24 h, el detalle muestra "Ya no se puede responder" (probado con reloj falso).
-- [ ] Un número marcado como "Alguien que conozco" no vuelve a generar avisos.
-- [ ] Un móvil marcado como publicidad o estafa no suena en su siguiente llamada, que aparece en el historial como silenciada; tras "Dejar de silenciar", vuelve a sonar y no se vuelve a silenciar solo.
-- [ ] Un móvil con aviso rojo que el usuario no ha marcado **suena**.
-- [ ] Un desconocido no contestado se puede silenciar desde su detalle, y su siguiente llamada no suena.
-- [ ] "¿No era publicidad?" en un 400 hace que la siguiente llamada de ese número suene.
-- [ ] El CSV exportado se abre bien en una hoja de cálculo en español.
-- [ ] La ayuda según la marca sale una vez al terminar la bienvenida, se puede saltar, se abre desde Ajustes y su botón abre los ajustes de la app.
-- [ ] La bienvenida y Ajustes explican qué pasa si el móvil, la operadora u otra app bloquean la publicidad, dónde revisarlo y que, al desactivarlo, pueden volver a sonar otras llamadas.
+- [x] Un móvil que llama tras un 400 perdido en la misma franja horaria recibe aviso con motivos, y **suena**.
+- [x] Un fijo español que llama tras un 400 perdido en la misma franja horaria recibe un aviso amarillo con motivos, nunca rojo, y **suena**.
+- [x] Un fijo español que llama en horario laboral poco después de un 400, sin ninguna otra señal, suena sin aviso.
+- [x] Ningún texto de la app dice ni da a entender que un fijo incumple la norma, salvo que se haya confirmado antes.
+- [x] Tras una llamada contestada de 5 s o más aparece "¿Quién te ha llamado?" y desaparece sola a los 30 minutos.
+- [x] Desde la notificación, "Publicidad" guarda la respuesta sin abrir la app.
+- [x] En una llamada no contestada, el detalle solo ofrece "Alguien que conozco".
+- [x] Pasadas 24 h, el detalle muestra "Ya no se puede responder" (probado con reloj falso).
+- [x] Un número marcado como "Alguien que conozco" no vuelve a generar avisos.
+- [x] Un móvil marcado como publicidad o estafa no suena en su siguiente llamada, que aparece en el historial como silenciada; tras "Dejar de silenciar", vuelve a sonar y no se vuelve a silenciar solo.
+- [x] Un móvil con aviso rojo que el usuario no ha marcado **suena**.
+- [x] Un desconocido no contestado se puede silenciar desde su detalle, y su siguiente llamada no suena.
+- [x] "¿No era publicidad?" en un 400 hace que la siguiente llamada de ese número suene.
+- [x] El CSV exportado se abre bien en una hoja de cálculo en español.
+- [x] La ayuda según la marca sale una vez al terminar la bienvenida, se puede saltar, se abre desde Ajustes y su botón abre los ajustes de la app.
+- [x] La bienvenida y Ajustes explican qué pasa si el móvil, la operadora u otra app bloquean la publicidad, dónde revisarlo y que, al desactivarlo, pueden volver a sonar otras llamadas.
 - [ ] Todas las pantallas se leen bien en tema oscuro y con TalkBack.
-- [ ] El manifiesto sigue sin el permiso `INTERNET`.
+- [x] El manifiesto sigue sin el permiso `INTERNET`.

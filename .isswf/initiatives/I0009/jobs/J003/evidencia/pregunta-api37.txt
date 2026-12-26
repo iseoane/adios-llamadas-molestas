@@ -1,0 +1,30 @@
+NOTA: valen los dos primeros casos («sin pregunta»). La pulsación de «Publicidad» no se hizo («NO ESTÁ»),
+así que el resto no demuestra nada: ver publicidad-aviso-api37.txt y conocido-nopubli-api37.txt.
+== C5- sin pregunta: sin contestar, 2 s y 400 contestado
+600000000 telecom=START_RINGER  app=Respuesta PERMITIR en 35
+600000001 telecom=START_RINGER  app=Respuesta PERMITIR en 9
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 6
+ * 1 llamada de publicidad silenciada | None | PT2H llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+== C5- sin pregunta: contacto contestado
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 31
+ (ninguno)
+== C5 pregunta y C6 Publicidad desde la notificación, app muerta
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 30
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | PT30M preguntas_llamadas
+            timeout=PT30M
+pid=
+¿Quién te ha llamado?
+612 345 678 · hablaste 7 segundos
+NO ESTÁ: Publicidad
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | PT30M preguntas_llamadas
+actividad:
+-- a los 6 s
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | PT30M preguntas_llamadas
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 8
+== C5- número ya respondido como conocido: sin pregunta
+-- tras force-stop no queda ningún aviso
+ (ninguno)
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 10
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | PT30M preguntas_llamadas
+3|612345678|CONTESTADA|NINGUNO|NINGUNA|NINGUNO|10|6762|["Llamó un día de diario, en horario de trabajo"]

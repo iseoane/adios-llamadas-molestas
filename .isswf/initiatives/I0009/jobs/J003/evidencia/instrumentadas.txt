@@ -1,0 +1,8 @@
+== instr-api29.log
+Time: 240.716
+OK (132 tests)
+INSTRUMENTATION_CODE: -1
+== instr-api37.log
+Time: 674.456
+OK (132 tests)
+INSTRUMENTATION_CODE: -1

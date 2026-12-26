@@ -1,0 +1,11 @@
+== C6 «Publicidad» desde la notificación, con la app muerta
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 29
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | PT30M preguntas_llamadas
+pid=
+ * Gracias. Lo hemos silenciado. | None | PT4S preguntas_llamadas
+delante: com.android.launcher3/.uioverrides.QuickstepLauncher
+-- a los 6 s
+ (ninguno)
+612345678|PUBLICIDAD
+612345678|MARCADO|1
+612345678 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 6

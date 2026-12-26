@@ -1,0 +1,26 @@
+Extracto de las salidas que A001 vio en la orden y no guardó aparte.
+Sale de stream.ndjson del despacho 90dad070-c374-486c-91b5-7ede5016de7c; L<n> es su línea. Cada salida va cortada a 1500 caracteres.
+
+=== L708
+$ source /tmp/claude-1000/j003/emu.sh; t=$(cat $S/t30); r=$((1735 - ($(date +%s)-t))); [ $r -gt 0 ] && sleep $((r<580?r:580)); echo "a los $(( $(date +%s) - t )) s"; sh_ dumpsys notification --noredact | python3 -I $S/avisos.py | grep -i quién || echo "sin pregunta"; r=$((1870 - ($(date +%s)-t))); [ $r -gt 0 ] && sleep $r; echo "a los $(( $(date +%s) - t )) s"; sh_ dumpsys notification --noredact | python3 -I $S/avisos.py
+> a los 1735 s
+ * ¿Quién te ha llamado? | 912 345 678 · hablaste 8 segundos | 1970-01-01 preguntas_llamadas
+a los 1870 s
+ * 2 llamadas de publicidad silenciadas | None | 1970-01-01 llamadas_comerciales
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Sospechosa | 687 654 321 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+
+=== L1380
+$ N=$HOME/.cache/j003-trabajo; source $N/emu.sh; t=$(cat $N/t30); r=$((1740 - ($(date +%s)-t))); [ $r -gt 0 ] && sleep $r; echo "a los $(( $(date +%s) - t )) s"; sh_ dumpsys notification --noredact | python3 -I $S/avisos.py | grep -i quién || echo "sin pregunta"; r=$((1870 - ($(date +%s)-t))); [ $r -gt 0 ] && sleep $r; echo "a los $(( $(date +%s) - t )) s"; sh_ dumpsys notification --noredact | python3 -I $S/avisos.py
+> a los 1740 s
+ * ¿Quién te ha llamado? | 912 345 678 · hablaste 8 segundos | PT30M preguntas_llamadas
+a los 1870 s
+ * 2 llamadas de publicidad silenciadas | None | PT2H llamadas_comerciales
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Muy sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Sospechosa | 687 654 321 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | PT2H llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
