@@ -30,6 +30,7 @@ private val TEXTOS =
         Pareja("secundario sobre neutro", { it.secundario }, { it.neutro }),
         Pareja("sobreTinta sobre tinta", { it.sobreTinta }, { it.tinta }),
         Pareja("sobreAcento sobre acento", { it.sobreAcento }, { it.acento }),
+        Pareja("resumenTinta sobre resumenFondo", { it.resumenTinta }, { it.resumenFondo }),
         Pareja("publicidadTinta sobre publicidadFondo", { it.publicidadTinta }, { it.publicidadFondo }),
         Pareja("bien sobre superficie", { it.bien }, { it.superficie }),
         Pareja("bienTinta sobre bienFondo", { it.bienTinta }, { it.bienFondo }),
@@ -45,6 +46,15 @@ private val BORDES =
         Pareja("acentoTexto sobre fondo", { it.acentoTexto }, { it.fondo }),
     )
 
+// Cada botón relleno, contra cada fondo en el que la app lo pone.
+private val RELLENOS =
+    listOf(
+        Pareja("acento sobre fondo", { it.acento }, { it.fondo }),
+        Pareja("acento sobre superficie", { it.acento }, { it.superficie }),
+        Pareja("acento sobre publicidadFondo", { it.acento }, { it.publicidadFondo }),
+        Pareja("tinta sobre fondo", { it.tinta }, { it.fondo }),
+    )
+
 private val TEMAS = mapOf("claro" to coloresClaros, "oscuro" to coloresOscuros)
 
 class TemaTest {
@@ -53,6 +63,9 @@ class TemaTest {
 
     @Test
     fun losBordesContrastanEnLosDosTemas() = comprobarContraste(BORDES, CONTRASTE_DE_BORDE)
+
+    @Test
+    fun losBotonesRellenosSeDistinguenDelFondo() = comprobarContraste(RELLENOS, CONTRASTE_DE_BORDE)
 
     @Test
     fun materialNoUsaColoresDeFueraDeLaPaleta() {

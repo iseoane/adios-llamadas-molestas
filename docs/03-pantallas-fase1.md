@@ -35,11 +35,12 @@ Los componentes usan estos tokens, nunca colores literales. Desde la fase 2 la a
 | `bien` | «Hecho» y su marca | `#155E46` | `#8FD9B6` |
 | `bienFondo` / `bienTinta` | Confirmaciones y "Protección activada" | `#E3F1EA` / `#0F4A37` | `#15322A` / `#9FE2C2` |
 | `control` | Interruptores y radios apagados | `#5A6270` | `#9AA3AF` |
-| `acento` | Botones rellenos y resumen semanal | `#0B4F96` | `#0B4F96` |
-| `sobreAcento` | Texto sobre `acento` | `#FFFFFF` | `#FFFFFF` |
+| `acento` | Botones rellenos e interruptor encendido | `#0B4F96` | `#9CC3F5` |
+| `sobreAcento` | Texto y pomo sobre `acento` | `#FFFFFF` | `#111418` |
 | `acentoSuave` / `acentoTexto` | Botones de notificación | `#E8EEF7` / `#0B4F96` | `#22324A` / `#9CC3F5` |
+| `resumenFondo` / `resumenTinta` | Tarjeta del resumen semanal | `#0B4F96` / `#FFFFFF` | `#0B4F96` / `#FFFFFF` |
 
-Contraste medido: los textos superan 6,3:1 en los dos temas y los bordes de los botones, 3:1.
+Contraste medido: los textos superan 6,3:1 en los dos temas y los bordes de los botones, 3:1. Cada botón relleno supera además 3:1 con el fondo en el que está.
 
 ## Navegación
 

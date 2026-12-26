@@ -141,14 +141,14 @@ private fun TarjetaResumen(resumen: ResumenSemanal) {
         Modifier
             .padding(horizontal = 4.dp)
             .fillMaxWidth()
-            .background(colores.acento, RoundedCornerShape(24.dp))
+            .background(colores.resumenFondo, RoundedCornerShape(24.dp))
             .padding(20.dp)
             .semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text(stringResource(R.string.resumen_titulo), color = colores.sobreAcento, style = Letra.entrada)
-        Text(titular(resumen), color = colores.sobreAcento, style = Letra.destacado)
-        segundaLinea(resumen)?.let { Text(it, color = colores.sobreAcento, style = Letra.cuerpo) }
+        Text(stringResource(R.string.resumen_titulo), color = colores.resumenTinta, style = Letra.entrada)
+        Text(titular(resumen), color = colores.resumenTinta, style = Letra.destacado)
+        segundaLinea(resumen)?.let { Text(it, color = colores.resumenTinta, style = Letra.cuerpo) }
     }
 }
 
