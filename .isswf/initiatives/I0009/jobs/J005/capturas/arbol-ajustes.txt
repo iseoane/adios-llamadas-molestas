@@ -1,0 +1,24 @@
+  227 Volver
+  360 Ajustes
+  484 ¿Qué hago con las llamadas de publicidad?
+  689 Silenciarlas
+  762 Recomendado. El móvil no suena.
+  930 Colgarlas
+ 1003 Se cortan al momento.
+ 1171 Solo avisarme
+ 1244 Suenan con un aviso.
+ 1412 Números desconocidos
+ 1485 Avisarme también de ellos
+ 1653 Protección activada
+ 1715 Todos los permisos están bien.
+ 1887 Evitar que el móvil pare la app
+ 2066 Guardar o compartir mis llamadas
+ 2220 Números que silencias
+ 2356 No silencias ningún número. Para silenciar uno, abre su llamada en «Mis llamadas» y pulsa «Silenciar este número».
+ 2650 Si otro bloquea la publicidad
+ 2733 Esta app solo ve las llamadas que le llegan. Tu móvil, tu operadora u otra app pueden bloquear antes la publicidad o las llamadas no deseadas.
+ 2995 Si lo hacen, las llamadas 400 pueden no llegar a esta app. Entonces no salen en «Mis llamadas» y no sirven para avisarte de las llamadas que vengan después.
+ 3257 Puedes revisarlo en los ajustes de la app Teléfono: números bloqueados y filtro de spam (llamadas no deseadas). También en tu operadora, con su app o su atención al cliente. Y en otras apps que bloqueen llamadas.
+ 3645 Si desactivas un bloqueo, pueden volver a sonar otras llamadas que frenaba y que esta app no frena.
+ 3897 La app no envía nada por su cuenta.
+ 4027 Acerca de la app
