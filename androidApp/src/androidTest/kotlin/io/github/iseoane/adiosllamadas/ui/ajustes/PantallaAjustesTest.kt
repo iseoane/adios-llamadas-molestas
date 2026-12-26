@@ -300,7 +300,7 @@ class PantallaAjustesTest {
         val recreacion = StateRestorationTester(compose)
         silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO)))
         poner = recreacion::setContent
-        mostrar()
+        mostrar(pantalla = DpSize(360.dp, 640.dp))
 
         compose.onNodeWithText("Dejar de silenciar").performScrollTo().performClick()
         silenciados = ninguno
@@ -319,6 +319,18 @@ class PantallaAjustesTest {
         mostrar()
 
         ver("No se ha podido guardar el cambio.")
+    }
+
+    @Test
+    fun elFalloSeVeAunqueElBotonEsteAbajoDelTodo() {
+        silenciados = dos
+        mostrar(pantalla = DpSize(360.dp, 640.dp))
+
+        // Bajando desde el principio, el botón queda pegado al borde de abajo.
+        botonDe("600 000 000").performScrollTo().performClick()
+        silenciados = dos.copy(sinGuardar = setOf("600000000"))
+
+        compose.onNodeWithText("No se ha podido guardar el cambio.").assertIsDisplayed()
     }
 
     @Test

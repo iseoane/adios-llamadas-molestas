@@ -4,24 +4,18 @@ package io.github.iseoane.adiosllamadas.ui.ajustes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
@@ -29,6 +23,7 @@ import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
+import io.github.iseoane.adiosllamadas.ui.componentes.anunciado
 import io.github.iseoane.adiosllamadas.ui.componentes.conPausa
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.llamadas.numeroEnPantalla
@@ -82,24 +77,10 @@ internal fun Silenciados(
     }
 }
 
-/** TalkBack lo lee en cuanto sale, y solo si está a la vista: por eso la pantalla se mueve hasta él. */
 @Composable
 private fun VolveraASonar(numero: String) {
-    val vista = remember { BringIntoViewRequester() }
-    // Una vez por número: al girar el móvil o volver a esta pantalla no la mueve de donde estaba.
-    var visto by rememberSaveable(numero) { mutableStateOf(false) }
-    LaunchedEffect(numero) {
-        if (!visto) vista.bringIntoView()
-        visto = true
-    }
-    Text(
-        stringResource(R.string.volvera_a_sonar, numeroEnPantalla(numero)),
-        Modifier
-            .bringIntoViewRequester(vista)
-            .padding(horizontal = 4.dp)
-            .semantics { liveRegion = LiveRegionMode.Polite },
-        style = Letra.dato,
-    )
+    val texto = stringResource(R.string.volvera_a_sonar, numeroEnPantalla(numero))
+    Text(texto, Modifier.anunciado(texto).padding(horizontal = 4.dp), style = Letra.dato)
 }
 
 @Composable
