@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas.ui.llamadas
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import io.github.iseoane.adiosllamadas.NivelAviso
+import io.github.iseoane.adiosllamadas.R
+import io.github.iseoane.adiosllamadas.ui.tema.Letra
+import io.github.iseoane.adiosllamadas.ui.tema.Tema
+
+/** Cómo se enseña un nivel de aviso: el rojo se distingue por el texto y el icono, además del color. */
+internal enum class AspectoNivel(
+    val texto: Int,
+    val icono: Int,
+) {
+    AMARILLO(R.string.nivel_amarillo, R.drawable.ic_sospechosa),
+    ROJO(R.string.nivel_rojo, R.drawable.ic_muy_sospechosa),
+}
+
+internal val NivelAviso.aspecto: AspectoNivel?
+    get() = when (this) {
+        NivelAviso.NINGUNO -> null
+        NivelAviso.AMARILLO -> AspectoNivel.AMARILLO
+        NivelAviso.ROJO -> AspectoNivel.ROJO
+    }
+
+/** El icono y las palabras de un nivel, en una línea o en las que hagan falta. */
+@Composable
+internal fun EtiquetaNivel(aspecto: AspectoNivel) {
+    val colores = Tema.colores
+    val rojo = aspecto == AspectoNivel.ROJO
+    val tinta = if (rojo) colores.publicidadTinta else colores.tinta
+    Row(
+        Modifier
+            .background(if (rojo) colores.publicidadFondo else colores.neutro, RoundedCornerShape(12.dp))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(aspecto.icono), contentDescription = null, Modifier.size(22.dp), tint = tinta)
+        Text(stringResource(aspecto.texto), color = tinta, style = Letra.cuerpo.copy(fontWeight = FontWeight.Bold))
+    }
+}
+
+/** El nivel de la llamada y sus motivos, cada uno en su frase. */
+@Composable
+internal fun PorQueEsSospechosa(
+    aspecto: AspectoNivel,
+    motivos: List<String>,
+) {
+    Column(Modifier.padding(bottom = 12.dp)) {
+        Bloque {
+            Column(
+                Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics(mergeDescendants = true) {},
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                EtiquetaNivel(aspecto)
+                Text(
+                    stringResource(R.string.detalle_por_que_sospecha),
+                    Modifier.semantics { heading() },
+                    color = Tema.colores.secundario,
+                    style = Letra.cuerpo,
+                )
+                motivos.forEach { Text(stringResource(R.string.detalle_motivo, it), style = Letra.entrada) }
+            }
+        }
+    }
+}

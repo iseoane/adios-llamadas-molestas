@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.Motivos
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.datos.Modo400
@@ -79,6 +80,23 @@ class PantallaDetalleTest {
         estado(llamada, silenciado).copy(detalle = Detalle(llamada, otras)),
         FallosDetalle(silencio = sinGuardar),
     )
+
+    @Test
+    fun explicaElNivelConLosMotivosEnFrasesCompletas() {
+        val llamada =
+            fijo().let {
+                val motivos = listOf(Motivos.HORA_PARECIDA, Motivos.HORARIO_LABORAL)
+                it.copy(datos = it.datos.copy(nivel = NivelAviso.AMARILLO, motivos = motivos))
+            }
+        mostrar(llamada)
+
+        listOf("Llamada sospechosa", "${Motivos.HORA_PARECIDA}.", "${Motivos.HORARIO_LABORAL}.").forEach {
+            compose.onNode(hasScrollAction()).performScrollToNode(hasText(it))
+            compose.onNodeWithText(it).assertIsDisplayed()
+        }
+        compose.onAllNodesWithText("norma", substring = true).assertCountEquals(0)
+        compose.onAllNodesWithText("permitido", substring = true).assertCountEquals(0)
+    }
 
     private fun contestada() = desconocida(1, "2026-12-20T10:41:00", duracionMs = 61_000)
 

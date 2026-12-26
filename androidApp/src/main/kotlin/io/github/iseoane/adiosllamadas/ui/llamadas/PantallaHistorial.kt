@@ -177,7 +177,13 @@ private fun Fila(
     val numero = numeroEnPantalla(llamada.datos.numeroNacional, llamada.datos.numeroOriginal)
     val desenlace = stringResource(textoDeDesenlace(llamada.datos.desenlace))
     val hora = hora(calendario, llamada.datos.instanteMs)
-    val frase = stringResource(R.string.fila_frase, nombre, numero, desenlace, hora)
+    val nivel = llamada.datos.nivel.aspecto
+    val frase =
+        if (nivel == null) {
+            stringResource(R.string.fila_frase, nombre, numero, desenlace, hora)
+        } else {
+            stringResource(R.string.fila_frase_con_nivel, nombre, numero, desenlace, hora, stringResource(nivel.texto))
+        }
     val marco =
         Modifier
             .fillMaxWidth()
@@ -196,6 +202,7 @@ private fun Fila(
                 color = Tema.colores.secundario,
                 style = Letra.cuerpo,
             )
+            nivel?.let { EtiquetaNivel(it) }
         }
     }
     val textoHora: @Composable (Modifier) -> Unit = { modifier ->
