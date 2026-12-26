@@ -35,13 +35,13 @@ Dudas para antes del brief de J001:
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: muchas señales con pesos, pero en funciones puras.
 - Objective: La app puntúa los móviles y fijos desconocidos según su relación con los 400 recientes y explica por qué.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -53,7 +53,8 @@ Dudas para antes del brief de J001:
 
 ### Evidence
 
-- None.
+- V002 pass; 218 pruebas de shared; 30/30 llamadas 400 sin sonar en Android 17, máximo 120 ms; cuatro fallos de V001 corregidos
+- merge risk: low (V002)
 
 ## J002
 
