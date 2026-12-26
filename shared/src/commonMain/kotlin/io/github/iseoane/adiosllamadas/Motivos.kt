@@ -21,7 +21,7 @@ object Motivos {
         "Antes de esta llamada te llamó otro número desconocido, y no llegaron más llamadas 400"
     const val HORARIO_LABORAL = "Llamó un día de diario, en horario de trabajo"
     const val INTERVALOS_REGULARES = "Este número te ha llamado varias veces, dejando pasar un tiempo parecido"
-    const val DEVOLUCION_SIN_TONO = "Cuando devolviste la llamada a este número, no dio tono"
+    const val DEVOLUCION_SIN_TONO = "Cuando devolviste la llamada a este número, no dio tono o se cortó"
     const val DEVOLUCION_SIN_RESPUESTA = "Cuando devolviste la llamada a este número, nadie contestó"
 
     // Con letras: junto a «400», otra cifra se lee mal.

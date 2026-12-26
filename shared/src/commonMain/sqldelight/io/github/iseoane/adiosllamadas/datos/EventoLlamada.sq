@@ -24,6 +24,7 @@ CREATE TABLE evento_llamada (
     categoria TEXT AS Categoria NOT NULL,
     motivos TEXT AS kotlin.collections.List<kotlin.String> NOT NULL,
     duracion_ms INTEGER,
+    -- Lo que dice el usuario que pasó al devolver esta llamada; no se guardan las salientes.
     resultado_saliente TEXT AS ResultadoSaliente,
     notificacion_pregunta INTEGER AS Boolean NOT NULL DEFAULT 0,
     nivel_aviso TEXT AS NivelAviso NOT NULL DEFAULT 'NINGUNO'
@@ -51,6 +52,11 @@ WHERE id = :id;
 actualizarEstado:
 UPDATE evento_llamada
 SET timbre_ms = :timbre_ms, resultado = :resultado, duracion_ms = :duracion_ms
+WHERE id = :id;
+
+anotarDevolucion:
+UPDATE evento_llamada
+SET resultado_saliente = :resultado_saliente
 WHERE id = :id;
 
 marcarPregunta:

@@ -40,6 +40,7 @@ import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.historial.Actuacion
 import io.github.iseoane.adiosllamadas.historial.Calendario
 import io.github.iseoane.adiosllamadas.historial.Pregunta
@@ -63,12 +64,15 @@ class AccionesDetalle(
     val cambiarSilencio: (String, Boolean) -> Unit,
     val responder: (Respuesta) -> Unit,
     val noEraPublicidad: () -> Unit,
+    /** Recibe lo que pasó al devolver la llamada; nulo para quitarlo. */
+    val anotarDevolucion: (ResultadoSaliente?) -> Unit,
 )
 
-/** Lo último que se pidió y no se pudo guardar: el silencio o lo que dijo de la llamada. */
+/** Lo último que se pidió y no se pudo guardar: el silencio, lo que dijo de la llamada o la devolución. */
 data class FallosDetalle(
     val silencio: Boolean = false,
     val respuesta: FalloRespuesta? = null,
+    val devolucion: Boolean = false,
 )
 
 /** El detalle de una llamada. Con [estado] nulo, porque aún se está leyendo, solo sale «Volver». */
@@ -80,9 +84,13 @@ fun PantallaDetalle(
 ) {
     // Con «Cambiar respuesta» vuelven las opciones; la anterior sigue guardada hasta elegir otra.
     var cambiando by rememberSaveable { mutableStateOf(false) }
+    // «¿Qué pasó?» abierto, para responder o para cambiar lo respondido.
+    var contandoDevolucion by rememberSaveable { mutableStateOf(false) }
     val cargado = estado as? EstadoDetalle.Cargado
     // Al responder o al pedir cambiar la respuesta, los botones de debajo se mueven.
-    val atender = conPausa(Triple(cargado?.pregunta, cargado?.silenciado, cambiando))
+    val devuelta = cargado?.detalle?.llamada?.datos?.resultadoSaliente
+    val atender =
+        conPausa(listOf(cargado?.pregunta, cargado?.silenciado, cambiando, devuelta, contandoDevolucion))
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(20.dp)) {
             item(key = "volver") { BotonVolver(acciones.volver) }
@@ -94,26 +102,26 @@ fun PantallaDetalle(
             if (pregunta is Pregunta.QuienEra) item(key = "llamada") { QuienLlamo(estado.calendario, datos) }
             item(key = "actuacion") { TextoActuacion(datos.actuacion) }
             datos.nivel.aspecto?.let { item(key = "sospecha") { PorQueEsSospechosa(it, datos.motivosDelAviso) } }
-            if (pregunta is Pregunta.QuienEra) {
-                item(key = "pregunta") {
-                    QuienEra(
-                        calendario = estado.calendario,
-                        pregunta = pregunta,
-                        vista = VistaRespuesta(datos, estado.silenciado, cambiando, fallos.respuesta),
-                        acciones =
-                        AccionesRespuesta(
-                            cambiar = { atender { cambiando = true } },
-                            responder = {
-                                atender {
-                                    cambiando = false
-                                    acciones.responder(it)
-                                }
-                            },
-                        ),
+            preguntaODatos(
+                estado,
+                VistaRespuesta(datos, estado.silenciado, cambiando, fallos.respuesta),
+                AccionesRespuesta(
+                    cambiar = { atender { cambiando = true } },
+                    responder = {
+                        atender {
+                            cambiando = false
+                            acciones.responder(it)
+                        }
+                    },
+                ),
+            )
+            if (estado.admiteDevolucion) {
+                item(key = "devolucion") {
+                    Devolucion(
+                        VistaDevolucion(datos.resultadoSaliente, contandoDevolucion, fallos.devolucion),
+                        accionesDevolucion(atender, { contandoDevolucion = it }, acciones.anotarDevolucion),
                     )
                 }
-            } else {
-                item(key = "datos") { Datos(estado.calendario, datos) }
             }
             datos.numeroSilenciable?.let { numero ->
                 item(key = "silencio") {
@@ -130,6 +138,20 @@ fun PantallaDetalle(
                 }
             }
         }
+    }
+}
+
+/** «¿Quién era?» o, en las llamadas que no la llevan, los datos. */
+private fun LazyListScope.preguntaODatos(
+    estado: EstadoDetalle.Cargado,
+    vista: VistaRespuesta,
+    acciones: AccionesRespuesta,
+) {
+    val pregunta = estado.pregunta
+    if (pregunta is Pregunta.QuienEra) {
+        item(key = "pregunta") { QuienEra(estado.calendario, pregunta, vista, acciones) }
+    } else {
+        item(key = "datos") { Datos(estado.calendario, vista.datos) }
     }
 }
 

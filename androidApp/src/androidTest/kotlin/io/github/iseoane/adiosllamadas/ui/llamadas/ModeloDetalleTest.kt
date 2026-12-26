@@ -4,6 +4,7 @@ package io.github.iseoane.adiosllamadas.ui.llamadas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciados
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
@@ -13,6 +14,7 @@ import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.historial.Pregunta
@@ -72,16 +74,22 @@ class ModeloDetalleTest {
     private val primera = guardar("2026-12-18T01:05:00")
     private val segunda = guardar("2026-12-19T01:05:00")
 
+    private fun contestadaConAviso() = runBlocking {
+        val datos = desconocida(0, "2026-12-18T01:05:00", RESPONDIDO, duracionMs = 60_000).datos
+        llamadas.guardar(datos.copy(nivel = NivelAviso.AMARILLO))
+    }
+
     private fun guardar(momento: String) = runBlocking { llamadas.guardar(desconocida(0, momento).datos) }
 
     private fun modelo(
         id: Long,
         alResponder: (String, Respuesta) -> Unit = { _, _ -> },
+        repositorioDeLlamadas: () -> RepositorioLlamadas = { llamadas },
         repositorio: () -> RepositorioSilenciados = { silenciados },
     ): ModeloDetalle {
         val respuestas =
             RepositorioRespuestas(repositorio(), { baseDatos }, reloj, Dispatchers.IO)
-        val fuentes = FuentesDetalle({ llamadas }, repositorio, { respuestas }, { ajustes })
+        val fuentes = FuentesDetalle(repositorioDeLlamadas, repositorio, { respuestas }, { ajustes })
         return ModeloDetalle(fuentes, flowOf(CALENDARIO), id, reloj, alResponder).also { modelos += it }
     }
 
@@ -172,6 +180,43 @@ class ModeloDetalleTest {
 
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.CONOCIDO) }
         esperarCargado(modelo) { it.quienEra().respuesta == Respuesta.CONOCIDO && !it.silenciado }
+    }
+
+    @Test
+    fun laDevolucionSigueAlVolverAAbrirYDejaDeOfrecerseAlMarcarElNumero() {
+        val id = contestadaConAviso()
+        val modelo = modelo(id)
+        esperarCargado(modelo) { it.admiteDevolucion }
+
+        instrumentacion.runOnMainSync { modelo.anotarDevolucion(ResultadoSaliente.SIN_TONO) }
+
+        val anotada = { estado: EstadoDetalle.Cargado ->
+            estado.detalle.llamada.datos.resultadoSaliente == ResultadoSaliente.SIN_TONO
+        }
+        esperarCargado(modelo, anotada)
+        esperarCargado(modelo(id), anotada)
+
+        instrumentacion.runOnMainSync { modelo.anotarDevolucion(null) }
+        esperarCargado(modelo) { it.detalle.llamada.datos.resultadoSaliente == null }
+
+        instrumentacion.runOnMainSync { modelo.responder(Respuesta.CONOCIDO) }
+        esperarCargado(modelo) { !it.admiteDevolucion }
+        esperarCargado(modelo(id)) { !it.admiteDevolucion }
+    }
+
+    @Test
+    fun siLaDevolucionNoSePuedeGuardarLoDice() {
+        var sinBase = false
+        val modelo = modelo(contestadaConAviso(), repositorioDeLlamadas = {
+            check(!sinBase)
+            llamadas
+        })
+        esperarCargado(modelo) { it.admiteDevolucion }
+
+        sinBase = true
+        instrumentacion.runOnMainSync { modelo.anotarDevolucion(ResultadoSaliente.SIN_TONO) }
+
+        esperarHasta { modelo.sinGuardarDevolucion }
     }
 
     @Test
