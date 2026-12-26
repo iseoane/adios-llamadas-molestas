@@ -79,13 +79,13 @@ Dudas para antes del brief de J001:
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: M: el resultado es incierto y compara dos mecanismos de Android.
 - Objective: Saber si la app puede reconocer que el usuario devolvió una llamada sospechosa y qué pasó.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -94,7 +94,8 @@ Dudas para antes del brief de J001:
 
 ### Evidence
 
-- None.
+- V002 pass; 60 llamadas salientes medidas en Android 10 y 17, 12 más para el retraso entre avisos; el autor decide el método
+- merge risk: low (V002)
 
 ## J004
 
