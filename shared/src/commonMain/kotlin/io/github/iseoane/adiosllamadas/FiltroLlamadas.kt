@@ -18,16 +18,17 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 
 /**
- * Filtra las llamadas entrantes: consulta la agenda, el modo y las marcas del usuario, responde, calcula
- * el nivel de aviso, avisa y guarda el evento.
+ * Filtra las llamadas entrantes: consulta la agenda, el modo y las marcas del usuario, responde, guarda el
+ * evento, calcula el nivel de aviso y avisa.
  *
  * [ambito] debe vivir tanto como la app, para que el guardado no se corte al destruirse quien pide el
  * filtrado. [estaEnAgenda] puede bloquear; devuelve nulo si no puede comprobarlo. [leerCopiaModo] tiene
  * que ser inmediata; si devuelve nulo, el modo se pide a [leerModo], que puede tardar. Con las marcas de
  * los números, [leerCopiaMarcas] y [leerMarcas], pasa lo mismo. [esConocido] dice si el usuario respondió
  * que lo conoce, y [puntuar] evalúa la llamada con el historial; las dos se piden solo después de
- * responder y pueden tardar. [alFallar] recibe los errores de las consultas, de la respuesta, del aviso y
- * del guardado, que no salen de aquí.
+ * responder y pueden tardar. [completar] añade a la llamada guardada lo que [puntuar] ha dicho de ella.
+ * [alFallar] recibe los errores de las consultas, de la respuesta, del aviso y del guardado, que no salen
+ * de aquí.
  */
 @Suppress("LongParameterList") // Son sus dependencias, y las pruebas sustituyen cada una.
 class FiltroLlamadas(
@@ -42,6 +43,7 @@ class FiltroLlamadas(
     private val esConocido: suspend (DatosEvento) -> Boolean,
     private val puntuar: suspend (LlamadaEntrante) -> Evaluacion,
     private val guardar: suspend (DatosEvento) -> Long,
+    private val completar: suspend (Long, DatosEvento) -> Unit,
     private val avisador: Avisador,
     private val seguimiento: SeguimientoLlamadas,
     private val alFallar: (Throwable) -> Unit,
@@ -51,7 +53,7 @@ class FiltroLlamadas(
 
     /**
      * Llama a [responder] exactamente una vez, al vencer el plazo si las consultas no han acabado. Después
-     * puntúa la llamada, y avisa y guarda el evento sin que ninguna de las dos cosas espere a la otra. Ante
+     * guarda el evento y, sin esperar a que se guarde, puntúa la llamada y avisa. Ante
      * cualquier fallo, la llamada suena, y si el que falla es [responder], se guarda como sonada.
      *
      * El plazo cuenta desde [llegada], así que incluye lo que se tarde en empezar a consultar.
@@ -73,9 +75,12 @@ class FiltroLlamadas(
         val respuesta = if (respondida) decidida.respuesta else RespuestaFiltrado.PERMITIR
         val evento = (if (respondida) decidida.evento else decidida.evento?.sinFrenar()) ?: return@launch
         if (!respondida) seguimiento.llegada(evento)
+        // Antes de puntuar, que puede tardar: si el proceso muere entretanto, la llamada queda guardada.
+        val guardado = async { runCatching { guardar(evento) }.onFailure(alFallar).getOrNull() }
         val puntuado = puntuado(evento)
         val mostrado = async { avisar(puntuado, respuesta) }
-        val id = runCatching { guardar(puntuado) }.onFailure(alFallar).getOrNull()
+        val id = guardado.await()
+        if (id != null && puntuado != evento) runCatching { completar(id, puntuado) }.onFailure(alFallar)
         val aviso = mostrado.await()
         // Con el aviso ya puesto: la pregunta de una llamada que acabó entretanto lo retira.
         id?.let { seguimiento.guardada(evento.instanteMs, it) }

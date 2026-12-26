@@ -59,7 +59,7 @@ internal fun EtiquetaNivel(aspecto: AspectoNivel) {
     }
 }
 
-/** El nivel de la llamada y sus motivos, cada uno en su frase. */
+/** El nivel de la llamada y sus motivos, cada uno en su frase. Sin motivos, solo el nivel. */
 @Composable
 internal fun PorQueEsSospechosa(
     aspecto: AspectoNivel,
@@ -72,12 +72,14 @@ internal fun PorQueEsSospechosa(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 EtiquetaNivel(aspecto)
-                Text(
-                    stringResource(R.string.detalle_por_que_sospecha),
-                    Modifier.semantics { heading() },
-                    color = Tema.colores.secundario,
-                    style = Letra.cuerpo,
-                )
+                if (motivos.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.detalle_por_que_sospecha),
+                        Modifier.semantics { heading() },
+                        color = Tema.colores.secundario,
+                        style = Letra.cuerpo,
+                    )
+                }
                 motivos.forEach { Text(stringResource(R.string.detalle_motivo, it), style = Letra.entrada) }
             }
         }

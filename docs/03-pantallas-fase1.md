@@ -161,7 +161,7 @@ Objetivo: explicar por qué la app hizo lo que hizo y, desde la fase 2, dejar qu
 - Los textos del lienzo no cubren cuatro casos. Si se habló menos de 5 segundos: «Solo puedes decir que era publicidad o una estafa si hablaste un poco más. Así los avisos son fiables.» Si no se pudo medir la llamada: «La app no ha podido medir si hablaste ni cuánto tiempo. Por eso solo puedes decir si era alguien que conoces.» Si el número está silenciado, «No lo sé» y «Ya no se puede responder» no prometen volver a preguntar: dicen que está silenciado y que el móvil no sonará cuando llame.
 - Tras responder, cambiar la respuesta o cambiar el silencio, los botones se mueven: durante un segundo no se atiende otra pulsación, como en Ajustes.
 - Desde la fase 2, en un 400 está al final «¿No era publicidad? Avísanos». Después dice, según lo que se haga ahora con los 400, «Gracias. No volveremos a silenciar este número.», «…a colgar las llamadas de este número.» o «…a avisarte de publicidad de este número.».
-- Desde la fase 2, en una llamada con aviso, bajo lo que hizo la app salen el nivel (icono y texto) y «Por qué», con cada motivo guardado en una frase. El motivo del silencio no se repite ahí.
+- Desde la fase 2, en una llamada con aviso, bajo lo que hizo la app salen el nivel (icono y texto) y «Por qué», con cada motivo guardado en una frase. El motivo del silencio no se repite ahí; si no hay otro, sale solo el nivel.
 - Lo que hizo la app con un número marcado dice por qué: «Lo marcaste como publicidad» o «como posible estafa».
 - Desde la fase 2, con cualquier número que no sea 400 (no los ocultos, internacionales ni sin identificar) hay un botón «Silenciar este número», sin plazo. Con el número silenciado sale en su lugar «Silenciado» con el botón «Dejar de silenciar», como en [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html). Vale para todas las llamadas del número; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
@@ -206,7 +206,7 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 
 ### Acerca de la app
 
-Pantalla de texto fijo, sin conexión: nombre, versión, licencia GPLv3 o posterior con la dirección del repositorio y el botón «Ver el código en internet», los avisos de Fluent Emoji (icono), Feather (engranaje, teléfono y altavoz tachado), ThreeTen (dentro de Kotlin) y las bibliotecas con licencia Apache 2.0, y el texto completo de la GPLv3 (ver `docs/02-fase1-especificacion.md`, "Identidad de la app"). El enlace lo abre el navegador; si no hay ninguno, la pantalla lo dice.
+Pantalla de texto fijo, sin conexión: nombre, versión, licencia GPLv3 o posterior con la dirección del repositorio y el botón «Ver el código en internet», los avisos de Fluent Emoji (icono), Feather (engranaje, teléfono, señales de las llamadas sospechosas y altavoz tachado), ThreeTen (dentro de Kotlin) y las bibliotecas con licencia Apache 2.0, y el texto completo de la GPLv3 (ver `docs/02-fase1-especificacion.md`, "Identidad de la app"). El enlace lo abre el navegador; si no hay ninguno, la pantalla lo dice.
 
 ## Notificación
 

@@ -106,6 +106,7 @@ class AvisoDeSospechaTest {
                 esConocido = { false },
                 puntuar = { motor.evaluar(it, ContextoHistorial(base, Clock.System)) },
                 guardar = { repositorio.guardar(it) },
+                completar = { id, datos -> repositorio.completar(id, datos) },
                 avisador =
                 object : Avisador {
                     override fun mostrar(aviso: Aviso) {

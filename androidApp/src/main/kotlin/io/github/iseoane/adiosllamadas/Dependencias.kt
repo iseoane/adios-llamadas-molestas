@@ -3,10 +3,6 @@ package io.github.iseoane.adiosllamadas
 
 import android.content.Context
 import android.util.Log
-import io.github.iseoane.adiosllamadas.MotorReglas
-import io.github.iseoane.adiosllamadas.ReglaCorrelacion400
-import io.github.iseoane.adiosllamadas.ReglaGeneral
-import io.github.iseoane.adiosllamadas.ReglaRespuestaUsuario
 import io.github.iseoane.adiosllamadas.datos.ContextoHistorial
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
@@ -16,6 +12,7 @@ import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
@@ -26,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import java.io.File
@@ -101,6 +99,7 @@ class Dependencias(
             esConocido = { repositorioRespuestas.esConocido(it) },
             puntuar = { motorSospecha.evaluar(it, ContextoHistorial(baseDatos, Clock.System)) },
             guardar = { repositorioLlamadas.guardar(it) },
+            completar = { id, datos -> repositorioLlamadas.completar(id, datos) },
             avisador = notificaciones,
             seguimiento = seguimientoLlamadas,
             alFallar = alFallar,
@@ -118,6 +117,28 @@ class Dependencias(
             runCatching { repositorioRespuestas.responder(idLlamada, respuesta, desdeAviso = true) }
                 .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al guardar la respuesta: ${it.javaClass.name}") }
         notificacionPregunta.respondida(idLlamada, resultado.getOrNull())
+        // La pregunta no se retira: en su sitio están las gracias.
+        if (resultado.getOrNull() is ResultadoRespuesta.Guardada) {
+            val datos = runCatching { repositorioLlamadas.porId(idLlamada).first()?.datos }.getOrNull()
+            val numero = datos?.let { formatearNumero(it.numeroOriginal, it.numeroNacional) }
+            numero?.let { retirarSospechas(it, respuesta) }
+        }
+    }
+
+    /** Quita los avisos de [numero], ya formateado, que sobran tras guardar [respuesta]. */
+    fun retirarAvisos(
+        numero: String,
+        respuesta: Respuesta,
+    ) {
+        notificacionPregunta.retirarDe(numero)
+        retirarSospechas(numero, respuesta)
+    }
+
+    private fun retirarSospechas(
+        numero: String,
+        respuesta: Respuesta,
+    ) {
+        if (respuesta == Respuesta.CONOCIDO) notificaciones.retirarSospechasDe(numero)
     }
 
     /**

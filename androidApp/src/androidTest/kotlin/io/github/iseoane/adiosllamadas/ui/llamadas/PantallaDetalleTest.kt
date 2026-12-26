@@ -98,6 +98,25 @@ class PantallaDetalleTest {
         compose.onAllNodesWithText("permitido", substring = true).assertCountEquals(0)
     }
 
+    @Test
+    fun sinMotivosQueAniadirSoloDiceElNivel() {
+        val llamada =
+            contestada().let {
+                val datos =
+                    it.datos.copy(
+                        nivel = NivelAviso.ROJO,
+                        modoAplicado = ModoAplicado.SILENCIAR,
+                        motivos = listOf(Motivos.MARCASTE_PUBLICIDAD, Motivos.SILENCIADO_PUBLICIDAD),
+                    )
+                it.copy(datos = datos)
+            }
+        mostrar(llamada)
+
+        compose.onNodeWithText("Llamada muy sospechosa").assertExists()
+        compose.onAllNodesWithText("Por qué").assertCountEquals(0)
+        compose.onAllNodesWithText("Marcaste este número", substring = true).assertCountEquals(0)
+    }
+
     private fun contestada() = desconocida(1, "2026-12-20T10:41:00", duracionMs = 61_000)
 
     private fun fijo() = contestada().let {

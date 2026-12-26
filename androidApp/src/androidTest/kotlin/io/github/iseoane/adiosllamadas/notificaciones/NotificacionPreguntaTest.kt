@@ -132,6 +132,20 @@ class NotificacionPreguntaTest {
     }
 
     @Test
+    fun alDecirQueSeConoceElNumeroSoloSeVanSusAvisosDeSospecha() {
+        avisos.mostrar(Aviso(TipoAviso.SOSPECHOSA, "612 345 678", ahoraMs + 1, "Un motivo"))
+        avisos.mostrar(Aviso(TipoAviso.SOSPECHOSA, "687 654 321", ahoraMs + 2, "Un motivo"))
+        SystemClock.sleep(PAUSA_MS)
+        avisos.mostrar(Aviso(TipoAviso.SILENCIADA_POR_TI, "612 345 678", ahoraMs + 3))
+        esperar(listOf(ahoraMs + 1, ahoraMs + 2, ahoraMs + 3), ::preguntadas)
+
+        avisos.retirarSospechasDe("612 345 678")
+
+        esperar(listOf(ahoraMs + 2, ahoraMs + 3), ::preguntadas)
+        esperarResumen("Avisos de llamadas")
+    }
+
+    @Test
     fun losAvisosDeLlamadasCaducanYSuResumenSeVaConElUltimo() {
         avisos.mostrar(Aviso(TipoAviso.COLGADA, "400 123 456", ahoraMs + 1))
         avisos.mostrar(Aviso(TipoAviso.DESCONOCIDO, "612 345 678", ahoraMs + 2))

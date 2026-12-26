@@ -21,6 +21,9 @@ data class AvisoAbierto(
     val idLlamada: Long?,
 )
 
+// Aparte del número de las preguntas, que se retiran por él.
+private const val EXTRA_NUMERO_AVISO = "numero_aviso"
+
 /** Los iconos de un nivel: el de la barra de estado y el de dentro del aviso. */
 private class Iconos(
     val pequenio: Int,
@@ -34,22 +37,24 @@ class Notificaciones(
     private val gestor = contexto.getSystemService(NotificationManager::class.java)
     private val resumen = ResumenAvisos(contexto)
 
-    // Aunque la app tenga los avisos activados, el canal se puede bloquear aparte.
-    private val canalBloqueado: Boolean
-        get() = gestor.getNotificationChannel(CANAL)?.importance == NotificationManager.IMPORTANCE_NONE
+    // Aunque la app tenga los avisos activados, cada canal se puede bloquear aparte.
+    private val canalesBloqueados: List<String>
+        get() = listOf(CANAL, CANAL_SOSPECHOSAS).filter(gestor::estaBloqueado)
 
-    /** Si los avisos llegan a verse. */
+    /** Si todos los avisos llegan a verse. */
     val seVen: Boolean
-        get() = gestor.areNotificationsEnabled() && !canalBloqueado
+        get() = gestor.areNotificationsEnabled() && canalesBloqueados.isEmpty()
 
     /** Los ajustes del sistema donde se activa lo que impide ver los avisos. */
     fun ajustes(): Intent {
-        val soloElCanal = gestor.areNotificationsEnabled() && canalBloqueado
+        // Con los dos canales bloqueados, los ajustes de la app enseñan ambos.
+        val unicoBloqueado = canalesBloqueados.singleOrNull()?.takeIf { gestor.areNotificationsEnabled() }
         val intent =
-            if (soloElCanal) {
-                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_CHANNEL_ID, CANAL)
-            } else {
+            if (unicoBloqueado == null) {
                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            } else {
+                Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, unicoBloqueado)
             }
         return intent.putExtra(Settings.EXTRA_APP_PACKAGE, contexto.packageName)
     }
@@ -61,6 +66,8 @@ class Notificaciones(
 
         val sospecha = SOSPECHAS[aviso.tipo]
         val canal = if (sospecha == null) CANAL else CANAL_SOSPECHOSAS
+        // Android descartaría el aviso, pero no el resumen que lo cuenta.
+        if (gestor.estaBloqueado(canal)) return
         val (titulo, texto) = textos(aviso.tipo)
         val textoConNumero = contexto.getString(texto, aviso.numero, aviso.motivo.orEmpty())
         val datos = datosDeLlamada(aviso.instanteMs)
@@ -75,6 +82,7 @@ class Notificaciones(
                 // El sistema también lo envía al caducar, y el resumen deja de contarlo.
                 .setDeleteIntent(ReceptorAvisos.alRetirar(contexto, datos))
                 .addExtras(Bundle().apply { putString(EXTRA_TIPO, aviso.tipo.name) })
+                .addExtras(Bundle().apply { putString(EXTRA_NUMERO_AVISO, aviso.numero) })
                 .setContentIntent(abrir)
                 .addAction(contexto.accionDeAviso(R.string.aviso_ver_llamada, abrir))
         // El icono distingue el nivel, además del título. El pequeño va en la barra de estado, y Android 17 no lo
@@ -102,9 +110,23 @@ class Notificaciones(
     /** Quita el aviso de la llamada que llegó en [instanteMs], si sigue. */
     fun retirar(instanteMs: Long) = retirar(datosDeLlamada(instanteMs).toString())
 
-    private fun retirar(etiqueta: String) {
-        gestor.cancel(etiqueta, ID_AVISO)
-        resumen.actualizar(retirado = etiqueta)
+    /** Quita los avisos de sospecha del número, formateado como en ellos: el usuario ha dicho que lo conoce. */
+    fun retirarSospechasDe(numero: String) {
+        val sospechas = SOSPECHAS.keys.map { it.name }
+        val etiquetas =
+            gestor.activeNotifications
+                .filter {
+                    val extras = it.notification.extras
+                    extras.getString(EXTRA_NUMERO_AVISO) == numero && extras.getString(EXTRA_TIPO) in sospechas
+                }.map { it.tag }
+        if (etiquetas.isNotEmpty()) retirar(etiquetas)
+    }
+
+    private fun retirar(etiqueta: String) = retirar(listOf(etiqueta))
+
+    private fun retirar(etiquetas: List<String>) {
+        etiquetas.forEach { gestor.cancel(it, ID_AVISO) }
+        resumen.actualizar(retirados = etiquetas)
     }
 
     // Los canales no suenan ni vibran: una llamada silenciada o colgada no puede molestar por el aviso, y

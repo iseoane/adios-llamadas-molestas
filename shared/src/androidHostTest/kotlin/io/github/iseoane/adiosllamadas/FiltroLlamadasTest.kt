@@ -316,23 +316,29 @@ class FiltroLlamadasTest {
     }
 
     @Test
-    fun conElCalculoLentoLaLlamadaSuenaYElAvisoSaleDespues() {
-        val respondida = CountDownLatch(1)
+    fun conElCalculoLentoLaLlamadaSuenaYSeGuardaYElAvisoSaleDespues() {
+        val hecho = CountDownLatch(2)
 
-        // El cálculo no acaba hasta que se ha respondido: si la respuesta lo esperara, no llegaría.
+        // El cálculo no acaba hasta que se ha respondido y guardado: si algo de eso lo esperara, no llegaría.
         filtrar(
             numero = "612345678",
             responder = {
                 pasos.add(it.name)
-                respondida.countDown()
+                hecho.countDown()
+            },
+            guardar = {
+                pasos.add("guardado")
+                guardados.add(it)
+                hecho.countDown()
             },
             puntuar = {
-                if (respondida.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)) pasos.add("puntuada")
+                if (hecho.await(ESPERA_MAXIMA_S, TimeUnit.SECONDS)) pasos.add("puntuada")
                 AMARILLA
             },
         )
 
-        assertEquals(listOf("PERMITIR", "puntuada", "guardado"), pasos)
+        assertEquals(listOf("PERMITIR", "guardado", "puntuada"), pasos)
+        assertEquals(NivelAviso.AMARILLO, guardados.single().nivel)
         assertEquals(listOf(TipoAviso.SOSPECHOSA), avisos.map { it.tipo })
     }
 
@@ -357,6 +363,19 @@ class FiltroLlamadasTest {
         assertEquals(listOf(TipoAviso.SILENCIADA_POR_TI), avisos.map { it.tipo })
         assertEquals(listOf(Motivos.HORA_PARECIDA, Motivos.SILENCIADO_A_MANO), guardados.single().motivos)
         assertEquals(listOf(Motivos.HORA_PARECIDA), guardados.single().motivosDelAviso)
+    }
+
+    @Test
+    fun enUnMarcadoSilenciadoLaMarcaNoSeRepiteEntreLosMotivos() {
+        val marcado = Evaluacion.SIN_OPINION.copy(motivos = MOTIVOS_DE_MARCADO, nivel = NivelAviso.ROJO)
+        val marcas = mapOf("612345678" to MarcaNumero.PUBLICIDAD)
+
+        filtrar(numero = "612345678", copiaSilenciados = { marcas }, puntuar = { marcado })
+        assertEquals(listOf(Motivos.HORA_PARECIDA), guardados.last().motivosDelAviso)
+
+        // Si suena, es lo que explica el aviso.
+        filtrar(numero = "612345678", puntuar = { marcado })
+        assertEquals(MOTIVOS_DE_MARCADO, guardados.last().motivosDelAviso)
     }
 
     @Test
@@ -419,6 +438,10 @@ class FiltroLlamadasTest {
                     guardar(it)
                     ID_GUARDADO
                 },
+                completar = { id, datos ->
+                    assertEquals(ID_GUARDADO, id)
+                    guardados[guardados.lastIndex] = datos
+                },
                 avisador = avisador(alAvisar),
                 seguimiento = seguimiento,
                 alFallar = { fallos.add(it) },
@@ -461,6 +484,7 @@ class FiltroLlamadasTest {
         const val ID_GUARDADO = 7L
         val AMARILLA =
             Evaluacion(45, listOf(Motivos.HORA_PARECIDA), Categoria.SOSPECHOSA, nivel = NivelAviso.AMARILLO)
+        val MOTIVOS_DE_MARCADO = listOf(Motivos.MARCASTE_PUBLICIDAD, Motivos.HORA_PARECIDA)
         val SILENCIADOS = mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO)
         const val ESPERA_MAXIMA_S = 30L
     }

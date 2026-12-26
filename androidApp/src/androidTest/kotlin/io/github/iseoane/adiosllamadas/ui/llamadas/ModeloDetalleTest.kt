@@ -76,7 +76,7 @@ class ModeloDetalleTest {
 
     private fun modelo(
         id: Long,
-        alResponder: (String) -> Unit = {},
+        alResponder: (String, Respuesta) -> Unit = { _, _ -> },
         repositorio: () -> RepositorioSilenciados = { silenciados },
     ): ModeloDetalle {
         val respuestas =
@@ -156,8 +156,8 @@ class ModeloDetalleTest {
     @Test
     fun laRespuestaSeGuardaSilenciaYSigueAlVolverAAbrir() {
         val id = contestada()
-        val respondidos = MutableStateFlow(emptyList<String>())
-        val modelo = modelo(id, { respondidos.value += it })
+        val respondidos = MutableStateFlow(emptyList<Pair<String, Respuesta>>())
+        val modelo = modelo(id, { numero, respuesta -> respondidos.value += numero to respuesta })
         esperarCargado(modelo) { it.quienEra().respuesta == null }
 
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.PUBLICIDAD) }
@@ -167,7 +167,8 @@ class ModeloDetalleTest {
         }
         esperarCargado(modelo, marcado)
         esperarCargado(modelo(id), marcado)
-        runBlocking { withTimeout(PLAZO_MS) { respondidos.first { it == listOf("600 000 001") } } }
+        val respondido = listOf("600 000 001" to Respuesta.PUBLICIDAD)
+        runBlocking { withTimeout(PLAZO_MS) { respondidos.first { it == respondido } } }
 
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.CONOCIDO) }
         esperarCargado(modelo) { it.quienEra().respuesta == Respuesta.CONOCIDO && !it.silenciado }
@@ -177,7 +178,7 @@ class ModeloDetalleTest {
     fun conElPlazoVencidoNoSeGuardaYLoDice() {
         val id = contestada()
         val respondidos = mutableListOf<String>()
-        val modelo = modelo(id, { respondidos += it })
+        val modelo = modelo(id, { numero, _ -> respondidos += numero })
         esperarCargado(modelo) { it.quienEra().opciones.isNotEmpty() }
 
         ponerEnHora(instante("2026-12-19T01:06:00"))

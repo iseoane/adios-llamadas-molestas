@@ -130,7 +130,7 @@ class ModeloDetalle(
     private val id: Long,
     private val reloj: Clock = Clock.System,
     // Recibe el número, formateado, cuando se guarda una respuesta sobre él.
-    private val alResponder: (String) -> Unit = {},
+    private val alResponder: (String, Respuesta) -> Unit = { _, _ -> },
 ) : ViewModel() {
     // Cambia para volver a mirar el plazo sin que haya cambiado nada guardado.
     private val revision = MutableStateFlow(0)
@@ -198,7 +198,7 @@ class ModeloDetalle(
                     is ResultadoRespuesta.Guardada -> null
                 }
             if (falloRespuesta == FalloRespuesta.FUERA_DE_PLAZO) revision.value++
-            if (falloRespuesta == null) numeroMostrado()?.let(alResponder)
+            if (falloRespuesta == null) numeroMostrado()?.let { alResponder(it, respuesta) }
         },
     )
 

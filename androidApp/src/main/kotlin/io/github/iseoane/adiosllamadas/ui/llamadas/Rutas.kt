@@ -47,7 +47,7 @@ fun RutaDetalle(
                 ),
                 calendario = calendarioDelMovil(aplicacion),
                 id = id,
-                alResponder = { aplicacion.dependencias.notificacionPregunta.retirarDe(it) },
+                alResponder = aplicacion.dependencias::retirarAvisos,
             )
         }
     val estado by modelo.estado.collectAsStateWithLifecycle()

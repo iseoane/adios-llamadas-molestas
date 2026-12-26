@@ -71,9 +71,16 @@ val DatosEvento.actuacion: Actuacion
 private val MOTIVOS_DEL_SILENCIO =
     setOf(Motivos.SILENCIADO_A_MANO, Motivos.SILENCIADO_PUBLICIDAD, Motivos.SILENCIADO_ESTAFA)
 
-/** Lo que explica el nivel de aviso de la llamada; vacío si no lo tiene. */
+// Dicen lo mismo que el motivo del silencio de un número marcado.
+private val MOTIVOS_DE_LA_MARCA = setOf(Motivos.MARCASTE_PUBLICIDAD, Motivos.MARCASTE_ESTAFA)
+
+/** Lo que explica el nivel de aviso de la llamada, sin repetir por qué se silenció; vacío si no tiene nivel. */
 val DatosEvento.motivosDelAviso: List<String>
-    get() = if (nivel == NivelAviso.NINGUNO) emptyList() else motivos.filterNot { it in MOTIVOS_DEL_SILENCIO }
+    get() {
+        if (nivel == NivelAviso.NINGUNO) return emptyList()
+        val repetidos = if (modoAplicado.frena) MOTIVOS_DEL_SILENCIO + MOTIVOS_DE_LA_MARCA else MOTIVOS_DEL_SILENCIO
+        return motivos.filterNot { it in repetidos }
+    }
 
 /**
  * El número que el usuario puede silenciar desde esta llamada. Nulo si no hay número nacional que guardar

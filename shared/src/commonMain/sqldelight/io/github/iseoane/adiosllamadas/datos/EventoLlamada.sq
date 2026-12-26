@@ -43,6 +43,11 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 ultimoId:
 SELECT last_insert_rowid();
 
+completar:
+UPDATE evento_llamada
+SET puntuacion = :puntuacion, categoria = :categoria, motivos = :motivos, nivel_aviso = :nivel_aviso
+WHERE id = :id;
+
 actualizarEstado:
 UPDATE evento_llamada
 SET timbre_ms = :timbre_ms, resultado = :resultado, duracion_ms = :duracion_ms
