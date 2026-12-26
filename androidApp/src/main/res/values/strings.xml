@@ -210,10 +210,10 @@
 
     <!-- Bienvenida y Ajustes. Condicional: la app no puede saber si algo está bloqueando. -->
     <string name="bloqueo_titulo">Si otro bloquea la publicidad</string>
-    <string name="bloqueo_quien">Esta app solo ve las llamadas que le llegan. Tu móvil, tu operadora u otra app pueden bloquear antes la publicidad o las llamadas no deseadas.</string>
+    <string name="bloqueo_quien">Esta app solo ve las llamadas que le llegan. Tu móvil, tu operadora u otra app pueden bloquear antes la publicidad, también la de los números que empiezan por 400, o las llamadas no deseadas (spam).</string>
     <string name="bloqueo_llamadas_400">Si lo hacen, las llamadas 400 pueden no llegar a esta app. Entonces no salen en «Mis llamadas» y no sirven para avisarte de las llamadas que vengan después.</string>
-    <string name="bloqueo_revisar">Puedes revisarlo en los ajustes de la app Teléfono: números bloqueados y filtro de spam (llamadas no deseadas). También en tu operadora, con su app o su atención al cliente. Y en otras apps que bloqueen llamadas.</string>
-    <string name="bloqueo_desactivar">Si desactivas un bloqueo, pueden volver a sonar otras llamadas que frenaba y que esta app no frena.</string>
+    <string name="bloqueo_revisar">Puedes revisarlo en los ajustes de la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.</string>
+    <string name="bloqueo_desactivar">Si desactivas un bloqueo, pueden volver a sonar otras llamadas que esta app no frena.</string>
 
     <string name="ajustes">Ajustes</string>
     <string name="ajustes_pregunta">¿Qué hago con las llamadas de publicidad?</string>
