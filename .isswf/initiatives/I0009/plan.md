@@ -168,13 +168,13 @@ Duda para antes del brief de J004:
 
 ## J007
 
-- Status: in-progress
+- Status: completed
 - Size: M: paleta oscura, una consulta nueva y la pantalla principal.
 - Objective: El modo oscuro es azul marino y «Mis llamadas» dice de un vistazo si la app protege, qué llamada queda por responder y qué números llamaron.
 - Depends on: J006
 - Brief: [brief-r1.md](jobs/J007/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -185,7 +185,8 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- Compilación completa en verde, 140 pruebas de pantalla en alm_api37 antes de la corrección y 38 después, dos llamadas del mismo número probadas en el emulador y revisión V002 pass; merge risk: medium (V002)
+- merge risk: medium (V002)
 
 ## J008
 
