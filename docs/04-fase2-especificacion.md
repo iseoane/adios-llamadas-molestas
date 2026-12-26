@@ -77,6 +77,21 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 - `Categoria` añade `ESTAFA`. Una respuesta `ESTAFA` del usuario da categoría `ESTAFA`; el motor nunca la deduce por sí solo.
 - Los motivos se escriben en lenguaje llano y se muestran tal cual: "Recibiste una llamada 400 ayer a una hora parecida", no "Señal 3".
 
+#### Cómo se calculan las señales
+
+`MotorReglas` suma las reglas, limita el total a 0–100 y decide el nivel (`NivelAviso`). Cada señal está en una sola regla: `ReglaCorrelacion400` lleva las que necesitan un 400 anterior (2, 3, 5, 7 y 8) y `ReglaGeneral`, las que no (4, 9, 10 y las que restan). La señal 1 es el requisito de la primera y no cuenta como señal a favor.
+
+- Solo se mira lo anterior a la llamada que se evalúa y no más antiguo que `Plazos.HISTORIAL_PUNTUACION` (30 días).
+- **400 previo:** perdido, silenciado o rechazado, de hasta `VENTANA_CORRELACION` de antigüedad, ese instante incluido. No sirve el de un número que el usuario dijo que no era publicidad. Un 400 sin resultado conocido tampoco: pasa cuando suena y la app no puede seguir el estado del teléfono.
+- **Franja (3):** la hora del día, en la zona horaria del móvil, difiere 45 minutos o menos, también a través de medianoche.
+- **Horario de *call center* (4):** de lunes a viernes, de 9:00 a 14:00 y de 16:00 a 21:00, sin contar la hora de cierre. **De noche** es antes de las 9:00 o desde las 21:00. No se tienen en cuenta los festivos.
+- **Timbre (5):** una llamada anterior del número y un 400 previo, las dos sin contestar, sonaron con 3 segundos o menos de diferencia.
+- **El 400 para (7):** hubo al menos dos 400 previos, llamó después un móvil desconocido y desde entonces ningún 400. La llamada que se evalúa no basta como ese móvil.
+- **Varios móviles (8):** 7,5 puntos por cada móvil distinto del que llama desde el primer 400 previo, hasta 15. Los números que el usuario dijo que conoce no cuentan, ni en la 7 ni en la 8.
+- **Intervalos regulares (9):** con las dos llamadas anteriores del número y la actual, los dos intervalos difieren como mucho el 15 % del más largo (`PesosCorrelacion.TOLERANCIA_INTERVALOS`). La parte proporcional sirve igual para llamadas cada hora que cada día.
+- **Devolución (10):** 10 puntos sin tono y 5 sin respuesta; cuenta una vez.
+- Las señales en contra no añaden motivos.
+
 ### Fijos españoles
 
 `ReglaCorrelacion400` también puntúa los fijos desconocidos: números de tipo `GEOGRAFICO`. Los `GRATUITO` (800 y 900), los `TARIFA_ESPECIAL` y los internacionales no se puntúan.
