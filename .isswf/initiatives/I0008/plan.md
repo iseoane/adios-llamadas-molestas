@@ -58,13 +58,13 @@ Dudas para antes del brief de J001:
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: dos tipos de aviso con caducidad y agrupación, visibles también en el historial.
 - Objective: El usuario recibe avisos de los números sospechosos y ninguna notificación queda para siempre.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
