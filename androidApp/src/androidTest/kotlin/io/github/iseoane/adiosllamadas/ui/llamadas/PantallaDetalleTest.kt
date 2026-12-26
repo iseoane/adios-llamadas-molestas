@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -38,6 +40,10 @@ import org.junit.Rule
 import org.junit.Test
 import kotlin.time.Instant
 
+private const val POR_QUE_400 =
+    "Empieza por 400. Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, " +
+        "teléfono o bancos tienen que usar números 400 para llamar con publicidad."
+
 class PantallaDetalleTest {
     @get:Rule
     val compose = createComposeRule()
@@ -67,8 +73,11 @@ class PantallaDetalleTest {
     private fun mostrar(
         estado: EstadoDetalle,
         fallos: FallosDetalle = FallosDetalle(),
+        escalaLetra: Float = 1f,
     ) = compose.setContent {
-        TemaAdiosLlamadas { PantallaDetalle(estado, fallos, acciones) }
+        DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(escalaLetra)) {
+            TemaAdiosLlamadas { PantallaDetalle(estado, fallos, acciones) }
+        }
     }
 
     private fun mostrar(
@@ -170,13 +179,20 @@ class PantallaDetalleTest {
         compose.onNodeWithText("Volver").assertHeightIsAtLeast(56.dp)
         ver("La app silenció esta llamada: tu móvil no sonó.")
         ver("Hoy, 20 de diciembre, a las 10:14")
-        ver("Empieza por 400.")
+        ver(POR_QUE_400)
         compose.onNodeWithText("Cuánto sonó").assertDoesNotExist()
         noHayNadaDeSilencio()
         ver("Este número ha llamado 4 veces")
         ver("Ayer, 17:02")
         ver("Martes, 10:20")
         ver("3 de diciembre, 9:00")
+    }
+
+    @Test
+    fun conLaLetraAl200SeLeeQuienTieneQueUsarUn400() {
+        mostrar(estado(publicidad(4, "2026-12-20T10:14:00")), escalaLetra = 2f)
+
+        ver(POR_QUE_400)
     }
 
     @Test

@@ -41,7 +41,7 @@ Resumen según los 400 de la semana:
 
 Resultado de cada fila: «No sonó», «La app colgó», «Contestaste», «No contestaste» o «Sonó» (sin dato).
 
-**Detalle.** Botón: «Volver». Título: «Publicidad». Texto: «La app silenció esta llamada: tu móvil no sonó.» Apartados: «Número»; «Cuándo», con «Hoy, 20 de diciembre, a las 10:14»; «Por qué es publicidad», con «Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.»; y «Este número ha llamado 3 veces», con filas como «Ayer, 17:02 · No sonó».
+**Detalle.** Botón: «Volver». Título: «Publicidad». Texto: «La app silenció esta llamada: tu móvil no sonó.» Apartados: «Número»; «Cuándo», con «Hoy, 20 de diciembre, a las 10:14»; «Por qué es publicidad», con «Empieza por 400. Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, teléfono o bancos tienen que usar números 400 para llamar con publicidad.» (texto aprobado por el autor el 26/12/2026; sustituye al que conserva `Detalle.dc.html`); y «Este número ha llamado 3 veces», con filas como «Ayer, 17:02 · No sonó».
 
 | Qué pasó | Texto del detalle |
 | --- | --- |
