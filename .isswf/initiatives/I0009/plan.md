@@ -120,13 +120,13 @@ Duda para antes del brief de J004:
 
 ## J005
 
-- Status: in-progress
+- Status: completed
 - Size: S: textos nuevos en dos pantallas existentes, sin lógica nueva.
 - Objective: El usuario sabe qué se pierde si otro bloquea la publicidad antes que la app, y dónde revisarlo.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J005/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -137,4 +137,5 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- Compilación completa en verde, 132 pruebas de pantalla en alm_api37 y revisión V002 pass
+- merge risk: low (V002)
