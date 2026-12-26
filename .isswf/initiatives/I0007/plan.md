@@ -18,6 +18,9 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 - 2026-12-24: División. El autor escribió: "las iniciativas me parecen demasiado grandes, ¿podemos dividirlas?". La fase 2 pasa a cinco iniciativas, cada una con un resultado que se puede probar e integrar por separado. Cada iniciativa necesita su propio inicio.
 - 2026-12-24: Textos (coordinador). Donde la especificación y el lienzo difieren, mandan los del lienzo, como dice la propia especificación. Por ejemplo, al responder "Publicidad": "Lo hemos silenciado: tu móvil no sonará cuando llame."
 - 2026-12-25: Fijos. El autor escribió: "Añade a la fase 2 que la relación con un 400 anterior incluya también los fijos españoles, con aviso como máximo amarillo. No digas en la app que un fijo incumple la norma sin confirmarlo antes." El bloque «Esto no está permitido» del lienzo habla solo de móviles: no puede salir al marcar un fijo como publicidad.
+- 2026-12-25: Botones de la notificación (pregunta abierta al autor, no bloquea). Android corta los botones largos. Se le preguntó si valen «Conocido» y «Otro» en vez de «Alguien conocido» y «Otra respuesta», y mostrar menos botones con letra grande. Se sigue así hasta que conteste (coordinador).
+- 2026-12-25: Retrospectiva y limpieza. El autor escribió: "La limpieza si, lo que ya esté integrado se puede limpiar, retrospectiva igual mejor cuando estén todas las iniciativas todas de una no??" Habrá una sola, al cerrar I0009.
+- Coordinator 2026-12-26: retrospective skipped at close (no answer). El autor pidió una única retrospectiva al terminar I0009.
 
 ## J001
 
@@ -67,13 +70,13 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: M: acciones en segundo plano con efectos sobre los datos.
 - Objective: El usuario responde "¿Quién te ha llamado?" desde la notificación, sin abrir la app.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -82,4 +85,5 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ### Evidence
 
-- None.
+- V001, V002 y V003 aprobadas, con F1, F2, F3 y F6 corregidos; F9 y F10 pasan a I0008/J002. 173 pruebas de shared, 76/76 de pantalla en Android 17 y 30/30 llamadas 400 sin sonar, máximo 185 ms. PR #15 integrado en `fase-2` (3c7a5bc551ecf0c1eb22fb006ddd6452d6eab3cc) con la CI verde en 78b1518648aa7ff899382b1e86f2aa740c2b22d9 (run 51878221822).
+- merge risk: medium (V003)
