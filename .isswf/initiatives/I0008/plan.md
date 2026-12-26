@@ -23,6 +23,8 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 - 2026-12-25: Buzón. El autor lo deja fuera: ni la señal 6 ni la señal en contra «Deja mensaje en el buzón».
 - 2026-12-25: Para J003 (coordinador, de I0005/J003). Según la documentación de Android, con `READ_CALL_LOG` cada estado del teléfono llega dos veces: hoy eso dejaría nulas todas las duraciones, así que esa opción exige descartar la copia. Además, una llamada saliente hecha mientras se habla en una entrante alarga la duración guardada de la entrante: medirlo con las dos opciones.
 - 2026-12-26: De la revisión V003 de I0007/J003 (coordinador): J002 repone la prueba de «Gracias. Lo hemos silenciado.» en la notificación (F9) y quita el parámetro `salvo` de `retirarDe` y las líneas de `respondida` que ya no hacen nada (F10), y ajusta la frase de la especificación.
+- 2026-12-26: Llamadas devueltas (pregunta abierta al autor; solo frena J004). Pregunta: «¿Cómo sabe la app que devolviste una llamada: te lo pregunta en el detalle, lee el registro de llamadas o se hace app de redirección?». Datos: `docs/notas-salientes.md` de J003. Recomendación: preguntar, sin permisos nuevos.
+- 2026-12-26: Señales 7 y 8 (pregunta abierta al autor, no bloquea). Pregunta: «¿Cuentan los fijos al contar cuántos números distintos llaman tras un 400?». J001 se hace con la recomendación, que no cuenten, y se cambia si el autor dice otra cosa (coordinador).
 
 Dudas para antes del brief de J001:
 
@@ -31,13 +33,13 @@ Dudas para antes del brief de J001:
 
 ## J001
 
-- Status: pending
+- Status: in-progress
 - Size: M: muchas señales con pesos, pero en funciones puras.
 - Objective: La app puntúa los móviles y fijos desconocidos según su relación con los 400 recientes y explica por qué.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
