@@ -133,13 +133,13 @@ Dudas para antes del brief de J001:
 
 ## J005
 
-- Status: pending
+- Status: in-progress
 - Size: S: tres cambios acotados en reglas puras y un texto.
 - Objective: La puntuación y el detalle de un 400 siguen lo que decidió el autor el 2026-12-26.
 - Depends on: J001, J002
-- Brief: [brief-r1.md](jobs/J005/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J005/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando se integre J002.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
