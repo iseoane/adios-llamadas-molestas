@@ -241,7 +241,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 | Detalle de 400 | Botón "¿No era publicidad? Avísanos" y su confirmación |
 | Detalle de número con aviso | Lista de motivos del motor, en frases completas. Si la llamada sonó, "Le devolví la llamada" (ver "Llamadas salientes") |
 | Ajustes | Lista "Números que silencias", con "Dejar de silenciar" en cada uno. El interruptor de colaborar llega en la fase 3 |
-| Exportar | Nueva, desde el historial: periodo y formato, y botón "Compartir" |
+| Exportar | Nueva, desde Ajustes: periodo y formato, y botón "Compartir" |
 | Bienvenida y Ajustes | Explicación de los bloqueos ajenos a la app (ver "Si otro bloquea la publicidad") |
 | Ayuda según la marca | Nueva, opcional: al terminar la bienvenida y desde Ajustes (ver "Ayuda según la marca del móvil") |
 
@@ -268,10 +268,14 @@ La app no detecta las llamadas salientes: **pregunta**. Decisión del autor del 
 
 ### Exportación para denunciar
 
-- CSV (UTF-8 con BOM, separador `;` para que Excel en español lo abra bien) y PDF generado con `android.graphics.pdf.PdfDocument`, sin dependencias nuevas.
-- Contenido: fecha, hora, número, tipo, resultado, modo aplicado y la respuesta del usuario. Nunca contactos.
-- Se comparte con `Intent.ACTION_SEND` y un `FileProvider`; la app no sube nada.
-- El PDF incluye un encabezado con el periodo y una línea que explica que la AEPD acepta denuncias en su sede electrónica.
+Se entra desde Ajustes, con «Guardar o compartir mis llamadas». La app no sube ni envía nada.
+
+- **Qué se elige:** el periodo (últimos 7 días, últimos 30, que viene marcado, o todas; los días son de calendario e incluyen hoy) y el formato, explicado por su uso: «Para leer o imprimir (PDF)» o «Para una hoja de cálculo (CSV)». Antes del botón «Compartir» se dice qué lleva el fichero y que, al elegir una app, puede salir del móvil. Sin llamadas en el periodo no se crea ningún fichero y se dice.
+- **Contenido:** fecha, hora (la del móvil), número, tipo, qué pasó, qué hizo la app y la respuesta del usuario, de la llamada más reciente a la más antigua. No lleva puntuaciones ni motivos. Sale solo lo guardado, que no incluye contactos salvo la excepción de los 400. En un 400, «Alguien que conozco» se escribe «Dijiste que no era publicidad».
+- **Qué se decide en `shared`:** filas, orden, palabras de cada columna (con los textos de la app) y el CSV entero.
+- **CSV:** UTF-8 con BOM, separador `;`, saltos `\r\n` y todas las celdas entre comillas, con las comillas dobladas. Una celda que empiece por `=`, `+`, `-`, `@`, tabulador o retorno lleva un apóstrofo delante, igual que un número sin grupos que perdería ceros o cifras. La hoja de cálculo enseña ese apóstrofo.
+- **PDF:** con `android.graphics.pdf.PdfDocument`, A4 apaisado, letra de 11 puntos, título, periodo, fecha de creación, cabecera de la tabla repetida, número de página y ninguna fila cortada entre páginas. Antes de la tabla, «Dónde reclamar»: por usar un número que no es 400, la Oficina de Atención al Usuario de Telecomunicaciones o la CNMC; por usar tus datos sin permiso o llamar sin consentimiento, la AEPD, en su sede electrónica. No dice que las llamadas de la lista sean ilegales.
+- **Ficheros:** en `cacheDir/exportaciones`, con la fecha y la hora en el nombre. Se comparten con `ACTION_SEND` y un `FileProvider` no exportado que solo sirve esa carpeta, con permiso de solo lectura. Al crear otro y al abrir la app se borran los anteriores, salvo el último si tiene menos de una hora (`Plazos.CONSERVAR_EXPORTACION`), que otra app puede estar leyendo.
 
 ### Ayuda según la marca del móvil
 
