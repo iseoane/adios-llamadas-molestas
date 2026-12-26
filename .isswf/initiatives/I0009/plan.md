@@ -30,6 +30,7 @@ Duda para antes del brief de J004:
 - 2026-12-26: J001 (coordinador). Resuelta la duda anterior con las páginas oficiales: por usar un número que no es 400, la Oficina de Atención al Usuario de Telecomunicaciones o la CNMC; por los datos personales o la falta de consentimiento, la AEPD. El PDF nombra las tres.
 - 2026-12-26: Integraciones preaprobadas. El autor escribió: "la iniciativa esta aprobada y te preapruebo integraciones, etc.." y "menos el llevarlo a main obviamente.". Se integra en `fase-2` con la CI en verde sin preguntar antes; `main` sigue reservado al autor.
 - 2026-12-26: J001 (coordinador). La revisión V001 vio que "por usar un número que no es 400" daba a entender que cualquier llamada de la lista incumple la norma. El PDF dice ahora que estar en la lista no significa incumplirla y limita las vías de reclamación a la publicidad y al uso de los datos. "Nada sale de tu móvil." pasa a "La app no envía nada por su cuenta.", porque el fichero se puede compartir. El autor puede cambiar las dos frases.
+- 2026-12-26: Botones en oscuro. El coordinador preguntó si añadía un contorno a los botones azules del tema oscuro (I0009/J002/V001, F3). El autor escribió: "Y no sería mejor cambiarles el. Color en el modo oscuro??". Es el J006: los botones rellenos pasan en oscuro a `#9CC3F5` con texto `#111418`. El coordinador propuso dejar igual la tarjeta del resumen semanal, sin respuesta expresa del autor. Va después de J003 y repite las pruebas de pantalla y las capturas en oscuro.
 
 ## J001
 
@@ -139,3 +140,24 @@ Duda para antes del brief de J004:
 
 - Compilación completa en verde, 132 pruebas de pantalla en alm_api37 y revisión V002 pass
 - merge risk: low (V002)
+
+## J006
+
+- Status: pending
+- Size: S: cambia dos colores del tema oscuro y separa el del resumen semanal.
+- Objective: En el tema oscuro, los botones rellenos se distinguen claramente del fondo.
+- Depends on: J003
+- Brief: [brief-r1.md](jobs/J006/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando J003 esté integrado.
+
+### Acceptance
+
+- En oscuro, cada botón relleno contrasta al menos 3:1 con el fondo en el que está, y su texto al menos 6,3:1 con el botón.
+- La tarjeta del resumen semanal se ve igual que antes en los dos temas.
+- El tema claro no cambia.
+- Una prueba falla si esos contrastes bajan de lo indicado, y la paleta de `docs/03-pantallas-fase1.md` coincide con el código.
+
+### Evidence
+
+- None.
