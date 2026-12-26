@@ -75,13 +75,13 @@ Dudas para antes del brief de J001:
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: M: el resultado es incierto y compara dos mecanismos de Android.
 - Objective: Saber si la app puede reconocer que el usuario devolvió una llamada sospechosa y qué pasó.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
