@@ -75,13 +75,13 @@ Duda para antes del brief de J004:
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: M: recorre todos los criterios de la fase.
 - Objective: Demostrar que la fase 2 cumple su especificación.
 - Depends on: J002, J004, J005
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
