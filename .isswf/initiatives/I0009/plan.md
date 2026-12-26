@@ -146,13 +146,13 @@ Duda para antes del brief de J004:
 
 ## J006
 
-- Status: in-progress
+- Status: completed
 - Size: S: cambia dos colores del tema oscuro y separa el del resumen semanal.
 - Objective: En el tema oscuro, los botones rellenos se distinguen claramente del fondo.
 - Depends on: J003
 - Brief: [brief-r1.md](jobs/J006/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -163,7 +163,8 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- Compilación completa en verde, 134 pruebas de pantalla en oscuro en alm_api37, contrastes comprobados por una prueba y revisión V001 pass; merge risk: low (V001)
+- merge risk: low (V001)
 
 ## J007
 
