@@ -2,9 +2,7 @@
 package io.github.iseoane.adiosllamadas.ui.bienvenida
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
@@ -22,7 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -30,9 +26,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonPrincipal
+import io.github.iseoane.adiosllamadas.ui.componentes.CirculoNumero
 import io.github.iseoane.adiosllamadas.ui.componentes.EstilosBoton
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
@@ -144,14 +140,7 @@ private fun CabeceraPaso(
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // El círculo crece con la letra para que el número no se corte.
-        val diametro = with(LocalDensity.current) { 32.sp.toDp() }
-        Box(
-            modifier = Modifier.size(diametro).background(Tema.colores.neutro, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(numero.toString(), style = Letra.numero)
-        }
+        CirculoNumero(numero)
         Text(titulo, Modifier.padding(start = 12.dp), style = Letra.tituloTarjeta)
     }
 }

@@ -9,9 +9,23 @@ class PreferenciasBienvenida(
 ) {
     private val preferencias = contexto.getSharedPreferences("bienvenida", Context.MODE_PRIVATE)
 
-    var terminada: Boolean
+    val terminada: Boolean
         get() = preferencias.getBoolean(TERMINADA, false)
-        set(valor) = preferencias.edit().putBoolean(TERMINADA, valor).apply()
+
+    /** La ayuda para que el móvil no pare la app, que aún no se ha cerrado. */
+    val ayudaPendiente: Boolean
+        get() = preferencias.getBoolean(AYUDA_PENDIENTE, false)
+
+    /**
+     * Solo la primera vez deja la ayuda pendiente: quien ya había terminado la bienvenida, también en una
+     * versión sin ayuda, la tiene en Ajustes. Las dos cosas se guardan a la vez.
+     */
+    fun terminar() {
+        if (terminada) return
+        preferencias.edit().putBoolean(TERMINADA, true).putBoolean(AYUDA_PENDIENTE, true).apply()
+    }
+
+    fun cerrarAyuda() = preferencias.edit().remove(AYUDA_PENDIENTE).apply()
 
     /** Cuántas veces seguidas se ha negado lo que pide [paso] sin que Android diga si dejará repetir. */
     fun negativas(paso: Paso) = preferencias.getInt(clave(paso), 0)
@@ -25,5 +39,6 @@ class PreferenciasBienvenida(
 
     private companion object {
         const val TERMINADA = "terminada"
+        const val AYUDA_PENDIENTE = "ayuda_pendiente"
     }
 }

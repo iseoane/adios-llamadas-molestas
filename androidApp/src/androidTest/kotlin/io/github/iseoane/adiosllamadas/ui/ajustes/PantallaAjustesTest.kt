@@ -52,6 +52,7 @@ class PantallaAjustesTest {
     private val pedidos = mutableListOf<Paso>()
     private val dejados = mutableListOf<String>()
     private var exportaciones = 0
+    private var ayudas = 0
     private var poner: (@Composable () -> Unit) -> Unit = compose::setContent
 
     private val ninguno = EstadoSilenciados(Lectura.Hecha(emptyMap()))
@@ -86,6 +87,7 @@ class PantallaAjustesTest {
                         dejarDeSilenciar = { dejados += it },
                         pedirPermiso = { pedidos += it },
                         exportar = { exportaciones++ },
+                        verAyuda = { ayudas++ },
                         volver = {},
                         verAcerca = {},
                     ),
@@ -98,6 +100,16 @@ class PantallaAjustesTest {
         .assertIsDisplayed()
 
     private fun noSale(texto: String) = compose.onNodeWithText(texto, substring = true).assertDoesNotExist()
+
+    @Test
+    fun ofreceLaAyudaParaQueElMovilNoPareLaApp() {
+        mostrar()
+
+        compose.onNodeWithText("Que el móvil no pare la app").performScrollTo().assertHeightIsAtLeast(56.dp)
+            .performClick()
+
+        assertEquals(1, ayudas)
+    }
 
     @Test
     fun marcaElModoGuardadoYPideElQueSeElige() {

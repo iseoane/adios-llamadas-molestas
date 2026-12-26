@@ -50,6 +50,7 @@ class AccionesAjustes(
     val dejarDeSilenciar: (String) -> Unit,
     val pedirPermiso: (Paso) -> Unit,
     val exportar: () -> Unit,
+    val verAyuda: () -> Unit,
     val volver: () -> Unit,
     val verAcerca: () -> Unit,
 )

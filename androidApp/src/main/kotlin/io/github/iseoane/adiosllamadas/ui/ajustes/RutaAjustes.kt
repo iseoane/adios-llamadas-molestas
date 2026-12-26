@@ -17,6 +17,7 @@ fun RutaAjustes(
     alVolver: () -> Unit,
     alVerAcerca: () -> Unit,
     alExportar: () -> Unit,
+    alVerAyuda: () -> Unit,
 ) {
     val aplicacion = LocalContext.current.applicationContext as AplicacionAdiosLlamadas
     val modelo =
@@ -41,6 +42,7 @@ fun RutaAjustes(
             dejarDeSilenciar = modelo::dejarDeSilenciar,
             pedirPermiso = permisos.pedir,
             exportar = alExportar,
+            verAyuda = alVerAyuda,
             volver = alVolver,
             verAcerca = alVerAcerca,
         ),

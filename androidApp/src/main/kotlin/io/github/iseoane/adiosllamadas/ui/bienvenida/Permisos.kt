@@ -83,13 +83,18 @@ fun leerEstado(
     )
 }
 
+/** La pantalla de esta app en los ajustes del sistema. */
+fun ajustesDeLaApp(contexto: Context): Intent {
+    val app = Uri.fromParts("package", contexto.packageName, null)
+    return Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)
+}
+
 /** Abre los ajustes del sistema donde se concede lo que pide [paso]. */
 fun abrirAjustes(
     contexto: Context,
     paso: Paso,
 ) {
-    val app = Uri.fromParts("package", contexto.packageName, null)
-    val deLaApp = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)
+    val deLaApp = ajustesDeLaApp(contexto)
     val intent =
         when (paso) {
             Paso.FILTRAR -> Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)

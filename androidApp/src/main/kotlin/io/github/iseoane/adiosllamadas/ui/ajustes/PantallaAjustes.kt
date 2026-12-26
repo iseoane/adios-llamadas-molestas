@@ -49,6 +49,12 @@ fun PantallaAjustes(
         // Sin poder leer los ajustes las llamadas suenan: no se dice que la app protege.
         Proteccion(permisos, todoLeido = ajustes is Lectura.Hecha, acciones.pedirPermiso)
         BotonContorno(
+            stringResource(R.string.ayuda_marca_titulo),
+            icono = null,
+            acciones.verAyuda,
+            Modifier.fillMaxWidth(),
+        )
+        BotonContorno(
             stringResource(R.string.exportar_titulo),
             icono = null,
             acciones.exportar,
