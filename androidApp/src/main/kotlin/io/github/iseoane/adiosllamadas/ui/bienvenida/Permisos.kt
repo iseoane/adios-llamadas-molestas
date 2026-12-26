@@ -46,7 +46,7 @@ fun leerEstado(
     actividad: Activity,
     preferencias: PreferenciasBienvenida,
 ): EstadoBienvenida {
-    val avisosActivados = Notificaciones(actividad).seVen
+    val notificaciones = Notificaciones(actividad)
 
     fun concedido(permiso: String) = actividad.checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED
 
@@ -71,7 +71,7 @@ fun leerEstado(
         if (permiso != null && !concedido(permiso)) return estado(Paso.AVISOS)
         // Con el permiso concedido, los avisos pueden seguir desactivados en los ajustes.
         preferencias.recordarNegativas(Paso.AVISOS, 0)
-        return estadoSoloEnAjustes(avisosActivados)
+        return estadoSoloEnAjustes(notificaciones.seVen)
     }
 
     return EstadoBienvenida(
@@ -79,6 +79,7 @@ fun leerEstado(
         contactos = estado(Paso.CONTACTOS),
         avisos = estadoAvisos(),
         llamadas = estado(Paso.LLAMADAS),
+        seAvisaDeDesconocidos = notificaciones.seVeElDeDesconocidos,
     )
 }
 

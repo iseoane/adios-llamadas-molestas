@@ -45,6 +45,10 @@ class Notificaciones(
     val seVen: Boolean
         get() = gestor.areNotificationsEnabled() && canalesBloqueados.isEmpty()
 
+    /** Si se ve el aviso de un número desconocido, que no va por el canal de los sospechosos. */
+    val seVeElDeDesconocidos: Boolean
+        get() = gestor.areNotificationsEnabled() && !gestor.estaBloqueado(CANAL)
+
     /** Los ajustes del sistema donde se activa lo que impide ver los avisos. */
     fun ajustes(): Intent {
         // Con los dos canales bloqueados, los ajustes de la app enseñan ambos.

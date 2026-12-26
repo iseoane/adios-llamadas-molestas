@@ -83,7 +83,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 | --- | --- | --- |
 | 1. Filtrar llamadas | `ROLE_CALL_SCREENING` | La app tiene el rol |
 | 2. Contactos | `READ_CONTACTS` | Permiso concedido |
-| 3. Avisos | `POST_NOTIFICATIONS` (Android 13+) | Los avisos de la app y su canal «Llamadas comerciales» están activados |
+| 3. Avisos | `POST_NOTIFICATIONS` (Android 13+) | Los avisos de la app y sus canales «Llamadas comerciales» y «Avisos de llamadas» están activados |
 | 4. Llamadas contestadas | `READ_PHONE_STATE` | Permiso concedido |
 
 - El estado se lee del sistema al abrir la pantalla y al volver a ella.

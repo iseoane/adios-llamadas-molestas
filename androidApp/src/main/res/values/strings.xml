@@ -224,7 +224,7 @@
     <string name="proteccion_desactivada_explicacion">La app no puede frenar llamadas.</string>
     <string name="falta_permiso">Falta algún permiso</string>
     <string name="sin_contactos_efecto">Solo se guardan las llamadas 400.</string>
-    <string name="sin_avisos_efecto">No verás lo que frena la app.</string>
+    <string name="sin_avisos_efecto">No verás todos los avisos de la app.</string>
     <string name="sin_llamadas_efecto">No sabrás si contestaste.</string>
 
     <string name="acerca_titulo">Acerca de la app</string>

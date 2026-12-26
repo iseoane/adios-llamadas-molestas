@@ -36,7 +36,7 @@ La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada,
 5. Instala encima la versión de la fase 2 con `adb install -r androidApp/build/outputs/apk/release/androidApp-release.apk`, sin abrirla, y llama desde `400123456`.
 6. Repite la orden del paso 4.
 
-Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 2, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
+Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 3, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
 
 ### Pruebas de pantalla
 
@@ -391,6 +391,7 @@ En Android 10, al abrir la app con el proceso parado, las barras del sistema se 
 | Avisos de desconocidos | Activar «Avisarme también de ellos» y llamar desde `612345678` sin ese contacto | Aviso «Número desconocido» |
 | Quitar un permiso | Con la app en segundo plano, `adb shell pm revoke` de cada permiso, o desactivar los avisos en los ajustes del sistema (Android 10); volver y abrir Ajustes | «Falta algún permiso» con su efecto; no sale «Protección activada» |
 | Bloquear solo el canal | Tras un primer aviso, apagar «Llamadas comerciales» en los ajustes de avisos de la app y volver | Falta «Avisos», con «Abrir ajustes», que lleva a ese canal; al activarlo, «Protección activada» |
+| Bloquear solo el canal de sospechosas | Con «Avisarme también de ellos» activado, apagar «Avisos de llamadas» en los ajustes de avisos de la app y volver | Falta «Avisos»: «No verás todos los avisos de la app.». La tarjeta de desconocidos no dice que falten los avisos. «Abrir ajustes» lleva a ese canal |
 | Conceder | «Permitir»; rechazar dos veces; «Abrir ajustes», concederlo y volver | La fila desaparece sin reiniciar la app |
 | Perder el rol | Como en «Bienvenida» | Bienvenida |
 | No se puede guardar | `adb shell "sqlite3 <base> \"create trigger prueba before insert on ajustes begin select raise(abort,'x'); end\""` y cambiar de modo (al acabar, `drop trigger prueba`) | «No se ha podido guardar el cambio.» y sigue marcado el modo anterior |

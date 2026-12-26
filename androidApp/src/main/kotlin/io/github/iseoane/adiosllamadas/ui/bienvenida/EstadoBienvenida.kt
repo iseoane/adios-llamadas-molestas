@@ -20,6 +20,8 @@ data class EstadoBienvenida(
     val contactos: EstadoPaso,
     val avisos: EstadoPaso,
     val llamadas: EstadoPaso,
+    /** El aviso de un número desconocido se ve; puede verse aunque a [avisos] le falte algo. */
+    val seAvisaDeDesconocidos: Boolean = avisos == EstadoPaso.HECHO,
 ) {
     val puedeContinuar get() = filtrar == EstadoPaso.HECHO
 

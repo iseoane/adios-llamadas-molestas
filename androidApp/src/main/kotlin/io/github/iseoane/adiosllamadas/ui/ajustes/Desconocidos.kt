@@ -83,7 +83,7 @@ private fun Explicacion(
 @StringRes
 private fun faltaParaAvisarDeDesconocidos(permisos: EstadoBienvenida): Int? {
     val contactos = permisos.contactos != EstadoPaso.HECHO
-    val avisos = permisos.avisos != EstadoPaso.HECHO
+    val avisos = !permisos.seAvisaDeDesconocidos
     return when {
         contactos && avisos -> R.string.desconocidos_sin_nada
         contactos -> R.string.desconocidos_sin_contactos
