@@ -35,14 +35,15 @@ filas(){ q "select id,numero_nacional,resultado,modo_aplicado,categoria,nivel_av
 avisos(){ sh_ dumpsys notification --noredact | awk '/NotificationRecord.*pkg=io.github.iseoane/{p=1} /^ *mArchive|Notification attention state/{p=0} p' | grep -E 'NotificationRecord|android.title=|android.text=|timeout=' | sed -E 's/.*(tag=[^ ]+|id=[0-9]+).*NotificationRecord.*/\0/' ; }
 abrir(){ sh_ am start -n $P/.ActividadPrincipal >/dev/null; sleep ${1:-2}; }
 detalle(){ sh_ am start -n $P/.ActividadPrincipal -d adiosllamadas://llamada/$1 --el id_llamada $1 >/dev/null; sleep ${2:-2}; }
-volcado(){ sh_ uiautomator dump /sdcard/p.xml >/dev/null; a exec-out cat /sdcard/p.xml > $S/p.xml; }
+# reintenta si la pantalla no estaba quieta; nunca deja una lectura anterior
+volcado(){ local i; for i in 1 2 3 4 5; do sh_ rm -f /sdcard/p.xml; sh_ uiautomator dump /sdcard/p.xml >/dev/null 2>&1; a exec-out cat /sdcard/p.xml > $S/p.xml 2>/dev/null; grep -q '<node' $S/p.xml && return 0; sleep 1; done; echo '<hierarchy/>' > $S/p.xml; echo 'SIN LECTURA DE PANTALLA'; return 1; }
 textos(){ volcado; python3 -I $S/ui.py textos $S/p.xml; }
 toca(){ volcado; xy=$(python3 -I $S/ui.py centro $S/p.xml "$1") || { echo "NO ESTÁ: $1"; return 1; }; sh_ input tap $xy; sleep ${2:-2}; }
 baja(){ read w h < <(sh_ wm size | tail -1 | sed 's/.*: //' | tr 'x\r' '  '); sh_ input swipe $((w/2)) $((h*3/4)) $((w/2)) $((h/4)) 400; sleep 1.5; }
 # toca bajando hasta encontrarlo
 busca(){ for i in $(seq 1 18); do volcado; python3 -I $S/ui.py centro $S/p.xml "$1" >/dev/null && return 0; baja; done; return 1; }
 # pasa la bienvenida y la ayuda
-entrar(){ sh_ am force-stop $P; abrir 3; if textos | grep -q 'Te protegemos'; then busca Continuar; toca Continuar 3; busca 'Ahora no'; toca 'Ahora no' 2; fi; }
+entrar(){ local i; sh_ am force-stop $P; abrir 5; for i in 1 2 3; do if textos | grep -q 'Mis llamadas'; then textos | grep -q 'Te protegemos' || return 0; fi; busca Continuar && toca Continuar 3; busca 'Ahora no' && toca 'Ahora no' 3; sh_ am force-stop $P; abrir 4; textos | grep -qE 'Te protegemos|Continuar' || return 0; done; echo 'NO HA ENTRADO'; exit 1; }
 # líneas nuevas de la sonda desde la última llamada a `marca`
 marca(){ sh_ logcat -d -v time -s SONDA > $S/m0; }
 oido(){ sh_ logcat -d -v time -s SONDA | grep -vxF -f $S/m0 | grep -v '^---' | sed 's/.*SONDA *([^)]*): //' | sort | uniq -c; }

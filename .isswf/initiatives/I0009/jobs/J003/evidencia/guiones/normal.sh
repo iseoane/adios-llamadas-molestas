@@ -4,7 +4,7 @@ export ANDROID_HOME=${ANDROID_HOME:-$HOME/Android/Sdk} ANDROID_SERIAL=emulator-5
 source ~/.cache/j003-trabajo/emu.sh
 W=~/Work/adios-llamadas-molestas-worktrees/i0009-j003/.isswf/initiatives/I0009/jobs/J003/evidencia/sonda
 avd=$1; apk=$2; shift 2; F=/data/data/$P/files
-arrancar $avd
+[ -n "$ENCENDIDO" ] || arrancar $avd
 a install -r -t $apk >/dev/null; bash $W/construir.sh | tail -1
 sh_ wm size 720x1280; sh_ wm density 320; sh_ wm size; sh_ wm density
 # el último botón «Dejar de silenciar» a la vista
@@ -16,11 +16,13 @@ if b:
     (x1,y1,x2,y2),d=max(b,key=lambda t:t[0][1]);print((x1+x2)//2,(y1+y2)//2,d.replace('\u00a0',' '))
 E
 }
+if [ -z "$SIN_CRITERIO_9" ]; then
 limpia; probar 600000009
 echo "== control del criterio 9: un desconocido sin 400 previo, con «Avisarme también de ellos» encendido"
 q "insert or replace into ajustes values('avisar_desconocidos','true')"; sh_ am kill $P; probar 600000008
 sh_ dumpsys notification --noredact | python3 -I $S/avisos.py
 sh_ dumpsys notification --noredact | grep -E '^ *mTimeout|timeout=' | head -3
+fi
 limpia; llamar 687654321 2
 for n in 600000000 600000001 600000002 612345678; do llamar $n 2; done
 for letra in "$@"; do
@@ -50,4 +52,4 @@ for letra in "$@"; do
   done
 done
 sh_ settings put system font_scale 1.0; sh_ wm size reset; sh_ wm density reset
-sh_ settings delete secure enabled_accessibility_services >/dev/null; parar
+sh_ settings delete secure enabled_accessibility_services >/dev/null

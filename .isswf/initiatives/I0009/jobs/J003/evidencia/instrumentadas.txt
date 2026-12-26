@@ -1,3 +1,4 @@
+Antes del arreglo:
 == instr-api29.log
 Time: 240.716
 OK (132 tests)
@@ -5,4 +6,14 @@ INSTRUMENTATION_CODE: -1
 == instr-api37.log
 Time: 674.456
 OK (132 tests)
+INSTRUMENTATION_CODE: -1
+
+Con el código `ef0e318`:
+== instr-final-api29.log
+Time: 270.818
+OK (134 tests)
+INSTRUMENTATION_CODE: -1
+== instr-final-api37.log
+Time: 997.458
+OK (134 tests)
 INSTRUMENTATION_CODE: -1

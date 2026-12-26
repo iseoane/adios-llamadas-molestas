@@ -1,0 +1,23 @@
+Confirmaciones del detalle con `guiones/detalle.sh` y el APK `release` de `0f17edca75d29c687ef001a0e646e7b620759339`. Los bloques «devolución» no valen: la app no ofrece ese botón en una llamada que no es sospechosa.
+
+arrancado alm_api29 sdk=29 carga=7.99
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 214 
+== letra 1.0, responder
+   pulso «No lo sé» en 330,474
+      1 ANUNCIADO tipo 0: Silenciar este número / 
+      3 ANUNCIADO tipo 1: De acuerdo / Si vuelve a llamar, te lo volveremos a preguntar. / La app no envía tu 
+   «De acuerdo» está a la vista
+== letra 1.0, devolución
+NO ESTÁ: Le devolví la llamada
+NO ESTÁ No dio tono o se cortó
+   «Le devolviste la llamada» NO está a la vista
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 34 
+== letra 2.0, responder
+   pulso «No lo sé» en 330,185
+      1 ANUNCIADO tipo 0: Silenciar este número / 
+      4 ANUNCIADO tipo 1: De acuerdo / Si vuelve a llamar, te lo volveremos a preguntar. / La app no envía tu 
+   «De acuerdo» NO está a la vista
+== letra 2.0, devolución
+NO ESTÁ: Le devolví la llamada
+NO ESTÁ No dio tono o se cortó
+   «Le devolviste la llamada» NO está a la vista
