@@ -46,6 +46,8 @@ class NotificacionPregunta(
                 .setContentIntent(abrir)
                 .addExtras(Bundle().apply { putString(EXTRA_NUMERO, pregunta.numero) })
         botones(pregunta.idLlamada, abrir).forEach(notificacion::addAction)
+        // Android 17 junta dos preguntas y esconde sus botones; con una por número basta.
+        retirarDe(pregunta.numero)
         gestor.notify(datos.toString(), ID_AVISO, notificacion.build())
     }
 
@@ -100,8 +102,8 @@ class NotificacionPregunta(
     }
 
     /**
-     * Quita las preguntas sobre [numero], formateado como en la pregunta, porque ya se ha respondido. Queda la
-     * de la etiqueta [salvo].
+     * Quita las preguntas sobre [numero], formateado como en la pregunta, porque ya se ha respondido o hay una más
+     * reciente. Queda la de la etiqueta [salvo].
      */
     fun retirarDe(
         numero: String,

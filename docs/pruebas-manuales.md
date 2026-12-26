@@ -279,7 +279,8 @@ adb shell dumpsys notification --noredact | grep -E 'tag=adiosllamadas|timeout=|
 | Conocido | «Conocido» | «Gracias», sin abrir la app |
 | Letra grande | `adb shell settings put system font_scale 1.3`, y 2.0 (Android 17) | Al 1.3, «Publicidad» y «Conocido» enteros; al 2.0, solo «Responder», que abre el detalle |
 | Con otro aviso | Con «Avisarme también de ellos» activado y un aviso de otra llamada en la sombra, contestar 7 s a un desconocido | El aviso «Número desconocido» de esa llamada se va al salir la pregunta, que enseña sus botones sin desplegarla |
-| Respondida en la app | Con dos preguntas del mismo número, abrir la app desde su icono y responder en el detalle | Las dos preguntas se van |
+| Insiste | Contestar dos veces 7 s al mismo número | Una sola pregunta, la de la última llamada |
+| Respondida en la app | Con una pregunta en la sombra, abrir la app desde su icono y responder en el detalle | La pregunta se va |
 | No se puede guardar | El directorio en lugar de `numeros_silenciados` de «No se puede guardar», en Ajustes, y «Publicidad» en la notificación | «No se ha podido guardar el cambio.», sin gracias |
 | Fuera de plazo | Atrasar `instante_ms` más de 24 h con la pregunta en la sombra, y «Publicidad» | Dice que ya no se puede responder, sin gracias |
 | Otro | «Otro», y en otra llamada tocar la notificación | El detalle de esa llamada; la notificación desaparece |

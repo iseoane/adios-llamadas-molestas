@@ -89,19 +89,19 @@ class NotificacionPreguntaTest {
     }
 
     @Test
-    fun alResponderSeVanLasDemasPreguntasDelNumero() {
+    fun hayUnaSolaPreguntaPorNumeroYSeVaAlResponderEnLaApp() {
         preguntar(ahoraMs + 1)
-        preguntar(ahoraMs + 2)
-        preguntar(ahoraMs + 3, "687 654 321")
-        val deOtro = TITULO to "687 654 321 · hablaste 7 segundos"
-        esperar(TITULO to "612 345 678 · hablaste 7 segundos", deOtro)
+        preguntar(ahoraMs + 2, "687 654 321")
+        esperar(listOf(ahoraMs + 1, ahoraMs + 2), ::preguntadas)
 
-        pregunta.respondida(ahoraMs + 1, ResultadoRespuesta.Guardada(silenciado = true))
-        esperar("Gracias. Lo hemos silenciado." to null, deOtro)
+        preguntar(ahoraMs + 3)
+        esperar(listOf(ahoraMs + 2, ahoraMs + 3), ::preguntadas)
 
-        pregunta.retirarDe("687 654 321")
-        esperar("Gracias. Lo hemos silenciado." to null)
+        pregunta.retirarDe("612 345 678")
+        esperar(listOf(ahoraMs + 2), ::preguntadas)
     }
+
+    private fun preguntadas() = gestor.activeNotifications.filter { it.id == ID_AVISO }.map { it.tag.substringAfterLast('/').toLong() }.sorted()
 
     @Test
     fun losAvisosDeLlamadasCaducanYSuResumenSeVaConElUltimo() {
