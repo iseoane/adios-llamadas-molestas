@@ -95,22 +95,16 @@ class NotificacionPregunta(
                     .setTimeoutAfter(Plazos.NOTIFICACION_PREGUNTA.inWholeMilliseconds)
             }
         notificacion.setContentIntent(contexto.abrirApp(datos, idLlamada))
-        val etiqueta = datos.toString()
-        val numero = pendientes().find { it.tag == etiqueta }?.numero
-        gestor.notify(etiqueta, ID_AVISO, notificacion.build())
-        if (resultado is ResultadoRespuesta.Guardada) numero?.let { retirarDe(it, salvo = etiqueta) }
+        gestor.notify(datos.toString(), ID_AVISO, notificacion.build())
     }
 
     /**
-     * Quita las preguntas sobre [numero], formateado como en la pregunta, porque ya se ha respondido o hay una más
-     * reciente. Queda la de la etiqueta [salvo].
+     * Quita la pregunta sobre [numero], formateado como en ella, porque ya se ha respondido o hay una más
+     * reciente.
      */
-    fun retirarDe(
-        numero: String,
-        salvo: String? = null,
-    ) = pendientes().filter { it.numero == numero && it.tag != salvo }.forEach { gestor.cancel(it.tag, ID_AVISO) }
-
-    private fun pendientes() = gestor.activeNotifications.filter { it.numero != null }
+    fun retirarDe(numero: String) = gestor.activeNotifications
+        .filter { it.numero == numero }
+        .forEach { gestor.cancel(it.tag, ID_AVISO) }
 
     // Solo lo llevan las preguntas sin responder.
     private val StatusBarNotification.numero: String?
