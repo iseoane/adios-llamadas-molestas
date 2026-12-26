@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 source ~/.cache/j003-trabajo/emu.sh
 limpia; probar 600000000; probar 612345678; sh_ wm size 720x5000; entrar
 echo "== control: silenciar en el detalle"; toca 'Número desconocido, 612 345 678' 3; marca; toca 'Silenciar este número' 4; oido

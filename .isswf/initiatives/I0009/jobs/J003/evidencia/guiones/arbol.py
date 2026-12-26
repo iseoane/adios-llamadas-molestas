@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Del volcado: cada nodo pulsable, con lo que se lee de él y su tamaño en dp (densidad 320: 2 px).
 import sys, re, xml.etree.ElementTree as E
 raiz = E.parse(sys.argv[1]).getroot()

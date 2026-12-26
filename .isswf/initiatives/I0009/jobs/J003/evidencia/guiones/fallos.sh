@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 source ~/.cache/j003-trabajo/emu.sh
 F=/data/data/$P/files
 romper(){ sh_ "rm -rf $F/numeros_silenciados; mkdir $F/numeros_silenciados; touch $F/numeros_silenciados/x; chmod 755 $F/numeros_silenciados"; }

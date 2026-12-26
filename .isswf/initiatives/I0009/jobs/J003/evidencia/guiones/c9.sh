@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 source ~/.cache/j003-trabajo/emu.sh
 id(){ q "select id from evento_llamada where numero_nacional='$1' order by id limit 1"; }
 ver(){ sh_ dumpsys notification --noredact | python3 -I $S/avisos.py; }

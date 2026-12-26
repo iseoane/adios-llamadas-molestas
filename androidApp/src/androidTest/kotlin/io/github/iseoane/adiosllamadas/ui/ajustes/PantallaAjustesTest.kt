@@ -282,6 +282,20 @@ class PantallaAjustesTest {
     }
 
     @Test
+    fun alQuitarElUltimoDeUnaListaLargaSeVeQueVolveraASonarSinDesplazar() {
+        val numeros = (0..5).associate { "60000000$it" to MarcaNumero.SILENCIADO_A_MANO }
+        silenciados = EstadoSilenciados(Lectura.Hecha(numeros))
+        mostrar(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
+
+        // Con el botón arriba del todo, el principio de su tarjeta queda fuera de la vista.
+        compose.onNodeWithText("Acerca de la app").performScrollTo()
+        botonDe("600 000 005").performScrollTo().performClick()
+        silenciados = EstadoSilenciados(Lectura.Hecha(numeros - "600000005"))
+
+        compose.onNodeWithText("volverá a sonar cuando llame.", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun elAvisoDeQueVolveraASonarSigueTrasRecrearLaPantalla() {
         val recreacion = StateRestorationTester(compose)
         silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO)))

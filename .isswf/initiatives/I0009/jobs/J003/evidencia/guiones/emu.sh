@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # helpers (bash)
 export ADB=$ANDROID_HOME/platform-tools/adb
 S=~/.cache/j003-trabajo
@@ -42,7 +43,6 @@ baja(){ read w h < <(sh_ wm size | tail -1 | sed 's/.*: //' | tr 'x\r' '  '); sh
 busca(){ for i in $(seq 1 18); do volcado; python3 -I $S/ui.py centro $S/p.xml "$1" >/dev/null && return 0; baja; done; return 1; }
 # pasa la bienvenida y la ayuda
 entrar(){ sh_ am force-stop $P; abrir 3; if textos | grep -q 'Te protegemos'; then busca Continuar; toca Continuar 3; busca 'Ahora no'; toca 'Ahora no' 2; fi; }
-sonda(){ sh_ logcat -c; sh_ "am instrument -w -e class io.github.iseoane.adiosllamadas.SondaAnuncios -e pulsar '$1' $P.test/androidx.test.runner.AndroidJUnitRunner" | grep -E '^OK|Error|No está'; sh_ logcat -d -s SONDA | sed 's/.*SONDA *: //' | grep -v '^---'; }
 # líneas nuevas de la sonda desde la última llamada a `marca`
 marca(){ sh_ logcat -d -v time -s SONDA > $S/m0; }
 oido(){ sh_ logcat -d -v time -s SONDA | grep -vxF -f $S/m0 | grep -v '^---' | sed 's/.*SONDA *([^)]*): //' | sort | uniq -c; }

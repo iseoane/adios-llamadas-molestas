@@ -45,6 +45,7 @@ Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 3, las fil
 Cada prueba empieza con la app limpia: `adb shell pm clear io.github.iseoane.adiosllamadas` y las órdenes del rol y los permisos de «Preparación de las llamadas», sin reinstalar. Los avisos de números sospechosos dependen de la hora, así que fija antes un día de diario en horario de trabajo:
 
 ```bash
+adb root      # sin root no se puede cambiar la hora
 adb shell settings put global auto_time 0
 adb shell date 122810002026.00      # lunes 28/12/2026 a las 10:00
 # al acabar: adb shell settings put global auto_time 1
@@ -73,6 +74,8 @@ Usa la versión `release` y haz una llamada de calentamiento nada más arrancar 
 | Bloqueos ajenos | Ver «Bienvenida» | La tarjeta, en la bienvenida y en «Ajustes» |
 | Tema oscuro y letra grande | Ver «Letra grande, pantalla pequeña y lectura en voz alta» | Todo se lee. TalkBack se prueba en un móvil |
 | Sin `INTERNET` | `$ANDROID_HOME/build-tools/<versión>/aapt2 dump permissions androidApp/build/outputs/apk/release/androidApp-release.apk` | Solo `READ_CONTACTS`, `READ_PHONE_STATE`, `POST_NOTIFICATIONS` y el permiso interno de AndroidX |
+
+`timeout=PT2H` y `timeout=PT30M` salen así en `dumpsys notification` de Android 17. Android 10 no escribe la duración: allí las dos horas las comprueba `NotificacionPreguntaTest`, que lee el valor del aviso, y los 30 minutos se comprueban esperando.
 
 Si haces varias pruebas seguidas y cambias la hora hacia atrás, `adb logcat -c` puede dejar líneas antiguas: compara lo nuevo con lo que había antes de la llamada.
 
@@ -591,7 +594,7 @@ El volcado no dice cómo suena, ni los encabezados, ni los avisos que se leen so
 1. Instálala y actívala con `.isswf/initiatives/I0009/jobs/J003/evidencia/sonda/construir.sh`. Necesita `ANDROID_HOME`, el JDK y la clave de depuración del equipo.
 2. Antes de pulsar, mira cuántas líneas hay con `adb logcat -d -s SONDA`; después de pulsar, vuelve a mirarlas.
 3. Control: en el detalle de un número desconocido, «Silenciar este número» deja una línea «ANUNCIADO … Silenciado / Dejar de silenciar».
-4. En «Ajustes», «Dejar de silenciar» deja «ANUNCIADO … El … volverá a sonar cuando llame.».
+4. Con la pantalla a 360 × 640 dp, cuatro números silenciados y Ajustes desplazado hasta el final de la lista, «Dejar de silenciar» en el último deja «ANUNCIADO … El … volverá a sonar cuando llame.» y el mensaje queda a la vista. Repítelo con la letra al 200 %. Con una pantalla más alta la prueba no vale: ahí cabe todo.
 5. Con «No se puede guardar» (ver «Números silenciados»; con `release`, haz las mismas órdenes tras `adb root`, sin `run-as`), cada botón que falla deja «ANUNCIADO … No se ha podido guardar el cambio.». Si vuelve a fallar con el mensaje ya en pantalla, no hay línea nueva.
 6. Desactívala: `adb shell settings delete secure enabled_accessibility_services` y `adb uninstall ejemplo.sonda`.
 

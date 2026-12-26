@@ -4,11 +4,16 @@ package io.github.iseoane.adiosllamadas.ui.ajustes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -49,34 +54,45 @@ internal fun Silenciados(
             val numeros = lista.valor.keys
             // El último que se ha pedido dejar de silenciar.
             var dejado by rememberSaveable { mutableStateOf<String?>(null) }
+            // El sitio que ocupaba en la lista: ahí se dice que volverá a sonar, donde se acaba de pulsar.
+            var sitio by rememberSaveable { mutableIntStateOf(0) }
             val atender = conPausa(numeros)
 
             // Al salir un número, otro ocupa su sitio.
             fun dejar(numero: String) = atender {
                 dejado = numero
+                sitio = numeros.indexOf(numero)
                 alDejar(numero)
             }
 
-            dejado?.takeIf { it !in numeros }?.let { VolveraASonar(it) }
-            if (numeros.isEmpty()) {
-                Tarjeta { Text(stringResource(R.string.silenciados_ninguno), style = Letra.cuerpo) }
-            }
-            lista.valor.forEach { (numero, origen) ->
+            val quitado = dejado?.takeIf { it !in numeros }
+            lista.valor.entries.forEachIndexed { lugar, (numero, origen) ->
+                if (lugar == sitio && quitado != null) VolveraASonar(quitado)
                 // Cada tarjeta sigue a su número cuando otro sale de la lista.
                 key(numero) {
                     Silenciado(numero, origen, numero in estado.sinGuardar) { dejar(numero) }
                 }
             }
+            // Era el último de la lista.
+            if (quitado != null && sitio >= numeros.size) VolveraASonar(quitado)
+            if (numeros.isEmpty()) {
+                Tarjeta { Text(stringResource(R.string.silenciados_ninguno), style = Letra.cuerpo) }
+            }
         }
     }
 }
 
-/** TalkBack lo lee en cuanto sale. */
+/** TalkBack lo lee en cuanto sale, y solo si está a la vista: por eso la pantalla se mueve hasta él. */
 @Composable
 private fun VolveraASonar(numero: String) {
+    val vista = remember { BringIntoViewRequester() }
+    LaunchedEffect(numero) { vista.bringIntoView() }
     Text(
         stringResource(R.string.volvera_a_sonar, numeroEnPantalla(numero)),
-        Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        Modifier
+            .bringIntoViewRequester(vista)
+            .padding(horizontal = 4.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
         style = Letra.dato,
     )
 }
