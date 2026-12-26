@@ -29,6 +29,7 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 - 2026-12-26: De la revisión V002 de J003 (coordinador): J004, que edita `docs/notas-salientes.md`, hace que `copias.sh` fije y devuelva el modo, lo cita en «Cómo repetirlo», explica las dos filas del 112 sin avisos y añade los permisos de ejecución (F10 a F12).
 - 2026-12-26: Corrección de la norma (coordinador). La duda resuelta el 2026-12-25, más abajo, daba por correcta la frase «las empresas solo pueden llamar con publicidad desde números 400». No es exacta: el apartado primero.2 de la resolución limita la obligación a las empresas del ámbito de la Ley 10/2025, y la [CNMC](https://www.cnmc.es/sectores-que-regulamos/telecomunicaciones/llamadas-comerciales) explica que son los servicios básicos y las grandes empresas; un comercio pequeño puede llamar desde un fijo. Desde un móvil no puede ninguna. Un fijo, por tanto, puede cumplir la norma.
 - 2026-12-26: Texto del detalle de un 400 (pregunta abierta al autor, no bloquea). `detalle_por_que_400`, también en la fase 1, lleva esa frase. Propuesta: «Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, teléfono o bancos tienen que usar números 400 para llamar con publicidad».
+- 2026-12-26: Revisión de J002 (pregunta abierta al autor; frena J002). V003 no encuentra defectos en el código, pero cierra en `inconclusive` porque faltaban las capturas de Ajustes, que el coordinador dio por innecesarias. Ya están en la carpeta del trabajo. Las 3 rondas del brief están gastadas. Pregunta: «¿Autorizas una cuarta revisión de J002, solo para mirar esas capturas?». Opciones: una cuarta ronda sobre el mismo código (recomendada), o integrar sin ella.
 
 Dudas para antes del brief de J001:
 
@@ -60,13 +61,13 @@ Dudas para antes del brief de J001:
 
 ## J002
 
-- Status: in-progress
+- Status: awaiting-human
 - Size: M: dos tipos de aviso con caducidad y agrupación, visibles también en el historial.
 - Objective: El usuario recibe avisos de los números sospechosos y ninguna notificación queda para siempre.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
-- Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Blocker: Falta que el autor autorice una cuarta revisión: ver Decisions 2026-12-26, «Revisión de J002».
+- Next step: Con su respuesta, revisar las capturas o integrar.
 
 ### Acceptance
 
