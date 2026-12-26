@@ -168,13 +168,13 @@ Duda para antes del brief de J004:
 
 ## J007
 
-- Status: pending
+- Status: in-progress
 - Size: M: paleta oscura, una consulta nueva y la pantalla principal.
 - Objective: El modo oscuro es azul marino y «Mis llamadas» dice de un vistazo si la app protege, qué llamada queda por responder y qué números llamaron.
 - Depends on: J006
-- Brief: [brief-r1.md](jobs/J007/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J007/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando J006 esté integrado.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
