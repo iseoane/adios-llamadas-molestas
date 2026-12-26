@@ -38,6 +38,7 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
   - 5, números con los que ya se habló más de un minuto: amarillo como máximo. Lo hace J005.
 - 2026-12-26: J002 one extra review round: el autor la autorizó con "1. ok"; solo para las capturas de Ajustes, sin cambios de código.
 - 2026-12-26: Llamadas devueltas, decidido por el autor. A las opciones A (preguntar en el detalle), B (leer el registro), C (redirección) y D (dejarlo fuera) escribió: "A de momento...". J004 pregunta en el detalle, sin permisos nuevos. «De momento»: B queda abierta para más adelante, solo si el autor lo pide.
+- 2026-12-26: Integraciones preaprobadas. El autor escribió: "la iniciativa esta aprobada y te preapruebo integraciones, etc.." y "menos el llevarlo a main obviamente.". El coordinador integra cada trabajo revisado y la iniciativa en `fase-2`, con la CI en verde, sin preguntar antes. `main` sigue reservado al autor.
 - 2026-12-26: Trabajo nuevo J005 (coordinador), separado de J004 para que las respuestas 3, 4 y 5 no esperen a la 2.
 
 Dudas para antes del brief de J001:
