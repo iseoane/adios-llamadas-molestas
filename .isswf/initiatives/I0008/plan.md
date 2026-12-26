@@ -22,6 +22,7 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 - 2026-12-25: Llamadas devueltas. El autor escribió: "Pregúntame antes de elegir cómo detectar las llamadas devueltas y, mientras tanto, sigue con lo que no dependa de ello". Orden (coordinador): J003 se hace primero, para preguntar con mediciones; J001 y J002 siguen mientras el autor contesta.
 - 2026-12-25: Buzón. El autor lo deja fuera: ni la señal 6 ni la señal en contra «Deja mensaje en el buzón».
 - 2026-12-25: Para J003 (coordinador, de I0005/J003). Según la documentación de Android, con `READ_CALL_LOG` cada estado del teléfono llega dos veces: hoy eso dejaría nulas todas las duraciones, así que esa opción exige descartar la copia. Además, una llamada saliente hecha mientras se habla en una entrante alarga la duración guardada de la entrante: medirlo con las dos opciones.
+- 2026-12-26: De la revisión V003 de I0007/J003 (coordinador): J002 repone la prueba de «Gracias. Lo hemos silenciado.» en la notificación (F9) y quita el parámetro `salvo` de `retirarDe` y las líneas de `respondida` que ya no hacen nada (F10), y ajusta la frase de la especificación.
 
 Dudas para antes del brief de J001:
 
