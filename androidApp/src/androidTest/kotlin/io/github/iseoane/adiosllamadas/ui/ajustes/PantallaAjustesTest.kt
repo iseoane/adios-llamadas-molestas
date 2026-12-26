@@ -305,8 +305,11 @@ class PantallaAjustesTest {
         compose.onNodeWithText("Dejar de silenciar").performScrollTo().performClick()
         silenciados = ninguno
         ver("volverá a sonar cuando llame.")
+        // Al recrearla, la pantalla se queda donde estaba.
+        compose.onNodeWithText("Volver").performScrollTo()
         recreacion.emulateSavedInstanceStateRestore()
 
+        compose.onNodeWithText("Volver").assertIsDisplayed()
         ver("volverá a sonar cuando llame.")
     }
 

@@ -86,7 +86,12 @@ internal fun Silenciados(
 @Composable
 private fun VolveraASonar(numero: String) {
     val vista = remember { BringIntoViewRequester() }
-    LaunchedEffect(numero) { vista.bringIntoView() }
+    // Una vez por número: al girar el móvil o volver a esta pantalla no la mueve de donde estaba.
+    var visto by rememberSaveable(numero) { mutableStateOf(false) }
+    LaunchedEffect(numero) {
+        if (!visto) vista.bringIntoView()
+        visto = true
+    }
     Text(
         stringResource(R.string.volvera_a_sonar, numeroEnPantalla(numero)),
         Modifier
