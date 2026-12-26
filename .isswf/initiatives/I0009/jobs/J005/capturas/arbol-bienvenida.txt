@@ -1,0 +1,26 @@
+  212 Te protegemos de las llamadas de publicidad
+  420 Esta app reconoce las llamadas de publicidad y las silencia por ti.
+  667 1
+  662 Filtrar llamadas
+  756 Para revisar cada llamada.
+  886 Activar
+ 1119 2
+ 1114 Contactos
+ 1208 Para reconocer a tus contactos.
+ 1338 Permitir
+ 1571 3
+ 1566 Avisos
+ 1660 Para contarte lo que ha frenado.
+ 1790 Permitir
+ 2023 4
+ 2018 Llamadas contestadas
+ 2112 Para saber si contestaste. La app nunca llama por ti.
+ 2305 Permitir
+ 2480 Solo el primer paso es obligatorio.
+ 2606 Si otro bloquea la publicidad
+ 2689 Esta app solo ve las llamadas que le llegan. Tu móvil, tu operadora u otra app pueden bloquear antes la publicidad o las llamadas no deseadas.
+ 2951 Si lo hacen, las llamadas 400 pueden no llegar a esta app. Entonces no salen en «Mis llamadas» y no sirven para avisarte de las llamadas que vengan después.
+ 3213 Puedes revisarlo en los ajustes de la app Teléfono: números bloqueados y filtro de spam (llamadas no deseadas). También en tu operadora, con su app o su atención al cliente. Y en otras apps que bloqueen llamadas.
+ 3601 Si desactivas un bloqueo, pueden volver a sonar otras llamadas que frenaba y que esta app no frena.
+ 3933 Continuar
+ 4075 La app no envía nada por su cuenta.

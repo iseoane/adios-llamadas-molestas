@@ -17,6 +17,7 @@ import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
+import io.github.iseoane.adiosllamadas.ui.componentes.ExplicacionBloqueos
 import io.github.iseoane.adiosllamadas.ui.componentes.Opcion
 import io.github.iseoane.adiosllamadas.ui.componentes.PantallaConVolver
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
@@ -62,6 +63,7 @@ fun PantallaAjustes(
         )
         // Debajo de los ajustes: una lista larga no los empuja fuera de la vista.
         Silenciados(silenciados, acciones.dejarDeSilenciar)
+        ExplicacionBloqueos()
         Text(
             stringResource(R.string.no_envia_nada),
             Modifier.padding(horizontal = 4.dp),

@@ -67,7 +67,6 @@
     <string name="bienvenida_en_ajustes">Permítelo en los ajustes del móvil.</string>
     <string name="bienvenida_sin_filtrado">Tu móvil no permite filtrar llamadas.</string>
     <string name="bienvenida_obligatorio">Solo el primer paso es obligatorio.</string>
-    <string name="bienvenida_aviso_bloqueo">No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.</string>
     <string name="continuar">Continuar</string>
     <string name="no_envia_nada">La app no envía nada por su cuenta.</string>
     <string name="volver">Volver</string>
@@ -209,6 +208,13 @@
     <string name="avisado_al_colgar">Gracias. No volveremos a colgar las llamadas de este número.</string>
     <string name="avisado_al_avisar">Gracias. No volveremos a avisarte de publicidad de este número.</string>
 
+    <!-- Bienvenida y Ajustes. Condicional: la app no puede saber si algo está bloqueando. -->
+    <string name="bloqueo_titulo">Si otro bloquea la publicidad</string>
+    <string name="bloqueo_quien">Esta app solo ve las llamadas que le llegan. Tu móvil, tu operadora u otra app pueden bloquear antes la publicidad, también la de los números que empiezan por 400, o las llamadas no deseadas (spam).</string>
+    <string name="bloqueo_llamadas_400">Si lo hacen, las llamadas 400 pueden no llegar a esta app. Entonces no salen en «Mis llamadas» y no sirven para avisarte de las llamadas que vengan después.</string>
+    <string name="bloqueo_revisar">Puedes revisarlo en los ajustes de la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.</string>
+    <string name="bloqueo_desactivar">Si desactivas un bloqueo, pueden volver a sonar otras llamadas que esta app no frena.</string>
+
     <string name="ajustes">Ajustes</string>
     <string name="ajustes_pregunta">¿Qué hago con las llamadas de publicidad?</string>
     <string name="modo_silenciar_titulo">Silenciarlas</string>
@@ -311,7 +317,7 @@
     <string name="ayuda_marca_para_que">Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.</string>
     <string name="ayuda_marca_nombres">Los nombres cambian de un móvil a otro. Si no ves uno igual, busca uno parecido.</string>
     <string name="ayuda_marca_abrir">Abrir esta app en los ajustes del móvil</string>
-    <string name="ayuda_marca_sin_ajustes">No se han podido abrir desde aquí. Abre los Ajustes del móvil, entra en «Aplicaciones» y busca «Adiós Llamadas Molestas».</string>
+    <string name="ayuda_marca_sin_ajustes">No se han podido abrir los ajustes desde aquí. Abre los Ajustes del móvil, entra en «Aplicaciones» y busca «Adiós Llamadas Molestas».</string>
     <string name="ahora_no">Ahora no</string>
     <string-array name="ayuda_pasos_samsung">
         <item>Abre los Ajustes del móvil y entra en «Cuidado del dispositivo». En algunos móviles se llama «Mantenimiento y batería».</item>

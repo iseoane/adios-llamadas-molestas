@@ -33,9 +33,11 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.ui.PARRAFOS_DE_BLOQUEOS
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
 import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
+import io.github.iseoane.adiosllamadas.ui.comprobarOrden
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 import org.junit.Assert.assertEquals
@@ -109,6 +111,22 @@ class PantallaAjustesTest {
             .performClick()
 
         assertEquals(1, ayudas)
+    }
+
+    @Test
+    fun explicaLosBloqueosAjenosEnOrdenYDebajoDeLosSilenciados() {
+        mostrar()
+
+        compose.comprobarOrden(
+            listOf("Guardar o compartir mis llamadas", "No silencias ningún número.") + PARRAFOS_DE_BLOQUEOS,
+        )
+    }
+
+    @Test
+    fun conLaLetraAl200LaExplicacionDeBloqueosSeLeeEntera() {
+        mostrar(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
+
+        PARRAFOS_DE_BLOQUEOS.forEach { ver(it) }
     }
 
     @Test

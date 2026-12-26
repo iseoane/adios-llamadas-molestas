@@ -30,6 +30,7 @@ import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonPrincipal
 import io.github.iseoane.adiosllamadas.ui.componentes.CirculoNumero
 import io.github.iseoane.adiosllamadas.ui.componentes.EstilosBoton
+import io.github.iseoane.adiosllamadas.ui.componentes.ExplicacionBloqueos
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
@@ -65,13 +66,7 @@ fun PantallaBienvenida(
                 TarjetaPaso(paso, estado[paso], alPulsar = { alPulsar(paso) })
             }
             Text(stringResource(R.string.bienvenida_obligatorio), color = colores.texto, style = Letra.cuerpo)
-            Tarjeta(color = colores.publicidadFondo) {
-                Text(
-                    stringResource(R.string.bienvenida_aviso_bloqueo),
-                    color = colores.publicidadTinta,
-                    style = Letra.cuerpo,
-                )
-            }
+            ExplicacionBloqueos()
             BotonPrincipal(
                 texto = stringResource(R.string.continuar),
                 alPulsar = alContinuar,

@@ -17,6 +17,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
+import io.github.iseoane.adiosllamadas.ui.PARRAFOS_DE_BLOQUEOS
+import io.github.iseoane.adiosllamadas.ui.comprobarOrden
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -69,7 +71,9 @@ class PantallaBienvenidaTest {
 
         val ajustes = compose.onAllNodesWithText("Abrir ajustes")
         repeat(4) { ajustes[it].performScrollTo().assertIsDisplayed() }
-        compose.onNodeWithText("No bloquees los números 400", substring = true).performScrollTo().assertIsDisplayed()
+        PARRAFOS_DE_BLOQUEOS.forEach {
+            compose.onNodeWithText(it, substring = true).performScrollTo().assertIsDisplayed()
+        }
         compose.onNodeWithText("Continuar").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("La app no envía nada por su cuenta.").performScrollTo().assertIsDisplayed()
     }
@@ -95,6 +99,13 @@ class PantallaBienvenidaTest {
 
         compose.onNodeWithText("Continuar").performScrollTo().assertIsEnabled()
         compose.onNodeWithText("Hecho").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun explicaLosBloqueosAjenosEnOrdenYAntesDeContinuar() {
+        mostrar(todos(EstadoPaso.PENDIENTE))
+
+        compose.comprobarOrden(PARRAFOS_DE_BLOQUEOS + "Continuar")
     }
 
     @Test
