@@ -7,7 +7,7 @@ Cuatro pantallas con Jetpack Compose y Material 3, más la notificación. Diseñ
 La app es para cualquier persona, y sobre todo para personas mayores. Estas reglas mandan sobre cualquier otra decisión visual:
 
 - Texto: mínimo 17 sp en el cuerpo, 20 sp en títulos de fila y 28–30 sp en el título de pantalla. Respetar siempre el tamaño de letra del sistema (unidades `sp`, sin alturas fijas en lo que contiene texto).
-- Contraste: texto principal casi negro (#15181D) y secundario oscuro (#3B414B) sobre fondo claro; nunca gris claro.
+- Contraste: texto principal casi negro (#15181D) y secundario oscuro (#3B414B) sobre fondo claro; nunca gris claro. En el tema oscuro, los colores de su columna en la paleta. En los dos, 6,3:1 o más.
 - Zonas táctiles de al menos 56 dp, con botones que dicen lo que hacen ("Volver", "Ajustes", "Permitir"), no solo un icono.
 - Lenguaje llano: "Publicidad" en vez de "llamada comercial", "No sonó" en vez de "silenciada", "Colgarlas" en vez de "rechazar".
 - Nada depende solo del color: cada estado lleva también una palabra o un icono.
