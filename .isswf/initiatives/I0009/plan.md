@@ -190,13 +190,13 @@ Duda para antes del brief de J004:
 
 ## J008
 
-- Status: pending
+- Status: in-progress
 - Size: M: reordena una pantalla con muchos estados.
 - Objective: En una llamada se ve primero el número y «¿Quién era?», se responde con un toque y la confirmación queda a la vista.
 - Depends on: J007
-- Brief: [brief-r1.md](jobs/J008/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J008/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando J007 esté integrado.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
