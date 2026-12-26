@@ -53,6 +53,42 @@ class NivelAvisoTest {
     }
 
     @Test
+    fun unNumeroConElQueSeHabloMasDeUnMinutoNoPasaDeAmarillo() {
+        fun habladoDurante(duracionMs: Long) = evaluar(
+            todoEnContraDe(MOVIL) +
+                evento(MOVIL, "2026-11-01T10:00", ResultadoLlamada.CONTESTADA, duracionMs = duracionMs),
+            llamada(MOVIL),
+        )
+
+        val conversado = habladoDurante(60_001)
+        val justo = habladoDurante(60_000)
+
+        assertEquals(Senal.entries.filter { it.aFavor }.toSet() + Senal.CONVERSACION_REAL, conversado.senales)
+        assertEquals(true, conversado.puntuacion > UmbralesAviso.ROJO_DESDE_MAS_DE)
+        assertEquals(NivelAviso.AMARILLO, conversado.nivel)
+        assertEquals(NivelAviso.ROJO, justo.nivel)
+    }
+
+    @Test
+    fun unFijoConSoloLasSenalesDelConjuntoNoRecibeAviso() {
+        val historial =
+            listOf(
+                evento(COMERCIAL, "2026-11-04T05:00"),
+                evento(COMERCIAL, "2026-11-04T06:00"),
+                evento(OTRO_MOVIL, "2026-11-04T07:00"),
+                evento(OTRO_FIJO, "2026-11-04T07:00"),
+            )
+        val delConjunto =
+            setOf(Senal.CERCANIA_400, Senal.HORARIO_LABORAL, Senal.EL_400_PARA, Senal.VARIOS_NUMEROS)
+
+        val fijo = evaluar(historial, llamada(FIJO))
+
+        assertEquals(delConjunto, fijo.senales)
+        assertEquals(62, fijo.puntuacion)
+        assertEquals(NivelAviso.NINGUNO, fijo.nivel)
+    }
+
+    @Test
     fun unFijoConSoloCercaniaYHorarioNoRecibeAviso() {
         val fijo = evaluar(listOf(comercial), llamada(FIJO))
         val movil = evaluar(listOf(comercial), llamada(MOVIL))
@@ -185,7 +221,7 @@ class NivelAvisoTest {
     @Test
     fun losMotivosDeUnFijoNoHablanDePublicidadNiDeLaNorma() {
         val motivos = evaluar(todoEnContraDe(FIJO), llamada(FIJO)).motivos
-        val palabras = "publicidad|comercial|norma|ilegal|incumpl|permitid|estafa|ayer|hoy"
+        val palabras = "móvil|publicidad|comercial|norma|ilegal|incumpl|permitid|estafa|ayer|hoy"
         val prohibido = Regex(palabras, RegexOption.IGNORE_CASE)
 
         assertEquals(8, motivos.size)

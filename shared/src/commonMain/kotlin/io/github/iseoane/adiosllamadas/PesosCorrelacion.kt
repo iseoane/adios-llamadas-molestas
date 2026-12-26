@@ -28,8 +28,8 @@ object PesosCorrelacion {
     /** Llamadas 400 que hacen falta para decir que han parado. */
     const val COMERCIALES_PARA_PARAR = 2
 
-    const val POR_OTRO_MOVIL = 7.5
-    const val MAXIMO_VARIOS_MOVILES = 15.0
+    const val POR_OTRO_NUMERO = 7.5
+    const val MAXIMO_VARIOS_NUMEROS = 15.0
 
     const val INTERVALOS_REGULARES = 10.0
 

@@ -39,9 +39,9 @@ class ReglaCorrelacion400(
         if (previos.isEmpty()) return null
 
         val primeroMs = previos.minOf { it.datos.instanteMs }
-        val otrosMoviles =
+        val otrosNumeros =
             historial
-                .filter { it.esEntrante && it.datos.tipoNumero == TipoNumero.MOVIL }
+                .filter { it.esEntrante && sePuntua(it.datos.tipoNumero) }
                 .filter { it.datos.instanteMs > primeroMs && it.datos.numeroNacional != llamada.numero.nacional }
                 .sinConocidos(contexto)
         val zonaActual = zona()
@@ -50,8 +50,8 @@ class ReglaCorrelacion400(
                 cercania(llamada, previos.maxOf { it.datos.instanteMs }, zonaActual)
                 franja(llamada, previos, zonaActual)
                 timbre(llamada, historial, previos)
-                parada(previos, comerciales, otrosMoviles)
-                varios(otrosMoviles)
+                parada(previos, comerciales, otrosNumeros)
+                varios(otrosNumeros)
             }.resultado()
     }
 
@@ -101,23 +101,23 @@ class ReglaCorrelacion400(
         }
     }
 
-    // Tiene que haber llamado otro móvil: que uno insista no dice que los 400 hayan dado paso a otros números.
+    // Tiene que haber llamado otro número: que uno insista no dice que los 400 hayan dado paso a otros números.
     private fun Puntos.parada(
         previos: List<EventoLlamada>,
         comerciales: List<EventoLlamada>,
-        otrosMoviles: List<EventoLlamada>,
+        otrosNumeros: List<EventoLlamada>,
     ) {
-        val primerMovilMs = otrosMoviles.minOfOrNull { it.datos.instanteMs } ?: return
+        val primerOtroMs = otrosNumeros.minOfOrNull { it.datos.instanteMs } ?: return
         val han400 = previos.size >= PesosCorrelacion.COMERCIALES_PARA_PARAR
-        if (han400 && comerciales.none { it.datos.instanteMs > primerMovilMs }) {
+        if (han400 && comerciales.none { it.datos.instanteMs > primerOtroMs }) {
             anotar(Senal.EL_400_PARA, PesosCorrelacion.EL_400_PARA, Motivos.EL_400_PARA)
         }
     }
 
-    private fun Puntos.varios(otrosMoviles: List<EventoLlamada>) {
-        val cuantos = otrosMoviles.mapNotNull { it.datos.numeroNacional }.distinct().size
+    private fun Puntos.varios(otrosNumeros: List<EventoLlamada>) {
+        val cuantos = otrosNumeros.mapNotNull { it.datos.numeroNacional }.distinct().size
         if (cuantos == 0) return
-        val puntos = min(PesosCorrelacion.MAXIMO_VARIOS_MOVILES, PesosCorrelacion.POR_OTRO_MOVIL * cuantos)
-        anotar(Senal.VARIOS_MOVILES, puntos, Motivos.otrosMoviles(cuantos))
+        val puntos = min(PesosCorrelacion.MAXIMO_VARIOS_NUMEROS, PesosCorrelacion.POR_OTRO_NUMERO * cuantos)
+        anotar(Senal.VARIOS_NUMEROS, puntos, Motivos.otrosNumeros(cuantos))
     }
 }
