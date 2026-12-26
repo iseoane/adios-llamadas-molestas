@@ -135,7 +135,7 @@
         <item quantity="other">Unos %1$d segundos</item>
     </plurals>
     <string name="detalle_por_que">Por qué es publicidad</string>
-    <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.</string>
+    <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, teléfono o bancos tienen que usar números 400 para llamar con publicidad.</string>
     <string name="silenciar_numero">Silenciar este número</string>
     <string name="silenciado">Silenciado</string>
     <string name="dejar_de_silenciar">Dejar de silenciar</string>

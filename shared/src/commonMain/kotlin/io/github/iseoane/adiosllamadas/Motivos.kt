@@ -18,7 +18,7 @@ object Motivos {
     const val HORA_PARECIDA = "Esta llamada llegó a una hora parecida a la de una llamada 400"
     const val MISMO_TIMBRE = "Antes, este número dejó sonar tu teléfono casi el mismo tiempo que una llamada 400"
     const val EL_400_PARA =
-        "Antes de esta llamada te llamó un móvil desconocido, con otro número, y no llegaron más llamadas 400"
+        "Antes de esta llamada te llamó otro número desconocido, y no llegaron más llamadas 400"
     const val HORARIO_LABORAL = "Llamó un día de diario, en horario de trabajo"
     const val INTERVALOS_REGULARES = "Este número te ha llamado varias veces, dejando pasar un tiempo parecido"
     const val DEVOLUCION_SIN_TONO = "Cuando devolviste la llamada a este número, no dio tono"
@@ -39,9 +39,9 @@ object Motivos {
         return "Recibiste una llamada 400 $cuando"
     }
 
-    fun otrosMoviles(cuantos: Int): String = if (cuantos == 1) {
-        "Después de una llamada 400 te llamó también un móvil desconocido, con otro número"
+    fun otrosNumeros(cuantos: Int): String = if (cuantos == 1) {
+        "Después de una llamada 400 te llamó también otro número desconocido"
     } else {
-        "Después de una llamada 400 te llamaron también $cuantos móviles desconocidos, con otros números"
+        "Después de una llamada 400 te llamaron también otros $cuantos números desconocidos"
     }
 }

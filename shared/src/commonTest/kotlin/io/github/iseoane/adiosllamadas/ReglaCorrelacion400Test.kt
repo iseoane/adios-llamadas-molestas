@@ -142,11 +142,14 @@ class ReglaCorrelacion400Test {
     }
 
     @Test
-    fun el400ParaCuandoHuboDosYNingunoDesdeElPrimerMovil() {
+    fun el400ParaCuandoHuboDosYNingunoDesdeElPrimerOtroNumero() {
         val dos = listOf(evento(COMERCIAL, "2026-11-04T05:00"), comercial)
-        val movil = evento(OTRO_MOVIL, "2026-11-04T07:00")
 
-        assertEquals(true, Senal.EL_400_PARA in evaluar(dos + movil)!!.senales)
+        listOf(OTRO_MOVIL, FIJO).forEach {
+            val resultado = evaluar(dos + evento(it, "2026-11-04T07:00"))!!
+
+            assertEquals(true, Senal.EL_400_PARA in resultado.senales, it)
+        }
     }
 
     @Test
@@ -156,11 +159,11 @@ class ReglaCorrelacion400Test {
         val casos =
             listOf(
                 listOf(comercial, movil),
-                // La llamada que se evalúa no cuenta como el primer móvil.
+                // La llamada que se evalúa no cuenta como el primer otro número.
                 dos,
                 // Ni una llamada anterior del mismo número: puede ser un repartidor que insiste.
                 dos + evento(MOVIL, "2026-11-04T07:00"),
-                dos + evento(FIJO, "2026-11-04T07:00"),
+                dos + evento(OTRO_FIJO, "2026-11-04T07:00") + evento(COMERCIAL, "2026-11-04T08:00"),
                 dos + movil + evento(COMERCIAL, "2026-11-04T08:00", ResultadoLlamada.CONTESTADA),
                 listOf(evento(COMERCIAL, "2026-11-04T05:00"), evento(OTRO_MOVIL, "2026-11-04T05:30"), comercial),
             )
@@ -169,47 +172,59 @@ class ReglaCorrelacion400Test {
     }
 
     @Test
-    fun cadaOtroMovilDistintoSumaHastaQuince() {
-        fun puntos(vararg numeros: String) = evaluar(
-            listOf(comercial) + numeros.map { evento(it, "2026-11-04T07:00") },
-        )!!.puntuacion
-
+    fun cadaOtroNumeroDistintoSumaHastaQuince() {
         // Sobre los 26,7 de cercanía.
-        assertEquals(34, puntos(OTRO_MOVIL))
-        assertEquals(34, puntos(OTRO_MOVIL, OTRO_MOVIL))
-        assertEquals(42, puntos(OTRO_MOVIL, TERCER_MOVIL))
-        assertEquals(42, puntos(OTRO_MOVIL, TERCER_MOVIL, "600000003"))
+        assertEquals(34, puntosCon(OTRO_MOVIL))
+        assertEquals(34, puntosCon(OTRO_FIJO))
+        assertEquals(34, puntosCon(OTRO_MOVIL, OTRO_MOVIL))
+        assertEquals(34, puntosCon(OTRO_FIJO, OTRO_FIJO))
+        assertEquals(42, puntosCon(OTRO_MOVIL, TERCER_MOVIL))
+        assertEquals(42, puntosCon(OTRO_MOVIL, OTRO_FIJO))
+        assertEquals(42, puntosCon(OTRO_MOVIL, TERCER_MOVIL, OTRO_FIJO))
     }
 
     @Test
-    fun noCuentanElQueLlamaLosFijosLosConocidosNiLosAnterioresAl400() {
+    fun tampocoCuentaElFijoQueLlama() {
+        val historial = listOf(comercial, evento(FIJO, "2026-11-04T07:00"))
+
+        assertEquals(setOf(Senal.CERCANIA_400), evaluar(historial, llamada(FIJO))?.senales)
+    }
+
+    @Test
+    fun noCuentanElQueLlamaLosConocidosNiLosAnterioresAl400() {
         val historial =
             listOf(
                 comercial,
                 evento(MOVIL, "2026-11-04T07:00"),
-                evento(FIJO, "2026-11-04T07:00"),
                 evento(OTRO_MOVIL, "2026-11-04T07:00"),
+                evento(OTRO_FIJO, "2026-11-04T07:00"),
                 evento(TERCER_MOVIL, "2026-11-04T05:00"),
+                evento(FIJO, "2026-11-04T05:00"),
             )
+        val conocidos = mapOf(OTRO_MOVIL to Respuesta.CONOCIDO, OTRO_FIJO to Respuesta.CONOCIDO)
 
-        val resultado = evaluar(historial, respuestas = mapOf(OTRO_MOVIL to Respuesta.CONOCIDO))
+        val resultado = evaluar(historial, respuestas = conocidos)
 
         assertEquals(setOf(Senal.CERCANIA_400), resultado?.senales)
     }
 
     @Test
-    fun elMotivoCuentaLosOtrosMoviles() {
+    fun noCuentanLosGratuitosDeTarifaEspecialExtranjerosNiOcultos() {
+        val numeros = listOf("800123456", "900123456", "807123456", "+33123456789", "")
+
+        numeros.forEach { assertEquals(27, puntosCon(it), it) }
+    }
+
+    @Test
+    fun elMotivoCuentaLosOtrosNumerosSinLlamarMovilAUnFijo() {
         fun motivoCon(vararg numeros: String) = evaluar(
             listOf(comercial) + numeros.map { evento(it, "2026-11-04T07:00") },
         )!!.motivos.last()
 
+        assertEquals("Después de una llamada 400 te llamó también otro número desconocido", motivoCon(OTRO_FIJO))
         assertEquals(
-            "Después de una llamada 400 te llamó también un móvil desconocido, con otro número",
-            motivoCon(OTRO_MOVIL),
-        )
-        assertEquals(
-            "Después de una llamada 400 te llamaron también 2 móviles desconocidos, con otros números",
-            motivoCon(OTRO_MOVIL, TERCER_MOVIL),
+            "Después de una llamada 400 te llamaron también otros 2 números desconocidos",
+            motivoCon(OTRO_MOVIL, OTRO_FIJO),
         )
     }
 
@@ -220,6 +235,10 @@ class ReglaCorrelacion400Test {
         otros.forEach { assertNull(evaluar(listOf(comercial), llamada(it)), it) }
         assertEquals(27, evaluar(listOf(comercial), llamada(FIJO))?.puntuacion)
     }
+
+    private fun puntosCon(vararg numeros: String) = evaluar(
+        listOf(comercial) + numeros.map { evento(it, "2026-11-04T07:00") },
+    )!!.puntuacion
 
     private fun senalesDe(horaDel400: String) = evaluar(listOf(evento(COMERCIAL, horaDel400)))!!.senales
 

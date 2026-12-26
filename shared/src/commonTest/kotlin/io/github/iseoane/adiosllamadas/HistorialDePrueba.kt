@@ -21,6 +21,7 @@ internal const val MOVIL = "612345678"
 internal const val OTRO_MOVIL = "600000001"
 internal const val TERCER_MOVIL = "600000002"
 internal const val FIJO = "912345678"
+internal const val OTRO_FIJO = "910000001"
 
 /** Un miércoles a las 10:00, en horario de oficina. */
 internal const val AHORA = "2026-11-04T10:00"

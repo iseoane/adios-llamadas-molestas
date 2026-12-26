@@ -76,6 +76,7 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 
 - Los pesos son constantes con nombre en un objeto `PesosCorrelacion`; se recalibrarán en la fase 4.
 - Umbrales: menos de 30, sin aviso; de 30 a 60, aviso amarillo; más de 60, aviso rojo. El rojo exige al menos tres señales a favor (o, desde la fase 3, confirmación del servidor).
+- Un número con el que ya hubo una conversación de más de `CONVERSACION_REAL` (60 s) no pasa de amarillo, aunque la suma pase de 60: además de restar, la señal en contra limita el nivel. Con 60 s justos o menos puede salir en rojo. Lo que el usuario marcó como publicidad o estafa sigue saliendo en rojo.
 - `Categoria` añade `ESTAFA`. Una respuesta `ESTAFA` del usuario da categoría `ESTAFA`; el motor nunca la deduce por sí solo.
 - Los motivos se escriben en lenguaje llano y se muestran tal cual: "Recibiste una llamada 400 el día antes de esta llamada", no "Señal 3". Se leen días después, así que se escriben respecto a la llamada, sin "ayer" ni "hoy".
 
@@ -88,8 +89,9 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 - **Franja (3):** la hora del día, en la zona horaria del móvil, difiere 45 minutos o menos, también a través de medianoche.
 - **Horario de *call center* (4):** de lunes a viernes, de 9:00 a 14:00 y de 16:00 a 21:00, sin contar la hora de cierre. **De noche** es antes de las 9:00 o desde las 21:00. No se tienen en cuenta los festivos.
 - **Timbre (5):** una llamada anterior del número y un 400 previo, las dos sin contestar, sonaron con 3 segundos o menos de diferencia.
-- **El 400 para (7):** hubo al menos dos 400 previos, llamó después un móvil desconocido distinto del que llama ahora y desde entonces ningún 400. Que el mismo móvil insista no cuenta: puede ser un repartidor.
-- **Varios móviles (8):** 7,5 puntos por cada móvil distinto del que llama desde el primer 400 previo, hasta 15. Los números que el usuario dijo que conoce no cuentan, ni en la 7 ni en la 8.
+- **Otros números (7 y 8):** son los móviles y los fijos desconocidos, los que se puntúan, que llaman después del primer 400 previo y son distintos del que llama. Los números que el usuario dijo que conoce no cuentan, ni los 800, los 900, los de tarifa especial, los extranjeros ni los ocultos.
+- **El 400 para (7):** hubo al menos dos 400 previos, llamó después otro número de esos y desde entonces ningún 400. Que el mismo número que llama ahora insista no cuenta: puede ser un repartidor.
+- **Varios números (8):** 7,5 puntos por cada uno de esos otros números, cada uno una vez, hasta 15 entre móviles y fijos.
 - **Intervalos regulares (9):** con las dos llamadas anteriores del número y la actual, los dos intervalos difieren como mucho el 15 % del más largo (`PesosCorrelacion.TOLERANCIA_INTERVALOS`), y nunca más de 4 horas. La parte proporcional sirve igual para llamadas cada hora que cada día. Los dos intervalos son de 30 minutos o más (`INTERVALO_MINIMO`): quien insiste a los pocos minutos suele tener prisa, como un médico o un repartidor.
 - **Devolución (10):** 10 puntos sin tono y 5 sin respuesta; cuenta una vez.
 - Las señales en contra no añaden motivos.
@@ -100,7 +102,7 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 
 - El aviso de un fijo es **amarillo como máximo**, aunque la suma pase de 60 o haya tres señales a favor. El límite se aplica al nivel, en `shared`, y no se levanta en fases posteriores sin una decisión del autor.
 - Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION`, un fijo no recibe aviso: `ReglaGeneral` por sí sola no lo provoca.
-- La cercanía con el 400 (señal 2) y el horario de *call center* (señal 4) no bastan: hace falta además al menos una señal propia de ese número. Valen la misma franja horaria (3), el mismo tiempo de timbre (5), la repetición a intervalos regulares (9) o la devolución sin tono o sin respuesta (10). Sin ella no hay aviso, aunque la suma llegue a 30.
+- La cercanía con el 400 (señal 2) y el horario de *call center* (señal 4) no bastan: hace falta además al menos una señal propia de ese número. Valen la misma franja horaria (3), el mismo tiempo de timbre (5), la repetición a intervalos regulares (9) o la devolución sin tono o sin respuesta (10). Sin ella no hay aviso, aunque la suma llegue a 30. Las señales 7 y 8 hablan del conjunto de llamadas y no son propias del número.
 - El límite es para lo que deduce la app. Si el usuario marca un fijo como publicidad o estafa, vale lo mismo que para un móvil: se silencia por defecto y puede deshacerlo.
 - Muchos fijos son de médicos, colegios o administraciones. El aviso cuenta lo que ha pasado ("Esta llamada llegó a una hora parecida a la de una llamada 400") y no dice que sea publicidad.
 - **La app no dice que un fijo incumple la norma**, ni lo da a entender, hasta confirmarlo en la resolución publicada en el BOE y con el visto bueno del autor. Vale para avisos, detalle, confirmaciones y exportación.

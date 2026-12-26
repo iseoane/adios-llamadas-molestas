@@ -25,7 +25,8 @@ private val PROPIAS_DEL_NUMERO =
 /**
  * El nivel que corresponde a una puntuación ya sumada. Solo se avisa de móviles y fijos, salvo que la
  * puntuación venga de lo que dijo el usuario ([delUsuario]). Un fijo no pasa de amarillo, y necesita un
- * 400 anterior y alguna señal propia de su número.
+ * 400 anterior y alguna señal propia de su número. Tampoco pasa de amarillo un número con el que ya hubo
+ * conversación, salvo por lo que dijo el usuario.
  */
 internal fun nivelDeAviso(
     tipo: TipoNumero,
@@ -38,7 +39,8 @@ internal fun nivelDeAviso(
         tipo == TipoNumero.GEOGRAFICO &&
             (Senal.CERCANIA_400 !in senales || senales.none { it in PROPIAS_DEL_NUMERO })
     val avisa = puntuacion >= UmbralesAviso.AMARILLO && (delUsuario || (sePuntua(tipo) && !fijoSinPruebas))
-    val puedeSerRojo = delUsuario || (tipo == TipoNumero.MOVIL && tresAFavor)
+    val movilSinConversacion = tipo == TipoNumero.MOVIL && Senal.CONVERSACION_REAL !in senales
+    val puedeSerRojo = delUsuario || (movilSinConversacion && tresAFavor)
     return when {
         !avisa -> NivelAviso.NINGUNO
         puntuacion > UmbralesAviso.ROJO_DESDE_MAS_DE && puedeSerRojo -> NivelAviso.ROJO

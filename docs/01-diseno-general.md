@@ -221,8 +221,8 @@ Cuando entra un móvil desconocido, la app busca llamadas 400 recientes en su pr
 | 4 | Horario de *call center*: laborables, de 9 a 14 y de 16 a 21 | 10 |
 | 5 | Mismo tiempo de timbre que los 400 (±3 s) | 15 |
 | 6 | No deja mensaje en el buzón. Fuera de la fase 2: Android no da ese dato | 5 |
-| 7 | El 400 deja de llamar cuando empiezan los móviles | 10 |
-| 8 | Varios móviles desconocidos distintos desde el 400 | 7,5 por número, hasta 15 |
+| 7 | El 400 deja de llamar cuando empiezan a llamar otros números, móviles o fijos desconocidos | 10 |
+| 8 | Varios números desconocidos distintos, móviles o fijos, desde el 400 | 7,5 por número, hasta 15 |
 | 9 | El mismo móvil repite en intervalos regulares | 10 |
 | 10 | Devolviste la llamada y no hubo tono o nadie contestó | 5–10 |
 
@@ -231,7 +231,7 @@ Cuando entra un móvil desconocido, la app busca llamadas 400 recientes en su pr
 | Señal | Efecto |
 | --- | --- |
 | Número en la agenda | Se descarta |
-| Conversación real con el número: llamada contestada o devuelta de más de 60 s | −40 |
+| Conversación real con el número: llamada contestada o devuelta de más de 60 s | −40, y aviso amarillo como máximo |
 | El usuario lo marcó como “no era spam” | Se descarta durante 90 días |
 | Llamada de noche o en fin de semana | −10 |
 | Deja mensaje en el buzón. Fuera de la fase 2, por lo mismo | −10 |
@@ -246,7 +246,7 @@ Que el usuario haya devuelto la llamada no resta por sí solo: solo resta si hub
 | 30–60 | Amarillo: “Desconocido. Recibiste llamadas 400 ayer a una hora parecida” |
 | Más de 60 | Rojo: “Muy probable que sea la misma campaña”, con los motivos |
 
-El aviso rojo exige al menos tres señales a favor o la confirmación del backend.
+El aviso rojo exige al menos tres señales a favor o la confirmación del backend. Un número con el que ya hubo una conversación real no pasa de amarillo, salvo que el usuario lo haya marcado como publicidad o estafa.
 
 ### Pseudocódigo
 
@@ -265,7 +265,7 @@ fun scoreMobileAfter400(incoming: String, now: Instant, history: List<CallEvent>
     score += 30 * exp(-hours / 24.0); reasons += "Llamada 400 sin contestar hace $hours h"
     if (recent400.any { minutesOfDayDiff(it.ts, now) <= 45 }) { score += 15; reasons += "Misma franja horaria" }
     if (isCallCenterHours(now)) score += 10
-    val others = history.filter { isMobile(it.number) && it.number != incoming &&
+    val others = history.filter { (isMobile(it.number) || isLandline(it.number)) && it.number != incoming &&
                                   it.ts > recent400.minOf { r -> r.ts } }.map { it.number }.distinct()
     if (others.isNotEmpty()) { score += min(15.0, 7.5 * others.size); reasons += "${others.size + 1}.º número distinto" }
     // señales 5–7, 9, 10 y las que restan
