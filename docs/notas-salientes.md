@@ -18,10 +18,10 @@ En una llamada saliente, `OFFHOOK` llega al marcar, no cuando contestan (medido 
 
 ## Resultados
 
-60 llamadas, tres repeticiones de cada caso. Todas en [Anexo: mediciones](#anexo-mediciones). En 56 el proceso de la app de prueba estaba muerto antes de marcar; las otras 4, al principio de su tanda, lo encontraron vivo. Los avisos llegaron igual.
+60 llamadas salientes, tres repeticiones de cada caso. Todas en [Anexo: mediciones](#anexo-mediciones). En 56 el proceso de la app de prueba estaba muerto antes de marcar. Lo encontraron vivo las otras 4, al principio de su tanda: larga 1 de B en Android 10, y larga 1 de A, larga 1 de B y corta 1 de B en Android 17. Los avisos llegaron igual.
 
 - **Android 10**: el otro extremo se simuló con la consola del emulador (ver [Cómo repetirlo](#cómo-repetirlo)).
-- **Android 17**: el emulador contesta solo las salientes unos 2 s después de marcar. **No se pudo simular que nadie contesta, que está ocupado, que rechazan ni que el destino no existe.** Solo hay tres casos.
+- **Android 17**: el emulador contesta solo las salientes unos 2 s después de `OFFHOOK`, entre 4 y 6,5 s después de la orden de marcar. **No se pudo simular que nadie contesta, que está ocupado, que rechazan ni que el destino no existe.** Solo hay tres casos.
 
 ### Tiempo que mide la app, de `OFFHOOK` a `IDLE`
 
@@ -64,6 +64,20 @@ El retraso desde la orden incluye lo que tarda el propio emulador en atenderla. 
 - Con B hay que mirar primero el registro: una conversación contestada y colgada en menos de 5 s es `CONVERSACION`, no `SIN_TONO`. La especificación no dice qué regla gana.
 - B da por conversación cualquier llamada que la operadora dé por contestada. Un contestador o una locución que descuelguen contarían como conversación. No se ha medido: el emulador no lo simula.
 
+### Qué resultado sale en cada caso medido
+
+| Caso | Con A | Con B |
+| --- | --- | --- |
+| Conversación larga | `DESCONOCIDO` | `CONVERSACION`, y se sabe que pasó de 60 s |
+| Conversación corta | `DESCONOCIDO` | `CONVERSACION` |
+| Nadie contesta | `DESCONOCIDO` | `SIN_RESPUESTA` |
+| Ocupado a los 2 s | **`SIN_TONO`** | **`SIN_TONO`** |
+| Rechazada a los 12 s | `DESCONOCIDO` | `SIN_RESPUESTA` |
+| Colgar antes de 5 s | `SIN_TONO` | `SIN_TONO` |
+| Destino que no existe | `SIN_TONO` | `SIN_TONO` |
+
+Un número que comunica enseguida sale como `SIN_TONO` con las dos opciones y sumaría 10 puntos, aunque sea legítimo. Lo mismo pasa si la persona cuelga pronto. Con C no ocurre si la persona sabe decir que comunicaba, y para eso la pregunta tendría que ofrecer esa respuesta.
+
 ## Opción A: redirección
 
 ### Retraso al marcar
@@ -104,7 +118,7 @@ La app recibe el número de **todas** las llamadas salientes, también las de co
 
 ### Cada estado llega dos veces
 
-Con `READ_CALL_LOG` y `READ_PHONE_STATE`, cada `RINGING`, `OFFHOOK` e `IDLE` llegó dos veces, una sin número y otra con él, en las 30 llamadas salientes y en las 6 entrantes de B. La segunda copia de `IDLE` llegó a tardar 3,6 s en Android 17. La [documentación de `ACTION_PHONE_STATE_CHANGED`](https://developer.android.com/reference/android/telephony/TelephonyManager#ACTION_PHONE_STATE_CHANGED) lo anuncia, no garantiza el orden y aconseja descartar el aviso que no trae el número (`hasExtra` falso).
+Con `READ_CALL_LOG` y `READ_PHONE_STATE`, cada `RINGING`, `OFFHOOK` e `IDLE` llegó dos veces, una sin número y otra con él, en las 30 llamadas salientes y en las 6 entrantes de B. En estas mediciones la segunda copia de `IDLE` llegó a tardar 3,6 s en Android 17, por culpa de la app de prueba (ver [Estados repetidos](#estados-repetidos-solo-b-y-se-pierde-todo-el-resultado)). La [documentación de `ACTION_PHONE_STATE_CHANGED`](https://developer.android.com/reference/android/telephony/TelephonyManager#ACTION_PHONE_STATE_CHANGED) lo anuncia, no garantiza el orden y aconseja descartar el aviso que no trae el número (`hasExtra` falso).
 
 Sin `READ_CALL_LOG` (opción A) cada estado llegó una vez.
 
@@ -146,9 +160,13 @@ Con el código actual de la app, una llamada entrante con los estados repetidos 
 | Contestada | `CONTESTADA`, timbre y duración | Nada | Igual que con estados únicos |
 | Perdida | `PERDIDA` y timbre | Nada | Igual que con estados únicos |
 
-El segundo `RINGING` se toma por otra llamada. `docs/notas-estados-llamada.md` y la especificación decían que solo quedaría nula la duración: es más que eso.
+El segundo `RINGING` se toma por otra llamada. `docs/notas-estados-llamada.md` dice que solo quedaría nula la duración: es más que eso. Habría que corregirlo si se elige B.
 
-**Cómo evitarlo:** con `READ_CALL_LOG` concedido, ignorar en `ReceptorEstadoLlamada` los avisos sin la clave `incoming_number`, como aconseja la documentación. Quitar el estado repetido seguido también funcionó con las secuencias medidas, pero escondería un segundo `RINGING` verdadero. No se ha medido qué traen los dos avisos de una llamada oculta: hay que comprobarlo antes de filtrar por la clave.
+**Cómo evitarlo:** con `READ_CALL_LOG` concedido, ignorar en `ReceptorEstadoLlamada` los avisos sin la clave `incoming_number`, como aconseja la documentación. Con ese filtro, la prueba temporal da el mismo resultado que con estados únicos, igual que quedándose solo con la primera copia ([código](#estadosrepetidostemporaltestkt)). Quitar el estado repetido seguido también funcionó, pero escondería un segundo `RINGING` verdadero.
+
+**La duración no se estropea:** la segunda copia llega casi a la vez. En 12 llamadas entrantes, sin leer el registro dentro del receptor, tardó de 1 a 15 ms más que la primera en Android 10 y de 2 a 38 ms en Android 17 ([mediciones](#retraso-entre-las-dos-copias)). Los retrasos de hasta 3,6 s del [anexo](#anexo-mediciones) los causa la app de prueba, que retiene el primer `IDLE` hasta que termina de leer el registro. Quien elija B no debe hacer eso: la lectura tiene que ir fuera del receptor.
+
+No se ha medido qué traen los dos avisos de una llamada oculta: hay que comprobarlo antes de filtrar por la clave.
 
 ### Una saliente durante una entrante: A y B, igual que ahora
 
@@ -175,14 +193,16 @@ Contestar una segunda llamada entrante durante la primera no se ha medido aquí.
 
 | | A: redirección | B: registro | C: preguntar |
 | --- | --- | --- | --- |
-| Permisos | Rol de redirección y `READ_PHONE_STATE` | `READ_PHONE_STATE` y `READ_CALL_LOG` | Ninguno nuevo |
+| Permisos nuevos (la app ya pide `READ_PHONE_STATE`, opcional, y A y B lo necesitan) | Rol de redirección | `READ_CALL_LOG` | Ninguno |
 | Qué ve el usuario | Diálogo para hacerla su app de redirección de llamadas | Diálogo para acceder a sus registros de llamadas | Un botón o una pregunta |
 | Qué resultados distingue | Solo «menos de 5 s» | Conversación y su duración; sin respuesta; menos de 5 s | Lo que el usuario recuerde y quiera decir |
 | Se entera sin preguntar de que ha devuelto la llamada | Sí | Sí | No |
+| Señal 10, sin tono o sin respuesta (+5 o +10) | Solo «menos de 5 s» | Sí | Si la persona lo dice |
+| Devuelta con conversación de más de 60 s (−40) | No | Sí | Solo si también se le pregunta cuánto hablaron |
 | Fallo peor | **El usuario no puede llamar** si la app no responde | Sin el filtro de repetidos, se pierden los resultados de las entrantes | No se entera de nada |
 | Qué más ve la app | El número de todas las salientes | Todo el historial de llamadas | Nada |
 | Publicación | Sin política específica en las páginas leídas | Riesgo de rechazo en Google Play | Sin riesgo |
-| Coste de mantenerlo | Un servicio más, que no puede fallar ni tardar | Filtrar repetidos, leer el registro y declarar el permiso | Una pantalla |
+| Coste de mantenerlo | Un servicio más, que no puede fallar ni tardar | Filtrar repetidos, leer el registro, declarar el permiso en Google Play y quitarlo de los prohibidos en `comprobarPermisos`, que hoy haría fallar la compilación | Una pantalla |
 
 ## Recomendación
 
@@ -190,8 +210,15 @@ Contestar una segunda llamada entrante durante la primera no se ha medido aquí.
 
 - **Qué vería la persona:** en el detalle de un número con aviso, «¿Le devolviste la llamada?» y, si dice que sí, «¿Te contestaron? Sí / No / No había tono». No se le pide nada más.
 - **Qué se gana:** ningún permiso nuevo, ningún riesgo de que no pueda llamar y ningún riesgo añadido para publicar.
-- **Qué se pierde:** la app no sabe que devolvió la llamada si no lo dice, así que la señal 10 actuará pocas veces. Es una señal pequeña (entre +10 y −40 puntos).
+- **Qué se pierde:** la app no sabe que devolvió la llamada si no lo dice, y eso afecta a dos señales distintas del [diseño general](01-diseno-general.md#llamadas-salientes-del-usuario):
+  - La señal 10, sin tono o sin respuesta, suma 5 o 10 puntos. Es pequeña y actuará pocas veces.
+  - La conversación de más de 60 s al devolver la llamada **resta 40, el peso más alto del motor**. Puede quitar un aviso rojo o amarillo a un número legítimo. Con C esa resta no es automática: un «Sí, me contestaron» no dice cuánto hablaron.
+- **Qué compensa esa pérdida, en parte:** la resta de 40 sigue funcionando cuando la conversación es en una llamada recibida, porque esa duración ya se mide sin permisos nuevos. Y si la persona responde que es alguien conocido, el número deja de recibir avisos, con cualquier opción. Queda sin proteger quien devuelve la llamada, habla un buen rato y no le dice nada a la app: **a ese número se le puede seguir avisando sin motivo**. Preguntar también «¿Hablasteis más de un minuto?» lo cubriría para quien conteste.
 - **Riesgo de publicación:** ninguno nuevo en Google Play ni en F-Droid.
+
+El diseño general preveía otra cosa: preguntar **al colgar**, solo con números sospechosos. Eso exige enterarse de la llamada, es decir, A o B. C pregunta en el detalle, que la persona tiene que abrir, así que se contestará menos. A más la pregunta al colgar sabría si contestaron, pero mantiene el riesgo de no poder llamar.
+
+Aun así se mantiene la recomendación: lo que se pierde es puntería en algunos avisos, y esos avisos nunca impiden que el teléfono suene. A cambio no se pide acceso a todo el historial ni se arriesga la publicación. Si para el autor pesa más no avisar de números legítimos a los que se devolvió la llamada, la opción es B.
 
 Si se quiere detectarlo sin preguntar, **la opción B antes que la A**. La A no distingue una conversación de que nadie conteste, y un fallo suyo impide llamar, algo que no conviene arriesgar con personas mayores. La B da los datos que necesita la señal 10, pero antes de usarla hay que: confirmar que Google Play admite el permiso para esta app, descartar los estados repetidos y aceptar que la app podrá leer todo el historial.
 
@@ -218,9 +245,29 @@ python3 -I consola_falsa.py &        # solo Android 10
 ```bash
 sed 's/orden "gsm accept"; \$A emu gsm accept \$N >\/dev\/null; //' medir.sh > medir37.sh
 sed 's|\./medir\.sh \(.\) 3|./medir37.sh \1 3 larga corta antes5|' tanda.sh > tanda37.sh
+chmod +x medir37.sh tanda37.sh
 ```
 
-**Las pruebas aparte** son `./extras.sh retraso`, `otra` (necesita un segundo APK con otro nombre de paquete, `app/sal/otra.apk`), `emergencia` y `durante A` o `durante B`. En `durante`, en Android 17 se quitan las órdenes `gsm accept` y `gsm cancel` de la segunda llamada y se cuelga con `adb shell input keyevent ENDCALL`; en `retraso`, además, hay que forzar la detención de la app (`am force-stop`) antes de cambiar de modo. `emergencia` pulsa el botón de llamar en las coordenadas de una pantalla de 1080 × 2400.
+**Las pruebas aparte**, con `mkdir -p cap` hecho antes:
+
+```bash
+./extras.sh retraso
+./extras.sh otra          # necesita app/sal/otra.apk, ver abajo
+./extras.sh emergencia    # pulsa el botón de llamar en las coordenadas de una pantalla de 1080 × 2400
+./extras.sh durante A
+./extras.sh durante B
+```
+
+En Android 17 se usa `extras37.sh`, que se saca de `extras.sh` con [este cambio](#extras37parche): `patch -o extras37.sh extras.sh extras37.parche && chmod +x extras37.sh`. Fuerza la detención de la app antes de cambiar de modo y cuelga la saliente desde el móvil, porque la consola no la gobierna.
+
+La segunda app es la misma con otro nombre. `compilar.sh` borra `sal/`, así que se compila primero y se guarda fuera:
+
+```bash
+cd app && cp AndroidManifest.xml ../principal.xml
+sed -i 's/pruebasalientes/pruebaotra/; s/PruebaSalientes/PruebaOtra/' AndroidManifest.xml
+./compilar.sh && mv sal/prueba.apk ../otra.apk
+mv ../principal.xml AndroidManifest.xml && ./compilar.sh && mv ../otra.apk sal/otra.apk
+```
 
 Intentos que no valieron y no están en las tablas:
 
@@ -295,6 +342,80 @@ Horas del 26/12/2026 (hora local). «Marcar» es la hora de la orden; los demás
 | 17 | B | larga, 3 | 03:54:50 | colgar +70,09 | OFFHOOK +2,68; OFFHOOK (con número) +2,81; IDLE +70,31; IDLE (con número) +70,66 | 66 s (leída +70,57) |
 | 17 | B | corta, 3 | 03:56:12 | colgar +13,11 | OFFHOOK +3,12; OFFHOOK (con número) +3,13; IDLE +13,28; IDLE (con número) +13,96 | 9 s (leída +13,73) |
 | 17 | B | colgar antes de 5 s, 3 | 03:56:37 | colgar +3,51 | OFFHOOK +3,55; OFFHOOK (con número) +3,57; IDLE +4,74; IDLE (con número) +6,30 | 0 s (leída +5,91) |
+
+## Anexo: pruebas aparte
+
+Mismas horas y unidades. «Telecom» es lo que anota el propio Android; en la segunda app con el rol, `onPlaceCall` es siempre de la nueva. En las del 112, la orden abre el marcador y la llamada se pulsa unos segundos después.
+
+| Android | Prueba y repetición | Marcar | Órdenes (s) | Avisos a la app (s) | Telecom (s) | Registro |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 | retraso, sin rol, 1 | 03:18:13 | — | OFFHOOK +0,37 | SET_CONNECTING +0,09; SET_DIALING +0,29 | — |
+| 10 | retraso, sin rol, 2 | 03:18:31 | — | OFFHOOK +0,19 | SET_CONNECTING +0,05; SET_DIALING +0,13 | — |
+| 10 | retraso, sin rol, 3 | 03:18:49 | — | OFFHOOK +0,16 | SET_CONNECTING +0,04; SET_DIALING +0,11 | — |
+| 10 | retraso, responde enseguida, 1 | 03:19:07 | — | onPlaceCall +0,15; OFFHOOK +0,37 | SET_CONNECTING +0,05; REDIRECTION_SENT_USER +0,14; SET_DIALING +0,32 | — |
+| 10 | retraso, responde enseguida, 2 | 03:19:25 | — | onPlaceCall +0,12; OFFHOOK +0,15 | SET_CONNECTING +0,04; REDIRECTION_SENT_USER +0,11; SET_DIALING +0,14 | — |
+| 10 | retraso, responde enseguida, 3 | 03:19:43 | — | onPlaceCall +0,12; OFFHOOK +0,35 | SET_CONNECTING +0,04; REDIRECTION_SENT_USER +0,10; SET_DIALING +0,31 | — |
+| 10 | retraso, tarda 3 s, 1 | 03:20:02 | — | onPlaceCall +0,13; OFFHOOK +3,17 | SET_CONNECTING +0,04; REDIRECTION_SENT_USER +0,13; SET_DIALING +3,16 | — |
+| 10 | retraso, tarda 3 s, 2 | 03:20:20 | — | onPlaceCall +0,11; OFFHOOK +3,15 | SET_CONNECTING +0,04; REDIRECTION_SENT_USER +0,11; SET_DIALING +3,14 | — |
+| 10 | retraso, tarda 3 s, 3 | 03:20:38 | — | onPlaceCall +0,22; OFFHOOK +3,26 | SET_CONNECTING +0,11; REDIRECTION_SENT_USER +0,21; SET_DIALING +3,25 | — |
+| 10 | retraso, no responde, 1 | 03:20:57 | — | onPlaceCall +0,13 | SET_CONNECTING +0,04; REDIRECTION_SENT_USER +0,12; SET_DISCONNECTED +5,08 | — |
+| 10 | retraso, no responde, 2 | 03:21:15 | — | onPlaceCall +0,08 | SET_CONNECTING +0,04; REDIRECTION_SENT_USER +0,08; SET_DISCONNECTED +5,07 | — |
+| 10 | retraso, no responde, 3 | 03:21:33 | — | onPlaceCall +0,08 | SET_CONNECTING +0,05; REDIRECTION_SENT_USER +0,08; SET_DISCONNECTED +5,09 | — |
+| 10 | otra app con el rol, 1 | 03:22:01 | — | onPlaceCall +0,07; OFFHOOK +0,13 | SET_CONNECTING +0,05; REDIRECTION_SENT_USER +0,08; SET_DIALING +0,12 | — |
+| 10 | otra app con el rol, 2 | 03:22:16 | — | onPlaceCall +0,07; OFFHOOK +0,11 | SET_CONNECTING +0,04; REDIRECTION_SENT_USER +0,07; SET_DIALING +0,09 | — |
+| 10 | otra app con el rol, 3 | 03:22:31 | — | onPlaceCall +0,05; OFFHOOK +0,10 | SET_CONNECTING +0,04; REDIRECTION_SENT_USER +0,05; SET_DIALING +0,10 | — |
+| 10 | 112, 1 | 03:26:57 | — | OFFHOOK +7,39 | SET_CONNECTING +6,95; SET_DIALING +7,36 | — |
+| 10 | 112, 2 | 03:27:23 | — | OFFHOOK +7,21 | SET_CONNECTING +6,99; SET_DIALING +7,15 | — |
+| 10 | 112, 3 | 03:27:49 | — | OFFHOOK +7,20 | SET_CONNECTING +6,88; SET_DIALING +7,18 | — |
+| 10 | saliente durante una entrante, A, 1 | 03:28:18 | gsm accept (entrante) +4,07; marcar (saliente) +14,11; gsm accept (saliente) +19,21; gsm cancel (saliente) +39,24; gsm cancel (entrante) +45,26 | RINGING +0,08; OFFHOOK +4,17; onPlaceCall +14,32; IDLE +45,28 | — | — |
+| 10 | saliente durante una entrante, A, 2 | 03:29:23 | gsm accept (entrante) +4,04; marcar (saliente) +14,07; gsm accept (saliente) +19,12; gsm cancel (saliente) +39,14; gsm cancel (entrante) +45,16 | RINGING +0,08; OFFHOOK +4,12; onPlaceCall +14,38; IDLE +45,19 | — | — |
+| 10 | saliente durante una entrante, A, 3 | 03:30:28 | gsm accept (entrante) +4,09; marcar (saliente) +14,12; gsm accept (saliente) +19,18; gsm cancel (saliente) +39,21; gsm cancel (entrante) +45,24 | RINGING +0,06; OFFHOOK +4,14; onPlaceCall +14,24; IDLE +45,26 | — | — |
+| 10 | saliente durante una entrante, B, 1 | 03:31:34 | gsm accept (entrante) +4,05; marcar (saliente) +14,08; gsm accept (saliente) +19,15; gsm cancel (saliente) +39,17; gsm cancel (entrante) +45,19 | RINGING +0,06; RINGING (con número) +0,07; OFFHOOK +4,12; OFFHOOK (con número) +4,13; IDLE +45,21; IDLE (con número) +45,31 | — | saliente 20 s; entrante 41 s |
+| 10 | saliente durante una entrante, B, 2 | 03:32:39 | gsm accept (entrante) +4,09; marcar (saliente) +14,13; gsm accept (saliente) +19,17; gsm cancel (saliente) +39,19; gsm cancel (entrante) +45,22 | RINGING +0,06; RINGING (con número) +0,06; OFFHOOK +4,28; OFFHOOK (con número) +4,28; IDLE +45,24; IDLE (con número) +45,29 | — | saliente 20 s; entrante 41 s |
+| 10 | saliente durante una entrante, B, 3 | 03:33:44 | gsm accept (entrante) +4,04; marcar (saliente) +14,09; gsm accept (saliente) +19,16; gsm cancel (saliente) +39,20; gsm cancel (entrante) +45,22 | RINGING +0,08; RINGING (con número) +0,08; OFFHOOK +4,15; OFFHOOK (con número) +4,16; IDLE +45,24; IDLE (con número) +45,41 | — | saliente 20 s; entrante 41 s |
+| 17 | retraso, sin rol, 1 | 03:57:04 | — | OFFHOOK +1,40 | SET_CONNECTING +0,32; SET_DIALING +1,09 | — |
+| 17 | retraso, sin rol, 2 | 03:57:25 | — | OFFHOOK +2,66 | SET_CONNECTING +0,10; SET_DIALING +0,90 | — |
+| 17 | retraso, sin rol, 3 | 03:57:47 | — | OFFHOOK +4,28 | SET_CONNECTING +0,09; SET_DIALING +1,71 | — |
+| 17 | retraso, responde enseguida, 1 | 03:58:09 | — | onPlaceCall +0,21; OFFHOOK +1,56 | SET_CONNECTING +0,11; REDIRECTION_SENT_USER +0,21; SET_DIALING +1,39 | — |
+| 17 | retraso, responde enseguida, 2 | 03:58:30 | — | onPlaceCall +0,26; OFFHOOK +2,57 | SET_CONNECTING +0,10; REDIRECTION_SENT_USER +0,26; SET_DIALING +2,47 | — |
+| 17 | retraso, responde enseguida, 3 | 03:58:53 | — | onPlaceCall +0,19; OFFHOOK +2,34 | SET_CONNECTING +0,10; REDIRECTION_SENT_USER +0,19; SET_DIALING +1,50 | — |
+| 17 | retraso, tarda 3 s, 1 | 04:09:18 | — | onPlaceCall +0,24; OFFHOOK +5,00 | SET_CONNECTING +0,11; REDIRECTION_SENT_USER +0,24; SET_DIALING +4,70 | — |
+| 17 | retraso, tarda 3 s, 2 | 04:09:39 | — | onPlaceCall +0,23; OFFHOOK +3,47 | SET_CONNECTING +0,11; REDIRECTION_SENT_USER +0,23; SET_DIALING +3,39 | — |
+| 17 | retraso, tarda 3 s, 3 | 04:10:01 | — | onPlaceCall +0,20; OFFHOOK +3,36 | SET_CONNECTING +0,10; REDIRECTION_SENT_USER +0,20; SET_DIALING +3,33 | — |
+| 17 | retraso, no responde, 1 | 04:10:26 | — | onPlaceCall +0,17; onRedirectionTimeout +5,17 | SET_CONNECTING +0,11; REDIRECTION_SENT_USER +0,17; SET_DISCONNECTED +5,21 | — |
+| 17 | retraso, no responde, 2 | 04:10:47 | — | onPlaceCall +1,34; onRedirectionTimeout +5,21 | SET_CONNECTING +0,11; REDIRECTION_SENT_USER +1,23; SET_DISCONNECTED +5,21 | — |
+| 17 | retraso, no responde, 3 | 04:11:07 | — | onPlaceCall +1,47; onRedirectionTimeout +5,16 | SET_CONNECTING +0,09; REDIRECTION_SENT_USER +1,26; SET_DISCONNECTED +5,18 | — |
+| 17 | otra app con el rol, 1 | 04:01:28 | — | onPlaceCall +0,27; OFFHOOK +4,07 | SET_CONNECTING +0,12; REDIRECTION_SENT_USER +0,26; SET_DIALING +3,24 | — |
+| 17 | otra app con el rol, 2 | 04:01:47 | — | onPlaceCall +0,21; OFFHOOK +2,99 | SET_CONNECTING +0,11; REDIRECTION_SENT_USER +0,21; SET_DIALING +2,35 | — |
+| 17 | otra app con el rol, 3 | 04:02:07 | — | onPlaceCall +0,19; OFFHOOK +3,40 | SET_CONNECTING +0,09; REDIRECTION_SENT_USER +0,19; SET_DIALING +2,47 | — |
+| 17 | 112, 1 | 04:11:56 | — | OFFHOOK +7,30 | SET_CONNECTING +7,00; SET_DIALING +7,23 | — |
+| 17 | 112, 2 | 04:12:24 | — | — | SET_CONNECTING +11,19; SET_DIALING +11,40 | — |
+| 17 | 112, 3 | 04:12:56 | — | — | SET_DISCONNECTED +12,14; SET_CONNECTING +12,27; SET_DIALING +12,81 | — |
+| 17 | saliente durante una entrante, A, 1 | 04:02:27 | gsm accept (entrante) +4,08; marcar (saliente) +14,12; colgar saliente +39,37; gsm cancel (entrante) +45,47 | RINGING +0,25; OFFHOOK +5,38; onPlaceCall +15,43; IDLE +45,53 | — | — |
+| 17 | saliente durante una entrante, A, 2 | 04:03:32 | gsm accept (entrante) +4,36; marcar (saliente) +14,41; colgar saliente +39,63; gsm cancel (entrante) +45,75 | RINGING +0,19; OFFHOOK +5,68; onPlaceCall +15,31; IDLE +45,85 | — | — |
+| 17 | saliente durante una entrante, A, 3 | 04:04:38 | gsm accept (entrante) +4,23; marcar (saliente) +14,29; colgar saliente +39,37; gsm cancel (entrante) +45,45 | RINGING +0,22; OFFHOOK +5,19; onPlaceCall +15,74; IDLE +45,50 | — | — |
+| 17 | saliente durante una entrante, B, 1 | 04:05:45 | gsm accept (entrante) +4,07; marcar (saliente) +14,14; colgar saliente +39,24; gsm cancel (entrante) +45,40 | RINGING +0,21; RINGING (con número) +0,21; OFFHOOK +4,93; OFFHOOK (con número) +4,94; IDLE +45,49; IDLE (con número) +46,14 | — | saliente 21 s; entrante 40 s |
+| 17 | saliente durante una entrante, B, 2 | 04:06:50 | gsm accept (entrante) +4,48; marcar (saliente) +14,53; colgar saliente +39,61; gsm cancel (entrante) +45,68 | RINGING +0,20; RINGING (con número) +0,21; OFFHOOK +6,00; OFFHOOK (con número) +6,01; IDLE +45,79; IDLE (con número) +46,22 | — | saliente 20 s; entrante 39 s |
+| 17 | saliente durante una entrante, B, 3 | 04:07:56 | gsm accept (entrante) +4,15; marcar (saliente) +14,24; colgar saliente +39,37; gsm cancel (entrante) +45,53 | RINGING +0,22; RINGING (con número) +0,22; OFFHOOK +5,09; OFFHOOK (con número) +5,10; IDLE +45,57; IDLE (con número) +45,63 | — | saliente 20 s; entrante 40 s |
+
+### Retraso entre las dos copias
+
+Llamadas entrantes con `READ_CALL_LOG`, con la app de prueba en modo `sinleer` (guion `copias.sh`). Contestadas a los 4 s y cortadas 8 s después. La repetición 0 es la de calentamiento; se incluye porque salió bien.
+
+| Android | Repetición | Hora | Avisos sin número (s) | Segunda copia, con número (ms después) |
+| --- | --- | --- | --- | --- |
+| 10 | 0 | 04:37:39 | RINGING +0,29; OFFHOOK +4,05; IDLE +12,13 | RINGING 4; OFFHOOK 1; IDLE 3 |
+| 10 | 1 | 04:38:01 | RINGING +0,19; OFFHOOK +4,05; IDLE +12,08 | RINGING 1; OFFHOOK 1; IDLE 3 |
+| 10 | 2 | 04:38:23 | RINGING +0,14; OFFHOOK +4,06; IDLE +12,11 | RINGING 1; OFFHOOK 1; IDLE 15 |
+| 10 | 3 | 04:38:45 | RINGING +0,13; OFFHOOK +4,05; IDLE +12,10 | RINGING 3; OFFHOOK 2; IDLE 4 |
+| 10 | 4 | 04:39:07 | RINGING +0,16; OFFHOOK +4,06; IDLE +12,10 | RINGING 4; OFFHOOK 2; IDLE 2 |
+| 10 | 5 | 04:39:29 | RINGING +0,12; OFFHOOK +4,05; IDLE +12,08 | RINGING 2; OFFHOOK 2; IDLE 8 |
+| 17 | 0 | 04:40:28 | RINGING +2,93; OFFHOOK +4,43; IDLE +12,20 | RINGING 38; OFFHOOK 27; IDLE 15 |
+| 17 | 1 | 04:40:50 | RINGING +0,17; OFFHOOK +4,15; IDLE +12,19 | RINGING 6; OFFHOOK 17; IDLE 35 |
+| 17 | 2 | 04:41:12 | RINGING +0,17; OFFHOOK +4,09; IDLE +12,14 | RINGING 6; OFFHOOK 9; IDLE 14 |
+| 17 | 3 | 04:41:35 | RINGING +0,21; OFFHOOK +4,14; IDLE +12,21 | RINGING 12; OFFHOOK 13; IDLE 11 |
+| 17 | 4 | 04:41:57 | RINGING +0,18; OFFHOOK +4,14; IDLE +12,13 | RINGING 4; OFFHOOK 8; IDLE 27 |
+| 17 | 5 | 04:42:19 | RINGING +0,17; OFFHOOK +4,11; IDLE +12,28 | RINGING 5; OFFHOOK 2; IDLE 17 |
 
 ## Anexo: código
 
@@ -429,6 +550,9 @@ public class Emisora extends BroadcastReceiver {
         if (!"IDLE".equals(estado)
                 || contexto.checkSelfPermission("android.permission.READ_CALL_LOG")
                         != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        if ("sinleer".equals(contexto.getSharedPreferences("p", Context.MODE_PRIVATE).getString("modo", ""))) {
             return;
         }
         PendingResult pendiente = goAsync();
@@ -644,4 +768,108 @@ durante)
     registro $t0; colgar_todo
   done ;;
 esac
+```
+
+### `extras37.parche`
+
+```diff
+--- extras.sh
++++ extras37.sh
+@@ -29,2 +29,2 @@
+-  for modo in sinrol normal lento mudo; do
+-    if [ $modo = sinrol ]; then quitar $P; else rol $P; $A shell am start -W -n $P/p.Inicio --es modo $modo >/dev/null; $A shell input keyevent HOME; fi
++  for modo in ${2:-sinrol normal lento mudo}; do
++    if [ $modo = sinrol ]; then quitar $P; else rol $P; $A shell am force-stop $P; $A shell am start -W -f 0x10008000 -n $P/p.Inicio --es modo $modo >/dev/null; $A shell input keyevent HOME; sleep 2; fi
+@@ -36 +36 @@
+-  rol $P; $A shell am start -W -n $P/p.Inicio --es modo normal >/dev/null; $A shell input keyevent HOME ;;
++  rol $P; $A shell am force-stop $P; $A shell am start -W -f 0x10008000 -n $P/p.Inicio --es modo normal >/dev/null; $A shell input keyevent HOME ;;
+@@ -64,2 +64,2 @@
+-    orden "gsm accept $N"; $A emu gsm accept $N >/dev/null; sleep 20
+-    orden "gsm cancel $N"; $A emu gsm cancel $N >/dev/null; sleep 6
++    sleep 20
++    orden "colgar saliente"; $A shell input keyevent ENDCALL; sleep 6
+```
+
+### `copias.sh`
+
+```bash
+#!/usr/bin/env bash
+# Retraso entre las dos copias de cada estado en llamadas entrantes, sin leer el registro. Uso: copias.sh 29|37
+A=$ANDROID_HOME/platform-tools/adb
+P=io.github.iseoane.pruebasalientes
+T=612345678
+$A shell pm grant $P android.permission.READ_PHONE_STATE
+$A shell pm grant $P android.permission.READ_CALL_LOG
+$A shell am start -W -n $P/p.Inicio --es modo sinleer >/dev/null
+$A shell input keyevent HOME
+for rep in 0 1 2 3 4 5; do
+  $A shell am kill $P; sleep 2
+  t0=$($A shell date +%s%3N | tr -d '\r')
+  echo "CASO copias rep=$rep"
+  echo "ORDEN $t0 gsm call"; $A emu gsm call $T >/dev/null; sleep 4
+  echo "ORDEN $($A shell date +%s%3N | tr -d '\r') gsm accept"; $A emu gsm accept $T >/dev/null; sleep 8
+  echo "ORDEN $($A shell date +%s%3N | tr -d '\r') gsm cancel"; $A emu gsm cancel $T >/dev/null; sleep 8
+  $A logcat -d -s ALMSAL:I | sed -n 's/.*ALMSAL *: //p' | awk -v t0="$t0" '$1 >= t0 {print "APP " $0}'
+  echo "FIN"
+done
+```
+
+### `EstadosRepetidosTemporalTest.kt`
+
+Prueba temporal, que no está en el repositorio. Se copia a `shared/src/commonTest/kotlin/io/github/iseoane/adiosllamadas/` y se ejecuta con `./gradlew :shared:testAndroidHostTest --tests '*EstadosRepetidosTemporalTest'`: 3 pruebas, 3 bien. La columna «quitando el repetido seguido» salió de una versión anterior, que no se conserva.
+
+```kotlin
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas
+
+import io.github.iseoane.adiosllamadas.EstadoTelefono.DESCOLGADO
+import io.github.iseoane.adiosllamadas.EstadoTelefono.EN_REPOSO
+import io.github.iseoane.adiosllamadas.EstadoTelefono.SONANDO
+import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class EstadosRepetidosTemporalTest {
+    private data class Aviso(
+        val estado: EstadoTelefono,
+        val ms: Long,
+        val conNumero: Boolean,
+    )
+
+    // Segunda copia, 38 ms después: el mayor retraso medido.
+    private fun dobles(vararg estados: Pair<EstadoTelefono, Long>) =
+        estados.flatMap { (e, ms) -> listOf(Aviso(e, ms, false), Aviso(e, ms + 38, true)) }
+
+    private fun final(avisos: List<Aviso>): EstadoFinal? {
+        var s = Seguimiento(pendiente = LlamadaPendiente(0, silenciada = false, id = 1))
+        var final: EstadoFinal? = null
+        avisos.forEach {
+            val t = s.alCambiar(it.estado, it.ms)
+            s = t.seguimiento
+            final = t.actualizacion?.final ?: final
+        }
+        return final
+    }
+
+    private val contestada = dobles(SONANDO to 60, DESCOLGADO to 4100, EN_REPOSO to 12100)
+    private val perdida = dobles(SONANDO to 60, EN_REPOSO to 4100)
+
+    @Test
+    fun repetidosSinFiltrarNoDanNada() {
+        assertEquals(null, final(contestada))
+        assertEquals(null, final(perdida))
+    }
+
+    @Test
+    fun conSoloLosAvisosConNumero() {
+        assertEquals(EstadoFinal(ResultadoLlamada.CONTESTADA, 4040, 8000), final(contestada.filter { it.conNumero }))
+        assertEquals(EstadoFinal(ResultadoLlamada.PERDIDA, 4040), final(perdida.filter { it.conNumero }))
+    }
+
+    @Test
+    fun conSoloLaPrimeraCopia() {
+        assertEquals(EstadoFinal(ResultadoLlamada.CONTESTADA, 4040, 8000), final(contestada.filterNot { it.conNumero }))
+        assertEquals(EstadoFinal(ResultadoLlamada.PERDIDA, 4040), final(perdida.filterNot { it.conNumero }))
+    }
+}
 ```
