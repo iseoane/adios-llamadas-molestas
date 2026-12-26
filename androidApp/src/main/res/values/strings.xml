@@ -307,10 +307,10 @@
     <string name="acerca_bibliotecas">La app incluye AndroidX y Jetpack Compose (The Android Open Source Project), Kotlin y sus bibliotecas (JetBrains), SQLDelight (Square), Guava (Google), JSpecify y las anotaciones de JetBrains. Tienen la licencia Apache 2.0. Estos son sus avisos y su texto, en inglés:</string>
 
     <!-- La ayuda para que el móvil no pare la app. La fuente de cada paso está en docs/notas-marcas.md. -->
-    <string name="ayuda_marca_titulo">Que el móvil no pare la app</string>
-    <string name="ayuda_marca_para_que">Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app arranque sola y siga funcionando cuando no la estás usando.</string>
+    <string name="ayuda_marca_titulo">Evitar que el móvil pare la app</string>
+    <string name="ayuda_marca_para_que">Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.</string>
     <string name="ayuda_marca_nombres">Los nombres cambian de un móvil a otro. Si no ves uno igual, busca uno parecido.</string>
-    <string name="ayuda_marca_abrir">Abrir los ajustes de la app</string>
+    <string name="ayuda_marca_abrir">Abrir esta app en los ajustes del móvil</string>
     <string name="ayuda_marca_sin_ajustes">No se han podido abrir desde aquí. Abre los Ajustes del móvil, entra en «Aplicaciones» y busca «Adiós Llamadas Molestas».</string>
     <string name="ahora_no">Ahora no</string>
     <string-array name="ayuda_pasos_samsung">
@@ -318,32 +318,34 @@
         <item>Entra en «Batería» y después en «Límites de uso en segundo plano».</item>
         <item>Entra en «Aplicaciones que nunca entran en reposo» o «Aplicaciones sin autosuspensión».</item>
         <item>Pulsa «+», marca «Adiós Llamadas Molestas» y pulsa «Añadir».</item>
+        <item>Si no ves esos menús, pulsa el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
     </string-array>
     <string-array name="ayuda_pasos_xiaomi">
         <item>Abre los Ajustes del móvil, entra en «Aplicaciones» y después en «Permisos».</item>
         <item>Entra en «Inicio automático» y activa «Adiós Llamadas Molestas».</item>
-        <item>Abre los ajustes de la app con el botón de abajo y entra en «Batería» o «Ahorro de batería». Si te deja elegir, marca «Sin restricciones».</item>
+        <item>Pulsa el botón de abajo y entra en «Uso de batería de la aplicación» o «Batería». Si te deja elegir, marca «Sin restricciones».</item>
     </string-array>
     <string-array name="ayuda_pasos_oppo">
         <item>Abre los Ajustes del móvil, entra en «Aplicaciones» y después en «Inicio automático». Activa «Adiós Llamadas Molestas». Si no ves «Inicio automático», sigue con el paso 2.</item>
         <item>En los Ajustes del móvil, entra en «Batería», después en «Ajustes de ahorro de energía» o «Más ajustes», y en «Administración de batería de aplicaciones».</item>
         <item>Elige «Adiós Llamadas Molestas» y activa «Permitir actividad en segundo plano».</item>
-        <item>Si no encuentras esos menús, abre los ajustes de la app con el botón de abajo, entra en «Uso de batería» y activa «Permitir actividad en segundo plano».</item>
+        <item>Si no encuentras esos menús, pulsa el botón de abajo, entra en «Uso de batería» y activa «Permitir actividad en segundo plano».</item>
     </string-array>
     <string-array name="ayuda_pasos_motorola">
         <item>Abre los Ajustes del móvil, entra en «Batería» y después en «Gestionar aplicaciones en segundo plano».</item>
         <item>Entra en «Uso en segundo plano» y después en «Uso inteligente».</item>
         <item>Elige «Adiós Llamadas Molestas» y marca «Permitir siempre».</item>
-        <item>Si no ves esos menús, abre los ajustes de la app con el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
+        <item>Si no ves esos menús, pulsa el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
     </string-array>
     <string-array name="ayuda_pasos_honor">
         <item>Abre la app «Gestor» u «Optimizador» y entra en «Inicio de aplicaciones».</item>
         <item>Busca «Adiós Llamadas Molestas» y desactiva «Gestionar automáticamente».</item>
         <item>Activa «Ejecutar en segundo plano» y pulsa «Continuar».</item>
-        <item>En los Ajustes del móvil, busca «Optimización de batería», entra en «Todas las aplicaciones», elige «Adiós Llamadas Molestas» y marca «No permitir».</item>
+        <item>En los Ajustes del móvil, busca «Optimización de batería», pulsa la flecha y elige «Todas las aplicaciones». Después elige «Adiós Llamadas Molestas» y marca «No permitir».</item>
+        <item>Si no ves esos menús, pulsa el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
     </string-array>
     <string-array name="ayuda_pasos_generales">
-        <item>Abre los ajustes de la app con el botón de abajo.</item>
+        <item>Pulsa el botón de abajo. Abre esta app en los ajustes del móvil.</item>
         <item>Entra en «Uso de batería de la aplicación» o «Batería».</item>
         <item>Activa «Permitir en segundo plano». Si te deja elegir, marca «Sin restricciones».</item>
         <item>Si tu móvil tiene un ajuste llamado «Inicio automático», actívalo también para «Adiós Llamadas Molestas».</item>

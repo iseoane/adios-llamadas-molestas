@@ -105,7 +105,7 @@ class PantallaAjustesTest {
     fun ofreceLaAyudaParaQueElMovilNoPareLaApp() {
         mostrar()
 
-        compose.onNodeWithText("Que el móvil no pare la app").performScrollTo().assertHeightIsAtLeast(56.dp)
+        compose.onNodeWithText("Evitar que el móvil pare la app").performScrollTo().assertHeightIsAtLeast(56.dp)
             .performClick()
 
         assertEquals(1, ayudas)

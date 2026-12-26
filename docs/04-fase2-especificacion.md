@@ -282,7 +282,7 @@ Se entra desde Ajustes, con «Guardar o compartir mis llamadas». La app no sube
 Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo permitir el inicio automático y el consumo en segundo plano. Es opcional: la app no exige ningún paso ni quita funciones a quien no la sigue.
 
 - **Dónde:** al terminar la bienvenida, tras «Continuar», una sola vez y con una salida clara para dejarlo para otro momento. Siempre accesible desde un botón de Ajustes. Quien actualiza desde la fase 1 la encuentra en Ajustes. Si la bienvenida vuelve a salir porque falta el rol, la ayuda no se repite.
-- **Qué muestra:** los pasos de la marca del móvil (`Build.MANUFACTURER`), numerados y con los nombres que salen en ese móvil. Si la marca no se reconoce o no tiene pasos comprobados, unos pasos generales.
+- **Qué muestra:** los pasos de la marca del móvil (`Build.BRAND` y, si no se reconoce, `Build.MANUFACTURER`), numerados y con los nombres que salen en ese móvil. Si la marca no se reconoce o no tiene pasos comprobados, unos pasos generales.
 - **Marcas:** tienen pasos propios Samsung, Xiaomi (con Redmi y POCO), OPPO (con realme y OnePlus), Motorola y Honor. Cada marca lleva la fuente de sus pasos y la versión a la que se refiere, en `docs/notas-marcas.md`; lo que no se ha probado en un móvil real se anota así.
 - **Si la app muere** antes de que se cierre la ayuda de la bienvenida, vuelve a salir al abrirla. Si la app se abre desde un aviso, sale en otra ocasión.
 - **Orden:** para qué sirve, los pasos, el botón y la salida: «Ahora no» tras la bienvenida y «Volver» desde Ajustes. Si el sistema no puede abrir los ajustes de la app, se dice.

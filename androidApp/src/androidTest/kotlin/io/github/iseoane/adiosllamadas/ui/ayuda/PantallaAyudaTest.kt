@@ -61,7 +61,7 @@ class PantallaAyudaTest {
         mostrar(marca)
 
         ver(propio)
-        ver("Abrir los ajustes de la app")
+        ver("Abrir esta app en los ajustes del móvil")
         noSale("Hecho")
     }
 
@@ -89,16 +89,16 @@ class PantallaAyudaTest {
 
         val orden =
             listOf(
-                "Que el móvil no pare la app",
+                "Evitar que el móvil pare la app",
                 "ahorrar batería",
-                "con el botón de abajo",
+                "Pulsa el botón de abajo",
                 "«Inicio automático»",
-                "Abrir los ajustes de la app",
+                "Abrir esta app en los ajustes del móvil",
                 "Ahora no",
             ).map(::arriba)
 
         assertEquals(orden.sorted(), orden)
-        compose.onNodeWithText("Que el móvil no pare la app")
+        compose.onNodeWithText("Evitar que el móvil pare la app")
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
     }
 
@@ -106,7 +106,7 @@ class PantallaAyudaTest {
     fun elNumeroYElPasoSeLeenJuntos() {
         mostrar()
 
-        val paso = compose.onNodeWithText("con el botón de abajo", substring = true).fetchSemanticsNode()
+        val paso = compose.onNodeWithText("Pulsa el botón de abajo", substring = true).fetchSemanticsNode()
 
         assertTrue(paso.config[SemanticsProperties.Text].map { it.text }.first() == "1")
     }
@@ -136,7 +136,7 @@ class PantallaAyudaTest {
         mostrar()
 
         noSale("No se han podido abrir")
-        ver("Abrir los ajustes de la app").performClick()
+        ver("Abrir esta app en los ajustes del móvil").performClick()
 
         assertEquals(1, aperturas)
         assertEquals(0, salidas)
@@ -154,8 +154,8 @@ class PantallaAyudaTest {
         mostrar(MarcaMovil.HONOR, escalaLetra = 2f)
 
         ver("Optimización de batería")
-        ver("Abrir los ajustes de la app")
-        compose.onNodeWithText("Abrir los ajustes de la app").assertHeightIsAtLeast(56.dp)
+        ver("Abrir esta app en los ajustes del móvil")
+        compose.onNodeWithText("Abrir esta app en los ajustes del móvil").assertHeightIsAtLeast(56.dp)
         ver("Ahora no")
         compose.onNodeWithText("Ahora no").assertHeightIsAtLeast(56.dp)
     }
