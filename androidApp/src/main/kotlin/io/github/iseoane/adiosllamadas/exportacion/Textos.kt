@@ -9,6 +9,7 @@ import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.historial.Desenlace
 import io.github.iseoane.adiosllamadas.ui.llamadas.CASTELLANO
 import io.github.iseoane.adiosllamadas.ui.llamadas.textoDeDesenlace
+import io.github.iseoane.adiosllamadas.ui.llamadas.textoDeRespuesta
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toJavaLocalDateTime
 import java.time.format.DateTimeFormatter
@@ -61,11 +62,4 @@ private fun textoDeModo(modo: ModoAplicado) = when (modo) {
     ModoAplicado.RECHAZAR -> R.string.modo_aplicado_rechazar
     ModoAplicado.AVISAR -> R.string.modo_aplicado_avisar
     ModoAplicado.NINGUNO -> R.string.modo_aplicado_ninguno
-}
-
-private fun textoDeRespuesta(respuesta: Respuesta) = when (respuesta) {
-    Respuesta.PUBLICIDAD -> R.string.respuesta_publicidad
-    Respuesta.ESTAFA -> R.string.respuesta_estafa
-    Respuesta.CONOCIDO -> R.string.respuesta_conocido
-    Respuesta.NO_LO_SE -> R.string.respuesta_no_lo_se
 }

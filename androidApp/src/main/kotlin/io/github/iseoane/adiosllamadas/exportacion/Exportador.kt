@@ -125,8 +125,12 @@ class Exportador(
         val creado = recursos.getString(union, fecha(ahora), recursos.formatoDeHora()(ahora))
         return PortadaPdf(
             titulo = recursos.getString(R.string.fichero_titulo),
-            periodo = recursos.getString(R.string.fichero_periodo, desde),
-            creado = recursos.getString(R.string.fichero_creado, creado),
+            datos =
+            listOf(
+                recursos.getString(R.string.fichero_periodo, desde),
+                recursos.getString(R.string.fichero_creado, creado),
+                recursos.getString(R.string.fichero_nota),
+            ),
             reclamarTitulo = recursos.getString(R.string.fichero_reclamar_titulo),
             reclamar =
             listOf(

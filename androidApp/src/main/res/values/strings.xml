@@ -69,7 +69,7 @@
     <string name="bienvenida_obligatorio">Solo el primer paso es obligatorio.</string>
     <string name="bienvenida_aviso_bloqueo">No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.</string>
     <string name="continuar">Continuar</string>
-    <string name="nada_sale_del_movil">Nada sale de tu móvil.</string>
+    <string name="no_envia_nada">La app no envía nada por su cuenta.</string>
     <string name="volver">Volver</string>
     <string name="historial_titulo">Mis llamadas</string>
     <string name="historial_vacio">Aún no hay llamadas de números desconocidos.</string>
@@ -197,7 +197,7 @@
     <string name="conocido_texto">No te avisaremos de este número. Puedes guardarlo en tus contactos.</string>
     <string name="no_lo_se_texto">Si vuelve a llamar, te lo volveremos a preguntar.</string>
     <string name="sigue_silenciado">Está silenciado: tu móvil no sonará cuando llame.</string>
-    <string name="respuesta_en_el_movil">Tu respuesta se queda solo en tu móvil.</string>
+    <string name="respuesta_no_se_envia">La app no envía tu respuesta a nadie.</string>
     <string name="no_permitido_titulo">Esto no está permitido</string>
     <string name="no_permitido_texto">Las empresas no pueden llamar con publicidad desde un móvil. La app guarda la fecha y la hora por si quieres denunciarlo.</string>
     <string name="estafa_titulo">Si te pidieron datos o dinero</string>
@@ -264,9 +264,10 @@
     <string name="fichero_periodo_todas">Todas las llamadas guardadas en la app</string>
     <string name="fichero_creado">Creado el %1$s</string>
     <string name="fichero_pagina">Página %1$d</string>
+    <string name="fichero_nota">Esta lista puede tener llamadas que no son publicidad. Que una llamada esté aquí no significa que incumpla la norma.</string>
     <string name="fichero_reclamar_titulo">Dónde reclamar</string>
-    <string name="fichero_reclamar_numeracion">Por usar un número que no es 400: Oficina de Atención al Usuario de Telecomunicaciones o CNMC.</string>
-    <string name="fichero_reclamar_datos">Por usar tus datos sin permiso o llamar sin consentimiento: AEPD, en su sede electrónica.</string>
+    <string name="fichero_reclamar_numeracion">Si crees que una llamada de publicidad debía usar un número 400: Oficina de Atención al Usuario de Telecomunicaciones o CNMC.</string>
+    <string name="fichero_reclamar_datos">Si usaron tus datos sin permiso o te llamaron con publicidad sin tu consentimiento: AEPD, en su sede electrónica.</string>
     <string name="columna_fecha">Fecha</string>
     <string name="columna_hora">Hora</string>
     <string name="columna_numero">Número</string>
@@ -282,10 +283,10 @@
     <string name="tipo_extranjero">Extranjero</string>
     <string name="tipo_oculto">Oculto</string>
     <string name="tipo_sin_identificar">Sin identificar</string>
-    <string name="modo_aplicado_silenciar">Silenciar</string>
-    <string name="modo_aplicado_rechazar">Colgar</string>
-    <string name="modo_aplicado_avisar">Solo avisar</string>
-    <string name="modo_aplicado_ninguno">Nada</string>
+    <string name="modo_aplicado_silenciar">La silenció</string>
+    <string name="modo_aplicado_rechazar">La colgó</string>
+    <string name="modo_aplicado_avisar">Solo avisó</string>
+    <string name="modo_aplicado_ninguno">La dejó sonar</string>
     <string name="respuesta_no_era_publicidad">Dijiste que no era publicidad</string>
 
     <string name="acerca_titulo">Acerca de la app</string>

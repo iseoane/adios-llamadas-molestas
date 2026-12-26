@@ -84,7 +84,7 @@ fun PantallaBienvenida(
                 estilo = EstilosBoton.final,
             )
             Text(
-                stringResource(R.string.nada_sale_del_movil),
+                stringResource(R.string.no_envia_nada),
                 Modifier.fillMaxWidth(),
                 color = colores.secundario,
                 textAlign = TextAlign.Center,

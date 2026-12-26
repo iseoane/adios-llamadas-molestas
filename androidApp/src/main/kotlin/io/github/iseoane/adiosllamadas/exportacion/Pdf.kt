@@ -32,17 +32,21 @@ private val PESOS = floatArrayOf(128f, 40f, 112f, 110f, 92f, 92f, 118f)
 /** Lo que va encima de la tabla en la primera página, además del título. */
 class PortadaPdf(
     val titulo: String,
-    val periodo: String,
-    val creado: String,
+    val datos: List<String>,
     val reclamarTitulo: String,
     val reclamar: List<String>,
     val pagina: (Int) -> String,
 )
 
+/** Lo que ha quedado en una página: cuántas [filas] y dónde acaba la última, en puntos desde arriba. */
+data class PaginaPdf(
+    val filas: Int,
+    val abajo: Float,
+)
+
 /**
  * Escribe las [filas] como una tabla que repite la cabecera en cada página y no corta ninguna fila.
- * [comprobar] se llama antes de cada fila, para poder dejarlo a medias. Devuelve cuántas filas lleva cada
- * página.
+ * [comprobar] se llama antes de cada fila, para poder dejarlo a medias. Devuelve lo que lleva cada página.
  */
 fun escribirPdf(
     salida: OutputStream,
@@ -50,7 +54,7 @@ fun escribirPdf(
     columnas: List<String>,
     filas: List<FilaExportada>,
     comprobar: () -> Unit = {},
-): List<Int> {
+): List<PaginaPdf> {
     val documento = PdfDocument()
     try {
         val tabla = TablaPdf(documento, portada, columnas)
@@ -58,9 +62,9 @@ fun escribirPdf(
             comprobar()
             tabla.anadir(it.celdas)
         }
-        val porPagina = tabla.cerrar()
+        val paginas = tabla.cerrar()
         documento.writeTo(salida)
-        return porPagina
+        return paginas
     } finally {
         documento.close()
     }
@@ -81,7 +85,8 @@ private class TablaPdf(
         }
     private val anchos = PESOS.map { it * ANCHO_UTIL / PESOS.sum() }
 
-    private val porPagina = mutableListOf<Int>()
+    private val terminadas = mutableListOf<PaginaPdf>()
+    private var filasEnPagina = 0
     private var pagina = empezarPagina()
     private var y = dibujarPortada(pagina.canvas)
 
@@ -89,29 +94,30 @@ private class TablaPdf(
         val fila = maquetar(celdas, letra)
         val alto = altoDe(fila)
         // Una fila que no cabe ni en una página vacía se dibuja igualmente.
-        if (y + alto > ALTO_PAGINA - MARGEN - ALTO_PIE && porPagina.last() > 0) {
+        if (y + alto > ALTO_PAGINA - MARGEN - ALTO_PIE && filasEnPagina > 0) {
             terminarPagina()
             pagina = empezarPagina()
             y = dibujarCabecera(pagina.canvas, MARGEN)
         }
         dibujar(pagina.canvas, fila, y)
         y += alto
-        porPagina[porPagina.lastIndex]++
+        filasEnPagina++
     }
 
-    fun cerrar(): List<Int> {
+    fun cerrar(): List<PaginaPdf> {
         terminarPagina()
-        return porPagina
+        return terminadas
     }
 
     private fun empezarPagina(): PdfDocument.Page {
-        porPagina.add(0)
-        val datos = PdfDocument.PageInfo.Builder(ANCHO_PAGINA, ALTO_PAGINA, porPagina.size).create()
+        filasEnPagina = 0
+        val datos = PdfDocument.PageInfo.Builder(ANCHO_PAGINA, ALTO_PAGINA, terminadas.size + 1).create()
         return documento.startPage(datos)
     }
 
     private fun terminarPagina() {
-        val numero = maquetar(portada.pagina(porPagina.size), letra, ANCHO_UTIL, centrado = true)
+        terminadas.add(PaginaPdf(filasEnPagina, y))
+        val numero = maquetar(portada.pagina(terminadas.size), letra, ANCHO_UTIL, centrado = true)
         pagina.canvas.escribir(numero, MARGEN, ALTO_PAGINA - MARGEN - numero.height)
         documento.finishPage(pagina)
     }
@@ -129,8 +135,8 @@ private class TablaPdf(
             alto += maqueta.height + despues
         }
         parrafo(portada.titulo, letraDe(LETRA_TITULO, Typeface.DEFAULT_BOLD), SEPARACION)
-        parrafo(portada.periodo, letra)
-        parrafo(portada.creado, letra, SEPARACION)
+        portada.datos.forEach { parrafo(it, letra) }
+        alto += SEPARACION
         parrafo(portada.reclamarTitulo, negrita)
         portada.reclamar.forEach { parrafo(it, letra) }
         return dibujarCabecera(lienzo, alto + SEPARACION)

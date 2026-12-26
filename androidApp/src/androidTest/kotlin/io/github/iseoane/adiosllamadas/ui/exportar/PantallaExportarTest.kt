@@ -9,13 +9,11 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertHeightIsAtLeast
-import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -108,7 +106,8 @@ class PantallaExportarTest {
         val aviso = compose.onNodeWithText("No se ha creado ningún fichero.", substring = true)
         aviso.assertIsDisplayed()
         // Entero: lo que se ve mide lo mismo que el texto.
-        aviso.assertHeightIsEqualTo(aviso.getUnclippedBoundsInRoot().let { it.bottom - it.top })
+        val nodo = aviso.fetchSemanticsNode()
+        assertEquals(nodo.size.height.toFloat(), nodo.boundsInRoot.height, 1f)
         compose.onNodeWithText(BOTON).assertIsDisplayed().assertIsEnabled()
     }
 

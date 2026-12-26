@@ -104,7 +104,7 @@ class ExportadorTest {
         val texto = contexto.contentResolver.openInputStream(creada.uri)!!.use { it.reader().readText() }
 
         assertTrue(texto, texto.startsWith("\uFEFF\"Fecha\";\"Hora\";\"Número\""))
-        assertTrue(texto, "\"612 345 678\";\"Móvil\";\"No contestaste\";\"Nada\";\"\"\r\n" in texto)
+        assertTrue(texto, "\"612 345 678\";\"Móvil\";\"No contestaste\";\"La dejó sonar\";\"\"\r\n" in texto)
     }
 
     @Test
@@ -120,14 +120,15 @@ class ExportadorTest {
     fun ningunaFilaSeReparteEntreDosPaginas() {
         val fila = FilaExportada("26 de diciembre de 2026", "10:14", "612 345 678", "Móvil", "", "", "")
         val filas = List(200) { fila }
-        val portada = PortadaPdf("T", "P", "C", "R", listOf("1", "2")) { "$it" }
+        val portada = PortadaPdf("T", listOf("P", "C", "N"), "R", listOf("1", "2")) { "$it" }
 
         val salida = ByteArrayOutputStream()
-        val porPagina = escribirPdf(salida, portada, List(7) { "c" }, filas)
+        val paginas = escribirPdf(salida, portada, List(7) { "c" }, filas)
 
-        // Cada fila está entera en una página: las cuentas suman todas y ninguna página queda vacía.
-        assertEquals(200, porPagina.sum())
-        assertTrue("$porPagina", porPagina.size > 1 && porPagina.all { it > 0 })
+        assertEquals(200, paginas.sumOf { it.filas })
+        assertTrue("$paginas", paginas.size > 1 && paginas.all { it.filas > 0 })
+        // La última fila de cada página acaba antes del número de página: 595 menos 36 de margen y 24 de pie.
+        assertTrue("$paginas", paginas.all { it.abajo <= 535f })
     }
 
     @Test

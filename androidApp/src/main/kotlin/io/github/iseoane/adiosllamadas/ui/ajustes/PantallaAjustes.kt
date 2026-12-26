@@ -57,7 +57,7 @@ fun PantallaAjustes(
         // Debajo de los ajustes: una lista larga no los empuja fuera de la vista.
         Silenciados(silenciados, acciones.dejarDeSilenciar)
         Text(
-            stringResource(R.string.nada_sale_del_movil),
+            stringResource(R.string.no_envia_nada),
             Modifier.padding(horizontal = 4.dp),
             color = Tema.colores.secundario,
             style = Letra.cuerpo,

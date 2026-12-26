@@ -298,7 +298,7 @@ class PantallaAjustesTest {
         ver("Silenciarlas")
         ver("No te avisará: falta el permiso de contactos.")
         ver("Abrir ajustes")
-        ver("Nada sale de tu móvil.")
+        ver("La app no envía nada por su cuenta.")
         compose.onNode(hasText("Acerca de la app")).performScrollTo().assertIsDisplayed()
     }
 

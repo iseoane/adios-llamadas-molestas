@@ -73,4 +73,15 @@ class FilasTest {
         assertEquals(inicio(LocalDate(2026, 11, 27)), calendario.desdeMs(PeriodoExportacion.TREINTA_DIAS))
         assertEquals(Long.MIN_VALUE, calendario.desdeMs(PeriodoExportacion.TODAS))
     }
+
+    @Test
+    fun conElCambioDeHoraElPeriodoTambienEmpiezaAMedianoche() {
+        // El 25 de octubre de 2026 tiene 25 horas.
+        val noviembre = Calendario(LocalDate(2026, 11, 2), zona)
+
+        assertEquals(
+            LocalDate(2026, 10, 4).atStartOfDayIn(zona).toEpochMilliseconds(),
+            noviembre.desdeMs(PeriodoExportacion.TREINTA_DIAS),
+        )
+    }
 }

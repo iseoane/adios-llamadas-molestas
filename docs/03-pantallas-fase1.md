@@ -75,7 +75,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 │  Solo el primer paso es obligatorio. │
 │  No bloquees los números 400 …       │
 │  [            Continuar           ]  │
-│        Nada sale de tu móvil.        │
+│ La app no envía nada por su cuenta.  │
 └──────────────────────────────────────┘
 ```
 
@@ -191,7 +191,7 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 │  ┌ Protección activada ───────────┐  │
 │  │ Todos los permisos están bien. │  │
 │  └────────────────────────────────┘  │
-│  Nada sale de tu móvil.              │
+│  La app no envía nada por su cuenta. │
 │  [       Acerca de la app         ]  │
 └──────────────────────────────────────┘
 ```
