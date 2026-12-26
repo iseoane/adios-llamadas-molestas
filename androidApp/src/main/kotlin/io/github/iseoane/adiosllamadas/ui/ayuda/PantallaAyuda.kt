@@ -2,6 +2,8 @@
 package io.github.iseoane.adiosllamadas.ui.ayuda
 
 import androidx.annotation.ArrayRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +22,7 @@ import io.github.iseoane.adiosllamadas.ui.componentes.CirculoNumero
 import io.github.iseoane.adiosllamadas.ui.componentes.PantallaConVolver
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
+import io.github.iseoane.adiosllamadas.ui.llamadas.letraMuyGrande
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
@@ -68,9 +71,18 @@ private fun Paso(
 ) {
     Tarjeta {
         // TalkBack lee el número y el paso de una vez.
-        Row(Modifier.semantics(mergeDescendants = true) {}) {
-            CirculoNumero(numero)
-            Text(texto, Modifier.padding(start = 12.dp), style = Letra.cuerpo)
+        val juntos = Modifier.semantics(mergeDescendants = true) {}
+        if (letraMuyGrande()) {
+            // Al lado del número, las palabras largas no caben enteras.
+            Column(juntos, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                CirculoNumero(numero)
+                Text(texto, style = Letra.cuerpo)
+            }
+        } else {
+            Row(juntos) {
+                CirculoNumero(numero)
+                Text(texto, Modifier.padding(start = 12.dp), style = Letra.cuerpo)
+            }
         }
     }
 }
