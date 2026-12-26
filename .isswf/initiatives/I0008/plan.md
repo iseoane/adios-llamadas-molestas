@@ -25,6 +25,8 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 - 2026-12-26: De la revisión V003 de I0007/J003 (coordinador): J002 repone la prueba de «Gracias. Lo hemos silenciado.» en la notificación (F9) y quita el parámetro `salvo` de `retirarDe` y las líneas de `respondida` que ya no hacen nada (F10), y ajusta la frase de la especificación.
 - 2026-12-26: Llamadas devueltas (pregunta abierta al autor; solo frena J004). Pregunta: «¿Cómo sabe la app que devolviste una llamada: te lo pregunta en el detalle, lee el registro de llamadas o se hace app de redirección?». Datos: `docs/notas-salientes.md` de J003. Recomendación: preguntar, sin permisos nuevos.
 - 2026-12-26: Señales 7 y 8 (pregunta abierta al autor, no bloquea). Pregunta: «¿Cuentan los fijos al contar cuántos números distintos llaman tras un 400?». J001 se hace con la recomendación, que no cuenten, y se cambia si el autor dice otra cosa (coordinador).
+- 2026-12-26: Números con los que ya se habló (pregunta abierta al autor, no bloquea; F9 de la revisión V001 de J001). Pregunta: «Si ya hablaste más de un minuto con un número, ¿puede salir con aviso rojo?». Hoy resta 40 puntos, pero con todas las demás señales puede quedar en rojo. Recomendación: amarillo como máximo.
+- 2026-12-26: De la revisión V002 de J003 (coordinador): J004, que edita `docs/notas-salientes.md`, hace que `copias.sh` fije y devuelva el modo, lo cita en «Cómo repetirlo», explica las dos filas del 112 sin avisos y añade los permisos de ejecución (F10 a F12).
 
 Dudas para antes del brief de J001:
 
