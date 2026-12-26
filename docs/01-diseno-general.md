@@ -65,7 +65,7 @@ El móvil decide en el momento con sus propios datos; el backend agrega los even
 │  registra cada llamada, decide │   ┌─────▶│  lotes con consentimiento          │
 │            │                   │   │      │            │                       │
 │            ▼                   │   │      │            ▼                       │
-│ Historial local (SQLDelight)   │───┘      │ Ktor y PostgreSQL                  │
+│ Historial local (SQLDelight)   │───┘      │ Cloudflare Workers y D1            │
 │  eventos, etiquetas, lista     │ eventos  │  eventos 90 días, reputación       │
 │            │                   │ (opt-in) │            │                       │
 │            ▼                   │          │            ▼                       │
@@ -82,7 +82,7 @@ El móvil envía eventos solo si el usuario lo activa, y recibe las listas en de
 
 ## Stack y estructura de módulos
 
-La lógica se escribe una vez en Kotlin Multiplatform (KMP) y la usan Android, iOS y el backend. Solo son nativas las piezas que cada sistema obliga: el filtrado de llamadas en Android y la extensión de identificación en iOS.
+La lógica se escribe una vez en Kotlin Multiplatform (KMP) y la usan Android e iOS; el backend la reutiliza compilada a JavaScript, si la prueba de la fase 3 sale bien (ver «Alojamiento elegido»). Solo son nativas las piezas que cada sistema obliga: el filtrado de llamadas en Android y la extensión de identificación en iOS.
 
 ```
 shared/        Kotlin Multiplatform
@@ -90,7 +90,7 @@ shared/        Kotlin Multiplatform
                SQLDelight, cliente de la API, sincronización de listas
 androidApp/    Kotlin: CallScreeningService, receptor PHONE_STATE, notificaciones, UI
 iosApp/        Swift: app + Call Directory Extension (lee la lista de un App Group)
-backend/       Kotlin (Ktor): API, agregación; reutiliza shared/
+backend/       Cloudflare Workers (TypeScript): API, agregación; reutiliza shared/ compilado a JavaScript
 ```
 
 | Pieza | Android | iOS | Backend |
@@ -106,7 +106,7 @@ Motivos para elegir KMP frente a Flutter o React Native:
 
 - El filtrado de Android se ejecuta en segundo plano con pocos segundos de margen. Con KMP llama a la lógica compartida sin puentes; Flutter o React Native tendrían que arrancar su motor dentro del servicio.
 - Las extensiones de iOS tienen límites de memoria estrictos. La extensión en Swift puro solo lee la lista que la app principal deja en el App Group.
-- El backend en Kotlin reutiliza el módulo compartido.
+- El backend puede reutilizar las reglas del módulo compartido compiladas a JavaScript (por comprobar en la fase 3).
 
 Idioma: todo en castellano, porque la app es solo para el mercado español. Clases, funciones, tablas, columnas, comentarios, mensajes de commit, documentación y textos de interfaz van en castellano, sin tildes ni eñes en los identificadores (`numeroNacional`, `TipoNumero.MOVIL`). Solo quedan en inglés las palabras de Kotlin y las APIs de Android y de las librerías.
 
@@ -322,6 +322,8 @@ El backend cruza los eventos de muchos usuarios para vincular números que actú
 
 ### Consulta de pares
 
+Está escrita para PostgreSQL y describe el cálculo completo. En D1 (SQLite) se adapta la sintaxis y no se recalcula todo cada vez: solo los pares de los números con eventos nuevos.
+
 ```sql
 WITH pares AS (
   SELECT a.caller AS num_400, b.caller AS num_movil, a.device
@@ -415,11 +417,11 @@ La especificación de la fase 1 detalla las columnas de `evento_llamada` y `ajus
 
 No se envían nunca: la agenda, números que estén en ella, el número propio del usuario ni llamadas salientes a números que no sean sospechosos.
 
-### Backend (Ktor y PostgreSQL)
+### Backend (Cloudflare D1, SQLite)
 
 | Tabla | Contenido | Conservación |
 | --- | --- | --- |
-| `eventos` | Eventos en bruto, particionados por mes | 90 días |
+| `eventos` | Eventos en bruto; un proceso diario borra los caducados por tandas | 90 días |
 | `reputacion_numero` | Número, destinatarios por día, % no contestadas, etiquetas, nivel | Mientras haya actividad, y 12 meses después |
 | `par_numeros` | 400, móvil, soporte, confianza, lift, última vez visto | 12 meses |
 | `campana` | id, números, primera y última actividad | 12 meses |
@@ -462,20 +464,20 @@ Si la app decide qué es spam, alguien intentará marcar a un competidor o limpi
 
 ## Infraestructura, dominio y web
 
-Las fases 1 y 2 no necesitan nada: la app se instala en el propio móvil por ADB. Desde la fase 3 hacen falta un VPS en la UE, un dominio y una web sencilla; para publicar, las cuentas de desarrollador.
+Las fases 1 y 2 no necesitan nada: la app se instala en el propio móvil por ADB. Desde la fase 3 hacen falta una cuenta gratuita de Cloudflare, un dominio y una web sencilla; para publicar, las cuentas de desarrollador.
 
 ### Qué hace falta y cuándo
 
 | Elemento | Para qué | Desde | Coste aproximado |
 | --- | --- | --- | --- |
-| VPS en la UE (2 vCPU, 4 GB) | Backend Ktor y PostgreSQL; datos en la UE por el RGPD | Fase 3 | 5–10 €/mes |
-| Copias de seguridad externas | `pg_dump` diario cifrado en almacenamiento de objetos | Fase 3 | 1–2 €/mes |
+| Cloudflare Workers y D1 | Backend y base de datos, guardada en la UE | Fase 3 | Gratis; 5 USD/mes si se supera el plan gratuito |
+| Copias de seguridad | D1 permite volver a cualquier minuto de los últimos 7 días; además, una exportación periódica cifrada fuera de Cloudflare | Fase 3 | Gratis |
 | Dominio (.es o .app) | `api.` para el backend, `www.` para la web, correo de contacto | Fase 3 | 10–15 €/año |
 | Web estática | Requisitos de las tiendas y del RGPD (abajo) | Fase 3 | Gratis (GitHub Pages o Cloudflare Pages) |
 | Cuenta de Google Play | Publicar en Android | Fase 5, o antes para pruebas cerradas | 25 USD, pago único |
 | Cuenta de Apple Developer | Publicar en iOS | Fase 5 | 99 USD/año |
 
-Coste de arranque: unos 10 €/mes más el dominio. Los precios son aproximados y conviene comprobarlos con cada proveedor.
+Coste de arranque: el dominio. Los precios son aproximados y conviene comprobarlos con cada proveedor.
 
 ### Camino de coste mínimo
 
@@ -486,21 +488,40 @@ Como la app es gratuita, lo único inevitable es la cuota de las tiendas. El bac
 | Fases 1 y 2: uso personal en Android | 0 € |
 | Android en Google Play + backend gratuito | 25 USD, pago único |
 | Android + iOS en las tiendas | 25 USD una vez + 99 USD/año |
-| Todo, con VPS de pago y dominio propio | Lo anterior + unos 70–135 €/año |
+| Todo, con el plan de pago de Cloudflare y dominio propio | Lo anterior + 60 USD/año y el dominio |
 
-- Backend gratuito: Oracle Cloud Always Free (máquinas virtuales permanentes, también en Madrid) o un servidor en casa con Cloudflare Tunnel. Ambos mantienen el diseño con PostgreSQL.
+- Backend gratuito: Cloudflare Workers y D1 (ver «Alojamiento elegido»). Descartados: Oracle Cloud Always Free, porque pide tarjeta, y un servidor en casa, que hay que mantener.
 - AWS: Lambda y DynamoDB son gratuitos de forma permanente dentro de sus límites, pero obligan a cambiar PostgreSQL por DynamoDB y a hacer la agregación en código. AWS Amplify queda descartado: solo aportaría el alojamiento de la web, y su backend usa TypeScript y GraphQL.
 - La web puede estar en `iseoane.github.io` sin dominio propio al principio.
 - Google Play exige a las cuentas personales nuevas una prueba cerrada con 12 personas durante 14 días antes de publicar.
 - Google anunció que los móviles Android certificados solo instalarán apps de desarrolladores verificados, también fuera de Play, con una modalidad gratuita para aficionados. En España se esperaba para 2027; hay que comprobarlo antes de publicar.
 
-### Despliegue en el VPS
+### Alojamiento elegido: Cloudflare Workers y D1
 
-- Docker Compose con tres servicios: Caddy (HTTPS automático con Let’s Encrypt), backend Ktor y PostgreSQL.
-- Cortafuegos con solo los puertos 80 y 443 abiertos, y SSH con clave.
-- Copias diarias fuera del VPS, con una prueba de restauración periódica.
-- Monitorización de disponibilidad (por ejemplo, Uptime Kuma) y alertas por correo.
-- Alternativa sin administrar servidor: una PaaS con PostgreSQL gestionado, más cómoda pero más cara.
+Comprobado el 26/12/2026 en la documentación oficial. Los límites se revisan otra vez al empezar la fase 3.
+
+| Qué | Plan gratuito | Qué supone aquí |
+| --- | --- | --- |
+| [Peticiones](https://developers.cloudflare.com/workers/platform/limits/) | 100.000 al día | Sobra: un envío al día por persona y alguna consulta |
+| [Procesador](https://developers.cloudflare.com/workers/platform/limits/) | 10 ms por petición, también en las tareas programadas | Obliga a repartir el cálculo en pasos pequeños |
+| [Filas escritas en D1](https://developers.cloudflare.com/d1/platform/pricing/) | 100.000 al día; cada índice cuenta como otra fila | **Es el límite que manda**: unas 8 filas por evento, contando su borrado, dan unos 12.000 eventos al día |
+| [Filas leídas en D1](https://developers.cloudflare.com/d1/platform/pricing/) | 5 millones al día | Basta si la lista se prepara una vez y se sirve ya hecha |
+| [Tamaño](https://developers.cloudflare.com/d1/platform/limits/) | 500 MB por base | Sobra: 900.000 eventos con dos índices ocuparon 62 MB en una prueba local con SQLite |
+| [Vuelta atrás](https://developers.cloudflare.com/d1/reference/time-travel/) | 7 días | Se completa con una exportación cifrada |
+
+Con una llamada al día por persona, el plan gratuito llega a unas 10.000 personas que colaboren. Al pasarse, D1 devuelve errores hasta la medianoche UTC y no cobra. La app tiene que guardar los eventos y reintentarlo, y sigue decidiendo sola.
+
+Reglas para construirlo:
+
+- **Datos en la UE.** La base se crea con la [jurisdicción `eu`](https://developers.cloudflare.com/d1/configuration/data-location/), que solo se puede elegir al crearla.
+- **Límite de esa garantía.** Cubre dónde se guarda y funciona la base, no dónde se atiende cada petición: el programa se ejecuta en el centro de datos más cercano a la persona. La EIPD y la política de privacidad tienen que decirlo y nombrar a Cloudflare como encargado del tratamiento.
+- **Sin rastro de más.** Se apagan los [registros automáticos de peticiones](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) y la dirección IP no se guarda.
+- **Cálculo por partes.** Cada envío marca los números que cambian; una tarea programada recalcula unos pocos cada vez. Nunca se cruzan todos los eventos de golpe.
+- **Lenguaje.** TypeScript para la API, porque Cloudflare lo admite de forma directa y no ejecuta Ktor. La primera tarea de la fase 3 prueba a compilar `shared` a JavaScript y a usar desde ahí la normalización y los plazos. Si no compensa, se reescriben en TypeScript y las dos versiones pasan los mismos casos de prueba.
+- **Play Integrity.** Una comprobación por envío, no por evento: Google permite [10.000 al día](https://developer.android.com/google/play/integrity/setup) de partida.
+- **Salida.** El esquema usa SQL corriente y la API no depende de Cloudflare en su contrato, para poder pasar a otro servidor.
+
+Alternativa si D1 se queda corto: la base en Neon (PostgreSQL, con región en Fráncfort) y el mismo programa en Workers.
 
 ### Contenido de la web
 
@@ -557,7 +578,8 @@ Preguntas abiertas:
 - [ ] ¿Reacciona el marcador de forma distinta si la llamada se rechaza o se deja sonar? Medirlo en el backend.
 - [ ] ¿Compensa un acuerdo con Tellows para tener cobertura inicial?
 - [ ] ¿Sigue disponible Should I Answer? en la App Store de España?
-- [ ] ¿Qué servidor para la fase 3: Oracle Cloud Always Free, servidor en casa o VPS de pago?
+- [ ] ¿Se puede usar `shared` compilado a JavaScript en Cloudflare Workers? Primera tarea de la fase 3.
+- [ ] ¿Cuánto procesador gastan de verdad las peticiones y las consultas en una cuenta gratuita de Cloudflare?
 
 ## Plan por fases
 
@@ -567,13 +589,13 @@ Cada fase es útil por sí sola y solo se pasa a la siguiente cuando se cumple s
    - Criterio de salida: dos semanas de uso propio sin fallos, con todos los 400 registrados.
 2. **Fase 2 — Correlación local.** Motor de puntuación 400 → móvil o fijo, ayuda según la marca del móvil, explicación de los bloqueos ajenos a la app, llamadas salientes, respuesta del usuario (“¿Quién era?”) con sus plazos, modo oscuro y exportación para denunciar (CSV o PDF con fechas, horas y números).
    - Criterio de salida: los avisos sobre las propias llamadas del usuario se revisan a mano y la mayoría acierta.
-3. **Fase 3 — Backend mínimo.** VPS en la UE, dominio y web con la política de privacidad. Backend Ktor que reutiliza el módulo compartido: API de eventos y consultas, PostgreSQL, reputación por número, lista en deltas, consentimiento, Play Integrity y EIPD.
+3. **Fase 3 — Backend mínimo.** Cloudflare Workers y D1 con los datos en la UE, dominio y web con la política de privacidad. API de eventos y consultas, reputación por número, lista en deltas, consentimiento, Play Integrity y EIPD.
    - Criterio de salida: un grupo cerrado de usuarios de prueba enviando eventos.
 4. **Fase 4 — Campañas y calibración.** Reglas de asociación, grafo de campañas, reputación de informantes y recalibración de pesos.
    - Criterio de salida: campañas detectadas con soporte de 5 usuarios o más.
 5. **Fase 5 — iOS y publicación.** App iOS sobre el módulo compartido, Call Directory Extension en Swift con la lista del App Group, cuentas de desarrollador, fichas en las tiendas y publicación en F-Droid.
 
-Stack: Kotlin Multiplatform para la lógica compartida, Kotlin en Android, Swift en la extensión de iOS y Ktor con PostgreSQL en el backend (ver Stack y estructura de módulos).
+Stack: Kotlin Multiplatform para la lógica compartida, Kotlin en Android, Swift en la extensión de iOS y Cloudflare Workers con D1 en el backend (ver Stack y estructura de módulos).
 
 ## Fuentes
 

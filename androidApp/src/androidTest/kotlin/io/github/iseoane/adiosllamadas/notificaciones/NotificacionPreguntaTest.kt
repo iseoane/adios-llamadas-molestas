@@ -157,7 +157,11 @@ class NotificacionPreguntaTest {
         avisos.mostrar(Aviso(TipoAviso.SILENCIADA, "400 123 456", ahoraMs + 3))
         esperarResumen("1 llamada de publicidad silenciada")
 
-        for (orden in 1..3) avisos.retirar(ahoraMs + orden)
+        // De uno en uno, como en la app: el resumen cuenta los avisos que el sistema aún enseña.
+        for (orden in 1..3) {
+            avisos.retirar(ahoraMs + orden)
+            esperar((orden + 1L..3L).map { ahoraMs + it }, ::preguntadas)
+        }
         esperarResumen(null)
     }
 }

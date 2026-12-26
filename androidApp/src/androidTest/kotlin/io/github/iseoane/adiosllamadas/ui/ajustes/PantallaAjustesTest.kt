@@ -282,17 +282,34 @@ class PantallaAjustesTest {
     }
 
     @Test
+    fun alQuitarElUltimoDeUnaListaLargaSeVeQueVolveraASonarSinDesplazar() {
+        val numeros = (0..5).associate { "60000000$it" to MarcaNumero.SILENCIADO_A_MANO }
+        silenciados = EstadoSilenciados(Lectura.Hecha(numeros))
+        mostrar(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
+
+        // Con el botón arriba del todo, el principio de su tarjeta queda fuera de la vista.
+        compose.onNodeWithText("Acerca de la app").performScrollTo()
+        botonDe("600 000 005").performScrollTo().performClick()
+        silenciados = EstadoSilenciados(Lectura.Hecha(numeros - "600000005"))
+
+        compose.onNodeWithText("volverá a sonar cuando llame.", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun elAvisoDeQueVolveraASonarSigueTrasRecrearLaPantalla() {
         val recreacion = StateRestorationTester(compose)
         silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO)))
         poner = recreacion::setContent
-        mostrar()
+        mostrar(pantalla = DpSize(360.dp, 640.dp))
 
         compose.onNodeWithText("Dejar de silenciar").performScrollTo().performClick()
         silenciados = ninguno
         ver("volverá a sonar cuando llame.")
+        // Al recrearla, la pantalla se queda donde estaba.
+        compose.onNodeWithText("Volver").performScrollTo()
         recreacion.emulateSavedInstanceStateRestore()
 
+        compose.onNodeWithText("Volver").assertIsDisplayed()
         ver("volverá a sonar cuando llame.")
     }
 
@@ -302,6 +319,18 @@ class PantallaAjustesTest {
         mostrar()
 
         ver("No se ha podido guardar el cambio.")
+    }
+
+    @Test
+    fun elFalloSeVeAunqueElBotonEsteAbajoDelTodo() {
+        silenciados = dos
+        mostrar(pantalla = DpSize(360.dp, 640.dp))
+
+        // Bajando desde el principio, el botón queda pegado al borde de abajo.
+        botonDe("600 000 000").performScrollTo().performClick()
+        silenciados = dos.copy(sinGuardar = setOf("600000000"))
+
+        compose.onNodeWithText("No se ha podido guardar el cambio.").assertIsDisplayed()
     }
 
     @Test

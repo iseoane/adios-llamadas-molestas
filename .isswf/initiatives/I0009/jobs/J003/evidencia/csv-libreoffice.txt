@@ -1,0 +1,59 @@
+Extracto de las salidas que A001 vio en la orden y no guardó aparte.
+Sale de stream.ndjson del despacho 90dad070-c374-486c-91b5-7ede5016de7c; L<n> es su línea. Cada salida va cortada a 1500 caracteres.
+
+=== L554
+$ cd /tmp/claude-1000/j003; unset LC_ALL; export LANG=C.UTF-8; which Xvfb; ls /usr/lib/libreoffice/program/resource 2>/dev/null | head; mkdir -p lo/es; f=lo/perfil/user/registrymodifications.xcu; python3 - <<'EOF'
+p='lo/perfil/user/registrymodifications.xcu'; s=open(p).read()
+s=s.replace('</oor:items>','<item oor:path="/org.openoffice.Setup/L10N"><prop oor:name="ooSetupSystemLocale" oor:op="fuse"><value>es-ES</value></prop></item>\n</oor:items>'); open(p,'w').write(s)
+EOF
+timeout 90 soffice -env:UserInstallation=file://$PWD/lo/perfil --headless --infilter="CSV:DETECT,34,76,1,,3082" --convert-to pdf --outdir lo/es a29.csv; pdftotext -layout lo/es/a29.pdf -
+> Xvfb not found
+common
+convert /tmp/claude-1000/j003/a29.csv as a Calc document -> /tmp/claude-1000/j003/lo/es/a29.pdf using filter : calc_pdf_Export
+                                                a29
+
+Fecha                   Hora     Número        Tipo         Qué pasó         Qué hizo la app
+29 de diciembre de 2026 10:10:00 912 345 678   Fijo         Contestaste      La dejó sonar
+29 de diciembre de 2026 10:01:00 622 222 222   Móvil        Contestaste      La dejó sonar
+29 de diciembre de 2026 10:00:00 600 000 001   Móvil        No contestaste   La dejó sonar
+29 de diciembre de 2026 10:00:00 600 000 000   Móvil        Contestaste      La dejó sonar
+29 de diciembre de 2026 10:00:00 612 345 678   Móvil        No contestaste   La dejó sonar
+29 de diciembre de 2026 10:00:00 687 654 321   Móvil        No contestaste   La dejó sonar
+29 de diciembre de 2026 10:00:00 400 000 000   Número 400   No sonó          La silenció
+29 de diciembre de 2026 10:00:00 400 123 456   Número 400   No sonó          La silenció
+
+
+
+
+                                               Page 1
+                       a29
+
+Tu respuesta
+
+Alguien que conozco
+
+Intento de estafa
+
+
+
+
+                      Page 2
+Shell cwd was reset to ~/Work/adios-llamadas-molestas-worktrees/i0009-j003
+
+=== L1219
+$ cd $HOME/.cache/j003-trabajo; mkdir -p lo/es; timeout 90 soffice -env:UserInstallation=file://$PWD/lo/perfil --headless --terminate_after_init >/dev/null 2>&1; python3 - <<'EOF'
+p='lo/perfil/user/registrymodifications.xcu'; s=open(p).read()
+s=s.replace('</oor:items>','<item oor:path="/org.openoffice.Setup/L10N"><prop oor:name="ooSetupSystemLocale" oor:op="fuse"><value>es-ES</value></prop></item>\n</oor:items>'); open(p,'w').write(s)
+EOF
+grep -c es-ES lo/perfil/user/registrymodifications.xcu; for f in a37; do timeout 90 soffice -env:UserInstallation=file://$PWD/lo/perfil --headless --infilter="CSV:DETECT,34,76,1,,3082" --convert-to csv:"Text - txt - csv (StarCalc)":9,34,76 --outdir lo/es $f.c
+> 1
+Fecha	Hora	Número	Tipo	Qué pasó	Qué hizo la app	Tu respuesta
+29 de diciembre de 2026	10:10:00	912 345 678	Fijo	Contestaste	La dejó sonar
+29 de diciembre de 2026	10:00:00	622 222 222	Móvil	Contestaste	La dejó sonar	Alguien que conozco
+29 de diciembre de 2026	10:00:00	600 000 001	Móvil	No contestaste	La dejó sonar
+29 de diciembre de 2026	10:00:00	600 000 000	Móvil	Contestaste	La dejó sonar	Intento de estafa
+29 de diciembre de 2026	10:00:00	612 345 678	Móvil	No contestaste	La dejó sonar
+29 de diciembre de 2026	10:00:00	687 654 321	Móvil	No contestaste	La dejó sonar
+29 de diciembre de 2026	10:00:00	400 000 000	Número 400	No sonó	La silenció
+29 de diciembre de 2026	10:00:00	400 123 456	Número 400	No sonó	La silenció
+Shell cwd was reset to ~/Work/adios-llamadas-molestas-worktrees/i0009-j003
