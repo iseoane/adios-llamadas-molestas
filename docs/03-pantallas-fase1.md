@@ -76,7 +76,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 │      [          Permitir          ]  │
 │                                      │
 │  Solo el primer paso es obligatorio. │
-│  No bloquees los números 400 …       │
+│  Si otro bloquea la publicidad …     │
 │  [            Continuar           ]  │
 │ La app no envía nada por su cuenta.  │
 └──────────────────────────────────────┘
@@ -95,6 +95,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 - En el rol, Android no dice si volverá a preguntar: la app pasa a «Abrir ajustes» tras dos rechazos, o si la petición vuelve cancelada en menos de 2 segundos.
 - Si el móvil no ofrece el rol, el paso 1 dice «Tu móvil no permite filtrar llamadas.».
 - «Continuar» solo exige el rol de filtrado.
+- Desde la fase 2, antes de «Continuar» sale la tarjeta «Si otro bloquea la publicidad», en lugar del aviso «No bloquees los números 400…». Es la misma que en Ajustes y no se pliega (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»).
 - La bienvenida sale la primera vez y siempre que falte el rol, también con la app ya abierta.
 - TalkBack anuncia cada título como encabezado, con «Hecho», «Pendiente» o «No disponible».
 
@@ -207,6 +208,8 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 - Sin el rol, la pantalla dice «Protección desactivada» con el botón «Activar». Al volver a la app sin el rol sale la bienvenida, así que este estado solo se vería si el rol se perdiera con la pantalla delante.
 - «Silenciar» funciona igual en todas las versiones, también en Android 10.
 - Desde la fase 2, debajo de la protección está «Números que silencias»: los silenciados, del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.», «Lo marcaste como publicidad.» o «Lo marcaste como posible estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
+
+Desde la fase 2, debajo de «Números que silencias» está la tarjeta «Si otro bloquea la publicidad», la misma que en la bienvenida (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»).
 
 Desde la fase 2, bajo la protección está el botón «Evitar que el móvil pare la app», que abre la ayuda según la marca (ver `docs/04-fase2-especificacion.md`, «Ayuda según la marca del móvil»).
 

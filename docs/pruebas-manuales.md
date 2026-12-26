@@ -53,6 +53,7 @@ Desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
 | Primera vez | Abrir la app | Bienvenida. «Continuar» desactivado. En Android 10, «Avisos» ya está «Hecho» |
+| Bloqueos ajenos | Leer «Si otro bloquea la publicidad» en la bienvenida y en «Ajustes» | El mismo texto en las dos: quién puede bloquear, qué pasa con los 400, dónde revisarlo y qué pasa al desactivarlo. No dice que haya un bloqueo activo |
 | Conceder | Cada botón, y aceptar | El paso pasa a «Hecho». Con el rol, «Continuar» se activa. En Android 17, el rol concede también los avisos |
 | Rechazar una vez | Rechazar un permiso o el rol | El botón sigue igual |
 | Cerrar sin contestar (Android 17) | «Atrás» en el primer diálogo de un permiso. En Android 10 el diálogo no se cierra así | El botón sigue igual y vuelve a preguntar. Al segundo cierre seguido, «Abrir ajustes» |
@@ -579,7 +580,7 @@ Si un paso dice «Abrir ajustes», púlsalo y concede allí el permiso. Cuando e
 
 Además:
 
-- No bloquees los números 400 en el móvil ni en tu operadora: la app no los vería.
+- No bloquees los números 400 en el móvil, en tu operadora ni con otra app: la app no los vería. Si desactivas un bloqueo que ya tenías, pueden volver a sonar otras llamadas que frenaba.
 - Algunos fabricantes paran las apps para ahorrar batería. En «Ajustes», «Evitar que el móvil pare la app» explica los pasos de tu marca (la fase 1 no lo tiene: si en los ajustes de la app hay una opción de batería, elige «Sin restricciones»).
 - Si ya usas otra app de identificación de llamadas y spam, al activar esta deja de funcionar la otra.
 

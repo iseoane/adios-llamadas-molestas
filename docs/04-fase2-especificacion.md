@@ -302,6 +302,7 @@ La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app
     4. Qué pasa al desactivarlo: pueden volver a sonar otras llamadas que ese bloqueo frenaba y que esta app no frena.
 - **Lo que no hace:** no dice que haya un bloqueo activo, porque la app no puede saberlo; no obliga a desactivar nada ni lo cambia por su cuenta; no pide permisos.
 - Los puntos 2 y 4 se leen siempre juntos: nadie debe desactivar un bloqueo sin saber que otras llamadas pueden volver a sonar.
+- Es una tarjeta titulada «Si otro bloquea la publicidad», con los cuatro puntos a la vista, sin desplegar nada. En la bienvenida va antes de «Continuar»; en Ajustes, debajo de «Números que silencias».
 - No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
 
 ### Tema claro y oscuro
