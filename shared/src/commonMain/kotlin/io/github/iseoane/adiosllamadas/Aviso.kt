@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas
 
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
+import io.github.iseoane.adiosllamadas.historial.Conversacion
 
 /** Qué se le cuenta a la persona de una llamada. */
 enum class TipoAviso {
@@ -25,6 +26,16 @@ enum class TipoAviso {
 data class Aviso(
     val tipo: TipoAviso,
     val numero: String,
+    val instanteMs: Long,
+)
+
+/** La pregunta «¿Quién te ha llamado?» sobre la llamada guardada como [idLlamada]. */
+data class AvisoPregunta(
+    val idLlamada: Long,
+    /** Ya formateado. */
+    val numero: String,
+    val conversacion: Conversacion.Hablada,
+    /** Cuándo llegó la llamada: identifica su aviso. */
     val instanteMs: Long,
 )
 

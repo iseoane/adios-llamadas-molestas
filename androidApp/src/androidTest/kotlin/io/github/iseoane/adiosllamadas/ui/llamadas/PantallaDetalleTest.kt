@@ -200,7 +200,7 @@ class PantallaDetalleTest {
 
         estado = estado(corta.copy(datos = corta.datos.copy(duracionMs = null)))
 
-        ver("La app no ha podido medir esta llamada.")
+        ver("La app no ha podido medir si hablaste ni cuánto tiempo.")
         ver("Alguien que conozco")
         noSale("Hablaste")
     }
@@ -244,7 +244,7 @@ class PantallaDetalleTest {
         compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
 
         ver("De acuerdo")
-        ver("Sigue silenciado: tu móvil no sonará cuando llame.")
+        ver("Está silenciado: tu móvil no sonará cuando llame.")
         noSale("preguntar")
 
         estado = estado(contestada(), silenciado = true, respuesta = Respuesta.CONOCIDO)
@@ -252,7 +252,7 @@ class PantallaDetalleTest {
         noSale("No te avisaremos")
 
         estado = estado(contestada(), silenciado = true, ahora = tarde)
-        ver("El número sigue silenciado: tu móvil no sonará cuando llame.")
+        ver("El número está silenciado: tu móvil no sonará cuando llame.")
         noSale("preguntar")
     }
 

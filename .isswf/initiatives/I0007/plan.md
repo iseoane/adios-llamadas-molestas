@@ -61,18 +61,19 @@ Empieza cuando [I0006](../I0006/plan.md) esté cerrada.
 
 ### Evidence
 
-- Build con sello; tanda completa de pantalla en Android 17 sobre el candidato; recorrido con llamadas; V001 con cuatro mejoras hechas y V002 aprobada. Sin Android 10 ni TalkBack.
+- Build con sello; recorrido con llamadas; V001 con cuatro mejoras hechas y V002 aprobada. Sin Android 10 ni TalkBack.
+- Pruebas de pantalla en Android 17: la tanda completa sobre el candidato dio 71 de 73, y el coordinador lo integró por error sin verlo. Los dos fallos venían de un número silenciado a mano antes en el emulador; con la app limpia, y el mismo código ya integrado, pasan las 73.
 - merge risk: medium (V002)
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: M: acciones en segundo plano con efectos sobre los datos.
 - Objective: El usuario responde "¿Quién te ha llamado?" desde la notificación, sin abrir la app.
 - Depends on: J002
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 

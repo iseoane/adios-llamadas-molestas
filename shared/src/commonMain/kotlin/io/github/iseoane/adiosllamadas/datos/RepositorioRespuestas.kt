@@ -4,10 +4,16 @@ package io.github.iseoane.adiosllamadas.datos
 import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
+import io.github.iseoane.adiosllamadas.AvisoPregunta
 import io.github.iseoane.adiosllamadas.Plazos
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.ValidadorRespuesta
+import io.github.iseoane.adiosllamadas.formatearNumero
+import io.github.iseoane.adiosllamadas.historial.Conversacion
+import io.github.iseoane.adiosllamadas.historial.Pregunta
+import io.github.iseoane.adiosllamadas.historial.conversacion
 import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
+import io.github.iseoane.adiosllamadas.historial.preguntaSobre
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -42,21 +48,60 @@ class RepositorioRespuestas(
     private val base by lazy(baseDatos)
     private val validador = ValidadorRespuesta(Plazos)
 
-    /** Responde, o cambia la respuesta, sobre la llamada [eventoId]. Los plazos se cuentan hasta ahora. */
+    /**
+     * Responde, o cambia la respuesta, sobre la llamada [eventoId]. Los plazos se cuentan hasta ahora.
+     *
+     * Con [desdeAviso], repetir la respuesta guardada no la vuelve a guardar y se cuenta lo que hay: es un
+     * toque repetido en la notificación.
+     */
     suspend fun responder(
         eventoId: Long,
         respuesta: Respuesta,
+        desdeAviso: Boolean = false,
     ): ResultadoRespuesta = silenciados.cambiar { base ->
         val evento = base.evento(eventoId)
         val ahora = reloj.now()
-        if (evento == null || respuesta !in validador.opcionesPermitidas(evento, ahora)) {
+        val anterior = base.etiquetaUsuarioQueries.porEvento(eventoId).executeAsOneOrNull()?.respuesta
+        if (evento != null && desdeAviso && anterior == respuesta) {
+            ResultadoRespuesta.Guardada(evento.datos.numeroSilenciable?.let { base.estaSilenciado(it) } == true)
+        } else if (evento == null || respuesta !in validador.opcionesPermitidas(evento, ahora)) {
             ResultadoRespuesta.NoPermitida
         } else {
-            val anterior = base.etiquetaUsuarioQueries.porEvento(eventoId).executeAsOneOrNull()?.respuesta
             val soloLocal = respuesta == Respuesta.CONOCIDO && !validador.contestada(evento)
             base.guardar(evento, respuesta, ahora, soloLocal)
             val numero = evento.datos.numeroSilenciable
             ResultadoRespuesta.Guardada(numero != null && base.silenciarSegun(evento, numero, anterior, ahora))
+        }
+    }
+
+    /**
+     * La pregunta «¿Quién te ha llamado?» que toca sobre la llamada [eventoId], o nulo si no toca. Si toca,
+     * queda anotada como hecha antes de devolverla: si el proceso muere antes de mostrarla, se pierde, pero
+     * no se pregunta dos veces.
+     */
+    suspend fun marcarPregunta(eventoId: Long): AvisoPregunta? = withContext(despachador) {
+        base.transactionWithResult {
+            val evento = base.evento(eventoId) ?: return@transactionWithResult null
+            val pregunta = base.preguntaQueToca(evento) ?: return@transactionWithResult null
+            base.eventoLlamadaQueries.marcarPregunta(eventoId)
+            pregunta
+        }
+    }
+
+    private fun BaseDatos.preguntaQueToca(evento: EventoLlamada): AvisoPregunta? {
+        val datos = evento.datos
+        val yaSeSabe =
+            datos.notificacionPregunta || respuestaMasReciente(datos.numeroNacional, datos.numeroOriginal) != null
+        // Los mismos casos en que el detalle pregunta «¿Quién era?» y admite una acusación.
+        val pregunta = preguntaSobre(evento, respuesta = null, noSonPublicidad = emptySet(), ahora = reloj.now())
+        val numero = formatearNumero(datos.numeroOriginal, datos.numeroNacional)
+        val conversacion = datos.conversacion as? Conversacion.Hablada
+        val admite = pregunta is Pregunta.QuienEra && Respuesta.PUBLICIDAD in pregunta.opciones
+        val toca = datos.direccion == Direccion.ENTRANTE && !yaSeSabe && admite
+        return if (toca && numero != null && conversacion != null) {
+            AvisoPregunta(evento.id, numero, conversacion, datos.instanteMs)
+        } else {
+            null
         }
     }
 
@@ -136,7 +181,12 @@ class RepositorioRespuestas(
 
             Respuesta.NO_LO_SE -> Unit
         }
-        return consultas.estaActivo(numero).executeAsOneOrNull() == true
+        return estaSilenciado(numero)
+    }
+
+    private fun BaseDatos.estaSilenciado(numero: String): Boolean {
+        val activo = numeroSilenciadoQueries.estaActivo(numero).executeAsOneOrNull()
+        return activo == true
     }
 
     private companion object {

@@ -17,6 +17,7 @@ import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
+import io.github.iseoane.adiosllamadas.formatearNumero
 import io.github.iseoane.adiosllamadas.historial.Calendario
 import io.github.iseoane.adiosllamadas.historial.Detalle
 import io.github.iseoane.adiosllamadas.historial.Historial
@@ -128,6 +129,8 @@ class ModeloDetalle(
     calendario: Flow<Calendario>,
     private val id: Long,
     private val reloj: Clock = Clock.System,
+    // Recibe el número, formateado, cuando se guarda una respuesta sobre él.
+    private val alResponder: (String) -> Unit = {},
 ) : ViewModel() {
     // Cambia para volver a mirar el plazo sin que haya cambiado nada guardado.
     private val revision = MutableStateFlow(0)
@@ -195,8 +198,14 @@ class ModeloDetalle(
                     is ResultadoRespuesta.Guardada -> null
                 }
             if (falloRespuesta == FalloRespuesta.FUERA_DE_PLAZO) revision.value++
+            if (falloRespuesta == null) numeroMostrado()?.let(alResponder)
         },
     )
+
+    private fun numeroMostrado(): String? {
+        val datos = (estado.value as? EstadoDetalle.Cargado)?.detalle?.llamada?.datos
+        return datos?.let { formatearNumero(it.numeroOriginal, it.numeroNacional) }
+    }
 
     fun noEraPublicidad() = guardar(
         "guardar que no era publicidad",

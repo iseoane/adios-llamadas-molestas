@@ -79,7 +79,11 @@ sealed interface Conversacion {
     /** [segundos] es aproximado. */
     data class Hablada(
         val segundos: Long,
-    ) : Conversacion
+    ) : Conversacion {
+        /** Los minutos, redondeados, con los que se cuenta; nulo si no llegó a uno. */
+        val minutos: Long?
+            get() = (segundos / SEGUNDOS_POR_MINUTO.toDouble()).roundToLong().takeIf { segundos >= SEGUNDOS_POR_MINUTO }
+    }
 
     data object SinContestar : Conversacion
 
@@ -126,6 +130,7 @@ val DatosEvento.timbre: Timbre
     }
 
 private const val MS_POR_SEGUNDO = 1000.0
+private const val SEGUNDOS_POR_MINUTO = 60
 
 /** Las llamadas de publicidad de la última semana. */
 data class ResumenSemanal(

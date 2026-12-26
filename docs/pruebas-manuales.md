@@ -195,9 +195,9 @@ adb emu gsm call 612345678; sleep 3; adb emu gsm accept 612345678; sleep 7; adb 
 | Publicidad en un fijo | «Publicidad» en el detalle de `912345678` | «Gracias» y «Lo hemos silenciado…», sin «Esto no está permitido» ni nada sobre la norma |
 | Sin contestar | Llamar sin contestar y abrir el detalle | «No contestaste.» y solo «Alguien que conozco» |
 | Muy corta | Contestar y colgar a los 2 s | «Hablaste N segundos.», «Solo puedes decir que era publicidad o una estafa si hablaste un poco más…» y solo «Alguien que conozco» |
-| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no ha podido medir esta llamada…» y solo «Alguien que conozco» |
+| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no ha podido medir si hablaste ni cuánto tiempo…» y solo «Alguien que conozco» |
 | Doble pulsación | Pulsar dos veces seguidas «Alguien que conozco», y después «Cambiar respuesta» | Solo cuenta la primera: el número no queda silenciado ni cambia la respuesta |
-| Ya silenciado | «Publicidad», «Cambiar respuesta» y «No lo sé» | «Sigue silenciado: tu móvil no sonará cuando llame.» |
+| Ya silenciado | «Publicidad», «Cambiar respuesta» y «No lo sé» | «Está silenciado: tu móvil no sonará cuando llame.» |
 | Extranjero | Llamar desde `+33123456789`, contestar más de 5 s y responder «Publicidad» | «Gracias», sin prometer silencio, sin la norma y sin «Silenciar este número» |
 | Plazo que vence con la pantalla abierta | Atrasar `instante_ms` a 23 h y 59 min, abrir el detalle y esperar | La pregunta pasa sola a «Ya no se puede responder» |
 | Plazo vencido | Atrasar `instante_ms` de una llamada respondida y de otra sin responder más de 24 h, y volver a abrir la app | La primera conserva la respuesta sin «Cambiar respuesta»; la segunda dice «Ya no se puede responder» |
@@ -261,6 +261,39 @@ adb logcat -s AdiosLlamadas   # al tocar un aviso: «Abierta desde el aviso de l
 Para probar sin avisos, en Android 17 usa `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.POST_NOTIFICATIONS`; en Android 10, desactiva los avisos de la app en los ajustes del sistema. La llamada se filtra y se registra igual, sin aviso.
 
 `am force-stop` borra los avisos pendientes de la app. Para tocar un aviso con la app cerrada usa `am kill`. Si los avisos salen agrupados, despliega antes el grupo.
+
+### «¿Quién te ha llamado?»
+
+Con el emulador preparado como en «Preparación de las llamadas» y la bienvenida terminada. Para probar con la app muerta, `adb shell am kill` antes de colgar y antes de tocar la notificación. Los botones se pulsan en la sombra de notificaciones (`adb shell cmd statusbar expand-notifications`).
+
+```bash
+adb emu gsm call 612345678; sleep 2; adb emu gsm accept 612345678; sleep 7; adb emu gsm cancel 612345678
+adb shell dumpsys notification --noredact | grep -E 'tag=adiosllamadas|timeout=|android.title'
+```
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Pregunta | Contestar 7 s a un desconocido | «¿Quién te ha llamado?», «612 345 678 · hablaste 7 segundos», tres botones y `timeout=PT30M` |
+| Sin pregunta | Colgar sin contestar, contestar 2 s, un contacto, un 400 o un número ya respondido | Ninguna pregunta |
+| Publicidad | «Publicidad», dos veces seguidas | «Gracias. Lo hemos silenciado.», que se va a los 4 s; una sola respuesta guardada |
+| Conocido | «Conocido» | «Gracias», sin abrir la app |
+| Letra grande | `adb shell settings put system font_scale 1.3`, y 2.0 (Android 17) | Al 1.3, «Publicidad» y «Conocido» enteros; al 2.0, solo «Responder», que abre el detalle |
+| Con otro aviso | Con «Avisarme también de ellos» activado y un aviso de otra llamada en la sombra, contestar 7 s a un desconocido | El aviso «Número desconocido» de esa llamada se va al salir la pregunta, que enseña sus botones sin desplegarla |
+| Insiste | Contestar dos veces 7 s al mismo número | Una sola pregunta, la de la última llamada |
+| Respondida en la app | Con una pregunta en la sombra, abrir la app desde su icono y responder en el detalle | La pregunta se va |
+| No se puede guardar | El directorio en lugar de `numeros_silenciados` de «No se puede guardar», en Ajustes, y «Publicidad» en la notificación | «No se ha podido guardar el cambio.», sin gracias |
+| Fuera de plazo | Atrasar `instante_ms` más de 24 h con la pregunta en la sombra, y «Publicidad» | Dice que ya no se puede responder, sin gracias |
+| Otro | «Otro», y en otra llamada tocar la notificación | El detalle de esa llamada; la notificación desaparece |
+
+### Avisos de llamadas silenciadas
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Varios | Tres llamadas de 400 distintos | Agrupados, con «3 llamadas de publicidad silenciadas»; cada uno con `timeout=PT2H` |
+| Mezclados | Un 400 y un número silenciado | El resumen cuenta solo el 400 |
+| Colgadas | Dos llamadas de 400 con «Colgarlas» | «Avisos de llamadas»; cada uno con `timeout=PT2H` |
+| Abrir uno | Desplegar el grupo y pulsar «Ver llamada» | El resumen baja la cuenta |
+| Letra al 200 % | Desplegar el grupo y después cada aviso | El motivo se lee entero |
 
 ### Tiempo de respuesta
 
