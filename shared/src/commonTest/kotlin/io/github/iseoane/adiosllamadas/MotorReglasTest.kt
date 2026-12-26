@@ -7,14 +7,14 @@ import kotlin.test.assertEquals
 class MotorReglasTest {
     private val contexto = ContextoSinHistorial
     private val motorFase1 = MotorReglas(listOf(ReglaPrefijoComercial))
-    private val sinOpinion = ResultadoRegla(0, emptyList(), Categoria.NINGUNA)
+    private val sinOpinion = Evaluacion.SIN_OPINION
 
     @Test
     fun unNumero400EsComercial() {
         val llamada = LlamadaEntrante("+34400123456", NormalizadorTelefono.normalizar("+34400123456"), 0L)
 
         assertEquals(
-            ResultadoRegla(100, listOf("Prefijo 400: llamada comercial"), Categoria.COMERCIAL),
+            Evaluacion(100, listOf("Prefijo 400: llamada comercial"), Categoria.COMERCIAL),
             motorFase1.evaluar(llamada, contexto),
         )
     }
@@ -70,7 +70,7 @@ class MotorReglasTest {
         assertEquals(sinOpinion, evaluarCon())
     }
 
-    private fun evaluarCon(vararg resultados: ResultadoRegla?): ResultadoRegla {
+    private fun evaluarCon(vararg resultados: ResultadoRegla?): Evaluacion {
         val reglas = resultados.mapIndexed { indice, resultado -> reglaFija("prueba_$indice", resultado) }
         return MotorReglas(reglas).evaluar(llamadaDeTipo(TipoNumero.MOVIL), contexto)
     }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas
 
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -27,4 +28,7 @@ object Plazos {
 
     /** Antigüedad máxima de un 400 para relacionarlo con otra llamada. */
     val VENTANA_CORRELACION = 72.hours
+
+    /** Las llamadas más antiguas que esto no cuentan para la puntuación. */
+    val HISTORIAL_PUNTUACION = 30.days
 }
