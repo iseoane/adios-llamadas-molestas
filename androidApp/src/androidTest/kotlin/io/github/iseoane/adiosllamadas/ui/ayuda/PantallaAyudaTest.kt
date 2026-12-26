@@ -146,7 +146,7 @@ class PantallaAyudaTest {
     fun siNoSePuedenAbrirLosAjustesSeDice() {
         mostrar(sinAjustes = true)
 
-        ver("No se han podido abrir desde aquí")
+        ver("No se han podido abrir los ajustes desde aquí")
     }
 
     @Test
