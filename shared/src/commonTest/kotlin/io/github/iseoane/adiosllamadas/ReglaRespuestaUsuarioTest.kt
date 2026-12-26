@@ -9,12 +9,17 @@ import kotlin.test.assertEquals
 import kotlin.time.Instant
 
 class ReglaRespuestaUsuarioTest {
-    private val sinOpinion = ResultadoRegla(0, emptyList(), Categoria.NINGUNA)
+    private val sinOpinion = Evaluacion.SIN_OPINION
 
     @Test
     fun publicidadPuntuaCienComoSospechosa() {
         assertEquals(
-            ResultadoRegla(100, listOf("Marcaste este número como publicidad"), Categoria.SOSPECHOSA),
+            Evaluacion(
+                100,
+                listOf("Marcaste este número como publicidad"),
+                Categoria.SOSPECHOSA,
+                nivel = NivelAviso.ROJO,
+            ),
             evaluar(Respuesta.PUBLICIDAD),
         )
     }
@@ -22,7 +27,12 @@ class ReglaRespuestaUsuarioTest {
     @Test
     fun estafaPuntuaCienComoEstafa() {
         assertEquals(
-            ResultadoRegla(100, listOf("Marcaste este número como posible estafa"), Categoria.ESTAFA),
+            Evaluacion(
+                100,
+                listOf("Marcaste este número como posible estafa"),
+                Categoria.ESTAFA,
+                nivel = NivelAviso.ROJO,
+            ),
             evaluar(Respuesta.ESTAFA),
         )
     }
@@ -43,7 +53,7 @@ class ReglaRespuestaUsuarioTest {
     private fun evaluar(
         respuesta: Respuesta?,
         vararg otras: Regla,
-    ): ResultadoRegla {
+    ): Evaluacion {
         val llamada = LlamadaEntrante("612345678", NormalizadorTelefono.normalizar("612345678"), 0)
         return MotorReglas(listOf(ReglaRespuestaUsuario, *otras)).evaluar(llamada, contexto(respuesta))
     }
