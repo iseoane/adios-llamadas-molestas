@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.notificaciones
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.net.Uri
 import io.github.iseoane.adiosllamadas.AvisoPregunta
@@ -39,11 +41,26 @@ class NotificacionPregunta(
             contexto.constructorDeAviso(CANAL_PREGUNTAS, contexto.getString(R.string.pregunta_titulo), texto)
                 .setTimeoutAfter(Plazos.NOTIFICACION_PREGUNTA.inWholeMilliseconds)
                 .setContentIntent(abrir)
-                .addAction(responderCon(R.string.respuesta_publicidad, pregunta.idLlamada, Respuesta.PUBLICIDAD))
-                .addAction(responderCon(R.string.pregunta_alguien_conocido, pregunta.idLlamada, Respuesta.CONOCIDO))
-                .addAction(contexto.accionDeAviso(R.string.pregunta_otra_respuesta, abrir))
-                .build()
-        gestor.notify(datos.toString(), ID_AVISO, notificacion)
+        botones(pregunta.idLlamada, abrir).forEach(notificacion::addAction)
+        gestor.notify(datos.toString(), ID_AVISO, notificacion.build())
+    }
+
+    private fun botones(
+        idLlamada: Long,
+        abrir: PendingIntent,
+    ): List<Notification.Action> {
+        val respuestas = {
+            listOf(
+                responderCon(R.string.respuesta_publicidad, idLlamada, Respuesta.PUBLICIDAD),
+                responderCon(R.string.pregunta_conocido, idLlamada, Respuesta.CONOCIDO),
+            )
+        }
+        val pantalla = contexto.resources.configuration
+        return when (botonesPregunta(pantalla.fontScale, pantalla.smallestScreenWidthDp)) {
+            BotonesPregunta.TODOS -> respuestas() + contexto.accionDeAviso(R.string.pregunta_otro, abrir)
+            BotonesPregunta.RESPUESTAS -> respuestas()
+            BotonesPregunta.RESPONDER -> listOf(contexto.accionDeAviso(R.string.pregunta_responder, abrir))
+        }
     }
 
     /**

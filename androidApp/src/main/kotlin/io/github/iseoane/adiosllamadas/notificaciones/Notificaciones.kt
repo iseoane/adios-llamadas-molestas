@@ -61,13 +61,13 @@ class Notificaciones(
             contexto.constructorDeAviso(CANAL, contexto.getString(titulo), textoConNumero)
                 .setWhen(aviso.instanteMs)
                 .setShowWhen(true)
+                .setTimeoutAfter(Plazos.NOTIFICACION_SILENCIADA.inWholeMilliseconds)
                 .setContentIntent(abrir)
                 .addAction(contexto.accionDeAviso(R.string.aviso_ver_llamada, abrir))
         val silenciada = aviso.tipo in SILENCIADAS
         val dePublicidad = aviso.tipo == TipoAviso.SILENCIADA
         if (silenciada) {
             constructor
-                .setTimeoutAfter(Plazos.NOTIFICACION_SILENCIADA.inWholeMilliseconds)
                 .setGroup(GRUPO_SILENCIADAS)
                 .setGroupAlertBehavior(Notification.GROUP_ALERT_CHILDREN)
                 // El sistema también lo envía al caducar, y el resumen deja de contarlo.

@@ -197,13 +197,15 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 - Título "¿Quién te ha llamado?"; texto "612 345 678 · hablaste 1 min", o "hablaste 40 segundos" si fue menos de un minuto.
 - No se pregunta por un número que ya tiene una respuesta que cuenta; con «No lo sé», sí. La pregunta queda anotada antes de mostrarse: si la app muere entre medias, no se repite.
 - Si no se pudo guardar la respuesta o se acabó el plazo, la notificación lo dice y no da las gracias. Un toque repetido no cambia lo guardado.
-- Acciones: "Publicidad", "Alguien conocido", "Otra respuesta". Las dos primeras guardan la respuesta con un `BroadcastReceiver` sin abrir la app, sustituyen la notificación por "Gracias" (con "Publicidad": "Gracias. Lo hemos silenciado.") y la quitan a los 4 s. "Otra respuesta" abre el detalle de la llamada (ahí están Estafa y No lo sé, que necesitan explicación).
+- Acciones: "Publicidad", "Conocido", "Otro". Son cortas porque Android las pone en una fila y corta las que no caben: "Alguien conocido" y "Otra respuesta" se cortaban en un móvil de 411 dp con la letra normal. Las dos primeras guardan la respuesta con un `BroadcastReceiver` sin abrir la app, sustituyen la notificación por "Gracias" (con "Publicidad": "Gracias. Lo hemos silenciado.") y la quitan a los 4 s. "Otro" abre el detalle de la llamada (ahí están Estafa y No lo sé, que necesitan explicación).
+- Con la letra más grande caben menos. En una pantalla de 360 dp, los tres salen con la letra normal; hasta 1,5 veces, solo "Publicidad" y "Conocido"; con más, solo "Responder", que abre el detalle. En una pantalla más ancha caben con letra algo mayor, y en una más estrecha, al revés. Tocar la notificación siempre abre el detalle.
 - `setTimeoutAfter(NOTIFICACION_PREGUNTA)`. Al caducar, la pregunta sigue disponible en el detalle hasta que venza `RESPUESTA`.
 
 ### Notificación "Llamada de publicidad silenciada"
 
 - La de la fase 1 pasa a tener `setTimeoutAfter(NOTIFICACION_SILENCIADA)`.
 - Varias se agrupan con `setGroup` y una notificación resumen ("3 llamadas de publicidad silenciadas").
+- Los avisos de llamada colgada, de publicidad que suena y de número desconocido caducan en el mismo plazo, sin agruparse.
 - Los avisos de las demás llamadas silenciadas caducan y se agrupan igual, pero el resumen solo cuenta las de publicidad; si no hay ninguna, dice "Llamadas silenciadas".
 
 ### Pantallas

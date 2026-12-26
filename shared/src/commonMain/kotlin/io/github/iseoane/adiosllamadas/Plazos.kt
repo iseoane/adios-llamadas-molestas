@@ -19,7 +19,7 @@ object Plazos {
     /** Lo que dura el «Gracias» tras responder desde el aviso. */
     val NOTIFICACION_GRACIAS = 4.seconds
 
-    /** Lo que dura el aviso de una llamada silenciada. */
+    /** Lo que dura el aviso de una llamada silenciada, y el de las colgadas y las que suenan. */
     val NOTIFICACION_SILENCIADA = 2.hours
 
     /** Para responder o cambiar la respuesta. */

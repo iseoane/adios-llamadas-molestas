@@ -34,8 +34,11 @@
         <item quantity="other">hablaste %1$d segundos</item>
     </plurals>
     <string name="pregunta_minutos">hablaste %1$d min</string>
-    <string name="pregunta_alguien_conocido">Alguien conocido</string>
-    <string name="pregunta_otra_respuesta">Otra respuesta</string>
+    <!-- Cortos a propósito: los tres botones comparten una fila. -->
+    <string name="pregunta_conocido">Conocido</string>
+    <string name="pregunta_otro">Otro</string>
+    <!-- El único botón cuando, con la letra muy grande, las respuestas no se leerían enteras. -->
+    <string name="pregunta_responder">Responder</string>
     <string name="pregunta_gracias_silenciado">Gracias. Lo hemos silenciado.</string>
 
     <string name="bienvenida_titulo">Te protegemos de las llamadas de publicidad</string>

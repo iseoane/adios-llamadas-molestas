@@ -276,8 +276,9 @@ adb shell dumpsys notification --noredact | grep -E 'tag=adiosllamadas|timeout=|
 | Pregunta | Contestar 7 s a un desconocido | «¿Quién te ha llamado?», «612 345 678 · hablaste 7 segundos», tres botones y `timeout=PT30M` |
 | Sin pregunta | Colgar sin contestar, contestar 2 s, un contacto, un 400 o un número ya respondido | Ninguna pregunta |
 | Publicidad | «Publicidad», dos veces seguidas | «Gracias. Lo hemos silenciado.», que se va a los 4 s; una sola respuesta guardada |
-| Alguien conocido | «Alguien conocido» | «Gracias», sin abrir la app |
-| Otra respuesta | «Otra respuesta», y en otra llamada tocar la notificación | El detalle de esa llamada; la notificación desaparece |
+| Conocido | «Conocido» | «Gracias», sin abrir la app |
+| Letra grande | `adb shell settings put system font_scale 1.3`, y 2.0 (Android 17) | Al 1.3, «Publicidad» y «Conocido» enteros; al 2.0, solo «Responder», que abre el detalle |
+| Otro | «Otro», y en otra llamada tocar la notificación | El detalle de esa llamada; la notificación desaparece |
 
 ### Avisos de llamadas silenciadas
 
