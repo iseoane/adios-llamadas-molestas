@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.historial.Historial
 import io.github.iseoane.adiosllamadas.historial.ResumenSemanal
@@ -81,6 +82,28 @@ class PantallaHistorialTest {
             .performClick()
 
         assertEquals(listOf(3L, 2L), abiertas)
+    }
+
+    @Test
+    fun laFilaDeUnaSospechosaDiceElNivelGuardado() {
+        val amarilla = desconocida(2, "2026-12-20T10:41:00", numero = "912345678")
+        val roja = desconocida(1, "2026-12-20T10:20:00")
+        mostrar(
+            leido(
+                listOf(
+                    amarilla.copy(datos = amarilla.datos.copy(nivel = NivelAviso.AMARILLO)),
+                    roja.copy(datos = roja.datos.copy(nivel = NivelAviso.ROJO)),
+                ),
+                ResumenSemanal(0, 0),
+            ),
+        )
+
+        val filas =
+            listOf(
+                "Número desconocido, 912 345 678, Contestaste, 10:41. Llamada sospechosa.",
+                "Número desconocido, 612 345 678, Contestaste, 10:20. Llamada muy sospechosa.",
+            )
+        filas.forEach { compose.onNodeWithContentDescription(it.conGruposUnidos()).assertIsDisplayed() }
     }
 
     @Test

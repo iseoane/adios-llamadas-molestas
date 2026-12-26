@@ -203,9 +203,12 @@ class ReglaCorrelacion400Test {
             listOf(comercial) + numeros.map { evento(it, "2026-11-04T07:00") },
         )!!.motivos.last()
 
-        assertEquals("Después de una llamada 400 te llamó también otro móvil desconocido", motivoCon(OTRO_MOVIL))
         assertEquals(
-            "Después de una llamada 400 te llamaron también otros 2 móviles desconocidos",
+            "Después de una llamada 400 te llamó también un móvil desconocido, con otro número",
+            motivoCon(OTRO_MOVIL),
+        )
+        assertEquals(
+            "Después de una llamada 400 te llamaron también 2 móviles desconocidos, con otros números",
             motivoCon(OTRO_MOVIL, TERCER_MOVIL),
         )
     }

@@ -1,0 +1,3 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Versión 2 a 3: el nivel de aviso de cada llamada. Las anteriores quedan sin nivel.
+ALTER TABLE evento_llamada ADD COLUMN nivel_aviso TEXT NOT NULL DEFAULT 'NINGUNO';

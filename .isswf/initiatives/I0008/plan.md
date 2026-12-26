@@ -27,10 +27,23 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 - 2026-12-26: Señales 7 y 8 (pregunta abierta al autor, no bloquea). Pregunta: «¿Cuentan los fijos al contar cuántos números distintos llaman tras un 400?». J001 se hace con la recomendación, que no cuenten, y se cambia si el autor dice otra cosa (coordinador).
 - 2026-12-26: Números con los que ya se habló (pregunta abierta al autor, no bloquea; F9 de la revisión V001 de J001). Pregunta: «Si ya hablaste más de un minuto con un número, ¿puede salir con aviso rojo?». Hoy resta 40 puntos, pero con todas las demás señales puede quedar en rojo. Recomendación: amarillo como máximo.
 - 2026-12-26: De la revisión V002 de J003 (coordinador): J004, que edita `docs/notas-salientes.md`, hace que `copias.sh` fije y devuelva el modo, lo cita en «Cómo repetirlo», explica las dos filas del 112 sin avisos y añade los permisos de ejecución (F10 a F12).
+- 2026-12-26: Corrección de la norma (coordinador). La duda resuelta el 2026-12-25, más abajo, daba por correcta la frase «las empresas solo pueden llamar con publicidad desde números 400». No es exacta: el apartado primero.2 de la resolución limita la obligación a las empresas del ámbito de la Ley 10/2025, y la [CNMC](https://www.cnmc.es/sectores-que-regulamos/telecomunicaciones/llamadas-comerciales) explica que son los servicios básicos y las grandes empresas; un comercio pequeño puede llamar desde un fijo. Desde un móvil no puede ninguna. Un fijo, por tanto, puede cumplir la norma.
+- 2026-12-26: Texto del detalle de un 400 (pregunta abierta al autor, no bloquea). `detalle_por_que_400`, también en la fase 1, lleva esa frase. Propuesta: «Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, teléfono o bancos tienen que usar números 400 para llamar con publicidad».
+- 2026-12-26: Revisión de J002 (pregunta abierta al autor; frena J002). V003 no encuentra defectos en el código, pero cierra en `inconclusive` porque faltaban las capturas de Ajustes, que el coordinador dio por innecesarias. Ya están en la carpeta del trabajo. Las 3 rondas del brief están gastadas. Pregunta: «¿Autorizas una cuarta revisión de J002, solo para mirar esas capturas?». Opciones: una cuarta ronda sobre el mismo código (recomendada), o integrar sin ella.
+- 2026-12-26: Respuestas del autor a las preguntas abiertas de este plan, numeradas en el mensaje del coordinador. El autor escribió: "1. ok, 2 que opciones tengo? 3, ok, 4. si (si no como los tienes en cuenta para silenciarlos), 5. ok".
+  - 1, revisión de J002: autoriza una cuarta ronda, solo para las capturas de Ajustes.
+  - 2, llamadas devueltas: pide las opciones; elige después (ver más abajo).
+  - 3, texto del detalle de un 400: aprueba la propuesta, solo en la fase 2. La hace J005.
+  - 4, señales 7 y 8: los fijos sí cuentan. Sustituye a la recomendación con la que se hizo J001. Lo hace J005.
+  - 5, números con los que ya se habló más de un minuto: amarillo como máximo. Lo hace J005.
+- 2026-12-26: J002 one extra review round: el autor la autorizó con "1. ok"; solo para las capturas de Ajustes, sin cambios de código.
+- 2026-12-26: Llamadas devueltas, decidido por el autor. A las opciones A (preguntar en el detalle), B (leer el registro), C (redirección) y D (dejarlo fuera) escribió: "A de momento...". J004 pregunta en el detalle, sin permisos nuevos. «De momento»: B queda abierta para más adelante, solo si el autor lo pide.
+- 2026-12-26: Integraciones preaprobadas. El autor escribió: "la iniciativa esta aprobada y te preapruebo integraciones, etc.." y "menos el llevarlo a main obviamente.". El coordinador integra cada trabajo revisado y la iniciativa en `fase-2`, con la CI en verde, sin preguntar antes. `main` sigue reservado al autor.
+- 2026-12-26: Trabajo nuevo J005 (coordinador), separado de J004 para que las respuestas 3, 4 y 5 no esperen a la 2.
 
 Dudas para antes del brief de J001:
 
-- Las señales 7 y 8 cuentan móviles que llegan tras el 400. Recomendación: que los fijos no cuenten en ellas, para que la llamada de un fijo no suba el nivel de un móvil.
+- Resuelta el 2026-12-26 por el autor: los fijos sí cuentan (ver Decisions). Las señales 7 y 8 cuentan móviles que llegan tras el 400. Recomendación inicial: que los fijos no cuenten en ellas, para que la llamada de un fijo no suba el nivel de un móvil.
 - Resuelta el 2026-12-25 (coordinador): el apartado sexto de la [resolución BOE-A-2026-8409](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-8409) dice que, vencidos los 6 meses, «las llamadas comerciales sólo podrán efectuarse a través del rango NXY = 400 no pudiendo utilizarse desde entonces ningún otro rango». Incluye los fijos, y la frase «las empresas solo pueden llamar con publicidad desde números 400» es correcta. Pero la atención al cliente sí puede llamar desde un fijo, según las [preguntas y respuestas del Ministerio](https://digital.gob.es/content/dam/portal-mtdfp/comunicacion/comunicacion_setid/2026/10/2026-10-16/PR_Rango400_maq.pdf), y la app no sabe de qué era la llamada. Mientras el autor no apruebe otra cosa, ningún texto dice que un fijo incumpla la norma.
 
 ## J001
@@ -58,13 +71,13 @@ Dudas para antes del brief de J001:
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: dos tipos de aviso con caducidad y agrupación, visibles también en el historial.
 - Objective: El usuario recibe avisos de los números sospechosos y ninguna notificación queda para siempre.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Cuarta revisión (V004), autorizada por el autor, solo de las capturas de Ajustes; después, integrar.
 
 ### Acceptance
 
@@ -101,17 +114,38 @@ Dudas para antes del brief de J001:
 ## J004
 
 - Status: pending
-- Size: S: aplica un mecanismo ya elegido en la prueba técnica.
+- Size: M: una pregunta nueva en el detalle, su guardado y su efecto en la puntuación.
 - Objective: La devolución de llamadas a números sospechosos cuenta en la puntuación.
-- Depends on: J002, J003
+- Depends on: J002, J003, J005
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
 - Blocker: None.
 - Next step: Preparar el brief cuando terminen sus dependencias.
 
 ### Acceptance
 
-- Solo se registran salientes a números del historial con aviso; las demás no dejan rastro.
+- El detalle de un número con aviso pregunta si se devolvió la llamada y qué pasó, sin permisos nuevos. No se registra ninguna llamada saliente por otra vía.
 - El resultado de la devolución activa la señal 10 o la señal en contra que corresponda.
+
+### Evidence
+
+- None.
+
+## J005
+
+- Status: pending
+- Size: S: tres cambios acotados en reglas puras y un texto.
+- Objective: La puntuación y el detalle de un 400 siguen lo que decidió el autor el 2026-12-26.
+- Depends on: J001, J002
+- Brief: [brief-r1.md](jobs/J005/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando se integre J002.
+
+### Acceptance
+
+- Los fijos desconocidos cuentan en las señales 7 y 8 igual que los móviles, y los motivos no llaman móvil a un fijo.
+- Un fijo sigue en amarillo como máximo y sigue necesitando una señal propia (3, 5, 9 o 10) para dar aviso.
+- Un número con el que ya se habló más de un minuto sale en amarillo como máximo, probado con la suma máxima.
+- El detalle de un 400 explica quién está obligado a usarlo con el texto aprobado por el autor.
 
 ### Evidence
 

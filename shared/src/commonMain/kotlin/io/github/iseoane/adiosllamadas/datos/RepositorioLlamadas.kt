@@ -40,8 +40,25 @@ class RepositorioLlamadas(
                 duracion_ms = datos.duracionMs,
                 resultado_saliente = datos.resultadoSaliente,
                 notificacion_pregunta = datos.notificacionPregunta,
+                nivel_aviso = datos.nivel,
             )
             consultas.ultimoId().executeAsOne()
+        }
+    }
+
+    /** Cambia la puntuación, la categoría, los motivos y el nivel de la llamada [id] por los de [datos]. */
+    suspend fun completar(
+        id: Long,
+        datos: DatosEvento,
+    ) {
+        withContext(despachador) {
+            consultas.completar(
+                puntuacion = datos.puntuacion.toLong(),
+                categoria = datos.categoria,
+                motivos = datos.motivos,
+                nivel_aviso = datos.nivel,
+                id = id,
+            )
         }
     }
 

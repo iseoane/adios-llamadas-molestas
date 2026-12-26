@@ -46,6 +46,7 @@ import io.github.iseoane.adiosllamadas.historial.Pregunta
 import io.github.iseoane.adiosllamadas.historial.Timbre
 import io.github.iseoane.adiosllamadas.historial.actuacion
 import io.github.iseoane.adiosllamadas.historial.desenlace
+import io.github.iseoane.adiosllamadas.historial.motivosDelAviso
 import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
 import io.github.iseoane.adiosllamadas.historial.timbre
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
@@ -92,6 +93,7 @@ fun PantallaDetalle(
             item(key = "cabecera") { Cabecera(datos.categoria) }
             if (pregunta is Pregunta.QuienEra) item(key = "llamada") { QuienLlamo(estado.calendario, datos) }
             item(key = "actuacion") { TextoActuacion(datos.actuacion) }
+            datos.nivel.aspecto?.let { item(key = "sospecha") { PorQueEsSospechosa(it, datos.motivosDelAviso) } }
             if (pregunta is Pregunta.QuienEra) {
                 item(key = "pregunta") {
                     QuienEra(

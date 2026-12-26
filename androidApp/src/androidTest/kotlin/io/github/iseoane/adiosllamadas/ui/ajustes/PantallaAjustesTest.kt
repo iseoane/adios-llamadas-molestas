@@ -117,19 +117,28 @@ class PantallaAjustesTest {
     }
 
     @Test
+    fun siSoloFaltanLosAvisosDeSospechosasSeSigueAvisandoDeDesconocidos() {
+        mostrar(todoConcedido.copy(avisos = EstadoPaso.EN_AJUSTES))
+
+        ver("No verás todos los avisos de la app.")
+        noSale("No te avisará")
+    }
+
+    @Test
     fun cadaPermisoQueFaltaSeExplicaYSePuedeConceder() {
         mostrar(
             todoConcedido.copy(
                 contactos = EstadoPaso.PENDIENTE,
                 avisos = EstadoPaso.EN_AJUSTES,
                 llamadas = EstadoPaso.PENDIENTE,
+                seAvisaDeDesconocidos = false,
             ),
         )
 
         noSale("Protección activada")
         ver("No te avisará: faltan los avisos y el permiso de contactos.")
         ver("Solo se guardan las llamadas 400.")
-        ver("No verás lo que frena la app.")
+        ver("No verás todos los avisos de la app.")
         ver("No sabrás si contestaste.")
         ver("Permítelo en los ajustes del móvil.")
         compose.onNodeWithText("Abrir ajustes").performScrollTo().performClick()

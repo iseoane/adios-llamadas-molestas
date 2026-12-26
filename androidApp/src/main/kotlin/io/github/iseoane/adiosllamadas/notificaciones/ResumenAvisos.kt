@@ -26,12 +26,12 @@ internal class ResumenAvisos(
 ) {
     private val gestor = contexto.getSystemService(NotificationManager::class.java)
 
-    // [nuevo] y [retirado] cuentan aparte porque el sistema puede tardar en reflejarlos. Hay resumen desde el
+    // [nuevo] y [retirados] cuentan aparte porque el sistema puede tardar en reflejarlos. Hay resumen desde el
     // primer aviso: a los que van sin él, Android 17 los junta con la pregunta y esconde sus botones. Y solo se
     // quita sin ningún aviso en el grupo, porque quitarlo antes se llevaría los que quedan.
     fun actualizar(
         nuevo: Pair<String, TipoAviso>? = null,
-        retirado: String? = null,
+        retirados: List<String> = emptyList(),
     ) {
         val grupo =
             gestor.activeNotifications
@@ -39,7 +39,7 @@ internal class ResumenAvisos(
                 .associate { it.tag to it.notification.extras.getString(EXTRA_TIPO)?.let(TipoAviso::valueOf) }
                 .toMutableMap()
         nuevo?.let { grupo[it.first] = it.second }
-        retirado?.let { grupo.remove(it) }
+        retirados.forEach(grupo::remove)
         if (grupo.isEmpty()) {
             gestor.cancel(ID_RESUMEN)
         } else {
@@ -58,8 +58,11 @@ internal class ResumenAvisos(
 
                 else -> contexto.getString(R.string.resumen_avisos)
             }
+        // Va por un canal que se vea: hay algún aviso, así que los dos no están bloqueados.
+        val canal =
+            Notificaciones.CANAL.takeUnless(gestor::estaBloqueado) ?: Notificaciones.CANAL_SOSPECHOSAS
         return contexto
-            .constructorDeAviso(Notificaciones.CANAL, titulo, texto = null)
+            .constructorDeAviso(canal, titulo, texto = null)
             // La sombra no enseña el título de un resumen: su cabecera solo toma este texto.
             .setSubText(titulo)
             .setGroup(GRUPO_AVISOS)

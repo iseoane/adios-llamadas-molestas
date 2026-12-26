@@ -36,7 +36,7 @@ La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada,
 5. Instala encima la versión de la fase 2 con `adb install -r androidApp/build/outputs/apk/release/androidApp-release.apk`, sin abrirla, y llama desde `400123456`.
 6. Repite la orden del paso 4.
 
-Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 2, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
+Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 3, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
 
 ### Pruebas de pantalla
 
@@ -295,6 +295,29 @@ adb shell dumpsys notification --noredact | grep -E 'tag=adiosllamadas|timeout=|
 | Abrir uno | Desplegar el grupo y pulsar «Ver llamada» | El resumen baja la cuenta |
 | Letra al 200 % | Desplegar el grupo y después cada aviso | El motivo se lee entero |
 
+### Avisos de llamadas sospechosas
+
+Con el emulador preparado como en «Preparación de las llamadas» y el modo «Silenciarlas». Los avisos salen en un día de diario y en horario de trabajo con los niveles de la tabla; si no, la puntuación cambia. Para fijar la hora, `adb shell settings put global auto_time 0` y `adb shell date 122211002026.00` (mes, día, hora, minuto, año y segundos); al acabar, `auto_time 1`. Entre caso y caso, `adb shell pm clear io.github.iseoane.adiosllamadas` y vuelve a preparar.
+
+| Caso | Llamadas, sin contestar y seguidas | Última llamada | Aviso | Fila |
+| --- | --- | --- | --- | --- |
+| Móvil tras un 400 | `400123456` | `612345678`, suena | «Sospechosa», con el motivo del 400 | `AMARILLO` |
+| Fijo tras un 400 | `400123456` | `912345678`, suena | «Sospechosa», nunca «Muy sospechosa» | `AMARILLO` |
+| Fijo solo cercano | `400123456`, y dos horas después | `912345678`, suena | Ninguno | `NINGUNO` |
+| Móvil en rojo | `400123456`, `400000000` y `687654321` | `612345678`, suena | «Muy sospechosa» | `ROJO` |
+
+Repite el primer caso con la app recién muerta (`adb shell am kill`) antes de la última llamada. El caso del fijo solo cercano necesita que la segunda llamada llegue en otra franja: cambia la hora entre las dos.
+
+Los avisos comparten grupo y caducidad (`timeout=PT2H`) con los de llamadas silenciadas. Al tocar uno se abre su detalle, con el nivel y «Por qué». Contestar la llamada más de 5 s cambia el aviso por «¿Quién te ha llamado?».
+
+Para medir la respuesta con un historial largo, inserta miles de llamadas antiguas y llama desde un número desconocido; el tiempo sale en `adb logcat -s AdiosLlamadas`:
+
+```bash
+B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
+A=$(adb shell date +%s)000
+adb shell "sqlite3 $B \"with recursive n(i) as (select 1 union all select i+1 from n where i<5000) insert into evento_llamada(numero_original,numero_nacional,tipo_numero,direccion,instante_ms,resultado,modo_aplicado,puntuacion,categoria,motivos) select '6'||(10000000+i), '6'||(10000000+i), 'MOVIL', 'ENTRANTE', $A-i*400000, 'PERDIDA', 'NINGUNO', 0, 'NINGUNA', '[]' from n\""
+```
+
 ### Tiempo de respuesta
 
 Con un emulador en marcha y ningún móvil conectado:
@@ -368,6 +391,7 @@ En Android 10, al abrir la app con el proceso parado, las barras del sistema se 
 | Avisos de desconocidos | Activar «Avisarme también de ellos» y llamar desde `612345678` sin ese contacto | Aviso «Número desconocido» |
 | Quitar un permiso | Con la app en segundo plano, `adb shell pm revoke` de cada permiso, o desactivar los avisos en los ajustes del sistema (Android 10); volver y abrir Ajustes | «Falta algún permiso» con su efecto; no sale «Protección activada» |
 | Bloquear solo el canal | Tras un primer aviso, apagar «Llamadas comerciales» en los ajustes de avisos de la app y volver | Falta «Avisos», con «Abrir ajustes», que lleva a ese canal; al activarlo, «Protección activada» |
+| Bloquear solo el canal de sospechosas | Con «Avisarme también de ellos» activado, apagar «Avisos de llamadas» en los ajustes de avisos de la app y volver | Falta «Avisos»: «No verás todos los avisos de la app.». La tarjeta de desconocidos no dice que falten los avisos. «Abrir ajustes» lleva a ese canal |
 | Conceder | «Permitir»; rechazar dos veces; «Abrir ajustes», concederlo y volver | La fila desaparece sin reiniciar la app |
 | Perder el rol | Como en «Bienvenida» | Bienvenida |
 | No se puede guardar | `adb shell "sqlite3 <base> \"create trigger prueba before insert on ajustes begin select raise(abort,'x'); end\""` y cambiar de modo (al acabar, `drop trigger prueba`) | «No se ha podido guardar el cambio.» y sigue marcado el modo anterior |

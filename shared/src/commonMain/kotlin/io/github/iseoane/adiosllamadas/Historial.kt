@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas
 
+import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Direccion
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.datos.Respuesta
@@ -21,16 +22,16 @@ internal val EventoLlamada.esEntrante get() = datos.direccion == Direccion.ENTRA
 internal fun List<EventoLlamada>.sinConocidos(contexto: ContextoRegla): List<EventoLlamada> {
     val conocidos =
         distinctBy { it.datos.numeroNacional }
-            .filter { contexto.respuestaPara(it.comoLlamada())?.respuesta == Respuesta.CONOCIDO }
+            .filter { contexto.respuestaPara(it.datos.comoLlamada())?.respuesta == Respuesta.CONOCIDO }
             .map { it.datos.numeroNacional }
             .toSet()
     return filterNot { it.datos.numeroNacional in conocidos }
 }
 
-private fun EventoLlamada.comoLlamada() = LlamadaEntrante(
-    datos.numeroOriginal,
-    NumeroNormalizado(datos.numeroNacional, null, datos.tipoNumero),
-    datos.instanteMs,
+internal fun DatosEvento.comoLlamada() = LlamadaEntrante(
+    numeroOriginal,
+    NumeroNormalizado(numeroNacional, null, tipoNumero),
+    instanteMs,
 )
 
 internal fun momento(

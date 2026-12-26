@@ -5,6 +5,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.Motivos
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.TipoNumero
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -45,6 +46,27 @@ class MigracionTest {
         BaseDatos.Schema.migrate(driver, 1, BaseDatos.Schema.version)
 
         assertEquals(esquema(driverEnMemoria()), esquema(driver))
+    }
+
+    @Test
+    fun alAnadirElNivelLasLlamadasDeLaVersion2SeConservanSinNivel() = runBlocking {
+        File("src/commonMain/sqldelight/esquemas/2.db").copyTo(fichero, overwrite = true)
+        driver.execute(
+            null,
+            """
+            INSERT INTO evento_llamada VALUES
+                (5, '612345678', '612345678', 'MOVIL', 'ENTRANTE', 2000, 4000, 'CONTESTADA', 'NINGUNO', 0,
+                    'NINGUNA', '[]', 61000, NULL, 1)
+            """.trimIndent(),
+            0,
+        )
+
+        BaseDatos.Schema.migrate(driver, 2, BaseDatos.Schema.version)
+
+        val llamada = RepositorioLlamadas(crearBaseDatos(driver), Dispatchers.Unconfined).recientes(10).first().single()
+        assertEquals(NivelAviso.NINGUNO, llamada.datos.nivel)
+        assertEquals(61_000L, llamada.datos.duracionMs)
+        assertEquals(true, llamada.datos.notificacionPregunta)
     }
 
     private fun insertarDatosDeLaFase1() {
