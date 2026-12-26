@@ -76,13 +76,13 @@ Duda para antes del brief de J004:
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: M: recorre todos los criterios de la fase.
 - Objective: Demostrar que la fase 2 cumple su especificación.
 - Depends on: J002, J004, J005
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -93,7 +93,8 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- V002 pass sobre 3ffba78; después solo cambian registros. 17 de 18 criterios de la fase 2 demostrados (falta TalkBack), 134 de 134 pruebas de pantalla y 20 de 20 mensajes anunciados en Android 10 y 17
+- merge risk: low (V002)
 
 ## J004
 
@@ -143,13 +144,13 @@ Duda para antes del brief de J004:
 
 ## J006
 
-- Status: pending
+- Status: in-progress
 - Size: S: cambia dos colores del tema oscuro y separa el del resumen semanal.
 - Objective: En el tema oscuro, los botones rellenos se distinguen claramente del fondo.
 - Depends on: J003
-- Brief: [brief-r1.md](jobs/J006/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J006/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando J003 esté integrado.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
