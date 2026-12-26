@@ -71,13 +71,13 @@ Dudas para antes del brief de J001:
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: dos tipos de aviso con caducidad y agrupación, visibles también en el historial.
 - Objective: El usuario recibe avisos de los números sospechosos y ninguna notificación queda para siempre.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Cuarta revisión (V004), autorizada por el autor, solo de las capturas de Ajustes; después, integrar.
+- Next step: None.
 
 ### Acceptance
 
@@ -89,7 +89,8 @@ Dudas para antes del brief de J001:
 
 ### Evidence
 
-- None.
+- V004 pass; 230 pruebas de shared; 82/82 de pantalla en Android 17; 30/30 llamadas 400 sin sonar, máximo 42 ms; merge risk: medium (V004)
+- merge risk: medium (V004)
 
 ## J003
 
