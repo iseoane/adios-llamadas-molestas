@@ -71,7 +71,7 @@ class PantallaBienvenidaTest {
         repeat(4) { ajustes[it].performScrollTo().assertIsDisplayed() }
         compose.onNodeWithText("No bloquees los números 400", substring = true).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Continuar").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Nada sale de tu móvil.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("La app no envía nada por su cuenta.").performScrollTo().assertIsDisplayed()
     }
 
     @Test

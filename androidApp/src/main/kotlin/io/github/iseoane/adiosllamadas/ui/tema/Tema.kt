@@ -32,7 +32,7 @@ data class Colores(
     val acentoTexto: Color,
 )
 
-private val coloresClaros =
+internal val coloresClaros =
     Colores(
         fondo = Color(0xFFF4F5F7),
         superficie = Color(0xFFFFFFFF),

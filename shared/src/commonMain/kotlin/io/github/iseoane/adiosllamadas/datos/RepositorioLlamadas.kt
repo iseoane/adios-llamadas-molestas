@@ -105,6 +105,56 @@ class RepositorioLlamadas(
     }
 
     /**
+     * Las llamadas desde [desdeMs], incluido, de la más reciente a la más antigua, cada una convertida con
+     * [fila], que recibe además la respuesta del usuario sobre ella.
+     */
+    suspend fun <T : Any> paraExportar(
+        desdeMs: Long,
+        fila: (DatosEvento, Respuesta?) -> T,
+    ): List<T> = withContext(despachador) {
+        consultas.paraExportar(desdeMs) {
+                id,
+                original,
+                nacional,
+                tipo,
+                direccion,
+                instante,
+                timbre,
+                resultado,
+                modo,
+                puntuacion,
+                categoria,
+                motivos,
+                duracion,
+                saliente,
+                pregunta,
+                nivel,
+                respuesta,
+            ->
+            val evento =
+                aEvento(
+                    id,
+                    original,
+                    nacional,
+                    tipo,
+                    direccion,
+                    instante,
+                    timbre,
+                    resultado,
+                    modo,
+                    puntuacion,
+                    categoria,
+                    motivos,
+                    duracion,
+                    saliente,
+                    pregunta,
+                    nivel,
+                )
+            fila(evento.datos, respuesta)
+        }.executeAsList()
+    }
+
+    /**
      * Cuántas llamadas de publicidad hay desde [desdeMs], incluido, con cada modo aplicado. Las de un 400
      * que el usuario dijo que no era publicidad no cuentan desde que lo dijo.
      */

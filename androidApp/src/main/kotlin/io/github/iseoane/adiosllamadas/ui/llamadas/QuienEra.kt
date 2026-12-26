@@ -167,7 +167,7 @@ private fun Opciones(
 }
 
 @StringRes
-private fun textoDeRespuesta(respuesta: Respuesta): Int = when (respuesta) {
+internal fun textoDeRespuesta(respuesta: Respuesta): Int = when (respuesta) {
     Respuesta.PUBLICIDAD -> R.string.respuesta_publicidad
     Respuesta.ESTAFA -> R.string.respuesta_estafa
     Respuesta.CONOCIDO -> R.string.respuesta_conocido

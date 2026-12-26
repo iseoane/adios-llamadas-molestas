@@ -93,6 +93,14 @@ FROM evento_llamada
 WHERE numero_nacional IS NULL AND numero_original = :numero_original AND id != :id
 ORDER BY instante_ms DESC, id DESC;
 
+-- Con lo que el usuario respondió sobre cada llamada, para el fichero que comparte.
+paraExportar:
+SELECT evento_llamada.*, etiqueta_usuario.respuesta
+FROM evento_llamada
+LEFT JOIN etiqueta_usuario ON etiqueta_usuario.evento_id = evento_llamada.id
+WHERE instante_ms >= :desde_ms
+ORDER BY instante_ms DESC, evento_llamada.id DESC;
+
 contarPorModoDesde:
 SELECT modo_aplicado, count(*) AS total
 FROM evento_llamada

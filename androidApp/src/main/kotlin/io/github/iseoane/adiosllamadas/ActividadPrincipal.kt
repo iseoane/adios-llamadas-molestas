@@ -33,6 +33,7 @@ class ActividadPrincipal : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val dependencias = (application as AplicacionAdiosLlamadas).dependencias
         dependencias.prepararCopias()
+        dependencias.limpiarExportaciones()
         setContent {
             TemaAdiosLlamadas {
                 Navegacion(dependencias.preferenciasBienvenida, aviso, alAtenderAviso = { aviso = null })

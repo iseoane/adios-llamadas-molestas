@@ -29,16 +29,17 @@ Duda para antes del brief de J004:
 - 2026-12-25: J001 (coordinador). El Ministerio dirige las reclamaciones por llamadas comerciales desde otros números a la Oficina de Atención al Usuario de Telecomunicaciones o a la CNMC ([preguntas y respuestas](https://digital.gob.es/content/dam/portal-mtdfp/comunicacion/comunicacion_setid/2026/10/2026-10-16/PR_Rango400_maq.pdf)), y la especificación solo cita la AEPD para el PDF. Comprobarlo en las sedes oficiales antes del brief.
 - 2026-12-26: J001 (coordinador). Resuelta la duda anterior con las páginas oficiales: por usar un número que no es 400, la Oficina de Atención al Usuario de Telecomunicaciones o la CNMC; por los datos personales o la falta de consentimiento, la AEPD. El PDF nombra las tres.
 - 2026-12-26: Integraciones preaprobadas. El autor escribió: "la iniciativa esta aprobada y te preapruebo integraciones, etc.." y "menos el llevarlo a main obviamente.". Se integra en `fase-2` con la CI en verde sin preguntar antes; `main` sigue reservado al autor.
+- 2026-12-26: J001 (coordinador). La revisión V001 vio que "por usar un número que no es 400" daba a entender que cualquier llamada de la lista incumple la norma. El PDF dice ahora que estar en la lista no significa incumplirla y limita las vías de reclamación a la publicidad y al uso de los datos. "Nada sale de tu móvil." pasa a "La app no envía nada por su cuenta.", porque el fichero se puede compartir. El autor puede cambiar las dos frases.
 
 ## J001
 
-- Status: pending
+- Status: in-progress
 - Size: M: dos formatos de fichero con datos personales que se comparten fuera de la app.
 - Objective: El usuario exporta sus llamadas para denunciarlas.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 

@@ -18,7 +18,7 @@ import java.time.temporal.TemporalAccessor
 import java.util.Locale
 
 // Las fechas y las horas van en castellano aunque el móvil esté en otro idioma.
-private val CASTELLANO = Locale.forLanguageTag("es-ES")
+internal val CASTELLANO = Locale.forLanguageTag("es-ES")
 
 private const val ESPACIO_DE_NO_SEPARACION = '\u00A0'
 

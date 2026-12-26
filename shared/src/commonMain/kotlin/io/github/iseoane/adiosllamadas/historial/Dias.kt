@@ -27,8 +27,11 @@ data class Calendario(
     }
 
     /** Primer instante de la semana que acaba hoy: hoy y los seis días anteriores. */
-    fun inicioDeLaSemanaMs(): Long {
-        val primerDia = hoy.minus(DIAS_DE_UNA_SEMANA - 1, DateTimeUnit.DAY)
+    fun inicioDeLaSemanaMs(): Long = inicioDeLosUltimosMs(DIAS_DE_UNA_SEMANA)
+
+    /** Primer instante de los [dias] días que acaban hoy. */
+    fun inicioDeLosUltimosMs(dias: Int): Long {
+        val primerDia = hoy.minus(dias - 1, DateTimeUnit.DAY)
         return primerDia.atStartOfDayIn(zona).toEpochMilliseconds()
     }
 }

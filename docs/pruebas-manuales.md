@@ -177,6 +177,33 @@ En «Ajustes», bajo «Números que silencias»:
 | Dos pulsaciones seguidas | Con dos o más silenciados, pulsar dos veces seguidas el botón del primero | Solo sale el primero y se lee «El … volverá a sonar cuando llame.» |
 | No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir Ajustes y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
 
+### Guardar o compartir las llamadas
+
+Con algunas llamadas guardadas, en «Ajustes» pulsa «Guardar o compartir mis llamadas».
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Sin llamadas | Con la app recién instalada, «Compartir» | «No hay llamadas que guardar en esos días. No se ha creado ningún fichero.» |
+| PDF | «Para leer o imprimir (PDF)», «Compartir» y, en el selector, «Print» | La vista previa enseña la tabla, «Dónde reclamar» y el número de página |
+| CSV | «Para una hoja de cálculo (CSV)» y «Compartir» | Sale el selector. Las imágenes `default` no traen ninguna app que abra un CSV |
+| Muchas llamadas | Insertarlas como en «Avisos de llamadas sospechosas», elegir «Todas» y compartir | «Preparando el fichero…» y después el selector; en el PDF, la cabecera se repite y ninguna fila se corta |
+| Girar mientras prepara | Girar el móvil antes de que salga el selector | El selector sale igual |
+
+Para comprobar los ficheros, con la versión de depuración:
+
+```bash
+P=io.github.iseoane.adiosllamadas
+adb shell run-as $P ls -l cache/exportaciones
+adb exec-out run-as $P cat cache/exportaciones/<fichero> > llamadas.csv   # o llamadas.pdf
+soffice --headless --infilter="CSV:59,34,76,1,,3082" --convert-to ods llamadas.csv
+pdftoppm -r 90 -png llamadas.pdf pagina
+# Sin el permiso que se da al compartir, falla con «Permission Denial»:
+adb unroot
+adb shell content read --uri content://$P.exportaciones/exportaciones/<fichero>
+```
+
+Mientras la app elegida lo tiene abierto, `adb shell dumpsys activity permissions` enseña un permiso `mode=0x1` (solo lectura) sobre ese fichero.
+
 ### Respuestas del usuario
 
 #### Desde el detalle

@@ -48,11 +48,11 @@ Los demás números suenan siempre.
 
 ## Privacidad
 
-- La versión actual **no tiene permiso de internet**: no puede enviar nada fuera del móvil. Puedes comprobarlo en el [manifiesto](androidApp/src/main/AndroidManifest.xml).
+- La versión actual **no tiene permiso de internet**: no puede enviar nada por su cuenta. Puedes comprobarlo en el [manifiesto](androidApp/src/main/AndroidManifest.xml).
 - La app pide permiso de contactos solo para saber si quien llama está en tu agenda. No lee nombres ni guarda nada de ella.
 - El permiso del estado del teléfono es opcional y solo sirve para saber si contestaste y cuánto sonó. La app no lee tu registro de llamadas ni puede llamar.
 - Las llamadas de tus contactos no se registran, salvo la de un 400 que tengas guardado, si la agenda no contesta a tiempo.
-- El historial se queda en el móvil: la app pide a Android que no lo incluya en las copias de seguridad.
+- El historial se guarda en el móvil: la app pide a Android que no lo incluya en las copias de seguridad. Solo sale si exportas tus llamadas y compartes el fichero.
 - Sin el permiso de contactos, la app solo filtra, registra y avisa de los números 400, porque no puede saber si otro número es de un contacto.
 - La app nunca bloquea automáticamente un número que no sea 400.
 

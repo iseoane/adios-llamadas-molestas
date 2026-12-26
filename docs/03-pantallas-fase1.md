@@ -75,7 +75,7 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 │  Solo el primer paso es obligatorio. │
 │  No bloquees los números 400 …       │
 │  [            Continuar           ]  │
-│        Nada sale de tu móvil.        │
+│ La app no envía nada por su cuenta.  │
 └──────────────────────────────────────┘
 ```
 
@@ -191,7 +191,7 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 │  ┌ Protección activada ───────────┐  │
 │  │ Todos los permisos están bien. │  │
 │  └────────────────────────────────┘  │
-│  Nada sale de tu móvil.              │
+│  La app no envía nada por su cuenta. │
 │  [       Acerca de la app         ]  │
 └──────────────────────────────────────┘
 ```
@@ -204,6 +204,8 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 - Sin el rol, la pantalla dice «Protección desactivada» con el botón «Activar». Al volver a la app sin el rol sale la bienvenida, así que este estado solo se vería si el rol se perdiera con la pantalla delante.
 - «Silenciar» funciona igual en todas las versiones, también en Android 10.
 - Desde la fase 2, debajo de la protección está «Números que silencias»: los silenciados, del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.», «Lo marcaste como publicidad.» o «Lo marcaste como posible estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
+
+Desde la fase 2, entre la protección y «Números que silencias» está el botón «Guardar o compartir mis llamadas», que abre la pantalla de exportar (ver `docs/04-fase2-especificacion.md`, «Exportación para denunciar»). Mientras se prepara el fichero, el botón «Compartir» dice «Preparando el fichero…» y no se puede pulsar; «no hay llamadas» y los fallos salen encima de él.
 
 ### Acerca de la app
 

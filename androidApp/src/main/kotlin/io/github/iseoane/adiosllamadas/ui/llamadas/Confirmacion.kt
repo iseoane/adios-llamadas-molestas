@@ -82,7 +82,7 @@ internal fun Confirmacion(
                 TextoSobre(Tema.colores.bienTinta, stringResource(titulo), destacado = true)
             }
             texto?.let { TextoSobre(Tema.colores.bienTinta, stringResource(it)) }
-            TextoSobre(Tema.colores.bienTinta, stringResource(R.string.respuesta_en_el_movil))
+            TextoSobre(Tema.colores.bienTinta, stringResource(R.string.respuesta_no_se_envia))
         }
     }
 }

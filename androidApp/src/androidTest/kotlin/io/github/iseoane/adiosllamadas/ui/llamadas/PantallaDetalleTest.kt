@@ -331,7 +331,7 @@ class PantallaDetalleTest {
 
         ver("Gracias")
         ver("Lo hemos silenciado: tu móvil no sonará cuando llame.")
-        ver("Tu respuesta se queda solo en tu móvil.")
+        ver("La app no envía tu respuesta a nadie.")
         ver("Esto no está permitido")
         ver("Las empresas no pueden llamar con publicidad desde un móvil.")
         ver("Dejar de silenciar")
