@@ -472,7 +472,7 @@ Con llamadas de la tabla anterior guardadas. Para probar en otros días, adelant
 | --- | --- | --- |
 | Sin llamadas | Abrir la app recién instalada | «Protección activada», «Aún no hay llamadas de números desconocidos.» y lo de los contactos |
 | Sin un permiso | Quitar uno (`adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS`), abrir la app y tocar la tarjeta | Dice «Falta algún permiso», no «Protección activada», y lleva a «Ajustes» |
-| ¿Quién era? | Contestar 7 s a `612345678`, abrir la app, tocar «¿Quién era?» y responder | Abre su detalle; al volver ya no sale por esa llamada. Sin contestar, o con menos de 5 s, no sale |
+| ¿Quién era? | Contestar 7 s a `612345678`, abrir la app, tocar «¿Quién era?» y responder | Abre su detalle; al volver ya no sale, tampoco por otra llamada anterior de ese número. Si vuelve a llamar, solo sale si se respondió «No lo sé». Sin contestar, o con menos de 5 s, no sale |
 | Llega una llamada | Con «Mis llamadas» abierta, llamar | Aparece sola, arriba; con un 400, la primera tarjeta cuenta una más |
 | Detalle | Abrir una fila | Número, momento, qué hizo la app y, en los 400, «Por qué es publicidad» |
 | Medianoche | Con la lista arriba del todo, `adb shell settings put global auto_time 0` y `adb shell date 122423592026.40` (mes, día, hora, minuto, año y segundos); esperar 30 s. Al acabar, `auto_time 1` | Lo de «Hoy» pasa a «Ayer» |

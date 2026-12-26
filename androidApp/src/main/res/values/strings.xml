@@ -78,7 +78,7 @@
     <string name="toca_activar">Toca para activarla</string>
     <string name="toca_revisar">Toca para revisarlo</string>
     <string name="numero_oculto">Número oculto</string>
-    <string name="resumen_ninguna_frenada">Ninguna llamada frenada esta semana</string>
+    <string name="resumen_ninguna_frenada">Ninguna llamada de publicidad frenada esta semana</string>
     <plurals name="resumen_frenadas">
         <item quantity="one">%1$d llamada frenada esta semana</item>
         <item quantity="other">%1$d llamadas frenadas esta semana</item>

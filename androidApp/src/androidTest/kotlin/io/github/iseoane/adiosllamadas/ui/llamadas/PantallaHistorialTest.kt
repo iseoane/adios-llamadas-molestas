@@ -213,7 +213,7 @@ class PantallaHistorialTest {
 
         compose.onNodeWithText("Aún no hay llamadas de números desconocidos.").assertIsDisplayed()
         compose.onNodeWithText("Las llamadas de tus contactos suenan", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Ninguna llamada frenada esta semana", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Ninguna llamada de publicidad frenada", substring = true).assertIsDisplayed()
     }
 
     @Test

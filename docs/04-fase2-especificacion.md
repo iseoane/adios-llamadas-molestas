@@ -236,7 +236,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 
 | Pantalla | Cambio |
 | --- | --- |
-| Historial | Tarjeta con el estado de la protección y los 400 frenados esta semana, y acceso a "¿Quién era?" para la llamada contestada más reciente sin responder y en plazo. Cada fila: el número y, debajo, la hora y el nivel, "Publicidad · No sonó" o el resultado ("Contestaste"). El nivel se distingue con icono y texto, nunca solo color |
+| Historial | Tarjeta con el estado de la protección y los 400 frenados esta semana, y acceso a "¿Quién era?" para la llamada contestada más reciente sin responder y en plazo, salvo que el número ya tenga una respuesta que cuenta; con «No lo sé», solo por una llamada posterior. Cada fila: el número y, debajo, la hora y el nivel, "Publicidad · No sonó" o el resultado ("Contestaste"). El nivel se distingue con icono y texto, nunca solo color |
 | Detalle de desconocido | Nueva. Pregunta "¿Quién era?" con las opciones de `opcionesPermitidas`, línea "Puedes responder hasta …", confirmación por respuesta, "Cambiar respuesta", estado "Ya no se puede responder" y, siempre, "Silenciar este número" o "Silenciado · Dejar de silenciar" |
 | Detalle de 400 | Botón "¿No era publicidad? Avísanos" y su confirmación |
 | Detalle de número con aviso | Lista de motivos del motor, en frases completas. Si la llamada sonó, "Le devolví la llamada" (ver "Llamadas salientes") |

@@ -122,7 +122,7 @@ Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder 
 
 - La primera tarjeta dice el estado de la protección y los 400 de hoy y los seis días anteriores: «Frenadas» son las silenciadas y las colgadas. Si alguna sonó, lo dice en otra línea.
 - «Protección activada» solo sale con el rol y todos los permisos, y con las llamadas leídas. Si falta algún permiso dice «Falta algún permiso»; sin el rol, «Protección desactivada». En los dos casos la tarjeta lleva a «Ajustes».
-- «¿Quién era?» sale para la llamada contestada más reciente que admite todas las respuestas, no tiene ninguna y sigue en plazo. Abre su detalle. Desaparece al responder o al vencer el plazo, también con la pantalla delante.
+- «¿Quién era?» sale para la llamada contestada más reciente que admite todas las respuestas, no tiene ninguna y sigue en plazo. No sale si ya se sabe quién es ese número por otra llamada; tras un «No lo sé», solo si vuelve a llamar. Abre su detalle. Desaparece al responder o al vencer el plazo, también con la pantalla delante.
 - Lista agrupada por día en la zona horaria del móvil, la más reciente arriba: «Hoy», «Ayer» y, para el resto, «Viernes, 18 de diciembre» (con el año si no es el actual). «Hoy» cambia al pasar la medianoche.
 - Cada fila: el número en grande («Número oculto» si lo es) y, debajo, la hora y el nivel («Sospechosa» o «Muy sospechosa») si lo tiene, «Publicidad · No sonó» (o lo que pasara) en los 400 y el resultado en el resto. El nivel se distingue también por el icono. TalkBack la lee como una sola frase: categoría, número, resultado, hora y nivel.
 - Lo que dice cada fila sale de lo que pasó con la llamada, no del ajuste actual.

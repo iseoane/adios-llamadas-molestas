@@ -32,7 +32,6 @@ import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.historial.ResumenSemanal
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
-import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
@@ -83,9 +82,6 @@ private fun Siguiente() {
     Icon(painterResource(R.drawable.ic_siguiente), contentDescription = null, Modifier.size(24.dp))
 }
 
-/** Si están concedidos el rol y todos los permisos. */
-internal fun protege(permisos: EstadoBienvenida): Boolean = Paso.entries.all { permisos[it] == EstadoPaso.HECHO }
-
 /**
  * Si la app protege y cuánto ha frenado esta semana. Sin el rol o sin algún permiso lo dice y lleva a
  * Ajustes. Con [resumen] nulo, porque no se han podido leer las llamadas, no cuenta nada.
@@ -98,7 +94,7 @@ internal fun TarjetaEstado(
 ) {
     val colores = Tema.colores
     val sinRol = permisos.filtrar != EstadoPaso.HECHO
-    val completa = protege(permisos)
+    val completa = permisos.completa
     val tinta = if (completa) colores.bienTinta else colores.publicidadTinta
     val titulo =
         when {

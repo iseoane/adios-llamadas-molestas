@@ -55,7 +55,7 @@ fun PantallaHistorial(
                 Lectura.Fallida -> {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
                         // Sin leer las llamadas no se dice que la app protege; lo que falta, sí.
-                        if (!protege(permisos)) TarjetaEstado(permisos, resumen = null, alAjustes)
+                        if (!permisos.completa) TarjetaEstado(permisos, resumen = null, alAjustes)
                         AvisoFalloLectura(Modifier.padding(horizontal = 8.dp))
                     }
                 }

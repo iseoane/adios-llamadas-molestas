@@ -42,7 +42,7 @@ internal fun Proteccion(
     val faltan = Paso.entries.filter { it != Paso.FILTRAR && permisos[it] != EstadoPaso.HECHO }
     if (sinRol) SinRol(permisos.filtrar, alPedir = { alPedir(Paso.FILTRAR) })
     if (faltan.isNotEmpty()) PermisosQueFaltan(faltan, permisos, alPedir)
-    if (!sinRol && faltan.isEmpty() && todoLeido) Protegido()
+    if (permisos.completa && todoLeido) Protegido()
 }
 
 @Composable
