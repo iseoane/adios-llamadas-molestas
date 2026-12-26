@@ -17,20 +17,24 @@ object Motivos {
     // sin decir qué quería quien llamaba: también se muestran de los fijos.
     const val HORA_PARECIDA = "Esta llamada llegó a una hora parecida a la de una llamada 400"
     const val MISMO_TIMBRE = "Antes, este número dejó sonar tu teléfono casi el mismo tiempo que una llamada 400"
-    const val EL_400_PARA = "Las llamadas 400 pararon cuando empezaron a llamarte móviles desconocidos"
-    const val HORARIO_LABORAL = "Llamó un día de diario en horario de oficina"
+    const val EL_400_PARA = "Te llamó otro móvil desconocido y, hasta esta llamada, no llegaron más llamadas 400"
+    const val HORARIO_LABORAL = "Llamó un día de diario, en horario de trabajo"
     const val INTERVALOS_REGULARES = "Este número te ha llamado varias veces, dejando pasar un tiempo parecido"
     const val DEVOLUCION_SIN_TONO = "Cuando devolviste la llamada a este número, no dio tono"
     const val DEVOLUCION_SIN_RESPUESTA = "Cuando devolviste la llamada a este número, nadie contestó"
 
+    // Con letras: junto a «400», otra cifra se lee mal.
+    private val DIAS_ANTES =
+        listOf(
+            "el mismo día, antes de esta llamada",
+            "el día antes de esta llamada",
+            "dos días antes de esta llamada",
+            "tres días antes de esta llamada",
+        )
+
     /** [dias] son los días del calendario entre la llamada 400 y la que se avisa. */
     fun comercialAnterior(dias: Int): String {
-        val cuando =
-            when (dias) {
-                0 -> "el mismo día, antes de esta llamada"
-                1 -> "el día antes de esta llamada"
-                else -> "$dias días antes de esta llamada"
-            }
+        val cuando = DIAS_ANTES.getOrElse(dias) { "varios días antes de esta llamada" }
         return "Recibiste una llamada 400 $cuando"
     }
 

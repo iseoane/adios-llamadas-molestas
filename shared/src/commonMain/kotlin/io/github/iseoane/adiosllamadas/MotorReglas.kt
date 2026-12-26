@@ -22,7 +22,8 @@ class MotorReglas(
     private val reglas: List<Regla>,
 ) {
     /**
-     * La puntuación es la suma, limitada a [PUNTUACION_MINIMA]..[PUNTUACION_MAXIMA]; los motivos
+     * La puntuación es la suma, limitada a [PUNTUACION_MINIMA]..[PUNTUACION_MAXIMA], o la máxima si el
+     * usuario marcó el número: nada de lo que deduce la app lo rebaja. Los motivos
      * siguen el orden de las reglas, sin repetir; la categoría es la más grave, y [Categoria.SOSPECHOSA]
      * como poco si hay aviso. Si ninguna regla opina, o si alguna descarta el número, el resultado es
      * [Evaluacion.SIN_OPINION]. Las reglas que piden las mismas llamadas comparten la consulta.
@@ -34,9 +35,11 @@ class MotorReglas(
         val compartido = ContextoConMemoria(contexto)
         val opiniones = reglas.mapNotNull { it.evaluar(llamada, compartido) }
         if (opiniones.isEmpty() || opiniones.any { it.descarta }) return Evaluacion.SIN_OPINION
-        val puntuacion = opiniones.sumOf { it.puntuacion }.coerceIn(PUNTUACION_MINIMA, PUNTUACION_MAXIMA)
-        val senales = opiniones.flatMap { it.senales }.toSet()
-        val nivel = nivelDeAviso(llamada.numero.tipo, puntuacion, senales, opiniones.any { it.delUsuario })
+        val delUsuario = opiniones.any { it.delUsuario }
+        val suma = if (delUsuario) PUNTUACION_MAXIMA else opiniones.sumOf { it.puntuacion }
+        val puntuacion = suma.coerceIn(PUNTUACION_MINIMA, PUNTUACION_MAXIMA)
+        val senales = opiniones.flatMap { it.senales }.filter { it.aFavor || !delUsuario }.toSet()
+        val nivel = nivelDeAviso(llamada.numero.tipo, puntuacion, senales, delUsuario)
         val porElNivel = if (nivel == NivelAviso.NINGUNO) Categoria.NINGUNA else Categoria.SOSPECHOSA
         return Evaluacion(
             puntuacion = puntuacion,

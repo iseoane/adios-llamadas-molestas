@@ -67,7 +67,7 @@ class ReglaCorrelacion400Test {
             mapOf(
                 "2026-11-04T06:00" to "Recibiste una llamada 400 el mismo día, antes de esta llamada",
                 "2026-11-03T22:00" to "Recibiste una llamada 400 el día antes de esta llamada",
-                "2026-11-01T18:00" to "Recibiste una llamada 400 3 días antes de esta llamada",
+                "2026-11-01T18:00" to "Recibiste una llamada 400 tres días antes de esta llamada",
             )
 
         casos.forEach { (hora, motivo) ->
@@ -158,6 +158,8 @@ class ReglaCorrelacion400Test {
                 listOf(comercial, movil),
                 // La llamada que se evalúa no cuenta como el primer móvil.
                 dos,
+                // Ni una llamada anterior del mismo número: puede ser un repartidor que insiste.
+                dos + evento(MOVIL, "2026-11-04T07:00"),
                 dos + evento(FIJO, "2026-11-04T07:00"),
                 dos + movil + evento(COMERCIAL, "2026-11-04T08:00", ResultadoLlamada.CONTESTADA),
                 listOf(evento(COMERCIAL, "2026-11-04T05:00"), evento(OTRO_MOVIL, "2026-11-04T05:30"), comercial),

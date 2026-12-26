@@ -19,7 +19,7 @@ class ReglaGeneralTest {
             val resultado = evaluar(hora = "2026-11-04T$it")
 
             assertEquals(10, resultado?.puntuacion, it)
-            assertEquals(listOf("Llamó un día de diario en horario de oficina"), resultado?.motivos, it)
+            assertEquals(listOf("Llamó un día de diario, en horario de trabajo"), resultado?.motivos, it)
         }
         listOf("14:00", "15:59").forEach { assertNull(evaluar(hora = "2026-11-04T$it"), it) }
     }
@@ -72,6 +72,27 @@ class ReglaGeneralTest {
         assertNull(evaluar(historial = llamadasDelDia("13:20")))
         assertNull(evaluar(historial = llamadasDelDia("11:56", "13:20")))
         assertNull(evaluar(historial = listOf("11:40", "13:20").map { evento(OTRO_MOVIL, "2026-11-04T$it") }))
+    }
+
+    @Test
+    fun insistirALosPocosMinutosNoEsRegular() {
+        // Las 15:00 menos dos intervalos iguales de 1, 5 y 29 minutos.
+        listOf("14:58" to "14:59", "14:50" to "14:55", "14:02" to "14:31").forEach { (primera, segunda) ->
+            assertNull(evaluar(historial = llamadasDelDia(primera, segunda)), "$primera $segunda")
+        }
+        assertEquals(10, evaluar(historial = llamadasDelDia("14:00", "14:30"))?.puntuacion)
+    }
+
+    @Test
+    fun losIntervalosLargosDifierenComoMuchoCuatroHoras() {
+        // Cada dos horas que se retrasa la segunda, los dos intervalos de siete días se separan cuatro.
+        fun conSegunda(hora: String) = evaluar(
+            historial = listOf("2026-11-11T15:00", hora).map { evento(MOVIL, it) },
+            hora = "2026-11-25T15:00",
+        )
+
+        assertEquals(10, conSegunda("2026-11-18T17:00")?.puntuacion)
+        assertNull(conSegunda("2026-11-18T17:01"))
     }
 
     @Test

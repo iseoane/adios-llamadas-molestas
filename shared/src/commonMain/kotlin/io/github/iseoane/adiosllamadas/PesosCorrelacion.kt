@@ -33,8 +33,14 @@ object PesosCorrelacion {
 
     const val INTERVALOS_REGULARES = 10.0
 
+    /** Quien insiste a los pocos minutos suele tener prisa: un repartidor, un médico. */
+    val INTERVALO_MINIMO = 30.minutes
+
     /** Cuánto pueden diferir dos intervalos parecidos, como parte del más largo. */
     const val TOLERANCIA_INTERVALOS = 0.15
+
+    /** Y como máximo, para que llamar cada semana, más o menos, no parezca regular. */
+    val TOLERANCIA_MAXIMA = 4.hours
 
     const val DEVOLUCION_SIN_TONO = 10.0
     const val DEVOLUCION_SIN_RESPUESTA = 5.0

@@ -131,6 +131,41 @@ class NivelAvisoTest {
     }
 
     @Test
+    fun loQueMarcoElUsuarioNoLoRebajaNada() {
+        // Un sábado por la noche, después de haber hablado minuto y medio.
+        val historial =
+            listOf(evento(MOVIL, "2026-11-03T12:00", ResultadoLlamada.CONTESTADA, duracionMs = 90_000))
+        val entrante = llamada(hora = "2026-11-07T22:00")
+
+        listOf(Respuesta.PUBLICIDAD, Respuesta.ESTAFA).forEach {
+            val evaluacion = evaluar(historial, entrante, mapOf(MOVIL to it))
+
+            assertEquals(100, evaluacion.puntuacion, "$it")
+            assertEquals(NivelAviso.ROJO, evaluacion.nivel, "$it")
+            assertEquals(emptySet(), evaluacion.senales, "$it")
+        }
+    }
+
+    @Test
+    fun unRepartidorQueInsisteNoPasaARojo() {
+        val historial =
+            listOf(
+                evento(COMERCIAL, "2026-11-04T09:40"),
+                evento(COMERCIAL, "2026-11-04T09:50"),
+                evento(MOVIL, "2026-11-04T09:55"),
+            )
+
+        assertEquals(NivelAviso.AMARILLO, evaluar(historial, llamada()).nivel)
+    }
+
+    @Test
+    fun unCentroDeSaludQueInsisteNoRecibeAviso() {
+        val historial = listOf(comercial, evento(FIJO, "2026-11-04T09:56"), evento(FIJO, "2026-11-04T09:58"))
+
+        assertEquals(NivelAviso.NINGUNO, evaluar(historial, llamada(FIJO)).nivel)
+    }
+
+    @Test
     fun elTotalNoBajaDeCero() {
         val historial =
             listOf(evento(MOVIL, "2026-11-03T12:00", ResultadoLlamada.CONTESTADA, duracionMs = 90_000))

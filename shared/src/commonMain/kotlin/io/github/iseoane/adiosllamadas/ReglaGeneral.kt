@@ -7,6 +7,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.TimeZone
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
 
 private val FIN_DE_SEMANA = setOf(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY)
 
@@ -64,8 +65,13 @@ class ReglaGeneral(
         val (primera, segunda) = anteriores.takeLast(2)
         val antes = segunda - primera
         val despues = llamada.instanteMs - segunda
-        val tolerancia = PesosCorrelacion.TOLERANCIA_INTERVALOS * max(antes, despues)
-        if (antes > 0 && abs(antes - despues) <= tolerancia) {
+        val tolerancia =
+            min(
+                PesosCorrelacion.TOLERANCIA_INTERVALOS * max(antes, despues),
+                PesosCorrelacion.TOLERANCIA_MAXIMA.inWholeMilliseconds.toDouble(),
+            )
+        val espaciadas = min(antes, despues) >= PesosCorrelacion.INTERVALO_MINIMO.inWholeMilliseconds
+        if (espaciadas && abs(antes - despues) <= tolerancia) {
             anotar(Senal.INTERVALOS_REGULARES, PesosCorrelacion.INTERVALOS_REGULARES, Motivos.INTERVALOS_REGULARES)
         }
     }
