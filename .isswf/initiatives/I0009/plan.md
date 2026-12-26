@@ -144,13 +144,13 @@ Duda para antes del brief de J004:
 
 ## J006
 
-- Status: pending
+- Status: in-progress
 - Size: S: cambia dos colores del tema oscuro y separa el del resumen semanal.
 - Objective: En el tema oscuro, los botones rellenos se distinguen claramente del fondo.
 - Depends on: J003
-- Brief: [brief-r1.md](jobs/J006/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J006/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando J003 esté integrado.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
