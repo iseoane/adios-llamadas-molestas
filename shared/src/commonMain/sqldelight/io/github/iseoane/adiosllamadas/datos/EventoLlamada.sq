@@ -70,6 +70,26 @@ FROM evento_llamada
 ORDER BY instante_ms DESC, id DESC
 LIMIT :limite;
 
+-- Para preguntar «¿Quién era?» desde el historial. Sobran las llamadas de un número del que ya se sabe
+-- quién es y, tras un «No lo sé», las anteriores a la respondida.
+sinRespuestaDesde:
+SELECT *
+FROM evento_llamada
+WHERE instante_ms >= :desde_ms AND NOT EXISTS (
+    SELECT 1
+    FROM etiqueta_usuario
+    JOIN evento_llamada AS respondida ON respondida.id = etiqueta_usuario.evento_id
+    WHERE (
+        respondida.id = evento_llamada.id
+        OR respondida.numero_nacional = evento_llamada.numero_nacional
+        OR (
+            respondida.numero_nacional IS NULL AND evento_llamada.numero_nacional IS NULL
+            AND respondida.numero_original = evento_llamada.numero_original
+        )
+    ) AND (etiqueta_usuario.respuesta != 'NO_LO_SE' OR respondida.instante_ms >= evento_llamada.instante_ms)
+)
+ORDER BY instante_ms DESC, id DESC;
+
 porId:
 SELECT *
 FROM evento_llamada

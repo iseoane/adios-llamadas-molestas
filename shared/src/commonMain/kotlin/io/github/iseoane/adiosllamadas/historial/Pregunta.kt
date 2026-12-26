@@ -60,3 +60,15 @@ fun preguntaSobre(
             )
     }
 }
+
+/**
+ * La llamada por la que el historial pregunta «¿Quién era?»: la primera de [sinRespuesta], que va de la más
+ * reciente a la más antigua, sobre la que en [ahora] se puede responder cualquier cosa. Nula si no hay.
+ */
+fun llamadaPorResponder(
+    sinRespuesta: List<EventoLlamada>,
+    ahora: Instant,
+): EventoLlamada? = sinRespuesta.firstOrNull { evento ->
+    val pregunta = preguntaSobre(evento, respuesta = null, noSonPublicidad = emptySet(), ahora = ahora)
+    pregunta is Pregunta.QuienEra && pregunta.opciones.containsAll(Respuesta.entries)
+}

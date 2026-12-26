@@ -236,7 +236,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 
 | Pantalla | Cambio |
 | --- | --- |
-| Historial | Las filas de números con aviso muestran el nivel con icono y texto, nunca solo color. Fila de desconocido contestado: "Contestaste" |
+| Historial | Tarjeta con el estado de la protección y los 400 frenados esta semana, y acceso a "¿Quién era?" para la llamada contestada más reciente sin responder y en plazo, salvo que el número ya tenga una respuesta que cuenta; con «No lo sé», solo por una llamada posterior. Cada fila: el número y, debajo, la hora y el nivel, "Publicidad · No sonó" o el resultado ("Contestaste"). El nivel se distingue con icono y texto, nunca solo color |
 | Detalle de desconocido | Nueva. Pregunta "¿Quién era?" con las opciones de `opcionesPermitidas`, línea "Puedes responder hasta …", confirmación por respuesta, "Cambiar respuesta", estado "Ya no se puede responder" y, siempre, "Silenciar este número" o "Silenciado · Dejar de silenciar" |
 | Detalle de 400 | Botón "¿No era publicidad? Avísanos" y su confirmación |
 | Detalle de número con aviso | Lista de motivos del motor, en frases completas. Si la llamada sonó, "Le devolví la llamada" (ver "Llamadas salientes") |
@@ -320,7 +320,7 @@ La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app
     - `ReglaRespuestaUsuario`: publicidad, estafa, conocido y no lo sé.
     - Usar un reloj falso (`Clock` inyectado) en todas las pruebas con plazos.
 - Prueba manual en el emulador: `adb emu gsm call 400123456`, colgar, y a los pocos minutos `adb emu gsm call 612345678`; contestar más de 5 s (`adb emu gsm accept 612345678`) y comprobar la notificación y el aviso. Pasos en `docs/pruebas-manuales.md`.
-- Comprobar las pantallas con TalkBack, letra al 200 % y tema oscuro.
+- Comprobar las pantallas con TalkBack, letra al 200 % y tema oscuro (azul marino, ver la paleta de `docs/03-pantallas-fase1.md`).
 
 ## Criterios de aceptación
 

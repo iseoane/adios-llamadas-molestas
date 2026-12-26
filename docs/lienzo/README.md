@@ -4,6 +4,8 @@ Copia del lienzo de diseño «Adiós Llamadas Molestas — Pantallas» del autor
 
 Desde la fase 2 hay dos textos distintos, porque las llamadas se pueden compartir en un fichero: «Nada sale de tu móvil.» pasa a «La app no envía nada por su cuenta.», y «Tu respuesta se queda solo en tu móvil.», a «La app no envía tu respuesta a nadie.».
 
+`Main.dc.html` y los textos de «Mis llamadas» de más abajo son los de la fase 1: en la fase 2 esa pantalla sigue a `docs/03-pantallas-fase1.md`.
+
 Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, textos y estados. Dependen de un visor que no está en el repositorio, así que no se ven completos al abrirlos en el navegador; se leen como referencia. Los colores que aparecen como `{{t.…}}` corresponden a los tokens de la paleta de `docs/03-pantallas-fase1.md`.
 
 | Fichero | Pantalla | Fase |

@@ -9,10 +9,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
+import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
+import io.github.iseoane.adiosllamadas.ui.bienvenida.recordarEstadoPermisos
 
 /** Une el historial con la base y el reloj del móvil. */
 @Composable
 fun RutaHistorial(
+    preferencias: PreferenciasBienvenida,
     alAbrir: (Long) -> Unit,
     alAjustes: () -> Unit,
 ) {
@@ -26,7 +29,8 @@ fun RutaHistorial(
             )
         }
     val historial by modelo.historial.collectAsStateWithLifecycle()
-    PantallaHistorial(historial, alAbrir, alLlegarAlFinal = modelo::cargarMas, alAjustes = alAjustes)
+    val permisos by recordarEstadoPermisos(preferencias)
+    PantallaHistorial(historial, permisos, alAbrir, alLlegarAlFinal = modelo::cargarMas, alAjustes = alAjustes)
 }
 
 /** Une el detalle de la llamada [id] con la base. [alVolver] se llama también si la llamada no existe. */

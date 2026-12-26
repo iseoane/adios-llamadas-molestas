@@ -31,6 +31,8 @@ Duda para antes del brief de J004:
 - 2026-12-26: Integraciones preaprobadas. El autor escribió: "la iniciativa esta aprobada y te preapruebo integraciones, etc.." y "menos el llevarlo a main obviamente.". Se integra en `fase-2` con la CI en verde sin preguntar antes; `main` sigue reservado al autor.
 - 2026-12-26: J001 (coordinador). La revisión V001 vio que "por usar un número que no es 400" daba a entender que cualquier llamada de la lista incumple la norma. El PDF dice ahora que estar en la lista no significa incumplirla y limita las vías de reclamación a la publicidad y al uso de los datos. "Nada sale de tu móvil." pasa a "La app no envía nada por su cuenta.", porque el fichero se puede compartir. El autor puede cambiar las dos frases.
 - 2026-12-26: Botones en oscuro. El coordinador preguntó si añadía un contorno a los botones azules del tema oscuro (I0009/J002/V001, F3). El autor escribió: "Y no sería mejor cambiarles el. Color en el modo oscuro??". Es el J006: los botones rellenos pasan en oscuro a `#9CC3F5` con texto `#111418`. El coordinador propuso dejar igual la tarjeta del resumen semanal, sin respuesta expresa del autor. Va después de J003 y repite las pruebas de pantalla y las capturas en oscuro.
+- 2026-12-26: Título tapado. El coordinador contó que, con la letra al 200 %, «De acuerdo» quedaba tapado al responder. El autor escribió: "Si dejalo arreglado". Va dentro del rediseño del detalle, J008.
+- 2026-12-26: Diseño más sencillo. El autor escribió: "Creo que tenemos demasiado texto y la idea es que la app fuera sencilla de entender y usar..". El coordinador enseñó una [propuesta](diseno/propuesta.html) y preguntó si le gustaba para hacerla dentro de la fase 2. El autor escribió: "El modo oscuro no uses fondo negro mejor un navy por lo demás me gusta más a falta de probarla a fondo", y al reparto en cuatro trabajos: "Ok". Son J007 a J010. J011 repite la comprobación final con las pantallas nuevas.
 
 ## J001
 
@@ -144,13 +146,13 @@ Duda para antes del brief de J004:
 
 ## J006
 
-- Status: in-progress
+- Status: completed
 - Size: S: cambia dos colores del tema oscuro y separa el del resumen semanal.
 - Objective: En el tema oscuro, los botones rellenos se distinguen claramente del fondo.
 - Depends on: J003
 - Brief: [brief-r1.md](jobs/J006/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -158,6 +160,108 @@ Duda para antes del brief de J004:
 - La tarjeta del resumen semanal se ve igual que antes en los dos temas.
 - El tema claro no cambia.
 - Una prueba falla si esos contrastes bajan de lo indicado, y la paleta de `docs/03-pantallas-fase1.md` coincide con el código.
+
+### Evidence
+
+- Compilación completa en verde, 134 pruebas de pantalla en oscuro en alm_api37, contrastes comprobados por una prueba y revisión V001 pass; merge risk: low (V001)
+- merge risk: low (V001)
+
+## J007
+
+- Status: in-progress
+- Size: M: paleta oscura, una consulta nueva y la pantalla principal.
+- Objective: El modo oscuro es azul marino y «Mis llamadas» dice de un vistazo si la app protege, qué llamada queda por responder y qué números llamaron.
+- Depends on: J006
+- Brief: [brief-r1.md](jobs/J007/brief-r1.md)
+- Blocker: None.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+
+### Acceptance
+
+- En oscuro el fondo es azul marino, con los contrastes comprobados por una prueba; el tema claro conserva sus colores.
+- La tarjeta de estado no dice que protege si no es cierto, y avisa si falta un permiso.
+- «¿Quién era?» sale solo para una llamada contestada, sin responder y en plazo.
+- Se ven al menos tres llamadas sin desplazar la pantalla a 360 × 640 dp.
+
+### Evidence
+
+- None.
+
+## J008
+
+- Status: pending
+- Size: M: reordena una pantalla con muchos estados.
+- Objective: En una llamada se ve primero el número y «¿Quién era?», se responde con un toque y la confirmación queda a la vista.
+- Depends on: J007
+- Brief: [brief-r1.md](jobs/J008/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando J007 esté integrado.
+
+### Acceptance
+
+- El número y las cuatro opciones se ven sin desplazar la pantalla a 360 × 640 dp.
+- Tras responder, el título de la confirmación queda a la vista y se anuncia, también al 200 %, en Android 10 y 17.
+- No se pierde ninguna función ni cambian las reglas de las respuestas.
+
+### Evidence
+
+- None.
+
+## J009
+
+- Status: pending
+- Size: M: cinco pasos con permisos y giros de pantalla.
+- Objective: La bienvenida pide una sola cosa en cada pantalla.
+- Depends on: J008
+- Brief: [brief-r1.md](jobs/J009/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando J008 esté integrado.
+
+### Acceptance
+
+- Cada paso cabe en una pantalla a 360 × 640 dp con letra normal.
+- Se puede terminar con solo el primer permiso, y no sin él.
+- El último paso explica los bloqueos ajenos como pide la especificación.
+
+### Evidence
+
+- None.
+
+## J010
+
+- Status: pending
+- Size: M: una pantalla larga pasa a varias.
+- Objective: Ajustes es una lista corta de apartados, y cada uno abre su pantalla.
+- Depends on: J009
+- Brief: [brief-r1.md](jobs/J010/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando J009 esté integrado.
+
+### Acceptance
+
+- Ajustes cabe en una pantalla a 360 × 640 dp si no falta ningún permiso.
+- Un permiso que falta se ve arriba, sin entrar en ningún apartado.
+- Todo lo que había se alcanza en dos toques como mucho.
+
+### Evidence
+
+- None.
+
+## J011
+
+- Status: pending
+- Size: S: repite comprobaciones que ya existen.
+- Objective: La fase 2 queda comprobada con las pantallas nuevas.
+- Depends on: J010
+- Brief: [brief-r1.md](jobs/J011/brief-r1.md) (pending until prepared)
+- Blocker: None.
+- Next step: Preparar el brief cuando J010 esté integrado.
+
+### Acceptance
+
+- Los criterios de la fase 2 se comprueban de nuevo en Android 10 y 17, salvo TalkBack, que no está en el emulador.
+- El recorrido completo funciona con letra normal y al 200 %, en claro y en oscuro, también con datos difíciles.
+- La actualización desde la fase 1 conserva los datos.
 
 ### Evidence
 

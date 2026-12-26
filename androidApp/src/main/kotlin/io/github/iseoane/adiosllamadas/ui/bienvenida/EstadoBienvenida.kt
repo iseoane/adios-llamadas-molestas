@@ -25,6 +25,9 @@ data class EstadoBienvenida(
 ) {
     val puedeContinuar get() = filtrar == EstadoPaso.HECHO
 
+    /** Si están concedidos el rol y todos los permisos. */
+    val completa get() = Paso.entries.all { this[it] == EstadoPaso.HECHO }
+
     operator fun get(paso: Paso) = when (paso) {
         Paso.FILTRAR -> filtrar
         Paso.CONTACTOS -> contactos

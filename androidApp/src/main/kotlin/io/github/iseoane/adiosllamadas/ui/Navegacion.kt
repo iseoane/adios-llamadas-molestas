@@ -59,6 +59,7 @@ fun Navegacion(
         }
         composable(HISTORIAL) {
             RutaHistorial(
+                preferencias,
                 alAbrir = { navegador.abrir(rutaDeDetalle(it)) },
                 alAjustes = { navegador.abrir(AJUSTES) },
             )

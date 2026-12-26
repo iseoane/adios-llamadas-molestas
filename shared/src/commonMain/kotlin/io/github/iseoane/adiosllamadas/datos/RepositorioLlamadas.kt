@@ -82,6 +82,15 @@ class RepositorioLlamadas(
         return consulta.asFlow().mapToList(despachador)
     }
 
+    /**
+     * Las llamadas desde [desdeMs], incluido, por las que falta decir quién era: ni ellas ni su número tienen
+     * una respuesta que cuente, y no hay un «No lo sé» sobre otra posterior del mismo número.
+     */
+    fun sinRespuestaDesde(desdeMs: Long): Flow<List<EventoLlamada>> {
+        val consulta = consultas.sinRespuestaDesde(desdeMs, ::aEvento)
+        return consulta.asFlow().mapToList(despachador)
+    }
+
     /** Emite nulo si no hay ninguna llamada con ese [id]. */
     fun porId(id: Long): Flow<EventoLlamada?> {
         val consulta = consultas.porId(id, ::aEvento)

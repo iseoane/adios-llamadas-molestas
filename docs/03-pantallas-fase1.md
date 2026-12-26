@@ -22,25 +22,24 @@ Los componentes usan estos tokens, nunca colores literales. Desde la fase 2 la a
 
 | Token | Uso | Claro | Oscuro |
 | --- | --- | --- | --- |
-| `fondo` | Fondo de pantalla | `#F4F5F7` | `#111418` |
-| `superficie` | Tarjetas y botones con contorno | `#FFFFFF` | `#1C2027` |
-| `tinta` | Títulos, texto principal y botón que cierra una pantalla («Continuar») | `#15181D` | `#ECEFF3` |
-| `sobreTinta` | Texto del botón con fondo `tinta` | `#FFFFFF` | `#111418` |
-| `texto` | Párrafos | `#2C3139` | `#D5DAE1` |
-| `secundario` | Texto secundario | `#3B414B` | `#B4BBC6` |
-| `borde` | Contorno de botones | `#868E9A` | `#727A87` |
-| `separador` | Líneas entre filas | `#E1E4E9` | `#2E343D` |
-| `neutro` | Fondo de iconos neutros | `#E6E9EE` | `#2A3039` |
-| `publicidadFondo` / `publicidadTinta` | Icono y avisos de publicidad o estafa | `#FFE9D6` / `#8A3F00` | `#3D2A17` / `#FFC48A` |
+| `fondo` | Fondo de pantalla | `#F4F5F7` | `#0E1B33` |
+| `superficie` | Tarjetas y botones con contorno | `#FFFFFF` | `#182844` |
+| `tinta` | Títulos, texto principal y botón que cierra una pantalla («Continuar») | `#15181D` | `#EEF2F8` |
+| `sobreTinta` | Texto del botón con fondo `tinta` | `#FFFFFF` | `#0E1B33` |
+| `texto` | Párrafos | `#2C3139` | `#D6DEEA` |
+| `secundario` | Texto secundario | `#3B414B` | `#B7C3D6` |
+| `borde` | Contorno de botones | `#868E9A` | `#7F90AD` |
+| `separador` | Líneas entre filas | `#E1E4E9` | `#2A3C5C` |
+| `neutro` | Fondo de iconos neutros | `#E6E9EE` | `#263858` |
+| `publicidadFondo` / `publicidadTinta` | Icono y avisos de publicidad o estafa | `#FFE9D6` / `#8A3F00` | `#43301F` / `#FFC48A` |
 | `bien` | «Hecho» y su marca | `#155E46` | `#8FD9B6` |
-| `bienFondo` / `bienTinta` | Confirmaciones y "Protección activada" | `#E3F1EA` / `#0F4A37` | `#15322A` / `#9FE2C2` |
-| `control` | Interruptores y radios apagados | `#5A6270` | `#9AA3AF` |
-| `acento` | Botones rellenos e interruptor encendido | `#0B4F96` | `#9CC3F5` |
-| `sobreAcento` | Texto y pomo sobre `acento` | `#FFFFFF` | `#111418` |
-| `acentoSuave` / `acentoTexto` | Botones de notificación | `#E8EEF7` / `#0B4F96` | `#22324A` / `#9CC3F5` |
-| `resumenFondo` / `resumenTinta` | Tarjeta del resumen semanal | `#0B4F96` / `#FFFFFF` | `#0B4F96` / `#FFFFFF` |
+| `bienFondo` / `bienTinta` | Confirmaciones y "Protección activada" | `#E3F1EA` / `#0F4A37` | `#143A38` / `#9FE2C2` |
+| `control` | Interruptores y radios apagados | `#5A6270` | `#9AA8C2` |
+| `acento` | Botones rellenos, interruptor encendido, el contorno de «¿Quién era?» y el color de los avisos | `#0B4F96` | `#9CC3F5` |
+| `sobreAcento` | Texto y pomo sobre `acento` | `#FFFFFF` | `#0E1B33` |
+| `acentoSuave` / `acentoTexto` | Botones de notificación | `#E8EEF7` / `#0B4F96` | `#213659` / `#9CC3F5` |
 
-Contraste medido: los textos superan 6,3:1 en los dos temas y los bordes de los botones, 3:1. Cada botón relleno supera además 3:1 con el fondo en el que está.
+Contraste medido: los textos superan 6,3:1 en los dos temas y los bordes de los botones, 3:1. Cada botón relleno supera además 3:1 con el fondo en el que está. El oscuro es azul marino: ningún fondo es negro ni casi negro.
 
 ## Navegación
 
@@ -102,40 +101,37 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 
 ## 2. Historial (pantalla principal)
 
-Objetivo: ver de un vistazo qué ha llamado y qué hizo la app. Las medidas y el orden son los de [`Main.dc.html`](lienzo/Main.dc.html); los textos están en [`docs/lienzo/README.md`](lienzo/README.md).
+Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder y qué números llamaron. No está en el lienzo: la estructura, el orden y los textos salen de la versión «Propuesta» de [`propuesta.html`](../.isswf/initiatives/I0009/diseno/propuesta.html).
 
 ```
 ┌──────────────────────────────────────┐
-│  Mis llamadas                        │
-│  ┌────────────────────────────────┐  │
-│  │ Esta semana                    │  │
-│  │ 5 llamadas de publicidad       │  │
-│  │ frenadas                       │  │
-│  │ No ha sonado ninguna.          │  │
-│  └────────────────────────────────┘  │
+│  Mis llamadas            [Ajustes]   │
+│  (🛡) Protección activada            │
+│       2 llamadas frenadas esta semana│
+│  (?)  ¿Quién era?                 >  │
+│       912 345 678                    │
 │  Hoy                                 │
-│  (📣) Publicidad               10:14 │
-│       400 123 456 · No sonó          │
-│  (📞) Número desconocido       10:41 │
-│       612 345 678 · Contestaste      │
-│  Ayer                                │
-│  (📣) Publicidad               17:02 │
-│       400 123 456 · No sonó          │
-│  Las llamadas de tus contactos …     │
+│  (📞) 912 345 678                    │
+│       10:10 · Contestaste            │
+│  (⚠)  600 000 001                    │
+│       10:00 · Muy sospechosa         │
+│  (📣) 400 123 456                    │
+│       9:00 · Publicidad · No sonó    │
 └──────────────────────────────────────┘
 ```
 
+- La primera tarjeta dice el estado de la protección y los 400 de hoy y los seis días anteriores: «Frenadas» son las silenciadas y las colgadas. Si alguna sonó, lo dice en otra línea.
+- «Protección activada» solo sale con el rol y todos los permisos, y con las llamadas leídas. Si falta algún permiso dice «Falta algún permiso»; sin el rol, «Protección desactivada». En los dos casos la tarjeta lleva a «Ajustes».
+- «¿Quién era?» sale para la llamada contestada más reciente que admite todas las respuestas, no tiene ninguna y sigue en plazo. No sale si ya se sabe quién es ese número por otra llamada; tras un «No lo sé», solo si vuelve a llamar. Abre su detalle. Desaparece al responder o al vencer el plazo, también con la pantalla delante.
 - Lista agrupada por día en la zona horaria del móvil, la más reciente arriba: «Hoy», «Ayer» y, para el resto, «Viernes, 18 de diciembre» (con el año si no es el actual). «Hoy» cambia al pasar la medianoche.
-- Cada fila lleva el icono y la palabra de su categoría: «Publicidad» o «Número desconocido». TalkBack la lee como una sola frase: categoría, número, resultado y hora.
-- El resumen cuenta los 400 de hoy y los seis días anteriores. «Frenadas» son las silenciadas y las colgadas.
+- Cada fila: el número en grande («Número oculto» si lo es) y, debajo, la hora y el nivel («Sospechosa» o «Muy sospechosa») si lo tiene, «Publicidad · No sonó» (o lo que pasara) en los 400 y el resultado en el resto. El nivel se distingue también por el icono. TalkBack la lee como una sola frase: categoría, número, resultado, hora y nivel.
 - Lo que dice cada fila sale de lo que pasó con la llamada, no del ajuste actual.
-- Desde la fase 2, la fila de una llamada con aviso lleva además su nivel, con icono y texto: «Llamada sospechosa» o «Llamada muy sospechosa». TalkBack lo lee al final de la frase. Las llamadas anteriores no tienen nivel.
+- Diferencias con la propuesta, por las reglas de la especificación: el nivel amarillo lleva también su icono (la propuesta deja el teléfono), los 400 conservan el icono de publicidad y la tarjeta de estado, sin algún permiso, sigue contando las llamadas y dice «Toca para revisarlo».
 - La lista se actualiza sola, carga las llamadas de 50 en 50 y conserva la posición al volver del detalle.
-- El pie va al final de la lista.
-- Estado vacío: «Aún no hay llamadas de números desconocidos.», sin resumen.
-- Con la letra del sistema al 150 % o más, la hora y el texto de cada fila pasan debajo del icono.
+- Estado vacío: «Aún no hay llamadas de números desconocidos.» y «Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.».
+- Con la letra del sistema al 150 % o más, el texto de cada fila y de cada tarjeta pasa debajo del icono.
 - Las fechas y las horas van en castellano, aunque el móvil esté en otro idioma.
-- Si la base no se puede leer, sale «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.» en lugar de la lista; en el detalle, bajo «Volver».
+- Si la base no se puede leer, sale «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.» en lugar de la lista, sin asegurar que la app protege; en el detalle, bajo «Volver».
 - El botón «Ajustes» va a la derecha del título; si no caben juntos, debajo.
 
 ## 3. Detalle de llamada

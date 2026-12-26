@@ -74,13 +74,14 @@ class ModeloHistorial(
     repositorio: () -> RepositorioLlamadas,
     calendario: Flow<Calendario>,
     private val guardado: SavedStateHandle,
+    private val reloj: Clock = Clock.System,
 ) : ViewModel() {
     private val limite = guardado.getStateFlow(CLAVE_LIMITE, LLAMADAS_POR_TANDA)
 
     /** Nulo mientras no se ha leído. */
     val historial: StateFlow<Lectura<Historial>?> =
         combine(calendario, limite, ::Pair)
-            .flatMapLatest { (dia, cuantas) -> leer { repositorio().historial(dia, cuantas) } }
+            .flatMapLatest { (dia, cuantas) -> leer { repositorio().historial(dia, cuantas, reloj) } }
             .enPantalla(viewModelScope)
 
     fun cargarMas() {
