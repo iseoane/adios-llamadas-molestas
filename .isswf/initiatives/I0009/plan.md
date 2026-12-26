@@ -96,13 +96,13 @@ Duda para antes del brief de J004:
 
 ## J004
 
-- Status: pending
+- Status: in-progress
 - Size: M: una pantalla nueva en dos recorridos, con pasos distintos por marca que hay que documentar.
 - Objective: El usuario sabe cómo evitar que su móvil pare la app, con los pasos de su marca.
 - Depends on: J002
-- Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
