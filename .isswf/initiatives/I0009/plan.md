@@ -55,13 +55,13 @@ Duda para antes del brief de J004:
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: S: añade una columna de colores a los tokens existentes.
 - Objective: La app sigue el tema claro u oscuro del sistema.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -70,7 +70,8 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- Compilación completa en verde, 112 pruebas de pantalla en oscuro en alm_api37 y revisión V002 pass
+- merge risk: low (V002)
 
 ## J003
 
