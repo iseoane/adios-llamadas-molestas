@@ -101,7 +101,10 @@ class NotificacionPreguntaTest {
         esperar(listOf(ahoraMs + 2), ::preguntadas)
     }
 
-    private fun preguntadas() = gestor.activeNotifications.filter { it.id == ID_AVISO }.map { it.tag.substringAfterLast('/').toLong() }.sorted()
+    private fun preguntadas(): List<Long> {
+        val etiquetas = gestor.activeNotifications.filter { it.id == ID_AVISO }.map { it.tag }
+        return etiquetas.map { it.substringAfterLast('/').toLong() }.sorted()
+    }
 
     @Test
     fun losAvisosDeLlamadasCaducanYSuResumenSeVaConElUltimo() {
