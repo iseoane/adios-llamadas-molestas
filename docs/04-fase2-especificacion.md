@@ -207,7 +207,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 
 - En `CallScreeningService` se evalúa el motor completo. Con aviso amarillo o rojo, la llamada **se permite** y se muestra una notificación con el nivel y el primer motivo. Sigue valiendo el límite de 1 s para `respondToCall`: si el cálculo no está a tiempo, se permite la llamada y el aviso sale después.
 - Canal "Avisos de llamadas" (importancia alta, sin sonido ni vibración, como el de las llamadas comerciales).
-- El título dice el nivel, "Llamada sospechosa" (amarillo) o "Llamada muy sospechosa" (rojo), y cada uno tiene su icono. El texto es "612 345 678 · " y el primer motivo. Al tocarlo se abre el detalle. Caduca con `NOTIFICACION_SILENCIADA` y se agrupa con los demás avisos.
+- El título dice el nivel, "Sospechosa" (amarillo) o "Muy sospechosa" (rojo), cortos para que quepan a 360 dp, y cada uno tiene su icono. El texto es "612 345 678 · " y el primer motivo. Al tocarlo se abre el detalle. Caduca con `NOTIFICACION_SILENCIADA` y se agrupa con los demás avisos.
 - El cálculo va después de responder. Sustituye al aviso de número desconocido y no depende de su ajuste. Una llamada silenciada solo lleva el aviso de silenciada.
 - Se puntúan las llamadas que se registran y no son 400; las de la agenda, y las que no se han podido comprobar, ni se puntúan ni se avisan. Si el cálculo falla, la llamada se guarda sin nivel.
 - La puntuación, el nivel y los motivos se guardan en el evento. El historial y el detalle enseñan lo guardado, sin recalcularlo.

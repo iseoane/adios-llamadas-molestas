@@ -301,10 +301,10 @@ Con el emulador preparado como en «Preparación de las llamadas» y el modo «S
 
 | Caso | Llamadas, sin contestar y seguidas | Última llamada | Aviso | Fila |
 | --- | --- | --- | --- | --- |
-| Móvil tras un 400 | `400123456` | `612345678`, suena | «Llamada sospechosa», con el motivo del 400 | `AMARILLO` |
-| Fijo tras un 400 | `400123456` | `912345678`, suena | «Llamada sospechosa», nunca «muy» | `AMARILLO` |
+| Móvil tras un 400 | `400123456` | `612345678`, suena | «Sospechosa», con el motivo del 400 | `AMARILLO` |
+| Fijo tras un 400 | `400123456` | `912345678`, suena | «Sospechosa», nunca «Muy sospechosa» | `AMARILLO` |
 | Fijo solo cercano | `400123456`, y dos horas después | `912345678`, suena | Ninguno | `NINGUNO` |
-| Móvil en rojo | `400123456`, `400000000` y `687654321` | `612345678`, suena | «Llamada muy sospechosa» | `ROJO` |
+| Móvil en rojo | `400123456`, `400000000` y `687654321` | `612345678`, suena | «Muy sospechosa» | `ROJO` |
 
 Repite el primer caso con la app recién muerta (`adb shell am kill`) antes de la última llamada. El caso del fijo solo cercano necesita que la segunda llamada llegue en otra franja: cambia la hora entre las dos.
 

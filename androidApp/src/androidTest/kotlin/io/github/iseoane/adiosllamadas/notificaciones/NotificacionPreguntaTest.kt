@@ -116,8 +116,8 @@ class NotificacionPreguntaTest {
         avisos.mostrar(Aviso(TipoAviso.MUY_SOSPECHOSA, "612 345 678", ahoraMs + 2, motivo))
 
         esperar(
-            "Llamada sospechosa" to "912 345 678 · $motivo",
-            "Llamada muy sospechosa" to "612 345 678 · $motivo",
+            "Sospechosa" to "912 345 678 · $motivo",
+            "Muy sospechosa" to "612 345 678 · $motivo",
         )
         val puestos = gestor.activeNotifications.filter { it.id == ID_AVISO }.map { it.notification }
         assertEquals(setOf("numeros_sospechosos"), puestos.map { it.channelId }.toSet())

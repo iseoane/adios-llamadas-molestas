@@ -14,8 +14,9 @@
     <string name="aviso_desconocido_titulo">Número desconocido</string>
     <string name="aviso_desconocido_texto">%1$s · No está en tus contactos</string>
     <string name="canal_sospechosas">Avisos de llamadas</string>
-    <string name="aviso_sospechosa_titulo">Llamada sospechosa</string>
-    <string name="aviso_muy_sospechosa_titulo">Llamada muy sospechosa</string>
+    <!-- Cortos a propósito: con el icono del nivel al lado, a 360 dp no cabe más. -->
+    <string name="aviso_sospechosa_titulo">Sospechosa</string>
+    <string name="aviso_muy_sospechosa_titulo">Muy sospechosa</string>
     <string name="aviso_sospechosa_texto">%1$s · %2$s</string>
     <string name="aviso_silenciada_por_ti_titulo">Llamada silenciada</string>
     <string name="aviso_silenciada_por_ti_texto">%1$s · Silenciaste este número</string>
