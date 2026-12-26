@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
 import android.os.SystemClock
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -50,6 +52,7 @@ class PantallaAjustesTest {
     private val pedidos = mutableListOf<Paso>()
     private val dejados = mutableListOf<String>()
     private var exportaciones = 0
+    private var poner: (@Composable () -> Unit) -> Unit = compose::setContent
 
     private val ninguno = EstadoSilenciados(Lectura.Hecha(emptyMap()))
     private var silenciados by mutableStateOf(ninguno)
@@ -67,7 +70,7 @@ class PantallaAjustesTest {
         sinGuardar: Set<Ajuste> = emptySet(),
         escalaLetra: Float = 1f,
         pantalla: DpSize? = null,
-    ) = compose.setContent {
+    ) = poner {
         val letra = DeviceConfigurationOverride.FontScale(escalaLetra)
         val aparato = pantalla?.let { DeviceConfigurationOverride.ForcedSize(it) then letra } ?: letra
         DeviceConfigurationOverride(aparato) {
@@ -246,6 +249,21 @@ class PantallaAjustesTest {
         SystemClock.sleep(1_100)
         otro.performClick()
         assertEquals(listOf("612345678", "600000000"), dejados)
+    }
+
+    @Test
+    fun elAvisoDeQueVolveraASonarSigueTrasRecrearLaPantalla() {
+        val recreacion = StateRestorationTester(compose)
+        silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO)))
+        poner = recreacion::setContent
+        mostrar()
+
+        compose.onNodeWithText("Dejar de silenciar").performScrollTo().performClick()
+        silenciados = ninguno
+        ver("volverá a sonar cuando llame.")
+        recreacion.emulateSavedInstanceStateRestore()
+
+        ver("volverá a sonar cuando llame.")
     }
 
     @Test

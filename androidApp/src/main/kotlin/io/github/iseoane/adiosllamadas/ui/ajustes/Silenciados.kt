@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -48,7 +48,7 @@ internal fun Silenciados(
         is Lectura.Hecha -> {
             val numeros = lista.valor.keys
             // El último que se ha pedido dejar de silenciar.
-            var dejado by remember { mutableStateOf<String?>(null) }
+            var dejado by rememberSaveable { mutableStateOf<String?>(null) }
             val atender = conPausa(numeros)
 
             // Al salir un número, otro ocupa su sitio.

@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
@@ -22,9 +23,15 @@ class ActividadPrincipal : ComponentActivity() {
     private var aviso by mutableStateOf<AvisoAbierto?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Solo hay tema claro: los iconos de las barras van oscuros aunque el sistema use el oscuro.
-        val barrasClaras = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = barrasClaras, navigationBarStyle = barrasClaras)
+        // Los iconos de las barras contrastan con el fondo del tema, sin el velo que pondría el estilo automático.
+        val modoNoche = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val barras =
+            if (modoNoche == Configuration.UI_MODE_NIGHT_YES) {
+                SystemBarStyle.dark(Color.TRANSPARENT)
+            } else {
+                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            }
+        enableEdgeToEdge(statusBarStyle = barras, navigationBarStyle = barras)
         // Al recrearse la actividad, o al recuperarla de las recientes, llega un intent ya atendido.
         val deRecientes = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !deRecientes) atenderAviso(intent)

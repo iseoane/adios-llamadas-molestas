@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.tema
 
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -55,6 +57,29 @@ internal val coloresClaros =
         acentoTexto = Color(0xFF0B4F96),
     )
 
+internal val coloresOscuros =
+    Colores(
+        fondo = Color(0xFF111418),
+        superficie = Color(0xFF1C2027),
+        tinta = Color(0xFFECEFF3),
+        sobreTinta = Color(0xFF111418),
+        texto = Color(0xFFD5DAE1),
+        secundario = Color(0xFFB4BBC6),
+        borde = Color(0xFF727A87),
+        separador = Color(0xFF2E343D),
+        neutro = Color(0xFF2A3039),
+        publicidadFondo = Color(0xFF3D2A17),
+        publicidadTinta = Color(0xFFFFC48A),
+        bien = Color(0xFF8FD9B6),
+        bienFondo = Color(0xFF15322A),
+        bienTinta = Color(0xFF9FE2C2),
+        control = Color(0xFF9AA3AF),
+        acento = Color(0xFF0B4F96),
+        sobreAcento = Color(0xFFFFFFFF),
+        acentoSuave = Color(0xFF22324A),
+        acentoTexto = Color(0xFF9CC3F5),
+    )
+
 private val LocalColores = staticCompositionLocalOf { coloresClaros }
 
 object Tema {
@@ -64,23 +89,72 @@ object Tema {
         get() = LocalColores.current
 }
 
+/**
+ * El esquema de Material de cada tema. Da todos sus colores, porque el que falte toma uno de Material que no
+ * está en la paleta. El [velo] oscurece lo que queda detrás de un diálogo, y es oscuro en los dos temas.
+ */
+internal fun esquemaDe(
+    colores: Colores,
+    velo: Color,
+): ColorScheme = lightColorScheme(
+    primary = colores.acento,
+    onPrimary = colores.sobreAcento,
+    primaryContainer = colores.acentoSuave,
+    onPrimaryContainer = colores.acentoTexto,
+    inversePrimary = colores.acentoSuave,
+    secondary = colores.acento,
+    onSecondary = colores.sobreAcento,
+    secondaryContainer = colores.acentoSuave,
+    onSecondaryContainer = colores.acentoTexto,
+    tertiary = colores.acento,
+    onTertiary = colores.sobreAcento,
+    tertiaryContainer = colores.acentoSuave,
+    onTertiaryContainer = colores.acentoTexto,
+    background = colores.fondo,
+    onBackground = colores.tinta,
+    surface = colores.superficie,
+    onSurface = colores.tinta,
+    surfaceVariant = colores.neutro,
+    onSurfaceVariant = colores.secundario,
+    surfaceTint = colores.superficie,
+    inverseSurface = colores.tinta,
+    inverseOnSurface = colores.sobreTinta,
+    error = colores.publicidadTinta,
+    onError = colores.publicidadFondo,
+    errorContainer = colores.publicidadFondo,
+    onErrorContainer = colores.publicidadTinta,
+    outline = colores.borde,
+    outlineVariant = colores.separador,
+    scrim = velo,
+    surfaceBright = colores.superficie,
+    surfaceDim = colores.fondo,
+    surfaceContainer = colores.superficie,
+    surfaceContainerHigh = colores.superficie,
+    surfaceContainerHighest = colores.neutro,
+    surfaceContainerLow = colores.superficie,
+    surfaceContainerLowest = colores.superficie,
+    primaryFixed = colores.acentoSuave,
+    primaryFixedDim = colores.acentoSuave,
+    onPrimaryFixed = colores.acentoTexto,
+    onPrimaryFixedVariant = colores.acentoTexto,
+    secondaryFixed = colores.acentoSuave,
+    secondaryFixedDim = colores.acentoSuave,
+    onSecondaryFixed = colores.acentoTexto,
+    onSecondaryFixedVariant = colores.acentoTexto,
+    tertiaryFixed = colores.acentoSuave,
+    tertiaryFixedDim = colores.acentoSuave,
+    onTertiaryFixed = colores.acentoTexto,
+    onTertiaryFixedVariant = colores.acentoTexto,
+)
+
+private val esquemaClaro = esquemaDe(coloresClaros, velo = coloresClaros.tinta)
+
+private val esquemaOscuro = esquemaDe(coloresOscuros, velo = coloresOscuros.fondo)
+
 @Composable
 fun TemaAdiosLlamadas(contenido: @Composable () -> Unit) {
-    val colores = coloresClaros
-    // Los componentes de Material que no reciben un color toman estos.
-    val esquema =
-        lightColorScheme(
-            primary = colores.acento,
-            onPrimary = colores.sobreAcento,
-            background = colores.fondo,
-            onBackground = colores.tinta,
-            surface = colores.superficie,
-            onSurface = colores.tinta,
-            onSurfaceVariant = colores.secundario,
-            outline = colores.borde,
-            outlineVariant = colores.separador,
-        )
-    CompositionLocalProvider(LocalColores provides colores) {
-        MaterialTheme(colorScheme = esquema, content = contenido)
+    val oscuro = isSystemInDarkTheme()
+    CompositionLocalProvider(LocalColores provides if (oscuro) coloresOscuros else coloresClaros) {
+        MaterialTheme(colorScheme = if (oscuro) esquemaOscuro else esquemaClaro, content = contenido)
     }
 }

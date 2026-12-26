@@ -4,11 +4,13 @@ package io.github.iseoane.adiosllamadas.ui.acerca
 import android.content.ActivityNotFoundException
 import android.content.ContextWrapper
 import android.content.Intent
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -29,7 +31,10 @@ class PantallaAcercaTest {
 
     private val abiertos = mutableListOf<String?>()
 
-    private fun mostrar(abrir: (Intent) -> Unit) = compose.setContent {
+    private fun mostrar(
+        poner: (@Composable () -> Unit) -> Unit = compose::setContent,
+        abrir: (Intent) -> Unit,
+    ) = poner {
         val deLaApp = LocalContext.current
         val contexto =
             object : ContextWrapper(deLaApp) {
@@ -75,6 +80,17 @@ class PantallaAcercaTest {
         mostrar { throw ActivityNotFoundException() }
 
         pulsarElEnlace()
+
+        ver("No hay ningún navegador en este móvil.")
+    }
+
+    @Test
+    fun elAvisoDeQueNoHayNavegadorSigueTrasRecrearLaPantalla() {
+        val recreacion = StateRestorationTester(compose)
+        mostrar(recreacion::setContent) { throw ActivityNotFoundException() }
+
+        pulsarElEnlace()
+        recreacion.emulateSavedInstanceStateRestore()
 
         ver("No hay ningún navegador en este móvil.")
     }

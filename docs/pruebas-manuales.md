@@ -426,7 +426,7 @@ El aviso sin identificador válido se simula así, con la app cerrada y abierta;
 adb shell am start -n io.github.iseoane.adiosllamadas/.ActividadPrincipal -d adiosllamadas://llamada/1 --el id_llamada 9999
 ```
 
-En Android 10, al abrir la app con el proceso parado, las barras del sistema se ven claras y con iconos oscuros desde el primer momento.
+En Android 10, al abrir la app con el proceso parado, las barras del sistema se ven desde el primer momento con los colores del tema del móvil: claras con iconos oscuros, u oscuras con iconos claros.
 
 ### Ajustes y «Acerca de la app»
 
