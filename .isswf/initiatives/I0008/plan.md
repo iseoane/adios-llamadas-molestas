@@ -32,10 +32,12 @@ Empieza cuando [I0007](../I0007/plan.md) esté cerrada.
 - 2026-12-26: Revisión de J002 (pregunta abierta al autor; frena J002). V003 no encuentra defectos en el código, pero cierra en `inconclusive` porque faltaban las capturas de Ajustes, que el coordinador dio por innecesarias. Ya están en la carpeta del trabajo. Las 3 rondas del brief están gastadas. Pregunta: «¿Autorizas una cuarta revisión de J002, solo para mirar esas capturas?». Opciones: una cuarta ronda sobre el mismo código (recomendada), o integrar sin ella.
 - 2026-12-26: Respuestas del autor a las preguntas abiertas de este plan, numeradas en el mensaje del coordinador. El autor escribió: "1. ok, 2 que opciones tengo? 3, ok, 4. si (si no como los tienes en cuenta para silenciarlos), 5. ok".
   - 1, revisión de J002: autoriza una cuarta ronda, solo para las capturas de Ajustes.
-  - 2, llamadas devueltas: pide las opciones y aún no elige. El coordinador le contesta con cuatro: preguntar en el detalle (recomendada), leer el registro, redirección o dejarlo fuera. Sigue frenando solo J004.
+  - 2, llamadas devueltas: pide las opciones; elige después (ver más abajo).
   - 3, texto del detalle de un 400: aprueba la propuesta, solo en la fase 2. La hace J005.
   - 4, señales 7 y 8: los fijos sí cuentan. Sustituye a la recomendación con la que se hizo J001. Lo hace J005.
   - 5, números con los que ya se habló más de un minuto: amarillo como máximo. Lo hace J005.
+- 2026-12-26: J002 one extra review round: el autor la autorizó con "1. ok"; solo para las capturas de Ajustes, sin cambios de código.
+- 2026-12-26: Llamadas devueltas, decidido por el autor. A las opciones A (preguntar en el detalle), B (leer el registro), C (redirección) y D (dejarlo fuera) escribió: "A de momento...". J004 pregunta en el detalle, sin permisos nuevos. «De momento»: B queda abierta para más adelante, solo si el autor lo pide.
 - 2026-12-26: Trabajo nuevo J005 (coordinador), separado de J004 para que las respuestas 3, 4 y 5 no esperen a la 2.
 
 Dudas para antes del brief de J001:
@@ -111,16 +113,16 @@ Dudas para antes del brief de J001:
 ## J004
 
 - Status: pending
-- Size: S: aplica un mecanismo ya elegido en la prueba técnica.
+- Size: M: una pregunta nueva en el detalle, su guardado y su efecto en la puntuación.
 - Objective: La devolución de llamadas a números sospechosos cuenta en la puntuación.
-- Depends on: J002, J003
+- Depends on: J002, J003, J005
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
 - Blocker: None.
 - Next step: Preparar el brief cuando terminen sus dependencias.
 
 ### Acceptance
 
-- Solo se registran salientes a números del historial con aviso; las demás no dejan rastro.
+- El detalle de un número con aviso pregunta si se devolvió la llamada y qué pasó, sin permisos nuevos. No se registra ninguna llamada saliente por otra vía.
 - El resultado de la devolución activa la señal 10 o la señal en contra que corresponda.
 
 ### Evidence
