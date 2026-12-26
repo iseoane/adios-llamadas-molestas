@@ -59,7 +59,7 @@ class DecisionFiltrado(
         val descartado = es400 && marca == MarcaNumero.NO_ES_PUBLICIDAD
         val publicidad = es400 && !descartado
         val motivoSilencio = marca?.takeIf { !es400 }?.let(::motivoSilencio)
-        val evaluado = if (descartado) SIN_OPINION else motor.evaluar(llamada, contexto)
+        val evaluado = if (descartado) Evaluacion.SIN_OPINION else motor.evaluar(llamada, contexto)
         val aplicado =
             when {
                 publicidad -> aplicar(modo)
@@ -93,7 +93,7 @@ class DecisionFiltrado(
 
     private fun evento(
         llamada: LlamadaEntrante,
-        resultado: ResultadoRegla,
+        resultado: Evaluacion,
         aplicado: ModoAplicado,
     ) = DatosEvento(
         numeroOriginal = llamada.numeroOriginal,
@@ -113,8 +113,4 @@ class DecisionFiltrado(
         categoria = resultado.categoria,
         motivos = resultado.motivos,
     )
-
-    private companion object {
-        val SIN_OPINION = ResultadoRegla(MotorReglas.PUNTUACION_MINIMA, emptyList(), Categoria.NINGUNA)
-    }
 }

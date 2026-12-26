@@ -4,6 +4,7 @@ package io.github.iseoane.adiosllamadas.ui.llamadas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciados
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
@@ -13,6 +14,7 @@ import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.historial.Pregunta
@@ -41,6 +43,7 @@ private const val PLAZO_MS = 5_000L
 private const val NUMERO = "612345678"
 private const val RESPONDIDO = "600000001"
 private const val NUMERO_400 = "400000000"
+private const val DEVUELTO = "600000002"
 
 class ModeloDetalleTest {
     private val instrumentacion = InstrumentationRegistry.getInstrumentation()
@@ -72,16 +75,22 @@ class ModeloDetalleTest {
     private val primera = guardar("2026-12-18T01:05:00")
     private val segunda = guardar("2026-12-19T01:05:00")
 
+    private fun contestadaConAviso() = runBlocking {
+        val datos = desconocida(0, "2026-12-18T01:05:00", DEVUELTO, duracionMs = 60_000).datos
+        llamadas.guardar(datos.copy(nivel = NivelAviso.AMARILLO))
+    }
+
     private fun guardar(momento: String) = runBlocking { llamadas.guardar(desconocida(0, momento).datos) }
 
     private fun modelo(
         id: Long,
-        alResponder: (String) -> Unit = {},
+        alResponder: (String, Respuesta) -> Unit = { _, _ -> },
+        repositorioDeLlamadas: () -> RepositorioLlamadas = { llamadas },
         repositorio: () -> RepositorioSilenciados = { silenciados },
     ): ModeloDetalle {
         val respuestas =
             RepositorioRespuestas(repositorio(), { baseDatos }, reloj, Dispatchers.IO)
-        val fuentes = FuentesDetalle({ llamadas }, repositorio, { respuestas }, { ajustes })
+        val fuentes = FuentesDetalle(repositorioDeLlamadas, repositorio, { respuestas }, { ajustes })
         return ModeloDetalle(fuentes, flowOf(CALENDARIO), id, reloj, alResponder).also { modelos += it }
     }
 
@@ -115,8 +124,10 @@ class ModeloDetalleTest {
     @After
     fun cerrar() {
         modelos.forEach { it.viewModelScope.cancel() }
-        // Un 400 que no era publicidad no se deshace desde la app, y las demás pruebas leen todas las marcas.
-        driver.execute(null, "DELETE FROM etiqueta_usuario WHERE numero_nacional = '$NUMERO_400'", 0)
+        // La marca de un número no se deshace desde la app, y la base la comparten todas las pruebas.
+        listOf(NUMERO_400, DEVUELTO).forEach {
+            driver.execute(null, "DELETE FROM etiqueta_usuario WHERE numero_nacional = '$it'", 0)
+        }
         runBlocking {
             silenciados.dejarDeSilenciar(NUMERO)
             silenciados.dejarDeSilenciar(RESPONDIDO)
@@ -156,8 +167,8 @@ class ModeloDetalleTest {
     @Test
     fun laRespuestaSeGuardaSilenciaYSigueAlVolverAAbrir() {
         val id = contestada()
-        val respondidos = MutableStateFlow(emptyList<String>())
-        val modelo = modelo(id, { respondidos.value += it })
+        val respondidos = MutableStateFlow(emptyList<Pair<String, Respuesta>>())
+        val modelo = modelo(id, { numero, respuesta -> respondidos.value += numero to respuesta })
         esperarCargado(modelo) { it.quienEra().respuesta == null }
 
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.PUBLICIDAD) }
@@ -167,17 +178,55 @@ class ModeloDetalleTest {
         }
         esperarCargado(modelo, marcado)
         esperarCargado(modelo(id), marcado)
-        runBlocking { withTimeout(PLAZO_MS) { respondidos.first { it == listOf("600 000 001") } } }
+        val respondido = listOf("600 000 001" to Respuesta.PUBLICIDAD)
+        runBlocking { withTimeout(PLAZO_MS) { respondidos.first { it == respondido } } }
 
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.CONOCIDO) }
         esperarCargado(modelo) { it.quienEra().respuesta == Respuesta.CONOCIDO && !it.silenciado }
     }
 
     @Test
+    fun laDevolucionSigueAlVolverAAbrirYDejaDeOfrecerseAlMarcarElNumero() {
+        val id = contestadaConAviso()
+        val modelo = modelo(id)
+        esperarCargado(modelo) { it.admiteDevolucion }
+
+        instrumentacion.runOnMainSync { modelo.anotarDevolucion(ResultadoSaliente.SIN_TONO) }
+
+        val anotada = { estado: EstadoDetalle.Cargado ->
+            estado.detalle.llamada.datos.resultadoSaliente == ResultadoSaliente.SIN_TONO
+        }
+        esperarCargado(modelo, anotada)
+        esperarCargado(modelo(id), anotada)
+
+        instrumentacion.runOnMainSync { modelo.anotarDevolucion(null) }
+        esperarCargado(modelo) { it.detalle.llamada.datos.resultadoSaliente == null }
+
+        instrumentacion.runOnMainSync { modelo.responder(Respuesta.CONOCIDO) }
+        esperarCargado(modelo) { !it.admiteDevolucion }
+        esperarCargado(modelo(id)) { !it.admiteDevolucion }
+    }
+
+    @Test
+    fun siLaDevolucionNoSePuedeGuardarLoDice() {
+        var sinBase = false
+        val modelo = modelo(contestadaConAviso(), repositorioDeLlamadas = {
+            check(!sinBase)
+            llamadas
+        })
+        esperarCargado(modelo) { it.admiteDevolucion }
+
+        sinBase = true
+        instrumentacion.runOnMainSync { modelo.anotarDevolucion(ResultadoSaliente.SIN_TONO) }
+
+        esperarHasta { modelo.sinGuardarDevolucion }
+    }
+
+    @Test
     fun conElPlazoVencidoNoSeGuardaYLoDice() {
         val id = contestada()
         val respondidos = mutableListOf<String>()
-        val modelo = modelo(id, { respondidos += it })
+        val modelo = modelo(id, { numero, _ -> respondidos += numero })
         esperarCargado(modelo) { it.quienEra().opciones.isNotEmpty() }
 
         ponerEnHora(instante("2026-12-19T01:06:00"))

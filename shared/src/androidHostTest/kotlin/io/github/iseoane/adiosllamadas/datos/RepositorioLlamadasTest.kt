@@ -2,7 +2,9 @@
 package io.github.iseoane.adiosllamadas.datos
 
 import io.github.iseoane.adiosllamadas.Actualizacion
+import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.EstadoFinal
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.Seguimiento
 import io.github.iseoane.adiosllamadas.Transicion
 import kotlinx.coroutines.CoroutineStart
@@ -53,6 +55,24 @@ class RepositorioLlamadasTest {
     }
 
     @Test
+    fun laDevolucionSeCambiaYSeQuitaSinTocarElHistorial() = runBlocking {
+        val original = datos("612345678", instanteMs = 1_000)
+        val id = repositorio.guardar(original)
+        val otra = repositorio.guardar(original)
+
+        val sinTono = ResultadoSaliente.SIN_TONO
+
+        // Repetida, cambiada y quitada.
+        for (resultado in listOf(sinTono, sinTono, ResultadoSaliente.CONVERSACION, null)) {
+            repositorio.anotarDevolucion(id, resultado)
+
+            assertEquals(original.copy(resultadoSaliente = resultado), repositorio.porId(id).first()?.datos)
+            assertEquals(original, repositorio.porId(otra).first()?.datos)
+            assertEquals(listOf(otra, id), repositorio.recientes(10).first().map { it.id })
+        }
+    }
+
+    @Test
     fun unMotivoIlegibleNoImpideLeerElHistorial() = runBlocking {
         repositorio.guardar(datos("400123456"))
         for (ilegible in listOf("no es JSON", "{\"a\":1}", "[\"sin cerrar\"", "")) {
@@ -74,6 +94,31 @@ class RepositorioLlamadasTest {
 
         assertEquals(
             original.copy(timbreMs = 12_000, resultado = ResultadoLlamada.CONTESTADA, duracionMs = 7_000),
+            repositorio.porId(id).first()?.datos,
+        )
+        assertEquals(original, repositorio.porId(otra).first()?.datos)
+    }
+
+    @Test
+    fun completarCambiaSoloLoQueDiceElMotorDeEsaLlamada() = runBlocking {
+        val original = datos("612345678")
+        val id = repositorio.guardar(original)
+        val otra = repositorio.guardar(original)
+        val estado = EstadoFinal(ResultadoLlamada.CONTESTADA, timbreMs = 12_000, duracionMs = 7_000)
+        val evaluada =
+            original.copy(
+                puntuacion = 45,
+                categoria = Categoria.SOSPECHOSA,
+                motivos = listOf("Un motivo"),
+                nivel = NivelAviso.AMARILLO,
+            )
+
+        // El seguimiento puede ir por delante: lo que ya guardó sigue.
+        completar(id, estado)
+        repositorio.completar(id, evaluada)
+
+        assertEquals(
+            evaluada.copy(timbreMs = 12_000, resultado = ResultadoLlamada.CONTESTADA, duracionMs = 7_000),
             repositorio.porId(id).first()?.datos,
         )
         assertEquals(original, repositorio.porId(otra).first()?.datos)

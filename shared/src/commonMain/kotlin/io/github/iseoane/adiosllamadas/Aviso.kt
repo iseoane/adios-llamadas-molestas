@@ -13,6 +13,12 @@ enum class TipoAviso {
     PUBLICIDAD,
     DESCONOCIDO,
 
+    /** Una llamada que suena con nivel amarillo. */
+    SOSPECHOSA,
+
+    /** Una llamada que suena con nivel rojo. */
+    MUY_SOSPECHOSA,
+
     /** Una llamada de un número que el usuario silenció. */
     SILENCIADA_POR_TI,
     SILENCIADA_MARCADA_PUBLICIDAD,
@@ -21,12 +27,14 @@ enum class TipoAviso {
 
 /**
  * Aviso de una llamada. [numero] ya viene formateado y [instanteMs], los milisegundos desde la época
- * Unix en que llegó la llamada, distingue el aviso de los de otras llamadas.
+ * Unix en que llegó la llamada, distingue el aviso de los de otras llamadas. [motivo] es el primero de
+ * los que explican su nivel, si lo tiene.
  */
 data class Aviso(
     val tipo: TipoAviso,
     val numero: String,
     val instanteMs: Long,
+    val motivo: String? = null,
 )
 
 /** La pregunta «¿Quién te ha llamado?» sobre la llamada guardada como [idLlamada]. */
@@ -77,6 +85,10 @@ fun tipoDeAviso(
             Motivos.SILENCIADO_ESTAFA in evento.motivos -> TipoAviso.SILENCIADA_MARCADA_ESTAFA
             else -> TipoAviso.SILENCIADA_POR_TI
         }
+
+    evento.nivel == NivelAviso.ROJO -> TipoAviso.MUY_SOSPECHOSA
+
+    evento.nivel == NivelAviso.AMARILLO -> TipoAviso.SOSPECHOSA
 
     avisarDesconocidos -> TipoAviso.DESCONOCIDO
 

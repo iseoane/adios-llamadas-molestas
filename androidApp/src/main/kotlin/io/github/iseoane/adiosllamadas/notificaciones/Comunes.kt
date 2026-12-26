@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.notificaciones
 
 import android.app.Notification
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
@@ -20,6 +21,12 @@ internal const val EXTRA_ID_LLAMADA = "id_llamada"
 
 /** Distingue el aviso de una llamada, y su PendingIntent, de los de otras: los extras no cuentan para eso. */
 internal fun datosDeLlamada(instanteMs: Long): Uri = Uri.parse("$ESQUEMA://llamada/$instanteMs")
+
+/** Si la persona ha bloqueado [canal]. Uno que aún no se ha creado no lo está. */
+internal fun NotificationManager.estaBloqueado(canal: String): Boolean {
+    val importancia = getNotificationChannel(canal)?.importance
+    return importancia == NotificationManager.IMPORTANCE_NONE
+}
 
 /** Lo que comparten todos los avisos. */
 internal fun Context.constructorDeAviso(

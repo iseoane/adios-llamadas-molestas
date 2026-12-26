@@ -17,11 +17,14 @@ import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.formatearNumero
 import io.github.iseoane.adiosllamadas.historial.Calendario
 import io.github.iseoane.adiosllamadas.historial.Detalle
 import io.github.iseoane.adiosllamadas.historial.Historial
 import io.github.iseoane.adiosllamadas.historial.Pregunta
+import io.github.iseoane.adiosllamadas.historial.admiteDevolucion
+import io.github.iseoane.adiosllamadas.historial.cuentaLaDevolucion
 import io.github.iseoane.adiosllamadas.historial.detalle
 import io.github.iseoane.adiosllamadas.historial.historial
 import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
@@ -39,6 +42,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -98,6 +102,10 @@ sealed interface EstadoDetalle {
         val pregunta: Pregunta,
         /** Lo que la app hace ahora con los 400. */
         val modo400: Modo400,
+        /** Si se puede decir que se devolvió esta llamada. */
+        val admiteDevolucion: Boolean,
+        /** Si lo dicho de la devolución se tendrá en cuenta. */
+        val devolucionCuenta: Boolean,
     ) : EstadoDetalle
 }
 
@@ -115,8 +123,14 @@ class FuentesDetalle(
     val ajustes: () -> RepositorioAjustes,
 )
 
-private data class Guardado(
+private data class LlamadaVista(
     val detalle: Detalle?,
+    /** Lo último que dijo el usuario de su número. */
+    val marca: Respuesta?,
+)
+
+private data class Guardado(
+    val llamada: LlamadaVista,
     val silenciados: Map<String, MarcaNumero>,
     val respuesta: Respuesta?,
     val noSonPublicidad: Set<String>,
@@ -130,7 +144,7 @@ class ModeloDetalle(
     private val id: Long,
     private val reloj: Clock = Clock.System,
     // Recibe el número, formateado, cuando se guarda una respuesta sobre él.
-    private val alResponder: (String) -> Unit = {},
+    private val alResponder: (String, Respuesta) -> Unit = { _, _ -> },
 ) : ViewModel() {
     // Cambia para volver a mirar el plazo sin que haya cambiado nada guardado.
     private val revision = MutableStateFlow(0)
@@ -138,7 +152,7 @@ class ModeloDetalle(
     private val guardado =
         leer {
             combine(
-                fuentes.llamadas().detalle(id),
+                llamadaVista(),
                 fuentes.silenciados().activos,
                 fuentes.respuestas().respuestaDe(id),
                 fuentes.respuestas().numerosQueNoSonPublicidad,
@@ -167,6 +181,10 @@ class ModeloDetalle(
 
     /** Lo que le pasó a la última respuesta que no se guardó. */
     var falloRespuesta by mutableStateOf<FalloRespuesta?>(null)
+        private set
+
+    /** El último cambio de la devolución no se pudo guardar. */
+    var sinGuardarDevolucion by mutableStateOf(false)
         private set
 
     // Los cambios se guardan de uno en uno y en el orden en que se piden: gana el último.
@@ -198,7 +216,7 @@ class ModeloDetalle(
                     is ResultadoRespuesta.Guardada -> null
                 }
             if (falloRespuesta == FalloRespuesta.FUERA_DE_PLAZO) revision.value++
-            if (falloRespuesta == null) numeroMostrado()?.let(alResponder)
+            if (falloRespuesta == null) numeroMostrado()?.let { alResponder(it, respuesta) }
         },
     )
 
@@ -211,6 +229,12 @@ class ModeloDetalle(
         "guardar que no era publicidad",
         cambio = { check(fuentes.respuestas().noEraPublicidad(id)) },
         alTerminar = { falloRespuesta = FalloRespuesta.NO_SE_PUDO_GUARDAR.takeIf { _ -> it.isFailure } },
+    )
+
+    fun anotarDevolucion(resultado: ResultadoSaliente?) = guardar(
+        "anotar la devolución",
+        cambio = { fuentes.llamadas().anotarDevolucion(id, resultado) },
+        alTerminar = { sinGuardarDevolucion = it.isFailure },
     )
 
     private fun <T> guardar(
@@ -228,6 +252,12 @@ class ModeloDetalle(
         }
     }
 
+    private fun llamadaVista(): Flow<LlamadaVista> = fuentes.llamadas().detalle(id).flatMapLatest { detalle ->
+        val numero = detalle?.llamada?.datos?.numeroNacional
+        val marca = if (numero == null) flowOf(null) else fuentes.llamadas().marcaDe(numero)
+        marca.map { LlamadaVista(detalle, it) }
+    }
+
     private fun estadoDe(
         dia: Calendario,
         leido: Lectura<Guardado>,
@@ -239,13 +269,15 @@ class ModeloDetalle(
     private fun cargado(
         dia: Calendario,
         guardado: Guardado,
-    ) = guardado.detalle?.let { detalle ->
+    ) = guardado.llamada.detalle?.let { detalle ->
         EstadoDetalle.Cargado(
             calendario = dia,
             detalle = detalle,
             silenciado = detalle.llamada.datos.numeroSilenciable in guardado.silenciados,
             pregunta = preguntaSobre(detalle.llamada, guardado.respuesta, guardado.noSonPublicidad, reloj.now()),
             modo400 = guardado.modo400,
+            admiteDevolucion = admiteDevolucion(detalle.llamada.datos, guardado.llamada.marca),
+            devolucionCuenta = detalle.cuentaLaDevolucion(reloj.now()),
         )
     }
 }

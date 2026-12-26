@@ -21,6 +21,7 @@ class RepositorioLlamadas(
     private val despachador: CoroutineDispatcher,
 ) {
     private val consultas = baseDatos.eventoLlamadaQueries
+    private val respuestas = baseDatos.etiquetaUsuarioQueries
 
     /** Devuelve el identificador de la llamada guardada. De un número oculto no se guarda texto. */
     suspend fun guardar(datos: DatosEvento): Long = withContext(despachador) {
@@ -40,9 +41,40 @@ class RepositorioLlamadas(
                 duracion_ms = datos.duracionMs,
                 resultado_saliente = datos.resultadoSaliente,
                 notificacion_pregunta = datos.notificacionPregunta,
+                nivel_aviso = datos.nivel,
             )
             consultas.ultimoId().executeAsOne()
         }
+    }
+
+    /** Cambia la puntuación, la categoría, los motivos y el nivel de la llamada [id] por los de [datos]. */
+    suspend fun completar(
+        id: Long,
+        datos: DatosEvento,
+    ) {
+        withContext(despachador) {
+            consultas.completar(
+                puntuacion = datos.puntuacion.toLong(),
+                categoria = datos.categoria,
+                motivos = datos.motivos,
+                nivel_aviso = datos.nivel,
+                id = id,
+            )
+        }
+    }
+
+    /** Guarda qué pasó al devolver la llamada [id]; con [resultado] nulo, lo quita. */
+    suspend fun anotarDevolucion(
+        id: Long,
+        resultado: ResultadoSaliente?,
+    ) {
+        withContext(despachador) { consultas.anotarDevolucion(resultado, id) }
+    }
+
+    /** La respuesta más reciente sobre [numeroNacional] que diga algo, nula si no hay. */
+    fun marcaDe(numeroNacional: String): Flow<Respuesta?> {
+        val consulta = respuestas.masRecientePorNumero(numeroNacional)
+        return consulta.asFlow().mapToOneOrNull(despachador).map { it?.respuesta }
     }
 
     fun recientes(limite: Int): Flow<List<EventoLlamada>> {

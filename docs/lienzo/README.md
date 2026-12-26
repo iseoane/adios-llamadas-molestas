@@ -41,7 +41,7 @@ Resumen según los 400 de la semana:
 
 Resultado de cada fila: «No sonó», «La app colgó», «Contestaste», «No contestaste» o «Sonó» (sin dato).
 
-**Detalle.** Botón: «Volver». Título: «Publicidad». Texto: «La app silenció esta llamada: tu móvil no sonó.» Apartados: «Número»; «Cuándo», con «Hoy, 20 de diciembre, a las 10:14»; «Por qué es publicidad», con «Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.»; y «Este número ha llamado 3 veces», con filas como «Ayer, 17:02 · No sonó».
+**Detalle.** Botón: «Volver». Título: «Publicidad». Texto: «La app silenció esta llamada: tu móvil no sonó.» Apartados: «Número»; «Cuándo», con «Hoy, 20 de diciembre, a las 10:14»; «Por qué es publicidad», con «Empieza por 400. Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, teléfono o bancos tienen que usar números 400 para llamar con publicidad.» (texto aprobado por el autor el 26/12/2026; sustituye al que conserva `Detalle.dc.html`); y «Este número ha llamado 3 veces», con filas como «Ayer, 17:02 · No sonó».
 
 | Qué pasó | Texto del detalle |
 | --- | --- |
@@ -66,7 +66,7 @@ Después: «Números desconocidos», con el interruptor «Avisarme también de e
 | Caso | Texto en Ajustes |
 | --- | --- |
 | Sin el rol | «Protección desactivada», «La app no puede frenar llamadas.», botón «Activar» |
-| Falta un permiso | «Falta algún permiso», con «Contactos»: «Solo se guardan las llamadas 400.»; «Avisos»: «No verás lo que frena la app.»; «Llamadas contestadas»: «No sabrás si contestaste.» |
+| Falta un permiso | «Falta algún permiso», con «Contactos»: «Solo se guardan las llamadas 400.»; «Avisos»: «No verás todos los avisos de la app.»; «Llamadas contestadas»: «No sabrás si contestaste.» |
 | Permiso que Android ya no deja preguntar | «Permítelo en los ajustes del móvil.», botón «Abrir ajustes» |
 | Avisos de desconocidos imposibles | «No te avisará: falta el permiso de contactos.», «No te avisará: faltan los avisos.» o «No te avisará: faltan los avisos y el permiso de contactos.» |
 | No se pueden leer los ajustes | «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» |

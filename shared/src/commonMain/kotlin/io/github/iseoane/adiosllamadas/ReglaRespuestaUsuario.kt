@@ -20,5 +20,5 @@ object ReglaRespuestaUsuario : Regla {
     private fun marcado(
         motivo: String,
         categoria: Categoria,
-    ) = ResultadoRegla(MotorReglas.PUNTUACION_MAXIMA, listOf(motivo), categoria)
+    ) = ResultadoRegla(MotorReglas.PUNTUACION_MAXIMA, listOf(motivo), categoria, delUsuario = true)
 }

@@ -3,6 +3,7 @@ package io.github.iseoane.adiosllamadas.historial
 
 import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.Motivos
+import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
@@ -65,6 +66,20 @@ val DatosEvento.actuacion: Actuacion
 
         ModoAplicado.NINGUNO ->
             if (categoria == Categoria.COMERCIAL) Actuacion.NO_PUDO_FRENAR else Actuacion.DEJO_SONAR
+    }
+
+private val MOTIVOS_DEL_SILENCIO =
+    setOf(Motivos.SILENCIADO_A_MANO, Motivos.SILENCIADO_PUBLICIDAD, Motivos.SILENCIADO_ESTAFA)
+
+// Dicen lo mismo que el motivo del silencio de un número marcado.
+private val MOTIVOS_DE_LA_MARCA = setOf(Motivos.MARCASTE_PUBLICIDAD, Motivos.MARCASTE_ESTAFA)
+
+/** Lo que explica el nivel de aviso de la llamada, sin repetir por qué se silenció; vacío si no tiene nivel. */
+val DatosEvento.motivosDelAviso: List<String>
+    get() {
+        if (nivel == NivelAviso.NINGUNO) return emptyList()
+        val repetidos = if (modoAplicado.frena) MOTIVOS_DEL_SILENCIO + MOTIVOS_DE_LA_MARCA else MOTIVOS_DEL_SILENCIO
+        return motivos.filterNot { it in repetidos }
     }
 
 /**

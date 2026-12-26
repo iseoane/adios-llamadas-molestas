@@ -23,6 +23,7 @@ fun crearBaseDatos(driver: SqlDriver): BaseDatos = BaseDatos(
         categoriaAdapter = EnumColumnAdapter(),
         motivosAdapter = AdaptadorMotivos,
         resultado_salienteAdapter = EnumColumnAdapter(),
+        nivel_avisoAdapter = EnumColumnAdapter(),
     ),
     etiqueta_usuarioAdapter = Etiqueta_usuario.Adapter(respuestaAdapter = EnumColumnAdapter()),
     numero_silenciadoAdapter = Numero_silenciado.Adapter(origenAdapter = EnumColumnAdapter()),

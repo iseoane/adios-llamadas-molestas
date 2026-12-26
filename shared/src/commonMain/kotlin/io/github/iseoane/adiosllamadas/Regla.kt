@@ -18,7 +18,27 @@ data class ResultadoRegla(
     val categoria: Categoria,
     /** El número queda descartado: no cuenta lo que digan las demás reglas. */
     val descarta: Boolean = false,
+    /** Las señales que han contado en la puntuación. */
+    val senales: Set<Senal> = emptySet(),
+    /** Sale de lo que el usuario dijo del número: el nivel no pide nada más. */
+    val delUsuario: Boolean = false,
 )
+
+/** Señales del motor de puntuación. Las que no son [aFavor] restan. */
+enum class Senal(
+    val aFavor: Boolean = true,
+) {
+    CERCANIA_400,
+    MISMA_FRANJA,
+    HORARIO_LABORAL,
+    MISMO_TIMBRE,
+    EL_400_PARA,
+    VARIOS_NUMEROS,
+    INTERVALOS_REGULARES,
+    DEVOLUCION_SIN_EXITO,
+    CONVERSACION_REAL(aFavor = false),
+    NOCHE_O_FIN_DE_SEMANA(aFavor = false),
+}
 
 enum class Categoria {
     /** Solo de los números 400. */

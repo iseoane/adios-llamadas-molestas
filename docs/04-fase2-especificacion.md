@@ -18,7 +18,7 @@ Incluido:
 - Silenciar los números que el usuario marcó como publicidad o estafa, con opción de volver a dejarlos sonar.
 - Botón "Silenciar este número" en el detalle de cualquier número desconocido, lo haya contestado o no.
 - Notificación "¿Quién te ha llamado?" con acciones, y caducidad de todas las notificaciones.
-- Seguimiento de las llamadas salientes a números sospechosos (prueba técnica previa).
+- Preguntar en el detalle si se devolvió la llamada a un número sospechoso y qué pasó (ver "Llamadas salientes").
 - Exportación para denunciar: CSV y PDF compartidos con el selector del sistema.
 - Tema claro y oscuro según el sistema.
 - Ayuda opcional, según la marca del móvil, para que el sistema no pare la app (ver "Ayuda según la marca del móvil").
@@ -40,9 +40,11 @@ object Plazos {
     val CONTESTADA_MINIMO = 5.seconds          // conectada al menos esto = "contestada"
     val CONVERSACION_REAL = 60.seconds         // señal en contra del motor
     val NOTIFICACION_PREGUNTA = 30.minutes     // "¿Quién te ha llamado?"
+    val NOTIFICACION_GRACIAS = 4.seconds       // el "Gracias" tras responder desde la notificación
     val NOTIFICACION_SILENCIADA = 2.hours      // "Llamada de publicidad silenciada"
     val RESPUESTA = 24.hours                   // para responder o cambiar la respuesta
     val VENTANA_CORRELACION = 72.hours         // 400 previo que cuenta para la correlación
+    val HISTORIAL_PUNTUACION = 30.days         // lo más antiguo que mira el motor
 }
 ```
 
@@ -68,14 +70,31 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 
 | Regla | Qué hace |
 | --- | --- |
-| `ReglaCorrelacion400` | Señales a favor 1–5 y 7–10 y señales en contra del diseño general, sin las del buzón, con sus pesos iniciales. Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION` no puntúa |
-| `ReglaGeneral` | Señales que no dependen de un 400: horario de *call center*, repetición a intervalos regulares, devoluciones sin tono |
-| `ReglaRespuestaUsuario` | `PUBLICIDAD` o `ESTAFA` del propio usuario: puntuación 100 y motivo "Marcaste este número como …". `CONOCIDO`: descarta el número (puntuación 0, sin aviso) |
+| `ReglaCorrelacion400` | Señales 2, 3, 5, 7 y 8 del diseño general, con sus pesos iniciales. Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION` no puntúa |
+| `ReglaGeneral` | Señales que no dependen de un 400: horario de *call center* (4), repetición a intervalos regulares (9), devoluciones sin tono o sin respuesta (10) y las señales en contra, sin la del buzón |
+| `ReglaRespuestaUsuario` | `PUBLICIDAD` o `ESTAFA` del propio usuario: puntuación 100, que ninguna señal en contra rebaja, y motivo "Marcaste este número como …". `CONOCIDO`: descarta el número (puntuación 0, sin aviso) |
 
 - Los pesos son constantes con nombre en un objeto `PesosCorrelacion`; se recalibrarán en la fase 4.
 - Umbrales: menos de 30, sin aviso; de 30 a 60, aviso amarillo; más de 60, aviso rojo. El rojo exige al menos tres señales a favor (o, desde la fase 3, confirmación del servidor).
+- Un número con el que ya hubo una conversación de más de `CONVERSACION_REAL` (60 s) no pasa de amarillo, aunque la suma pase de 60: además de restar, la señal en contra limita el nivel. Con 60 s justos o menos puede salir en rojo. Vale igual la conversación de más de un minuto que el usuario dice haber tenido al devolver la llamada. Lo que el usuario marcó como publicidad o estafa sigue saliendo en rojo.
 - `Categoria` añade `ESTAFA`. Una respuesta `ESTAFA` del usuario da categoría `ESTAFA`; el motor nunca la deduce por sí solo.
-- Los motivos se escriben en lenguaje llano y se muestran tal cual: "Recibiste una llamada 400 ayer a una hora parecida", no "Señal 3".
+- Los motivos se escriben en lenguaje llano y se muestran tal cual: "Recibiste una llamada 400 el día antes de esta llamada", no "Señal 3". Se leen días después, así que se escriben respecto a la llamada, sin "ayer" ni "hoy".
+
+#### Cómo se calculan las señales
+
+`MotorReglas` suma las reglas, limita el total a 0–100 y decide el nivel (`NivelAviso`). Cada señal está en una sola regla: `ReglaCorrelacion400` lleva las que necesitan un 400 anterior (2, 3, 5, 7 y 8) y `ReglaGeneral`, las que no (4, 9, 10 y las que restan). La señal 1 es el requisito de la primera y no cuenta como señal a favor.
+
+- Solo se mira lo anterior a la llamada que se evalúa y no más antiguo que `Plazos.HISTORIAL_PUNTUACION` (30 días).
+- **400 previo:** perdido, silenciado o rechazado, de hasta `VENTANA_CORRELACION` de antigüedad, ese instante incluido. No sirve el de un número que el usuario dijo que no era publicidad. Un 400 sin resultado conocido tampoco: pasa cuando suena y la app no puede seguir el estado del teléfono.
+- **Franja (3):** la hora del día, en la zona horaria del móvil, difiere 45 minutos o menos, también a través de medianoche.
+- **Horario de *call center* (4):** de lunes a viernes, de 9:00 a 14:00 y de 16:00 a 21:00, sin contar la hora de cierre. **De noche** es antes de las 9:00 o desde las 21:00. No se tienen en cuenta los festivos.
+- **Timbre (5):** una llamada anterior del número y un 400 previo, las dos sin contestar, sonaron con 3 segundos o menos de diferencia.
+- **Otros números (7 y 8):** son los móviles y los fijos desconocidos, los que se puntúan, que llaman después del primer 400 previo y son distintos del que llama. Los números que el usuario dijo que conoce no cuentan, ni los 800, los 900, los de tarifa especial, los extranjeros ni los ocultos.
+- **El 400 para (7):** hubo al menos dos 400 previos, llamó después otro número de esos y desde entonces ningún 400. Que el mismo número que llama ahora insista no cuenta: puede ser un repartidor.
+- **Varios números (8):** 7,5 puntos por cada uno de esos otros números, cada uno una vez, hasta 15 entre móviles y fijos.
+- **Intervalos regulares (9):** con las dos llamadas anteriores del número y la actual, los dos intervalos difieren como mucho el 15 % del más largo (`PesosCorrelacion.TOLERANCIA_INTERVALOS`), y nunca más de 4 horas. La parte proporcional sirve igual para llamadas cada hora que cada día. Los dos intervalos son de 30 minutos o más (`INTERVALO_MINIMO`): quien insiste a los pocos minutos suele tener prisa, como un médico o un repartidor.
+- **Devolución (10):** 10 puntos sin tono y 5 sin respuesta; cuenta una vez. Con una conversación real con el número, de una llamada recibida o devuelta, no se suma. La señal en contra por conversación también cuenta una sola vez.
+- Las señales en contra no añaden motivos.
 
 ### Fijos españoles
 
@@ -83,9 +102,9 @@ La implementación consulta SQLDelight. `MotorReglas` la recibe ya construida; l
 
 - El aviso de un fijo es **amarillo como máximo**, aunque la suma pase de 60 o haya tres señales a favor. El límite se aplica al nivel, en `shared`, y no se levanta en fases posteriores sin una decisión del autor.
 - Sin un 400 perdido, silenciado o rechazado en `VENTANA_CORRELACION`, un fijo no recibe aviso: `ReglaGeneral` por sí sola no lo provoca.
-- La cercanía con el 400 (señal 2) y el horario de *call center* (señal 4) no bastan: hace falta además al menos una señal propia de ese número. Valen la misma franja horaria (3), el mismo tiempo de timbre (5), la repetición a intervalos regulares (9) o la devolución sin tono o sin respuesta (10). Sin ella no hay aviso, aunque la suma llegue a 30.
+- La cercanía con el 400 (señal 2) y el horario de *call center* (señal 4) no bastan: hace falta además al menos una señal propia de ese número. Valen la misma franja horaria (3), el mismo tiempo de timbre (5), la repetición a intervalos regulares (9) o la devolución sin tono o sin respuesta (10). Sin ella no hay aviso, aunque la suma llegue a 30. Las señales 7 y 8 hablan del conjunto de llamadas y no son propias del número.
 - El límite es para lo que deduce la app. Si el usuario marca un fijo como publicidad o estafa, vale lo mismo que para un móvil: se silencia por defecto y puede deshacerlo.
-- Muchos fijos son de médicos, colegios o administraciones. El aviso cuenta lo que ha pasado ("Recibiste una llamada 400 ayer a una hora parecida") y no dice que sea publicidad.
+- Muchos fijos son de médicos, colegios o administraciones. El aviso cuenta lo que ha pasado ("Esta llamada llegó a una hora parecida a la de una llamada 400") y no dice que sea publicidad.
 - **La app no dice que un fijo incumple la norma**, ni lo da a entender, hasta confirmarlo en la resolución publicada en el BOE y con el visto bueno del autor. Vale para avisos, detalle, confirmaciones y exportación.
 
 ### Respuesta del usuario
@@ -125,7 +144,7 @@ Dos caminos, los dos decididos por el usuario:
 
 
 - Responder `PUBLICIDAD` o `ESTAFA` silencia el número **por defecto**, también cuando la respuesta llega desde la notificación. La confirmación lo dice ("Silenciado: tu móvil no sonará cuando llame.") y ofrece "Dejar de silenciar"; tras pulsarlo, "Este número volverá a sonar cuando llame." y "Volver a silenciar".
-- Solo se silencian números por esos dos caminos. Nunca por puntuación ni, en fases posteriores, por listas del servidor.
+- Solo se silencian números por esos dos caminos. Nunca por la puntuación que calcula la app. Lo que se podrá activar en la fase 3 está en `docs/01-diseno-general.md`, "Silencio automático por lo que marcan otros usuarios".
 - Solo se silencian números con `numero_nacional` que no sean 400: los 400 siguen el modo elegido para ellos.
 - Un número que el usuario dejó de silenciar solo se vuelve a silenciar si él lo pide. Si lo último que dijo de él, sin contar «No lo sé», es que era publicidad o estafa, conserva ese motivo.
 - No se pueden silenciar los números ocultos (no hay número que guardar) ni los de la agenda. Un número silenciado que después está en la agenda suena y no se registra.
@@ -146,9 +165,10 @@ Cambios en `evento_llamada`:
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `duracion_ms` | INTEGER | tiempo conectado; nulo si no se pudo medir o no se contestó |
-| `direccion` | TEXT | añade `SALIENTE` |
-| `resultado_saliente` | TEXT | `CONVERSACION`, `SIN_RESPUESTA`, `SIN_TONO`, `DESCONOCIDO`; solo salientes |
+| `direccion` | TEXT | añade `SALIENTE`, que en esta fase no se usa: no se guarda ninguna llamada saliente |
+| `resultado_saliente` | TEXT | qué dijo el usuario que pasó al devolver la llamada de esta fila, que es entrante: `CONVERSACION` (hablaron más de un minuto), `DESCONOCIDO` (hablaron poco), `SIN_RESPUESTA` o `SIN_TONO`; nulo si no lo ha dicho |
 | `notificacion_pregunta` | INTEGER | 1 si se mostró "¿Quién te ha llamado?", para no repetirla |
+| `nivel_aviso` | TEXT | `NINGUNO`, `AMARILLO` o `ROJO`. La añade `2.sqm`; las llamadas anteriores quedan con `NINGUNO` |
 
 Tabla nueva `etiqueta_usuario`:
 
@@ -188,7 +208,11 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 ### Avisos de números sospechosos
 
 - En `CallScreeningService` se evalúa el motor completo. Con aviso amarillo o rojo, la llamada **se permite** y se muestra una notificación con el nivel y el primer motivo. Sigue valiendo el límite de 1 s para `respondToCall`: si el cálculo no está a tiempo, se permite la llamada y el aviso sale después.
-- Canal "Avisos de llamadas" (importancia alta).
+- Canal "Avisos de llamadas" (importancia alta, sin sonido ni vibración, como el de las llamadas comerciales).
+- El título dice el nivel, "Sospechosa" (amarillo) o "Muy sospechosa" (rojo), cortos para que quepan a 360 dp, y cada uno tiene su icono. El texto es "612 345 678 · " y el primer motivo. Al tocarlo se abre el detalle. Caduca con `NOTIFICACION_SILENCIADA` y se agrupa con los demás avisos. Se retira si el usuario responde que conoce el número.
+- El cálculo va después de responder. Sustituye al aviso de número desconocido y no depende de su ajuste. Una llamada silenciada solo lleva el aviso de silenciada.
+- Se puntúan las llamadas que se registran y no son 400; las de la agenda, y las que no se han podido comprobar, ni se puntúan ni se avisan. La llamada se guarda sin nivel nada más responder y el resultado del cálculo se añade después: si falla o el proceso muere, la llamada queda sin nivel.
+- La puntuación, el nivel y los motivos se guardan en el evento. El historial y el detalle enseñan lo guardado, sin recalcularlo.
 
 ### Notificación "¿Quién te ha llamado?"
 
@@ -196,7 +220,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 - Canal "Preguntas sobre llamadas" (importancia por defecto, sin sonido).
 - Título "¿Quién te ha llamado?"; texto "612 345 678 · hablaste 1 min", o "hablaste 40 segundos" si fue menos de un minuto.
 - No se pregunta por un número que ya tiene una respuesta que cuenta; con «No lo sé», sí. La pregunta queda anotada antes de mostrarse: si la app muere entre medias, no se repite.
-- Al preguntar se retira el aviso de esa misma llamada y la pregunta anterior sobre ese número, que se puede seguir respondiendo en la app. Las preguntas sobre números distintos se quedan; Android 17 las junta y hay que desplegarlas para ver sus botones. Al responder, en la notificación o en el detalle, se retiran las demás preguntas sobre ese número.
+- Al preguntar se retira el aviso de esa misma llamada y la pregunta anterior sobre ese número, que se puede seguir respondiendo en la app. Las preguntas sobre números distintos se quedan; Android 17 las junta y hay que desplegarlas para ver sus botones. Al responder en el detalle, se retira la pregunta sobre ese número.
 - Si no se pudo guardar la respuesta o se acabó el plazo, la notificación lo dice y no da las gracias. Un toque repetido no cambia lo guardado.
 - Acciones: "Publicidad", "Conocido", "Otro". Son cortas porque Android las pone en una fila y corta las que no caben: "Alguien conocido" y "Otra respuesta" se cortaban en un móvil de 411 dp con la letra normal. Las dos primeras guardan la respuesta con un `BroadcastReceiver` sin abrir la app, sustituyen la notificación por "Gracias" (con "Publicidad": "Gracias. Lo hemos silenciado.") y la quitan a los 4 s. "Otro" abre el detalle de la llamada (ahí están Estafa y No lo sé, que necesitan explicación).
 - Con la letra más grande caben menos. En una pantalla de 360 dp, los tres salen con la letra normal; hasta 1,5 veces, solo "Publicidad" y "Conocido"; con más, solo "Responder", que abre el detalle. En una pantalla más ancha caben con letra algo mayor, y en una más estrecha, al revés. Tocar la notificación siempre abre el detalle.
@@ -215,7 +239,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 | Historial | Las filas de números con aviso muestran el nivel con icono y texto, nunca solo color. Fila de desconocido contestado: "Contestaste" |
 | Detalle de desconocido | Nueva. Pregunta "¿Quién era?" con las opciones de `opcionesPermitidas`, línea "Puedes responder hasta …", confirmación por respuesta, "Cambiar respuesta", estado "Ya no se puede responder" y, siempre, "Silenciar este número" o "Silenciado · Dejar de silenciar" |
 | Detalle de 400 | Botón "¿No era publicidad? Avísanos" y su confirmación |
-| Detalle de número con aviso | Lista de motivos del motor, en frases completas |
+| Detalle de número con aviso | Lista de motivos del motor, en frases completas. Si la llamada sonó, "Le devolví la llamada" (ver "Llamadas salientes") |
 | Ajustes | Lista "Números que silencias", con "Dejar de silenciar" en cada uno. El interruptor de colaborar llega en la fase 3 |
 | Exportar | Nueva, desde el historial: periodo y formato, y botón "Compartir" |
 | Bienvenida y Ajustes | Explicación de los bloqueos ajenos a la app (ver "Si otro bloquea la publicidad") |
@@ -230,14 +254,17 @@ Textos de confirmación (del lienzo):
 | Conocido | "No te avisaremos de este número. Puedes guardarlo en tus contactos." |
 | No lo sé | "Si vuelve a llamar, te lo volveremos a preguntar." |
 
-### Llamadas salientes (prueba técnica)
+### Llamadas salientes
 
-Objetivo: saber si el usuario devolvió la llamada a un número sospechoso y qué pasó.
+La app no detecta las llamadas salientes: **pregunta**. Decisión del autor del 26/12/2026, «de momento», tras las mediciones de `docs/notas-salientes.md`. No hay permisos ni roles nuevos (ni `READ_CALL_LOG` ni `CallRedirectionService`), la app no llama ni pregunta en una notificación y no guarda ninguna llamada saliente.
 
-- `CallScreeningService` no ve las salientes y `TelephonyCallback` no da el número sin `READ_CALL_LOG`. Opciones a probar: `CallRedirectionService` (rol `ROLE_CALL_REDIRECTION`, API 29+, recibe el número marcado sin redirigir nada) o el permiso opcional `READ_CALL_LOG`.
-- Solo se registran salientes a números que ya están en el historial con aviso; las demás se ignoran sin guardar nada.
-- `resultado_saliente` con la medición de tiempo del diseño general: menos de 5 s entre marcar y colgar = `SIN_TONO`; con `READ_CALL_LOG`, duración 0 = `SIN_RESPUESTA`.
-- Conclusiones en `docs/notas-salientes.md` antes de implementar la señal 10.
+- **Dónde:** en el detalle de una llamada de un móvil o un fijo que sonó y lleva nivel de aviso, mientras la última respuesta sobre el número que diga algo no sea publicidad, estafa o conocido. Debajo de «¿Quién era?».
+- **Cómo:** el botón «Le devolví la llamada» abre «¿Qué pasó?» con cuatro respuestas: «Hablamos más de un minuto», «Hablamos poco», «Nadie contestó» y «No dio tono o se cortó». Se puede cerrar sin responder. Después se ve lo respondido, se puede cambiar o quitar y no hay plazo.
+- **Qué se guarda:** en `resultado_saliente` de la llamada entrante sobre la que se pregunta: `CONVERSACION`, `DESCONOCIDO`, `SIN_RESPUESTA` y `SIN_TONO`, en ese orden. No hace falta migración.
+- **Qué cuenta:** vale para las siguientes llamadas del número; el nivel de la que se está viendo no cambia. «Nadie contestó» y «No dio tono o se cortó» activan la señal 10; «Hablamos más de un minuto», la señal en contra de la conversación; «Hablamos poco», nada.
+- Como el motor solo mira `HISTORIAL_PUNTUACION`, lo dicho de una llamada deja de contar 30 días después de ella.
+- **Qué promete la confirmación:** «Lo tendremos en cuenta si vuelve a llamar.» solo si cambiaría el aviso de una llamada que llegara ahora. Si no (hablaron poco, la llamada es de hace más de 30 días o no hubo respuesta pero ya se habló con el número más de un minuto), «Esto no cambia los avisos de este número.».
+- La app no recomienda devolver la llamada.
 
 ### Exportación para denunciar
 

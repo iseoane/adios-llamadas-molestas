@@ -13,6 +13,11 @@
     <string name="aviso_publicidad_texto">%1$s · Puedes no cogerla</string>
     <string name="aviso_desconocido_titulo">Número desconocido</string>
     <string name="aviso_desconocido_texto">%1$s · No está en tus contactos</string>
+    <string name="canal_sospechosas">Avisos de llamadas</string>
+    <!-- Cortos a propósito: con el icono del nivel al lado, a 360 dp no cabe más. -->
+    <string name="aviso_sospechosa_titulo">Sospechosa</string>
+    <string name="aviso_muy_sospechosa_titulo">Muy sospechosa</string>
+    <string name="aviso_sospechosa_texto">%1$s · %2$s</string>
     <string name="aviso_silenciada_por_ti_titulo">Llamada silenciada</string>
     <string name="aviso_silenciada_por_ti_texto">%1$s · Silenciaste este número</string>
     <string name="aviso_marcada_publicidad_texto">%1$s · Lo marcaste como publicidad</string>
@@ -95,6 +100,13 @@
     <!-- Lo que lee TalkBack de una fila: categoría, número, resultado y hora. -->
     <string name="fila_frase">%1$s, %2$s, %3$s, %4$s.</string>
 
+    <!-- El nivel de aviso, en el historial y en el detalle. -->
+    <string name="nivel_amarillo">Llamada sospechosa</string>
+    <string name="nivel_rojo">Llamada muy sospechosa</string>
+    <string name="fila_frase_con_nivel">%1$s, %2$s, %3$s, %4$s. %5$s.</string>
+    <string name="detalle_por_que_sospecha">Por qué</string>
+    <string name="detalle_motivo">%1$s.</string>
+
     <string name="dia_hoy">Hoy</string>
     <string name="dia_ayer">Ayer</string>
     <string name="formato_hora">H:mm</string>
@@ -123,10 +135,24 @@
         <item quantity="other">Unos %1$d segundos</item>
     </plurals>
     <string name="detalle_por_que">Por qué es publicidad</string>
-    <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.</string>
+    <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, teléfono o bancos tienen que usar números 400 para llamar con publicidad.</string>
     <string name="silenciar_numero">Silenciar este número</string>
     <string name="silenciado">Silenciado</string>
     <string name="dejar_de_silenciar">Dejar de silenciar</string>
+    <string name="devolvi_la_llamada">Le devolví la llamada</string>
+    <string name="devolucion_que_paso">¿Qué pasó?</string>
+    <string name="devolucion_conversacion">Hablamos más de un minuto</string>
+    <string name="devolucion_poco">Hablamos poco</string>
+    <string name="devolucion_sin_respuesta">Nadie contestó</string>
+    <string name="devolucion_sin_tono">No dio tono o se cortó</string>
+    <string name="devolucion_cerrar">Cerrar sin responder</string>
+    <string name="devolucion_cerrar_sin_cambiar">Cerrar sin cambiar</string>
+    <string name="devolucion_anotada">Le devolviste la llamada</string>
+    <string name="devolucion_dijiste">Dijiste: %1$s.</string>
+    <string name="devolucion_en_cuenta">Lo tendremos en cuenta si vuelve a llamar.</string>
+    <string name="devolucion_sin_efecto">Esto no cambia los avisos de este número.</string>
+    <string name="devolucion_cambiar">Cambiar lo que pasó</string>
+    <string name="devolucion_quitar">Quitar esta respuesta</string>
     <string name="detalle_sin_otras">No hay más llamadas de este número en la app.</string>
     <plurals name="detalle_veces">
         <item quantity="one">Este número ha llamado %1$d vez</item>
@@ -212,7 +238,7 @@
     <string name="proteccion_desactivada_explicacion">La app no puede frenar llamadas.</string>
     <string name="falta_permiso">Falta algún permiso</string>
     <string name="sin_contactos_efecto">Solo se guardan las llamadas 400.</string>
-    <string name="sin_avisos_efecto">No verás lo que frena la app.</string>
+    <string name="sin_avisos_efecto">No verás todos los avisos de la app.</string>
     <string name="sin_llamadas_efecto">No sabrás si contestaste.</string>
 
     <string name="acerca_titulo">Acerca de la app</string>
@@ -224,7 +250,7 @@
     <string name="acerca_icono_titulo">Dibujos del icono</string>
     <string name="acerca_icono">El icono usa Fluent Emoji, de Microsoft, con licencia MIT. Este es su aviso, en inglés:</string>
     <string name="acerca_botones_titulo">Dibujos de los botones</string>
-    <string name="acerca_botones">El engranaje de Ajustes, el teléfono del historial y el altavoz de «Silenciar este número» parten de Feather, de Cole Bemis, con licencia MIT. Este es su aviso, en inglés:</string>
+    <string name="acerca_botones">El engranaje de Ajustes, el teléfono del historial, las señales de las llamadas sospechosas y el altavoz de «Silenciar este número» parten de Feather, de Cole Bemis, con licencia MIT. Este es su aviso, en inglés:</string>
     <string name="acerca_threeten_titulo">Cálculo de fechas</string>
     <string name="acerca_threeten">Kotlin y kotlinx-datetime incluyen partes de ThreeTen backport, con licencia BSD. Este es su aviso, en inglés:</string>
     <string name="acerca_gpl_titulo">Licencia de esta app</string>
