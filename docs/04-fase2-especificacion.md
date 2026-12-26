@@ -40,6 +40,7 @@ object Plazos {
     val CONTESTADA_MINIMO = 5.seconds          // conectada al menos esto = "contestada"
     val CONVERSACION_REAL = 60.seconds         // señal en contra del motor
     val NOTIFICACION_PREGUNTA = 30.minutes     // "¿Quién te ha llamado?"
+    val NOTIFICACION_GRACIAS = 4.seconds       // el "Gracias" tras responder desde la notificación
     val NOTIFICACION_SILENCIADA = 2.hours      // "Llamada de publicidad silenciada"
     val RESPUESTA = 24.hours                   // para responder o cambiar la respuesta
     val VENTANA_CORRELACION = 72.hours         // 400 previo que cuenta para la correlación
@@ -165,6 +166,7 @@ Cambios en `evento_llamada`:
 | `direccion` | TEXT | añade `SALIENTE` |
 | `resultado_saliente` | TEXT | `CONVERSACION`, `SIN_RESPUESTA`, `SIN_TONO`, `DESCONOCIDO`; solo salientes |
 | `notificacion_pregunta` | INTEGER | 1 si se mostró "¿Quién te ha llamado?", para no repetirla |
+| `nivel_aviso` | TEXT | `NINGUNO`, `AMARILLO` o `ROJO`. La añade `2.sqm`; las llamadas anteriores quedan con `NINGUNO` |
 
 Tabla nueva `etiqueta_usuario`:
 
@@ -204,7 +206,11 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 ### Avisos de números sospechosos
 
 - En `CallScreeningService` se evalúa el motor completo. Con aviso amarillo o rojo, la llamada **se permite** y se muestra una notificación con el nivel y el primer motivo. Sigue valiendo el límite de 1 s para `respondToCall`: si el cálculo no está a tiempo, se permite la llamada y el aviso sale después.
-- Canal "Avisos de llamadas" (importancia alta).
+- Canal "Avisos de llamadas" (importancia alta, sin sonido ni vibración, como el de las llamadas comerciales).
+- El título dice el nivel, "Llamada sospechosa" (amarillo) o "Llamada muy sospechosa" (rojo), y cada uno tiene su icono. El texto es "612 345 678 · " y el primer motivo. Al tocarlo se abre el detalle. Caduca con `NOTIFICACION_SILENCIADA` y se agrupa con los demás avisos.
+- El cálculo va después de responder. Sustituye al aviso de número desconocido y no depende de su ajuste. Una llamada silenciada solo lleva el aviso de silenciada.
+- Se puntúan las llamadas que se registran y no son 400; las de la agenda, y las que no se han podido comprobar, ni se puntúan ni se avisan. Si el cálculo falla, la llamada se guarda sin nivel.
+- La puntuación, el nivel y los motivos se guardan en el evento. El historial y el detalle enseñan lo guardado, sin recalcularlo.
 
 ### Notificación "¿Quién te ha llamado?"
 
@@ -212,7 +218,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 - Canal "Preguntas sobre llamadas" (importancia por defecto, sin sonido).
 - Título "¿Quién te ha llamado?"; texto "612 345 678 · hablaste 1 min", o "hablaste 40 segundos" si fue menos de un minuto.
 - No se pregunta por un número que ya tiene una respuesta que cuenta; con «No lo sé», sí. La pregunta queda anotada antes de mostrarse: si la app muere entre medias, no se repite.
-- Al preguntar se retira el aviso de esa misma llamada y la pregunta anterior sobre ese número, que se puede seguir respondiendo en la app. Las preguntas sobre números distintos se quedan; Android 17 las junta y hay que desplegarlas para ver sus botones. Al responder, en la notificación o en el detalle, se retiran las demás preguntas sobre ese número.
+- Al preguntar se retira el aviso de esa misma llamada y la pregunta anterior sobre ese número, que se puede seguir respondiendo en la app. Las preguntas sobre números distintos se quedan; Android 17 las junta y hay que desplegarlas para ver sus botones. Al responder en el detalle, se retira la pregunta sobre ese número.
 - Si no se pudo guardar la respuesta o se acabó el plazo, la notificación lo dice y no da las gracias. Un toque repetido no cambia lo guardado.
 - Acciones: "Publicidad", "Conocido", "Otro". Son cortas porque Android las pone en una fila y corta las que no caben: "Alguien conocido" y "Otra respuesta" se cortaban en un móvil de 411 dp con la letra normal. Las dos primeras guardan la respuesta con un `BroadcastReceiver` sin abrir la app, sustituyen la notificación por "Gracias" (con "Publicidad": "Gracias. Lo hemos silenciado.") y la quitan a los 4 s. "Otro" abre el detalle de la llamada (ahí están Estafa y No lo sé, que necesitan explicación).
 - Con la letra más grande caben menos. En una pantalla de 360 dp, los tres salen con la letra normal; hasta 1,5 veces, solo "Publicidad" y "Conocido"; con más, solo "Responder", que abre el detalle. En una pantalla más ancha caben con letra algo mayor, y en una más estrecha, al revés. Tocar la notificación siempre abre el detalle.

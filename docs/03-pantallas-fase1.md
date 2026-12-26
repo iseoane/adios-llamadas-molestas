@@ -124,6 +124,7 @@ Objetivo: ver de un vistazo qué ha llamado y qué hizo la app. Las medidas y el
 - Cada fila lleva el icono y la palabra de su categoría: «Publicidad» o «Número desconocido». TalkBack la lee como una sola frase: categoría, número, resultado y hora.
 - El resumen cuenta los 400 de hoy y los seis días anteriores. «Frenadas» son las silenciadas y las colgadas.
 - Lo que dice cada fila sale de lo que pasó con la llamada, no del ajuste actual.
+- Desde la fase 2, la fila de una llamada con aviso lleva además su nivel, con icono y texto: «Llamada sospechosa» o «Llamada muy sospechosa». TalkBack lo lee al final de la frase. Las llamadas anteriores no tienen nivel.
 - La lista se actualiza sola, carga las llamadas de 50 en 50 y conserva la posición al volver del detalle.
 - El pie va al final de la lista.
 - Estado vacío: «Aún no hay llamadas de números desconocidos.», sin resumen.
@@ -160,6 +161,7 @@ Objetivo: explicar por qué la app hizo lo que hizo y, desde la fase 2, dejar qu
 - Los textos del lienzo no cubren cuatro casos. Si se habló menos de 5 segundos: «Solo puedes decir que era publicidad o una estafa si hablaste un poco más. Así los avisos son fiables.» Si no se pudo medir la llamada: «La app no ha podido medir si hablaste ni cuánto tiempo. Por eso solo puedes decir si era alguien que conoces.» Si el número está silenciado, «No lo sé» y «Ya no se puede responder» no prometen volver a preguntar: dicen que está silenciado y que el móvil no sonará cuando llame.
 - Tras responder, cambiar la respuesta o cambiar el silencio, los botones se mueven: durante un segundo no se atiende otra pulsación, como en Ajustes.
 - Desde la fase 2, en un 400 está al final «¿No era publicidad? Avísanos». Después dice, según lo que se haga ahora con los 400, «Gracias. No volveremos a silenciar este número.», «…a colgar las llamadas de este número.» o «…a avisarte de publicidad de este número.».
+- Desde la fase 2, en una llamada con aviso, bajo lo que hizo la app salen el nivel (icono y texto) y «Por qué», con cada motivo guardado en una frase. El motivo del silencio no se repite ahí.
 - Lo que hizo la app con un número marcado dice por qué: «Lo marcaste como publicidad» o «como posible estafa».
 - Desde la fase 2, con cualquier número que no sea 400 (no los ocultos, internacionales ni sin identificar) hay un botón «Silenciar este número», sin plazo. Con el número silenciado sale en su lugar «Silenciado» con el botón «Dejar de silenciar», como en [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html). Vale para todas las llamadas del número; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
