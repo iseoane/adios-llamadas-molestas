@@ -345,7 +345,7 @@
         <item>Si no ves esos menús, pulsa el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
     </string-array>
     <string-array name="ayuda_pasos_generales">
-        <item>Pulsa el botón de abajo. Abre esta app en los ajustes del móvil.</item>
+        <item>Pulsa el botón de abajo para ver esta app en los ajustes del móvil.</item>
         <item>Entra en «Uso de batería de la aplicación» o «Batería».</item>
         <item>Activa «Permitir en segundo plano». Si te deja elegir, marca «Sin restricciones».</item>
         <item>Si tu móvil tiene un ajuste llamado «Inicio automático», actívalo también para «Adiós Llamadas Molestas».</item>
