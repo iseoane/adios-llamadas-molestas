@@ -116,13 +116,13 @@ Dudas para antes del brief de J001:
 
 ## J004
 
-- Status: pending
+- Status: in-progress
 - Size: M: una pregunta nueva en el detalle, su guardado y su efecto en la puntuación.
 - Objective: La devolución de llamadas a números sospechosos cuenta en la puntuación.
 - Depends on: J002, J003, J005
-- Brief: [brief-r1.md](jobs/J004/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando terminen sus dependencias.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
