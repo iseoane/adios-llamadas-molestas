@@ -31,13 +31,13 @@ Dudas para antes del brief de J001:
 
 ## J001
 
-- Status: blocked
+- Status: pending
 - Size: M: muchas señales con pesos, pero en funciones puras.
 - Objective: La app puntúa los móviles y fijos desconocidos según su relación con los 400 recientes y explica por qué.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
-- Blocker: Falta cerrar I0007.
-- Next step: Preparar el brief cuando I0007 esté cerrada.
+- Blocker: None.
+- Next step: Preparar el brief.
 
 ### Acceptance
 
@@ -75,13 +75,13 @@ Dudas para antes del brief de J001:
 
 ## J003
 
-- Status: blocked
+- Status: in-progress
 - Size: M: el resultado es incierto y compara dos mecanismos de Android.
 - Objective: Saber si la app puede reconocer que el usuario devolvió una llamada sospechosa y qué pasó.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J003/brief-r1.md) (pending until prepared)
-- Blocker: Falta cerrar I0007.
-- Next step: Preparar el brief cuando I0007 esté cerrada.
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
+- Blocker: None.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
