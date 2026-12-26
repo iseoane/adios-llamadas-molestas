@@ -239,6 +239,24 @@ Con la base estropeada (ver «Base que falla») y la copia en su sitio, el marca
 
 Recorrido el 25/12/2026 en `alm_api29` y `alm_api37`.
 
+### Llamada devuelta
+
+Con la app preparada y en un día laborable, para que el aviso llegue a verse:
+
+```bash
+adb shell settings put global auto_time 0
+adb shell date 122810002026.00      # lunes 28/12/2026 a las 10:00
+```
+
+1. Llama desde `400123456` y cuelga sin contestar.
+2. A las 10:30 (`adb shell date 122810302026.00`) llama desde `612345678` y cuelga sin contestar. Sale como «Llamada sospechosa».
+3. En su detalle, pulsa «Le devolví la llamada» y «No dio tono o se cortó». Gira el móvil y cierra la app: la respuesta sigue.
+4. Al día siguiente, llama desde `400123456` a las 10:00 y desde `612345678` a las 10:20. Sale como «Llamada muy sospechosa», con el motivo «Cuando devolviste la llamada a este número, no dio tono o se cortó».
+5. En el detalle de la primera llamada de `612345678`, pulsa «Cambiar lo que pasó» y «Hablamos más de un minuto». Repite las dos llamadas un día después, a las 10:00 y a las 10:40. La de `612345678` sale sin aviso.
+6. Devuelve la hora automática: `adb shell settings put global auto_time 1`.
+
+No sale el botón en una llamada sin aviso, silenciada o colgada, en un 400 ni en un número marcado como publicidad, estafa o conocido.
+
 ### Avisos
 
 ```bash
