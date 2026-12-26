@@ -135,13 +135,13 @@ Dudas para antes del brief de J001:
 
 ## J005
 
-- Status: in-progress
+- Status: completed
 - Size: S: tres cambios acotados en reglas puras y un texto.
 - Objective: La puntuación y el detalle de un 400 siguen lo que decidió el autor el 2026-12-26.
 - Depends on: J001, J002
 - Brief: [brief-r1.md](jobs/J005/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -152,4 +152,5 @@ Dudas para antes del brief de J001:
 
 ### Evidence
 
-- None.
+- V001 pass; 234 pruebas de shared; 83/83 de pantalla en Android 17; 30/30 llamadas 400 sin sonar, máximo 225 ms; merge risk: low (V001)
+- merge risk: low (V001)
