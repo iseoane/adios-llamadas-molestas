@@ -4,9 +4,13 @@ package io.github.iseoane.adiosllamadas.ui.exportar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -46,16 +50,30 @@ fun PantallaExportar(
         // Lo que sale y lo que pasa al compartirlo, antes del botón.
         Parrafo(stringResource(R.string.exportar_contenido))
         Parrafo(stringResource(R.string.exportar_aviso))
-        // Encima del botón: debajo quedaría fuera de la pantalla.
+        Compartir(fase, acciones.compartir)
+    }
+}
+
+// Cómo va, encima del botón, y los dos a la vista: con la letra grande el aviso saldría cortado.
+@Composable
+private fun Compartir(
+    fase: Fase,
+    alCompartir: () -> Unit,
+) {
+    val vista = remember { BringIntoViewRequester() }
+    Column(Modifier.bringIntoViewRequester(vista), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Resultado(fase)
         val preparando = fase == Fase.Preparando
         BotonPrincipal(
             stringResource(if (preparando) R.string.exportar_preparando else R.string.exportar_compartir),
-            acciones.compartir,
+            alCompartir,
             // TalkBack lee que se está preparando sin tener que volver al botón.
             Modifier.semantics { if (preparando) liveRegion = LiveRegionMode.Polite },
             activado = !preparando,
         )
+    }
+    LaunchedEffect(fase) {
+        if (fase == Fase.SinLlamadas || fase == Fase.Fallida) vista.bringIntoView()
     }
 }
 

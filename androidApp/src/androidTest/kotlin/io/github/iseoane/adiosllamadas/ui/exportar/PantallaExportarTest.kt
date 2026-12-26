@@ -2,15 +2,20 @@
 package io.github.iseoane.adiosllamadas.ui.exportar
 
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -37,7 +42,7 @@ class PantallaExportarTest {
     private var compartidos = 0
 
     private fun mostrar(
-        fase: Fase = Fase.Elegir,
+        fase: () -> Fase = { Fase.Elegir },
         escalaLetra: Float = 1f,
         pantalla: DpSize? = null,
     ) = compose.setContent {
@@ -48,7 +53,7 @@ class PantallaExportarTest {
                 PantallaExportar(
                     PeriodoExportacion.TREINTA_DIAS,
                     FormatoExportacion.PDF,
-                    fase,
+                    fase(),
                     AccionesExportar({ periodos += it }, { formatos += it }, { compartidos++ }, volver = {}),
                 )
             }
@@ -86,24 +91,30 @@ class PantallaExportarTest {
 
     @Test
     fun mientrasPreparaLoDiceYNoSeVuelveAPedir() {
-        mostrar(Fase.Preparando)
+        mostrar({ Fase.Preparando })
 
         compose.onNodeWithText("Preparando el fichero…").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
         compose.onNodeWithText(BOTON).assertDoesNotExist()
     }
 
     @Test
-    fun sinLlamadasLoDiceYDejaElegirOtraCosa() {
-        mostrar(Fase.SinLlamadas, pantalla = DpSize(360.dp, 640.dp))
+    fun sinLlamadasElAvisoQuedaALaVistaSinDesplazar() {
+        var fase by mutableStateOf<Fase>(Fase.Elegir)
+        mostrar({ fase }, escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
+        boton()
 
-        boton().assertIsEnabled()
-        // Se ve sin desplazar más que hasta el botón.
-        compose.onNodeWithText("No se ha creado ningún fichero.", substring = true).assertIsDisplayed()
+        fase = Fase.SinLlamadas
+
+        val aviso = compose.onNodeWithText("No se ha creado ningún fichero.", substring = true)
+        aviso.assertIsDisplayed()
+        // Entero: lo que se ve mide lo mismo que el texto.
+        aviso.assertHeightIsEqualTo(aviso.getUnclippedBoundsInRoot().let { it.bottom - it.top })
+        compose.onNodeWithText(BOTON).assertIsDisplayed().assertIsEnabled()
     }
 
     @Test
     fun siFallaLoDiceYSePuedeRepetir() {
-        mostrar(Fase.Fallida)
+        mostrar({ Fase.Fallida })
 
         ver("No se ha podido crear el fichero.")
         boton().assertIsEnabled().performClick()
@@ -112,7 +123,7 @@ class PantallaExportarTest {
 
     @Test
     fun conElFicheroHechoNoDiceNadaMas() {
-        mostrar(Fase.PorCompartir(Exportacion.Creada(Uri.EMPTY, FormatoExportacion.PDF)))
+        mostrar({ Fase.PorCompartir(Exportacion.Creada(Uri.EMPTY, FormatoExportacion.PDF)) })
 
         compose.onNodeWithText("Preparando", substring = true).assertDoesNotExist()
         compose.onNodeWithText("No se ha", substring = true).assertDoesNotExist()
