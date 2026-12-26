@@ -16,6 +16,8 @@ import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -134,6 +136,20 @@ class ExportadorTest {
         repeat(3) { exportar(FormatoExportacion.CSV) }
 
         assertEquals(2, ficheros().size)
+    }
+
+    @Test
+    fun limpiarMientrasSeCreaNoRompeElFichero() = runBlocking {
+        guardar(1_500)
+        val creando = async { exportador.exportar(PeriodoExportacion.TREINTA_DIAS, FormatoExportacion.PDF) }
+
+        // Como al girar el móvil, que vuelve a abrir la app.
+        while (!creando.isCompleted) {
+            exportador.limpiar()
+            delay(20)
+        }
+
+        assertTrue(creando.await() is Exportacion.Creada)
     }
 
     @Test

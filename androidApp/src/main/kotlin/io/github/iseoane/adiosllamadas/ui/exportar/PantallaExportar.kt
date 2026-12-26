@@ -46,12 +46,16 @@ fun PantallaExportar(
         // Lo que sale y lo que pasa al compartirlo, antes del botón.
         Parrafo(stringResource(R.string.exportar_contenido))
         Parrafo(stringResource(R.string.exportar_aviso))
-        BotonPrincipal(
-            stringResource(R.string.exportar_compartir),
-            acciones.compartir,
-            activado = fase != Fase.Preparando,
-        )
+        // Encima del botón: debajo quedaría fuera de la pantalla.
         Resultado(fase)
+        val preparando = fase == Fase.Preparando
+        BotonPrincipal(
+            stringResource(if (preparando) R.string.exportar_preparando else R.string.exportar_compartir),
+            acciones.compartir,
+            // TalkBack lee que se está preparando sin tener que volver al botón.
+            Modifier.semantics { if (preparando) liveRegion = LiveRegionMode.Polite },
+            activado = !preparando,
+        )
     }
 }
 
@@ -73,10 +77,9 @@ private fun Parrafo(texto: String) {
 private fun Resultado(fase: Fase) {
     val texto =
         when (fase) {
-            Fase.Preparando -> R.string.exportar_preparando
             Fase.SinLlamadas -> R.string.exportar_sin_llamadas
             Fase.Fallida -> return TextoDeFallo(stringResource(R.string.exportar_fallo))
-            Fase.Elegir, is Fase.PorCompartir -> return
+            Fase.Elegir, Fase.Preparando, is Fase.PorCompartir -> return
         }
     Text(stringResource(texto), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = Letra.dato)
 }

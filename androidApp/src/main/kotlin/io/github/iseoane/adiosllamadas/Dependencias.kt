@@ -154,7 +154,7 @@ class Dependencias(
 
     /** Borra los ficheros de llamadas ya compartidos. No bloquea. */
     fun limpiarExportaciones() {
-        ambito.launch(Dispatchers.IO) {
+        ambito.launch {
             // Solo el tipo del error.
             runCatching { exportador.limpiar() }
                 .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al borrar exportaciones: ${it.javaClass.name}") }

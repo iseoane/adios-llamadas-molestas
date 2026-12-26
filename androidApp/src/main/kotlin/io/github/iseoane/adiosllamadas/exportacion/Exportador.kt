@@ -8,14 +8,16 @@ import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.historial.Calendario
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import java.io.File
 import java.io.IOException
-import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
 /** Qué ha salido de una exportación. */
@@ -39,12 +41,23 @@ class Exportador(
 ) {
     private val carpeta get() = File(contexto.cacheDir, "exportaciones")
 
+    // Girar el móvil vuelve a abrir la app: sin turno, limpiaría el fichero que se está escribiendo.
+    private val turno = Mutex()
+
     /** Falla si no se puede leer el historial o escribir el fichero, sin dejar nada a medias. */
     suspend fun exportar(
         periodo: PeriodoExportacion,
         formato: FormatoExportacion,
-    ): Exportacion = withContext(despachador) {
-        limpiar()
+    ): Exportacion = turno.withLock { withContext(despachador) { crear(periodo, formato) } }
+
+    /** Borra los ficheros que sobran; ver [sobrantes]. Espera a que termine el que se esté creando. */
+    suspend fun limpiar() = turno.withLock { withContext(despachador) { borrarSobrantes() } }
+
+    private suspend fun CoroutineScope.crear(
+        periodo: PeriodoExportacion,
+        formato: FormatoExportacion,
+    ): Exportacion {
+        borrarSobrantes()
         val zona = TimeZone.currentSystemDefault()
         val ahora = reloj.now().toLocalDateTime(zona)
         val calendario = Calendario(ahora.date, zona)
@@ -52,11 +65,10 @@ class Exportador(
         val desdeMs = calendario.desdeMs(periodo)
         val filas =
             llamadas().paraExportar(desdeMs) { datos, respuesta -> textos.fila(calendario, datos, respuesta) }
-        if (filas.isEmpty()) return@withContext Exportacion.SinLlamadas
+        if (filas.isEmpty()) return Exportacion.SinLlamadas
 
         val fichero = File(carpeta, nombreDeFichero(formato, ahora))
-        val trabajo = coroutineContext
-        escribirEntero(fichero, trabajo) { parcial ->
+        escribirEntero(fichero) { parcial ->
             when (formato) {
                 FormatoExportacion.CSV ->
                     parcial.bufferedWriter(Charsets.UTF_8).use { it.escribirCsv(textos.columnas, filas) }
@@ -64,31 +76,29 @@ class Exportador(
                 FormatoExportacion.PDF ->
                     parcial.outputStream().use { salida ->
                         val portada = portada(periodo, calendario, ahora)
-                        escribirPdf(salida, portada, textos.columnas, filas) { trabajo.ensureActive() }
+                        escribirPdf(salida, portada, textos.columnas, filas) { ensureActive() }
                     }
             }
         }
         val autoridad = "${contexto.packageName}.exportaciones"
-        Exportacion.Creada(FileProvider.getUriForFile(contexto, autoridad, fichero), formato)
+        return Exportacion.Creada(FileProvider.getUriForFile(contexto, autoridad, fichero), formato)
     }
 
-    /** Borra los ficheros que sobran; ver [sobrantes]. */
-    fun limpiar() {
+    private fun borrarSobrantes() {
         val ficheros = carpeta.listFiles().orEmpty().map { FicheroExportado(it.name, it.lastModified()) }
         sobrantes(ficheros, reloj.now().toEpochMilliseconds()).forEach { File(carpeta, it).delete() }
     }
 
     // El fichero toma su nombre cuando está entero.
-    private fun escribirEntero(
+    private fun CoroutineScope.escribirEntero(
         fichero: File,
-        trabajo: CoroutineContext,
         escribir: (File) -> Unit,
     ) {
         if (!carpeta.isDirectory && !carpeta.mkdirs()) throw IOException("Sin carpeta")
         val parcial = File(carpeta, fichero.name + SUFIJO_PARCIAL)
         try {
             escribir(parcial)
-            trabajo.ensureActive()
+            ensureActive()
             if (!parcial.renameTo(fichero)) throw IOException("Sin renombrar")
         } finally {
             parcial.delete()

@@ -88,16 +88,17 @@ class PantallaExportarTest {
     fun mientrasPreparaLoDiceYNoSeVuelveAPedir() {
         mostrar(Fase.Preparando)
 
-        boton().assertIsNotEnabled()
-        ver("Preparando el fichero…")
+        compose.onNodeWithText("Preparando el fichero…").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
+        compose.onNodeWithText(BOTON).assertDoesNotExist()
     }
 
     @Test
     fun sinLlamadasLoDiceYDejaElegirOtraCosa() {
-        mostrar(Fase.SinLlamadas)
+        mostrar(Fase.SinLlamadas, pantalla = DpSize(360.dp, 640.dp))
 
-        ver("No se ha creado ningún fichero.")
         boton().assertIsEnabled()
+        // Se ve sin desplazar más que hasta el botón.
+        compose.onNodeWithText("No se ha creado ningún fichero.", substring = true).assertIsDisplayed()
     }
 
     @Test
