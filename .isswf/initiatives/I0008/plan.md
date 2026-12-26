@@ -47,6 +47,7 @@ Dudas para antes del brief de J001:
 
 - Resuelta el 2026-12-26 por el autor: los fijos sí cuentan (ver Decisions). Las señales 7 y 8 cuentan móviles que llegan tras el 400. Recomendación inicial: que los fijos no cuenten en ellas, para que la llamada de un fijo no suba el nivel de un móvil.
 - Resuelta el 2026-12-25 (coordinador): el apartado sexto de la [resolución BOE-A-2026-8409](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-8409) dice que, vencidos los 6 meses, «las llamadas comerciales sólo podrán efectuarse a través del rango NXY = 400 no pudiendo utilizarse desde entonces ningún otro rango». Incluye los fijos, y la frase «las empresas solo pueden llamar con publicidad desde números 400» es correcta. Pero la atención al cliente sí puede llamar desde un fijo, según las [preguntas y respuestas del Ministerio](https://digital.gob.es/content/dam/portal-mtdfp/comunicacion/comunicacion_setid/2026/10/2026-10-16/PR_Rango400_maq.pdf), y la app no sabe de qué era la llamada. Mientras el autor no apruebe otra cosa, ningún texto dice que un fijo incumpla la norma.
+- Coordinator 2026-12-26: retrospective skipped at close (no answer). El autor pidió una única retrospectiva al terminar I0009.
 
 ## J001
 
@@ -116,13 +117,13 @@ Dudas para antes del brief de J001:
 
 ## J004
 
-- Status: in-progress
+- Status: completed
 - Size: M: una pregunta nueva en el detalle, su guardado y su efecto en la puntuación.
 - Objective: La devolución de llamadas a números sospechosos cuenta en la puntuación.
 - Depends on: J002, J003, J005
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -131,7 +132,8 @@ Dudas para antes del brief de J001:
 
 ### Evidence
 
-- None.
+- V001 y V002 aprobadas, con F1, F2 y F4 corregidos. 242 pruebas de shared, 90/90 de pantalla en Android 17 y 30/30 llamadas 400 sin sonar, máximo 42 ms. PR #16 integrado en `fase-2` (64bbe7b02640d1dd7aca427396dd2032f1e9208f) con la CI en verde (run 51925849919)
+- merge risk: low (V002)
 
 ## J005
 

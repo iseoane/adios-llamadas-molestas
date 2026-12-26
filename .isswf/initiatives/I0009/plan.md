@@ -27,16 +27,18 @@ Duda para antes del brief de J004:
 - 2026-12-25: Retrospectiva. El coordinador preguntó si hacía una de I0006. El autor escribió: "retrospectiva igual mejor cuando estén todas las iniciativas todas de una no??". Se hace una sola, de I0005 a I0009, al cerrar esta iniciativa. Hasta entonces no se vuelve a proponer.
 - 2026-12-25: Limpieza. El autor escribió: "La limpieza si, lo que ya esté integrado se puede limpiar". Vale para las carpetas de trabajo y las ramas ya integradas en `fase-2`.
 - 2026-12-25: J001 (coordinador). El Ministerio dirige las reclamaciones por llamadas comerciales desde otros números a la Oficina de Atención al Usuario de Telecomunicaciones o a la CNMC ([preguntas y respuestas](https://digital.gob.es/content/dam/portal-mtdfp/comunicacion/comunicacion_setid/2026/10/2026-10-16/PR_Rango400_maq.pdf)), y la especificación solo cita la AEPD para el PDF. Comprobarlo en las sedes oficiales antes del brief.
+- 2026-12-26: J001 (coordinador). Resuelta la duda anterior con las páginas oficiales: por usar un número que no es 400, la Oficina de Atención al Usuario de Telecomunicaciones o la CNMC; por los datos personales o la falta de consentimiento, la AEPD. El PDF nombra las tres.
+- 2026-12-26: Integraciones preaprobadas. El autor escribió: "la iniciativa esta aprobada y te preapruebo integraciones, etc.." y "menos el llevarlo a main obviamente.". Se integra en `fase-2` con la CI en verde sin preguntar antes; `main` sigue reservado al autor.
 
 ## J001
 
-- Status: blocked
+- Status: pending
 - Size: M: dos formatos de fichero con datos personales que se comparten fuera de la app.
 - Objective: El usuario exporta sus llamadas para denunciarlas.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
-- Blocker: Falta cerrar I0008.
-- Next step: Preparar el brief cuando I0008 esté cerrada.
+- Blocker: None.
+- Next step: Preparar el brief.
 
 ### Acceptance
 
