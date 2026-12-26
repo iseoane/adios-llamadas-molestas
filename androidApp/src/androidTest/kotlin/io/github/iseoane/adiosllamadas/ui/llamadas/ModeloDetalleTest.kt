@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.llamadas
 
-import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciados
@@ -15,7 +16,9 @@ import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.historial.Pregunta
+import io.github.iseoane.adiosllamadas.ui.esperarHasta
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterIsInstance
@@ -79,7 +82,7 @@ class ModeloDetalleTest {
         val respuestas =
             RepositorioRespuestas(repositorio(), { baseDatos }, reloj, Dispatchers.IO)
         val fuentes = FuentesDetalle({ llamadas }, repositorio, { respuestas }, { ajustes })
-        return ModeloDetalle(fuentes, flowOf(CALENDARIO), id, reloj, alResponder)
+        return ModeloDetalle(fuentes, flowOf(CALENDARIO), id, reloj, alResponder).also { modelos += it }
     }
 
     private fun contestada(momento: String = "2026-12-18T01:05:00") = runBlocking {
@@ -106,8 +109,12 @@ class ModeloDetalleTest {
         }
     }
 
+    // Se cancelan antes de cerrar la base, que siguen leyendo un rato después de dejar de mirarlos.
+    private val modelos = mutableListOf<ViewModel>()
+
     @After
     fun cerrar() {
+        modelos.forEach { it.viewModelScope.cancel() }
         // Un 400 que no era publicidad no se deshace desde la app, y las demás pruebas leen todas las marcas.
         driver.execute(null, "DELETE FROM etiqueta_usuario WHERE numero_nacional = '$NUMERO_400'", 0)
         runBlocking {
@@ -141,7 +148,7 @@ class ModeloDetalleTest {
         esperar(modelo, silenciado = false)
 
         instrumentacion.runOnMainSync { modelo.cambiarSilencio(NUMERO, true) }
-        runBlocking { withTimeout(PLAZO_MS) { snapshotFlow { modelo.sinGuardar }.first { it } } }
+        esperarHasta { modelo.sinGuardar }
 
         esperar(modelo, silenciado = false)
     }
@@ -176,11 +183,7 @@ class ModeloDetalleTest {
         ponerEnHora(instante("2026-12-19T01:06:00"))
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.ESTAFA) }
 
-        runBlocking {
-            withTimeout(PLAZO_MS) {
-                snapshotFlow { modelo.falloRespuesta }.first { it == FalloRespuesta.FUERA_DE_PLAZO }
-            }
-        }
+        esperarHasta { modelo.falloRespuesta == FalloRespuesta.FUERA_DE_PLAZO }
         val estado = esperarCargado(modelo) { it.quienEra().opciones.isEmpty() }
         assertEquals(null, estado.quienEra().respuesta)
         assertEquals(false, estado.silenciado)
@@ -216,11 +219,7 @@ class ModeloDetalleTest {
 
         instrumentacion.runOnMainSync { modelo.responder(Respuesta.NO_LO_SE) }
 
-        runBlocking {
-            withTimeout(PLAZO_MS) {
-                snapshotFlow { modelo.falloRespuesta }.first { it == FalloRespuesta.NO_SE_PUDO_GUARDAR }
-            }
-        }
+        esperarHasta { modelo.falloRespuesta == FalloRespuesta.NO_SE_PUDO_GUARDAR }
         esperarCargado(modelo) { it.quienEra().respuesta == null }
     }
 

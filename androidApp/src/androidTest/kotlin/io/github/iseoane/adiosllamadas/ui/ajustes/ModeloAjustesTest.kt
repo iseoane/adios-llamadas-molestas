@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
-import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
@@ -11,9 +12,11 @@ import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
+import io.github.iseoane.adiosllamadas.ui.esperarHasta
 import io.github.iseoane.adiosllamadas.ui.llamadas.CopiaQueNoSeBorra
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -39,8 +42,12 @@ class ModeloAjustesTest {
         CopiaSilenciadosEnFichero(File(instrumentacion.targetContext.filesDir, "numeros_silenciados"))
     private val silenciados = RepositorioSilenciados({ baseDatos }, Dispatchers.IO, copiaSilenciados) { throw it }
 
+    // Se cancelan antes de cerrar la base, que siguen leyendo un rato después de dejar de mirarlos.
+    private val modelos = mutableListOf<ViewModel>()
+
     @After
     fun cerrar() {
+        modelos.forEach { it.viewModelScope.cancel() }
         runBlocking {
             repositorio.guardarModo400(Modo400.SILENCIAR)
             silenciados.dejarDeSilenciar(NUMERO)
@@ -94,7 +101,9 @@ class ModeloAjustesTest {
         instrumentacion.runOnMainSync { modelo.dejarDeSilenciar(NUMERO) }
         esperarLista(modelo) { NUMERO !in it && OTRO_NUMERO in it }
 
-        // Es lo que lee el filtro en la siguiente llamada.
+        // Es lo que lee el filtro en la siguiente llamada. La copia se rehace después de cambiar la base, que es
+        // lo que mira la lista, y mientras tanto no hay copia.
+        esperarHasta { copiaSilenciados.leer() != null }
         assertEquals(setOf(OTRO_NUMERO), copiaSilenciados.leer()?.keys)
     }
 
@@ -105,7 +114,7 @@ class ModeloAjustesTest {
         val modelo = modelo(silenciados = sinEscritura)
 
         instrumentacion.runOnMainSync { modelo.dejarDeSilenciar(NUMERO) }
-        runBlocking { withTimeout(ESPERA_MS) { snapshotFlow { modelo.sinDejarDeSilenciar }.first { NUMERO in it } } }
+        esperarHasta { NUMERO in modelo.sinDejarDeSilenciar }
 
         esperarLista(modelo) { NUMERO in it }
     }
@@ -113,7 +122,7 @@ class ModeloAjustesTest {
     private fun modelo(
         silenciados: RepositorioSilenciados = this.silenciados,
         ajustes: () -> RepositorioAjustes = { repositorio },
-    ) = ModeloAjustes(ajustes) { silenciados }
+    ) = ModeloAjustes(ajustes) { silenciados }.also { modelos += it }
 
     private fun silenciarLosDos() = runBlocking {
         silenciados.silenciar(NUMERO, 1)
