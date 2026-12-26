@@ -14,7 +14,7 @@ fun RutaBienvenida(
         estado = permisos.estado,
         alPulsar = permisos.pedir,
         alContinuar = {
-            preferencias.terminada = true
+            preferencias.terminar()
             alContinuar()
         },
     )

@@ -60,8 +60,22 @@ Desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y
 | No volver a preguntar en el rol | En el segundo diálogo, marcar la casilla y confirmar. En Android 17 hay que elegir antes «None»; en Android 10 no existe esa opción | «Abrir ajustes» |
 | Conceder en los ajustes | Concederlo allí y volver | «Hecho» sin reiniciar la app |
 | Avisos desactivados (Android 10) | Desactivarlos en los ajustes de la app y volver | «Avisos» muestra «Abrir ajustes» |
-| Terminar | «Continuar», cerrar y abrir la app | Se abre «Mis llamadas» |
+| Terminar | «Continuar», «Ahora no», cerrar y abrir la app | Se abre «Mis llamadas» |
 | Perder el rol | `adb shell cmd role remove-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas` y volver a abrir la app | Bienvenida |
+
+### Ayuda según la marca
+
+El emulador se identifica como Google, así que enseña los pasos generales. Los de cada marca se prueban en `PantallaAyudaTest`. En las dos versiones:
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Primera vez | Instalación limpia: conceder el rol y pulsar «Continuar» | «Evitar que el móvil pare la app», con «Ahora no» al final |
+| Se cierra la app | Con la ayuda delante, `adb shell am force-stop io.github.iseoane.adiosllamadas` y abrirla | Vuelve a salir |
+| Saltar | «Ahora no» (o «Atrás»), cerrar y abrir la app | «Mis llamadas», sin la ayuda |
+| Perder el rol | Como en «Bienvenida», conceder el rol y «Continuar» | «Mis llamadas», sin la ayuda |
+| Actualizar | Instalar encima de una versión sin la ayuda, con la bienvenida ya terminada | No sale sola |
+| Desde Ajustes | «Evitar que el móvil pare la app» | La misma ayuda, con «Volver» y sin «Ahora no» |
+| Botón | «Abrir esta app en los ajustes del móvil» y «Atrás» | Los ajustes de la app en el sistema; al volver, la ayuda sigue ahí |
 
 ### Preparación de las llamadas
 
@@ -76,7 +90,7 @@ adb shell pm grant io.github.iseoane.adiosllamadas android.permission.POST_NOTIF
 adb root
 ```
 
-Para las llamadas no hace falta abrir la app. Para ver las pantallas, pulsa «Continuar» en la bienvenida la primera vez.
+Para las llamadas no hace falta abrir la app. Para ver las pantallas, pulsa «Continuar» en la bienvenida la primera vez, y «Ahora no» en la ayuda que sale después.
 
 ### Llamar y comprobar
 
@@ -566,7 +580,7 @@ Si un paso dice «Abrir ajustes», púlsalo y concede allí el permiso. Cuando e
 Además:
 
 - No bloquees los números 400 en el móvil ni en tu operadora: la app no los vería.
-- Algunos fabricantes paran las apps para ahorrar batería. Si en los ajustes de la app hay una opción de batería, elige «Sin restricciones».
+- Algunos fabricantes paran las apps para ahorrar batería. En «Ajustes», «Evitar que el móvil pare la app» explica los pasos de tu marca (la fase 1 no lo tiene: si en los ajustes de la app hay una opción de batería, elige «Sin restricciones»).
 - Si ya usas otra app de identificación de llamadas y spam, al activar esta deja de funcionar la otra.
 
 ### Qué mirar durante dos semanas
@@ -617,4 +631,5 @@ Lee los tiempos cuanto antes: el móvil borra las líneas antiguas a medida que 
 | Después de reiniciar | Reinicia el móvil, desbloquéalo una vez, no abras la app y haz que te llamen desde un número no guardado. Hasta ese primer desbloqueo, Android puede no arrancar la app: las llamadas sonarían, también las de los 400, y no se apuntarían | La llamada aparece igual en «Mis llamadas» |
 | TalkBack | Actívalo (Ajustes → Accesibilidad) y recorre la bienvenida, el historial, un detalle, Ajustes y «Acerca de la app» | Se llega a todos los botones; cada fila se lee como una frase; los títulos, como encabezados; los pasos dicen «Hecho» o «Pendiente»; el interruptor dice si está activado |
 | TalkBack y un fallo al guardar | No se puede provocar. Si alguna vez ves «No se ha podido guardar el cambio.», fíjate en si TalkBack lo lee | Lo lee solo |
+| Ayuda según la marca | Solo cuando la fase 2 esté en `main` y en tu móvil: abre «Evitar que el móvil pare la app» en «Ajustes» y sigue los pasos | Los menús existen y se llaman así. Anota la marca, el modelo, la versión y lo que no coincida |
 | Letra muy grande | Pon la letra del móvil al máximo y recorre las pantallas | Nada cortado y todos los botones se pueden pulsar |

@@ -47,9 +47,12 @@ Contraste medido: los textos superan 6,3:1 en los dos temas y los bordes de los 
 Bienvenida (solo la primera vez, o si falta el rol)
       │
       ▼
+Ayuda «Evitar que el móvil pare la app» (fase 2, solo la primera vez)
+      │
+      ▼
 Historial ──▶ Detalle de llamada
    │
-   └──▶ Ajustes
+   └──▶ Ajustes ──▶ la misma ayuda
 ```
 
 ## 1. Bienvenida y permisos
@@ -205,7 +208,13 @@ Objetivo: elegir qué hace la app con la publicidad y saber si ha dejado de prot
 - «Silenciar» funciona igual en todas las versiones, también en Android 10.
 - Desde la fase 2, debajo de la protección está «Números que silencias»: los silenciados, del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.», «Lo marcaste como publicidad.» o «Lo marcaste como posible estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
 
+Desde la fase 2, bajo la protección está el botón «Evitar que el móvil pare la app», que abre la ayuda según la marca (ver `docs/04-fase2-especificacion.md`, «Ayuda según la marca del móvil»).
+
 Desde la fase 2, entre la protección y «Números que silencias» está el botón «Guardar o compartir mis llamadas», que abre la pantalla de exportar (ver `docs/04-fase2-especificacion.md`, «Exportación para denunciar»). Mientras se prepara el fichero, el botón «Compartir» dice «Preparando el fichero…» y no se puede pulsar; «no hay llamadas» y los fallos salen encima de él.
+
+### Ayuda según la marca (fase 2)
+
+No está en el lienzo. De arriba abajo: el título «Evitar que el móvil pare la app», una frase que dice para qué sirve, los pasos numerados de la marca, cada uno en su tarjeta y leído con su número, el aviso de que los nombres cambian de un móvil a otro, el botón «Abrir esta app en los ajustes del móvil» y la salida. Tras la bienvenida la salida es «Ahora no», al final; desde Ajustes, «Volver», arriba. «Atrás» vale en las dos. La fuente de cada paso está en `docs/notas-marcas.md`.
 
 ### Acerca de la app
 
