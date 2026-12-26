@@ -1,6 +1,6 @@
 # Fase 1 — Pantallas
 
-Cuatro pantallas con Jetpack Compose y Material 3, más la notificación. Diseño sobrio, solo con tema claro (el oscuro llega en la fase 2). Todos los textos van en español, en `strings.xml`.
+Cuatro pantallas con Jetpack Compose y Material 3, más la notificación. Diseño sobrio. Desde la fase 2 siguen el tema claro u oscuro del sistema. Todos los textos van en español, en `strings.xml`.
 
 ## Principios: pensada para personas mayores
 
@@ -18,7 +18,7 @@ Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas",
 
 ## Paleta
 
-Los componentes usan estos tokens, nunca colores literales. La fase 1 solo necesita el tema claro; el oscuro llega en la fase 2 y debe bastar con añadir su columna.
+Los componentes usan estos tokens, nunca colores literales. Desde la fase 2 la app usa la columna del tema que tenga el sistema; el PDF de llamadas sale siempre con la clara.
 
 | Token | Uso | Claro | Oscuro |
 | --- | --- | --- | --- |
