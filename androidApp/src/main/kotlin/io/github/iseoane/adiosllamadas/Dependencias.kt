@@ -7,18 +7,23 @@ import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
+import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
+import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
+import io.github.iseoane.adiosllamadas.notificaciones.NotificacionPregunta
 import io.github.iseoane.adiosllamadas.notificaciones.Notificaciones
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.io.File
+import kotlin.time.Clock
 
 const val ETIQUETA_REGISTRO = "AdiosLlamadas"
 
@@ -39,8 +44,14 @@ class Dependencias(
         val copia = CopiaSilenciadosEnFichero(File(contexto.filesDir, "numeros_silenciados"))
         RepositorioSilenciados({ baseDatos }, Dispatchers.IO, copia, ::anotarFalloCopia)
     }
+    val repositorioRespuestas by lazy {
+        RepositorioRespuestas(repositorioSilenciados, { baseDatos }, Clock.System, Dispatchers.IO)
+    }
     val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
+
+    private val notificaciones = Notificaciones(contexto)
+    val notificacionPregunta = NotificacionPregunta(contexto)
 
     val preferenciasBienvenida by lazy { PreferenciasBienvenida(contexto) }
 
@@ -57,6 +68,13 @@ class Dependencias(
             leer = { repositorioSeguimiento.leer() },
             guardar = { repositorioSeguimiento.guardar(it) },
             alFallar = alFallar,
+            alMedirDuracion = { id ->
+                repositorioRespuestas.marcarPregunta(id)?.let {
+                    // Con la pregunta, el aviso de la misma llamada ya no aporta nada.
+                    notificaciones.retirar(it.instanteMs)
+                    notificacionPregunta.preguntar(it)
+                }
+            },
         )
 
     val filtroLlamadas =
@@ -66,17 +84,32 @@ class Dependencias(
             estaEnAgenda = Agenda(contexto)::estaEnAgenda,
             leerCopiaModo = { repositorioAjustes.leerCopiaModo400() },
             leerModo = { repositorioAjustes.leerModo400() },
-            leerCopiaSilenciados = { repositorioSilenciados.leerCopia() },
-            leerSilenciados = { repositorioSilenciados.leer() },
+            leerCopiaMarcas = { repositorioSilenciados.leerCopia() },
+            leerMarcas = { repositorioSilenciados.leer() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
+            esConocido = { repositorioRespuestas.esConocido(it) },
             guardar = { repositorioLlamadas.guardar(it) },
-            avisador = Notificaciones(contexto),
+            avisador = notificaciones,
             seguimiento = seguimientoLlamadas,
             alFallar = alFallar,
         )
 
     /**
-     * Deja las copias del modo de los 400 y de los números silenciados como la base, antes de la
+     * Guarda la respuesta dada en el aviso sobre la llamada [idLlamada] y cuenta en él lo que ha pasado. No
+     * bloquea.
+     */
+    fun responderDesdeAviso(
+        idLlamada: Long,
+        respuesta: Respuesta,
+    ): Job = ambito.launch {
+        val resultado =
+            runCatching { repositorioRespuestas.responder(idLlamada, respuesta, desdeAviso = true) }
+                .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al guardar la respuesta: ${it.javaClass.name}") }
+        notificacionPregunta.respondida(idLlamada, resultado.getOrNull())
+    }
+
+    /**
+     * Deja las copias del modo de los 400 y de las marcas de los números como la base, antes de la
      * siguiente llamada. No bloquea.
      */
     fun prepararCopias() {

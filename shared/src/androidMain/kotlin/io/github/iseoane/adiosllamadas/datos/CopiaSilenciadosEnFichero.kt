@@ -6,22 +6,24 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import java.io.File
 
-/** Guarda en [fichero] los números silenciados como un objeto JSON, del número a su origen. */
+/** Guarda en [fichero] las marcas como un objeto JSON: `{"marcas":{"612345678":"PUBLICIDAD"}}`. */
 class CopiaSilenciadosEnFichero(
     fichero: File,
-) : CopiaEnFichero<Map<String, OrigenSilencio>>(fichero, ::aJson, ::deJson),
+) : CopiaEnFichero<Map<String, MarcaNumero>>(fichero, ::aJson, ::deJson),
     CopiaSilenciados
 
-private val serializador = MapSerializer(String.serializer(), String.serializer())
+private const val MARCAS = "marcas"
 
-private fun aJson(silenciados: Map<String, OrigenSilencio>): String {
-    val nombres = silenciados.mapValues { it.value.name }
-    return Json.encodeToString(serializador, nombres)
+private val serializador = MapSerializer(String.serializer(), MapSerializer(String.serializer(), String.serializer()))
+
+private fun aJson(marcas: Map<String, MarcaNumero>): String {
+    val nombres = marcas.mapValues { it.value.name }
+    return Json.encodeToString(serializador, mapOf(MARCAS to nombres))
 }
 
-// Ni un texto que no es JSON ni un origen desconocido sirven: se mira la base.
+// Ni un texto que no es JSON, ni el formato anterior, ni una marca desconocida sirven: se mira la base.
 private fun deJson(texto: String) = try {
-    Json.decodeFromString(serializador, texto).mapValues { OrigenSilencio.valueOf(it.value) }
+    Json.decodeFromString(serializador, texto)[MARCAS]?.mapValues { MarcaNumero.valueOf(it.value) }
 } catch (_: IllegalArgumentException) {
     null
 }

@@ -148,14 +148,14 @@ Si el administrador oculta esos contactos o el perfil está en pausa, la app pue
 Con el emulador preparado como en «Preparación de las llamadas». Haz una llamada desde `612345678` sin contestar, abre la app, entra en su detalle y pulsa «Silenciar este número»; para deshacerlo, «Dejar de silenciar». Después sal de la app y comprueba la copia:
 
 ```bash
-adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"612345678":"MANUAL"} o {}
+adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"marcas":{"612345678":"SILENCIADO_A_MANO"}} o {"marcas":{}}
 adb shell input keyevent HOME
 adb shell am kill io.github.iseoane.adiosllamadas
 ```
 
 Llama con `adb emu gsm call` y comprueba como en «Llamar y comprobar».
 
-El estado sigue igual al girar el móvil y al cerrar la app (`adb shell am force-stop io.github.iseoane.adiosllamadas`) y volver a abrirla, y es el mismo en el detalle de las demás llamadas del número. El botón no sale en el detalle de un 400 ni en el de un número sin identificar.
+El estado sigue igual al girar el móvil y al cerrar la app (`adb shell am force-stop io.github.iseoane.adiosllamadas`) y volver a abrirla, y es el mismo en el detalle de las demás llamadas del número. El botón no sale en el detalle de un 400 ni en el de un número sin número nacional.
 
 | Caso | Llamada | Estado en Telecom | Fila nueva |
 | --- | --- | --- | --- |
@@ -176,6 +176,68 @@ En «Ajustes», bajo «Números que silencias»:
 | Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y su detalle ofrece «Silenciar este número»; `600000000` suena y `612345678` no |
 | Dos pulsaciones seguidas | Con dos o más silenciados, pulsar dos veces seguidas el botón del primero | Solo sale el primero y se lee «El … volverá a sonar cuando llame.» |
 | No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir Ajustes y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
+
+### Respuestas del usuario
+
+#### Desde el detalle
+
+Con el emulador preparado como en «Preparación de las llamadas» y en el modo «Silenciarlas». Llama desde `612345678` y contesta más de 5 s; después, desde `912345678`, igual; y desde `400123456`, sin contestar:
+
+```bash
+adb emu gsm call 612345678; sleep 3; adb emu gsm accept 612345678; sleep 7; adb emu gsm cancel 612345678
+```
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Pregunta | Abrir el detalle del móvil | «… te llamó hoy a las …. Hablaste N segundos.», las cuatro opciones y «Puedes responder hasta mañana a las ….» |
+| Publicidad en un móvil | «Publicidad» y volver a llamar | «Gracias», «Lo hemos silenciado…», «Esto no está permitido» y «Silenciado»; la llamada no suena y su detalle dice «Lo marcaste como publicidad: tu móvil no sonó.» |
+| Cambiar | «Cambiar respuesta» y elegir cada una de las demás | «Intento de estafa»: el aviso del 017 y silenciado, y la siguiente llamada no suena. «Alguien que conozco»: «Entendido», sin silencio, y la siguiente suena. «No lo sé»: «De acuerdo» |
+| Publicidad en un fijo | «Publicidad» en el detalle de `912345678` | «Gracias» y «Lo hemos silenciado…», sin «Esto no está permitido» ni nada sobre la norma |
+| Sin contestar | Llamar sin contestar y abrir el detalle | «No contestaste.» y solo «Alguien que conozco» |
+| Muy corta | Contestar y colgar a los 2 s | «Hablaste N segundos.», «Solo puedes decir que era publicidad o una estafa si hablaste un poco más…» y solo «Alguien que conozco» |
+| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no ha podido medir si hablaste ni cuánto tiempo…» y solo «Alguien que conozco» |
+| Doble pulsación | Pulsar dos veces seguidas «Alguien que conozco», y después «Cambiar respuesta» | Solo cuenta la primera: el número no queda silenciado ni cambia la respuesta |
+| Ya silenciado | «Publicidad», «Cambiar respuesta» y «No lo sé» | «Está silenciado: tu móvil no sonará cuando llame.» |
+| Extranjero | Llamar desde `+33123456789`, contestar más de 5 s y responder «Publicidad» | «Gracias», sin prometer silencio, sin la norma y sin «Silenciar este número» |
+| Plazo que vence con la pantalla abierta | Atrasar `instante_ms` a 23 h y 59 min, abrir el detalle y esperar | La pregunta pasa sola a «Ya no se puede responder» |
+| Plazo vencido | Atrasar `instante_ms` de una llamada respondida y de otra sin responder más de 24 h, y volver a abrir la app | La primera conserva la respuesta sin «Cambiar respuesta»; la segunda dice «Ya no se puede responder» |
+| 400 | «¿No era publicidad? Avísanos» y volver a llamar | «Gracias. No volveremos a silenciar este número.»; la llamada suena |
+| Girar y volver a abrir | Girar el móvil en cada estado; `adb shell am force-stop …` y abrir el detalle | El mismo estado. Lo que se está cambiando y aún no se ha elegido se conserva al girar |
+| Ajustes | Con un número de cada marca, «Números que silencias» | «Silenciaste este número.», «Lo marcaste como publicidad.» y «Lo marcaste como posible estafa.» |
+
+#### Con la base preparada a mano
+
+Para probar el filtro sin pasar por la pantalla. Con el emulador preparado como en «Preparación de las llamadas» y en el modo «Silenciarlas», llama sin contestar desde `612345678`, `600000000`, `400123456` y `611111111`, y anota el `id` de cada llamada:
+
+```bash
+B=/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db
+F=/data/data/io.github.iseoane.adiosllamadas/files
+adb shell "sqlite3 $B 'select id, numero_nacional from evento_llamada'"
+# Móvil marcado como publicidad (o ESTAFA): la respuesta y su silencio
+adb shell "sqlite3 $B \"insert into etiqueta_usuario(evento_id,numero_nacional,respuesta,instante_llamada_ms,instante_respuesta_ms,solo_local) values(<id>,'612345678','PUBLICIDAD',0,0,0); insert or replace into numero_silenciado select '612345678','MARCADO',id,0,1 from etiqueta_usuario where evento_id=<id>\""
+# 400 que no era publicidad, y un móvil conocido
+adb shell "sqlite3 $B \"insert into etiqueta_usuario(evento_id,numero_nacional,respuesta,instante_llamada_ms,instante_respuesta_ms,solo_local) values(<id>,'400123456','CONOCIDO',0,0,1)\""
+adb shell "sqlite3 $B \"insert into etiqueta_usuario(evento_id,numero_nacional,respuesta,instante_llamada_ms,instante_respuesta_ms,solo_local) values(<id>,'611111111','CONOCIDO',0,0,1); insert or replace into ajustes values('avisar_desconocidos','true')\""
+# Lo cambiado a mano no actualiza la copia: hay que borrarla y parar la app
+adb shell rm -f $F/numeros_silenciados
+adb shell am force-stop io.github.iseoane.adiosllamadas
+```
+
+La primera llamada después lee la base y vuelve a escribir la copia; las siguientes, también con la app recién muerta (`am kill`), usan la copia.
+
+| Llamada | Estado en Telecom | Fila nueva | Aviso |
+| --- | --- | --- | --- |
+| `612345678` | `SKIP_RINGING` | `SILENCIADA`, motivo «Lo marcaste como publicidad» (o «como posible estafa») | «Llamada silenciada», con ese motivo |
+| `612345678`, tras cambiar su respuesta a `NO_LO_SE` | `SKIP_RINGING` | motivo «Silenciaste este número» | «… · Silenciaste este número» |
+| `400123456` | `START_RINGER` | categoría `NINGUNA`, modo `NINGUNO` | Ninguno |
+| `400000000` | `SKIP_RINGING` | `SILENCIADA`, categoría `COMERCIAL` | El de publicidad silenciada |
+| `611111111` (conocido) | `START_RINGER` | `NINGUNO` | Ninguno |
+| `+33123456789`, con su llamada respondida como `CONOCIDO` y `numero_nacional` nulo | `START_RINGER` | `NINGUNO` | Ninguno |
+| `622222222` | `START_RINGER` | `NINGUNO` | «Número desconocido» |
+
+Con la base estropeada (ver «Base que falla») y la copia en su sitio, el marcado sigue sin sonar, el 400 que no era publicidad sigue sonando y los demás 400 siguen su modo.
+
+Recorrido el 25/12/2026 en `alm_api29` y `alm_api37`.
 
 ### Avisos
 
@@ -199,6 +261,39 @@ adb logcat -s AdiosLlamadas   # al tocar un aviso: «Abierta desde el aviso de l
 Para probar sin avisos, en Android 17 usa `adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.POST_NOTIFICATIONS`; en Android 10, desactiva los avisos de la app en los ajustes del sistema. La llamada se filtra y se registra igual, sin aviso.
 
 `am force-stop` borra los avisos pendientes de la app. Para tocar un aviso con la app cerrada usa `am kill`. Si los avisos salen agrupados, despliega antes el grupo.
+
+### «¿Quién te ha llamado?»
+
+Con el emulador preparado como en «Preparación de las llamadas» y la bienvenida terminada. Para probar con la app muerta, `adb shell am kill` antes de colgar y antes de tocar la notificación. Los botones se pulsan en la sombra de notificaciones (`adb shell cmd statusbar expand-notifications`).
+
+```bash
+adb emu gsm call 612345678; sleep 2; adb emu gsm accept 612345678; sleep 7; adb emu gsm cancel 612345678
+adb shell dumpsys notification --noredact | grep -E 'tag=adiosllamadas|timeout=|android.title'
+```
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Pregunta | Contestar 7 s a un desconocido | «¿Quién te ha llamado?», «612 345 678 · hablaste 7 segundos», tres botones y `timeout=PT30M` |
+| Sin pregunta | Colgar sin contestar, contestar 2 s, un contacto, un 400 o un número ya respondido | Ninguna pregunta |
+| Publicidad | «Publicidad», dos veces seguidas | «Gracias. Lo hemos silenciado.», que se va a los 4 s; una sola respuesta guardada |
+| Conocido | «Conocido» | «Gracias», sin abrir la app |
+| Letra grande | `adb shell settings put system font_scale 1.3`, y 2.0 (Android 17) | Al 1.3, «Publicidad» y «Conocido» enteros; al 2.0, solo «Responder», que abre el detalle |
+| Con otro aviso | Con «Avisarme también de ellos» activado y un aviso de otra llamada en la sombra, contestar 7 s a un desconocido | El aviso «Número desconocido» de esa llamada se va al salir la pregunta, que enseña sus botones sin desplegarla |
+| Insiste | Contestar dos veces 7 s al mismo número | Una sola pregunta, la de la última llamada |
+| Respondida en la app | Con una pregunta en la sombra, abrir la app desde su icono y responder en el detalle | La pregunta se va |
+| No se puede guardar | El directorio en lugar de `numeros_silenciados` de «No se puede guardar», en Ajustes, y «Publicidad» en la notificación | «No se ha podido guardar el cambio.», sin gracias |
+| Fuera de plazo | Atrasar `instante_ms` más de 24 h con la pregunta en la sombra, y «Publicidad» | Dice que ya no se puede responder, sin gracias |
+| Otro | «Otro», y en otra llamada tocar la notificación | El detalle de esa llamada; la notificación desaparece |
+
+### Avisos de llamadas silenciadas
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Varios | Tres llamadas de 400 distintos | Agrupados, con «3 llamadas de publicidad silenciadas»; cada uno con `timeout=PT2H` |
+| Mezclados | Un 400 y un número silenciado | El resumen cuenta solo el 400 |
+| Colgadas | Dos llamadas de 400 con «Colgarlas» | «Avisos de llamadas»; cada uno con `timeout=PT2H` |
+| Abrir uno | Desplegar el grupo y pulsar «Ver llamada» | El resumen baja la cuenta |
+| Letra al 200 % | Desplegar el grupo y después cada aviso | El motivo se lee entero |
 
 ### Tiempo de respuesta
 
@@ -322,6 +417,7 @@ Con un directorio en el lugar de la base, la app no debe cerrarse y debe respond
 - Un 400 se trata con el modo elegido, porque se lee de la copia. No se guarda en el historial.
 - Sin la copia (`adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/modo_400`), un 400 suena.
 - Un número silenciado cuya copia se puede leer no suena.
+- Un 400 que no era publicidad, según la copia, suena.
 - Las demás llamadas suenan.
 
 Para probar sin la copia de los silenciados, bórrala: `adb shell rm -f /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados`.

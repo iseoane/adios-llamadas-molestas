@@ -18,6 +18,39 @@ CREATE INDEX etiqueta_usuario_numero_nacional ON etiqueta_usuario (numero_nacion
 masRecientePorNumero:
 SELECT *
 FROM etiqueta_usuario
-WHERE numero_nacional = :numero_nacional
+WHERE numero_nacional = :numero_nacional AND respuesta != 'NO_LO_SE'
 ORDER BY instante_respuesta_ms DESC, id DESC
 LIMIT 1;
+
+-- Para los números sin número nacional, como los extranjeros.
+masRecientePorNumeroOriginal:
+SELECT *
+FROM etiqueta_usuario
+WHERE respuesta != 'NO_LO_SE' AND evento_id IN (
+    SELECT evento_llamada.id
+    FROM evento_llamada
+    WHERE evento_llamada.numero_nacional IS NULL AND numero_original = :numero_original
+)
+ORDER BY instante_respuesta_ms DESC, id DESC
+LIMIT 1;
+
+porEvento:
+SELECT *
+FROM etiqueta_usuario
+WHERE evento_id = :evento_id;
+
+insertar:
+INSERT INTO etiqueta_usuario (evento_id, numero_nacional, respuesta, instante_llamada_ms, instante_respuesta_ms, solo_local)
+VALUES (?, ?, ?, ?, ?, ?);
+
+-- Conserva el identificador, al que apunta numero_silenciado.
+cambiar:
+UPDATE etiqueta_usuario
+SET respuesta = :respuesta, instante_respuesta_ms = :instante_respuesta_ms, solo_local = :solo_local
+WHERE evento_id = :evento_id;
+
+numerosRespondidos:
+SELECT DISTINCT etiqueta_usuario.numero_nacional
+FROM etiqueta_usuario
+JOIN evento_llamada ON evento_llamada.id = evento_id
+WHERE tipo_numero = :tipo_numero AND respuesta = :respuesta AND etiqueta_usuario.numero_nacional IS NOT NULL;

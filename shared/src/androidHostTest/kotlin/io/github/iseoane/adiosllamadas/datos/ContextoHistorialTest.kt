@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.datos
 
+import io.github.iseoane.adiosllamadas.LlamadaEntrante
+import io.github.iseoane.adiosllamadas.NormalizadorTelefono
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -52,7 +54,7 @@ class ContextoHistorialTest {
 
     @Test
     fun laRespuestaEsLaMasRecienteDelNumero() {
-        assertEquals(null, contexto.respuestaPara("612345678"))
+        assertEquals(null, respuestaPara("612345678"))
 
         // La última respuesta es la de la llamada más antigua: se cambió después.
         responder(eventoId = 1, numero = "612345678", respuesta = "ESTAFA", llamadaMs = 100, respuestaMs = 900)
@@ -61,8 +63,35 @@ class ContextoHistorialTest {
 
         assertEquals(
             EtiquetaUsuario(1, 1, "612345678", Respuesta.ESTAFA, 100, 900, soloLocal = true),
-            contexto.respuestaPara("612345678"),
+            respuestaPara("612345678"),
         )
+    }
+
+    @Test
+    fun noLoSeNoTapaUnaRespuestaAnterior() {
+        responder(eventoId = 1, numero = "612345678", respuesta = "NO_LO_SE", llamadaMs = 100, respuestaMs = 200)
+        assertEquals(null, respuestaPara("612345678"))
+
+        responder(eventoId = 2, numero = "612345678", respuesta = "PUBLICIDAD", llamadaMs = 300, respuestaMs = 400)
+        responder(eventoId = 3, numero = "612345678", respuesta = "NO_LO_SE", llamadaMs = 500, respuestaMs = 600)
+
+        assertEquals(Respuesta.PUBLICIDAD, respuestaPara("612345678")?.respuesta)
+    }
+
+    @Test
+    fun unNumeroExtranjeroSeBuscaComoLlego() = runBlocking {
+        val id = llamadas.guardar(datos("+33123456789"))
+        llamadas.guardar(datos("+33987654321"))
+        base.etiquetaUsuarioQueries.insertar(id, null, Respuesta.ESTAFA, 100, 200, false)
+
+        assertEquals(Respuesta.ESTAFA, respuestaPara("+33123456789")?.respuesta)
+        assertEquals(null, respuestaPara("+33987654321"))
+        assertEquals(null, contexto.respuestaPara(LlamadaEntrante(null, NormalizadorTelefono.normalizar(null), 0)))
+    }
+
+    private fun respuestaPara(numero: String): EtiquetaUsuario? {
+        val llamada = LlamadaEntrante(numero, NormalizadorTelefono.normalizar(numero), 0)
+        return contexto.respuestaPara(llamada)
     }
 
     private fun responder(

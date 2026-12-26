@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.datos
 
 import io.github.iseoane.adiosllamadas.ContextoRegla
+import io.github.iseoane.adiosllamadas.LlamadaEntrante
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -16,9 +17,8 @@ class ContextoHistorial(
         .desde(desde.toEpochMilliseconds(), ::aEvento)
         .executeAsList()
 
-    override fun respuestaPara(numeroNacional: String): EtiquetaUsuario? = baseDatos.etiquetaUsuarioQueries
-        .masRecientePorNumero(numeroNacional)
-        .executeAsOneOrNull()
+    override fun respuestaPara(llamada: LlamadaEntrante): EtiquetaUsuario? = baseDatos
+        .respuestaMasReciente(llamada.numero.nacional, llamada.numeroOriginal)
         ?.run {
             EtiquetaUsuario(
                 id = id,
@@ -31,3 +31,16 @@ class ContextoHistorial(
             )
         }
 }
+
+/**
+ * La última respuesta que dice algo de un número, sin contar «No lo sé». Los que no tienen número nacional,
+ * como los extranjeros, se buscan tal como llegaron.
+ */
+internal fun BaseDatos.respuestaMasReciente(
+    numeroNacional: String?,
+    numeroOriginal: String?,
+): Etiqueta_usuario? = when {
+    numeroNacional != null -> etiquetaUsuarioQueries.masRecientePorNumero(numeroNacional)
+    numeroOriginal != null -> etiquetaUsuarioQueries.masRecientePorNumeroOriginal(numeroOriginal)
+    else -> null
+}?.executeAsOneOrNull()

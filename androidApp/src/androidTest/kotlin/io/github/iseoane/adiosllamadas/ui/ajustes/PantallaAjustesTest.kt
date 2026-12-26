@@ -29,8 +29,8 @@ import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
-import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
 import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
@@ -54,7 +54,7 @@ class PantallaAjustesTest {
     private var silenciados by mutableStateOf(ninguno)
     private val dos =
         EstadoSilenciados(
-            Lectura.Hecha(mapOf("612345678" to OrigenSilencio.MANUAL, "600000000" to OrigenSilencio.MARCADO)),
+            Lectura.Hecha(mapOf("612345678" to MarcaNumero.SILENCIADO_A_MANO, "600000000" to MarcaNumero.PUBLICIDAD)),
         )
 
     private val todoConcedido =
@@ -192,12 +192,20 @@ class PantallaAjustesTest {
         ver("612\u00A0345\u00A0678")
         ver("Silenciaste este número.")
         ver("600\u00A0000\u00A0000")
-        ver("Lo marcaste como publicidad o estafa.")
+        ver("Lo marcaste como publicidad.")
         noSale("No silencias ningún número.")
         botonDe("612 345 678").performScrollTo().assertHeightIsAtLeast(56.dp)
         botonDe("600 000 000").performScrollTo().assertHeightIsAtLeast(56.dp).performClick()
 
         assertEquals(listOf("600000000"), dejados)
+    }
+
+    @Test
+    fun unMarcadoComoEstafaLoDice() {
+        silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("600000000" to MarcaNumero.ESTAFA)))
+        mostrar()
+
+        ver("Lo marcaste como posible estafa.")
     }
 
     @Test
@@ -207,7 +215,7 @@ class PantallaAjustesTest {
         noSale("volverá a sonar")
 
         botonDe("612 345 678").performScrollTo().performClick()
-        silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("600000000" to OrigenSilencio.MARCADO)))
+        silenciados = EstadoSilenciados(Lectura.Hecha(mapOf("600000000" to MarcaNumero.PUBLICIDAD)))
         ver("El 612\u00A0345\u00A0678 volverá a sonar cuando llame.")
         val otro = botonDe("600 000 000").performScrollTo()
         otro.performClick()
@@ -238,7 +246,7 @@ class PantallaAjustesTest {
 
     @Test
     fun conLaLetraAl200UnaListaLargaSeLeeEnteraYNoEscondeLoDemas() {
-        val numeros = (0..9).associate { "60000000$it" to OrigenSilencio.MANUAL }
+        val numeros = (0..9).associate { "60000000$it" to MarcaNumero.SILENCIADO_A_MANO }
         silenciados = EstadoSilenciados(Lectura.Hecha(numeros))
         mostrar(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
 

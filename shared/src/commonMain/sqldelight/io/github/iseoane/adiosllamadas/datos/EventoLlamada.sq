@@ -46,6 +46,11 @@ UPDATE evento_llamada
 SET timbre_ms = :timbre_ms, resultado = :resultado, duracion_ms = :duracion_ms
 WHERE id = :id;
 
+marcarPregunta:
+UPDATE evento_llamada
+SET notificacion_pregunta = 1
+WHERE id = :id;
+
 recientes:
 SELECT *
 FROM evento_llamada
@@ -78,5 +83,5 @@ ORDER BY instante_ms DESC, id DESC;
 contarPorModoDesde:
 SELECT modo_aplicado, count(*) AS total
 FROM evento_llamada
-WHERE tipo_numero = :tipo_numero AND instante_ms >= :desde_ms
+WHERE categoria = :categoria AND instante_ms >= :desde_ms
 GROUP BY modo_aplicado;

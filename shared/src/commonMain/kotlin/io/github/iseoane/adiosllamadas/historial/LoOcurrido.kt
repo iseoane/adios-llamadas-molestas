@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.historial
 
 import io.github.iseoane.adiosllamadas.Categoria
+import io.github.iseoane.adiosllamadas.Motivos
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
@@ -23,8 +24,14 @@ enum class Desenlace {
 enum class Actuacion {
     SILENCIO,
 
-    /** Silenció un número que el usuario había silenciado. */
+    /** Silenció un número que el usuario había silenciado a mano. */
     SILENCIO_POR_TI,
+
+    /** Silenció un número que el usuario marcó como publicidad. */
+    SILENCIO_MARCADO_PUBLICIDAD,
+
+    /** Silenció un número que el usuario marcó como posible estafa. */
+    SILENCIO_MARCADO_ESTAFA,
     COLGO,
     AVISO,
 
@@ -45,7 +52,12 @@ val DatosEvento.desenlace: Desenlace
 val DatosEvento.actuacion: Actuacion
     get() = when (modoAplicado) {
         ModoAplicado.SILENCIAR ->
-            if (categoria == Categoria.COMERCIAL) Actuacion.SILENCIO else Actuacion.SILENCIO_POR_TI
+            when {
+                categoria == Categoria.COMERCIAL -> Actuacion.SILENCIO
+                Motivos.SILENCIADO_PUBLICIDAD in motivos -> Actuacion.SILENCIO_MARCADO_PUBLICIDAD
+                Motivos.SILENCIADO_ESTAFA in motivos -> Actuacion.SILENCIO_MARCADO_ESTAFA
+                else -> Actuacion.SILENCIO_POR_TI
+            }
 
         ModoAplicado.RECHAZAR -> Actuacion.COLGO
 
@@ -61,6 +73,37 @@ val DatosEvento.actuacion: Actuacion
  */
 val DatosEvento.numeroSilenciable: String?
     get() = numeroNacional?.takeIf { tipoNumero != TipoNumero.COMERCIAL_400 }
+
+/** Lo que se sabe de si el usuario habló en una llamada. */
+sealed interface Conversacion {
+    /** [segundos] es aproximado. */
+    data class Hablada(
+        val segundos: Long,
+    ) : Conversacion {
+        /** Los minutos, redondeados, con los que se cuenta; nulo si no llegó a uno. */
+        val minutos: Long?
+            get() = (segundos / SEGUNDOS_POR_MINUTO.toDouble()).roundToLong().takeIf { segundos >= SEGUNDOS_POR_MINUTO }
+    }
+
+    data object SinContestar : Conversacion
+
+    /** No se ha podido medir: no se afirma ni una cosa ni la otra. */
+    data object SinSaber : Conversacion
+}
+
+val DatosEvento.conversacion: Conversacion
+    get() {
+        val duracion = duracionMs
+        // Una silenciada con timbre medido es la que se vio terminar sin que nadie la cogiera.
+        val terminoSinCogerse =
+            resultado == ResultadoLlamada.PERDIDA ||
+                (resultado == ResultadoLlamada.SILENCIADA && timbreMs != null)
+        return when {
+            duracion != null -> Conversacion.Hablada((duracion / MS_POR_SEGUNDO).roundToLong().coerceAtLeast(1))
+            terminoSinCogerse -> Conversacion.SinContestar
+            else -> Conversacion.SinSaber
+        }
+    }
 
 /** La app frena una llamada cuando la silencia o la cuelga: el móvil no suena. */
 val ModoAplicado.frena: Boolean
@@ -87,6 +130,7 @@ val DatosEvento.timbre: Timbre
     }
 
 private const val MS_POR_SEGUNDO = 1000.0
+private const val SEGUNDOS_POR_MINUTO = 60
 
 /** Las llamadas de publicidad de la última semana. */
 data class ResumenSemanal(

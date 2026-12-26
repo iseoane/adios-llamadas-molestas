@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.R
-import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.formatearNumero
 import io.github.iseoane.adiosllamadas.historial.Calendario
 import io.github.iseoane.adiosllamadas.historial.Cercania
@@ -108,13 +107,14 @@ fun textoDeDesenlace(desenlace: Desenlace): Int = when (desenlace) {
 }
 
 @StringRes
-fun textoDeCategoria(categoria: Categoria): Int {
-    val comercial = categoria == Categoria.COMERCIAL
-    return if (comercial) R.string.categoria_publicidad else R.string.categoria_desconocido
+fun textoDeCategoria(categoria: Categoria): Int = when (categoria) {
+    Categoria.COMERCIAL -> R.string.categoria_publicidad
+    Categoria.ESTAFA -> R.string.categoria_estafa
+    Categoria.SOSPECHOSA, Categoria.NINGUNA -> R.string.categoria_desconocido
 }
 
 @Composable
-private fun diaDelMes(
+internal fun diaDelMes(
     calendario: Calendario,
     fecha: LocalDate,
 ): String {
@@ -124,7 +124,7 @@ private fun diaDelMes(
 }
 
 @Composable
-private fun formatear(
+internal fun formatear(
     valor: TemporalAccessor,
     @StringRes patron: Int,
 ): String = DateTimeFormatter.ofPattern(stringResource(patron), CASTELLANO).format(valor)
