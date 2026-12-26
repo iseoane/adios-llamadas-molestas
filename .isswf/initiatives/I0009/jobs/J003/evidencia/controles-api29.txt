@@ -1,0 +1,17 @@
+Controles de las pruebas nuevas en `alm_api29`, con `guiones/repite.sh`. Salidas copiadas de la sesión del coordinador.
+
+Pruebas de `a618ca2`
+-- control: pruebas nuevas con la app de antes
+      1 1) alQuitarElUltimoDeUnaListaLargaSeVeQueVolveraASonarSinDesplazar(io.github.iseoane.adiosllamadas.ui.ajustes.PantallaAjustesTest)
+      1 Tests run: 23,  Failures: 1
+-- NotificacionPreguntaTest corregida, 10 veces
+     10 OK (5 tests)
+
+Pruebas de `ef0e318`
+-- control: la app sin mover el fallo hasta la vista
+      1 1) elFalloSeVeAunqueElBotonEsteAbajoDelTodo(io.github.iseoane.adiosllamadas.ui.ajustes.PantallaAjustesTest)
+      1 Tests run: 24,  Failures: 1
+-- control: el primer arreglo, que volvía a mover la pantalla al recrearla
+      1 1) elFalloSeVeAunqueElBotonEsteAbajoDelTodo(io.github.iseoane.adiosllamadas.ui.ajustes.PantallaAjustesTest)
+      1 2) elAvisoDeQueVolveraASonarSigueTrasRecrearLaPantalla(io.github.iseoane.adiosllamadas.ui.ajustes.PantallaAjustesTest)
+      1 Tests run: 24,  Failures: 2

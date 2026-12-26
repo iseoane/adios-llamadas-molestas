@@ -6,45 +6,45 @@ Physical size: 1080x2400
 Override size: 720x1280
 Physical density: 420
 Override density: 320
-600000009 telecom=START_RINGER  app=Respuesta PERMITIR en 284 
+600000009 telecom=START_RINGER  app=Respuesta PERMITIR en 284
 == control del criterio 9: un desconocido sin 400 previo, con «Avisarme también de ellos» encendido
-600000008 telecom=START_RINGER  app=Respuesta PERMITIR en 114 
+600000008 telecom=START_RINGER  app=Respuesta PERMITIR en 114
  * Avisos de llamadas | None | 1970-01-01 llamadas_comerciales
  * Número desconocido | 600 000 008 · No está en tus contactos | 1970-01-01 llamadas_comerciales
 == letra 1.0, control: silenciar en el detalle
-      5 ANUNCIADO tipo 1: Silenciado / Dejar de silenciar / 
+      5 ANUNCIADO tipo 1: Silenciado / Dejar de silenciar /
 == letra 1.0, fallo al guardar con el botón abajo del todo
    pulso «Dejar de silenciar el 612 345 678» en 251,1081
-      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. / 
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
    el mensaje está a la vista
 == letra 1.0, 4 silenciados: pulso «Dejar de silenciar el 600 000 000» en 251,750
-      1 ANUNCIADO tipo 1: El 600 000 000 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 600 000 000 volverá a sonar cuando llame. /
    el mensaje está a la vista
 == letra 1.0, 3 silenciados: pulso «Dejar de silenciar el 600 000 001» en 251,442
-      1 ANUNCIADO tipo 1: El 600 000 001 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 600 000 001 volverá a sonar cuando llame. /
    el mensaje está a la vista
 == letra 1.0, 2 silenciados: pulso «Dejar de silenciar el 600 000 002» en 251,134
-      1 ANUNCIADO tipo 1: El 600 000 002 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 600 000 002 volverá a sonar cuando llame. /
    el mensaje está a la vista
 == letra 1.0, 1 silenciados: pulso «Dejar de silenciar el 612 345 678» en 251,236
-      1 ANUNCIADO tipo 1: El 612 345 678 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 612 345 678 volverá a sonar cuando llame. /
    el mensaje está a la vista
 == letra 2.0, control: silenciar en el detalle
-      4 ANUNCIADO tipo 1: Silenciado / Dejar de silenciar / 
+      4 ANUNCIADO tipo 1: Silenciado / Dejar de silenciar /
 NO ESTÁ: Dejar de silenciar
 == letra 2.0, fallo al guardar con el botón abajo del todo
    pulso «Dejar de silenciar el 612 345 678» en 342,1127
-      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. / 
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
    el mensaje está a la vista
 == letra 2.0, 4 silenciados: pulso «Dejar de silenciar el 600 000 000» en 342,776
-      1 ANUNCIADO tipo 1: El 600 000 000 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 600 000 000 volverá a sonar cuando llame. /
    el mensaje está a la vista
 == letra 2.0, 3 silenciados: pulso «Dejar de silenciar el 600 000 001» en 342,328
-      1 ANUNCIADO tipo 1: El 600 000 001 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 600 000 001 volverá a sonar cuando llame. /
    el mensaje está a la vista
 == letra 2.0, 2 silenciados: pulso «Dejar de silenciar el 600 000 002» en 342,238
-      1 ANUNCIADO tipo 1: El 600 000 002 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 600 000 002 volverá a sonar cuando llame. /
    el mensaje está a la vista
 == letra 2.0, 1 silenciados: pulso «Dejar de silenciar el 612 345 678» en 342,308
-      1 ANUNCIADO tipo 1: El 612 345 678 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 612 345 678 volverá a sonar cuando llame. /
    el mensaje está a la vista

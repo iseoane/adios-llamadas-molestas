@@ -6,19 +6,19 @@ Physical size: 1080x2400
 Override size: 720x1280
 Physical density: 420
 Override density: 320
-600000009 telecom=START_RINGER  app=Respuesta PERMITIR en 137 
+600000009 telecom=START_RINGER  app=Respuesta PERMITIR en 137
 == control del criterio 9: un desconocido sin 400 previo, con «Avisarme también de ellos» encendido
-600000008 telecom=START_RINGER  app=Respuesta PERMITIR en 21 
+600000008 telecom=START_RINGER  app=Respuesta PERMITIR en 21
  * Avisos de llamadas | None | PT2H llamadas_comerciales
  * Número desconocido | 600 000 008 · No está en tus contactos | PT2H llamadas_comerciales
             timeout=PT2H
             timeout=PT2H
             timeout=PT72H
 == letra 1.0, control: silenciar en el detalle
-      5 ANUNCIADO tipo 1: Silenciado / Dejar de silenciar / 
+      5 ANUNCIADO tipo 1: Silenciado / Dejar de silenciar /
 == letra 1.0, fallo al guardar con el botón abajo del todo
    pulso «Dejar de silenciar el 612 345 678» en 250,1080
-      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. / 
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
    el mensaje está a la vista
 == letra 1.0, 4 silenciados: pulso «Dejar de silenciar el 600 000 000» en 250,724
    SIN ANUNCIO
@@ -30,5 +30,5 @@ Override density: 320
    SIN ANUNCIO
    el mensaje NO está a la vista
 == letra 1.0, 1 silenciados: pulso «Dejar de silenciar el 612 345 678» en 250,297
-      1 ANUNCIADO tipo 1: El 612 345 678 volverá a sonar cuando llame. / 
+      1 ANUNCIADO tipo 1: El 612 345 678 volverá a sonar cuando llame. /
    el mensaje está a la vista
