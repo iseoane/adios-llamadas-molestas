@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.os.Bundle
 import android.provider.Settings
 import io.github.iseoane.adiosllamadas.Avisador
@@ -18,6 +19,12 @@ import io.github.iseoane.adiosllamadas.TipoAviso
 /** La app se ha abierto desde un aviso. [idLlamada] es nulo si el aviso no lo traía. */
 data class AvisoAbierto(
     val idLlamada: Long?,
+)
+
+/** Los iconos de un nivel: el de la barra de estado y el de dentro del aviso. */
+private class Iconos(
+    val pequenio: Int,
+    val grande: Int,
 )
 
 /** Muestra un aviso por llamada, que abre la app al tocarlo. Todos van en un grupo con resumen. */
@@ -70,8 +77,11 @@ class Notificaciones(
                 .addExtras(Bundle().apply { putString(EXTRA_TIPO, aviso.tipo.name) })
                 .setContentIntent(abrir)
                 .addAction(contexto.accionDeAviso(R.string.aviso_ver_llamada, abrir))
-        // El icono distingue el nivel, además del título.
-        sospecha?.let { constructor.setSmallIcon(it) }
+        // El icono distingue el nivel, además del título. El pequeño va en la barra de estado, y Android 17 no lo
+        // enseña en la cortina: allí se ve el grande.
+        sospecha?.let {
+            constructor.setSmallIcon(it.pequenio).setLargeIcon(Icon.createWithResource(contexto, it.grande))
+        }
         gestor.notify(datos.toString(), ID_AVISO, constructor.build())
         resumen.actualizar(nuevo = datos.toString() to aviso.tipo)
     }
@@ -139,8 +149,9 @@ class Notificaciones(
 
         private val SOSPECHAS =
             mapOf(
-                TipoAviso.SOSPECHOSA to R.drawable.ic_sospechosa,
-                TipoAviso.MUY_SOSPECHOSA to R.drawable.ic_muy_sospechosa,
+                TipoAviso.SOSPECHOSA to Iconos(R.drawable.ic_sospechosa, R.drawable.aviso_sospechosa),
+                TipoAviso.MUY_SOSPECHOSA to
+                    Iconos(R.drawable.ic_muy_sospechosa, R.drawable.aviso_muy_sospechosa),
             )
 
         /**

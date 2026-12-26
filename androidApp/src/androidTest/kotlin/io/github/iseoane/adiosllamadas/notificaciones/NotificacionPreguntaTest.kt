@@ -125,6 +125,7 @@ class NotificacionPreguntaTest {
         assertEquals(setOf(GRUPO_AVISOS), puestos.map { it.group }.toSet())
         // El rojo y el amarillo no comparten icono.
         assertEquals(2, puestos.map { it.smallIcon.resId }.toSet().size)
+        assertEquals(2, puestos.map { it.getLargeIcon().resId }.toSet().size)
         val canal = gestor.getNotificationChannel("numeros_sospechosos")
         assertEquals("Avisos de llamadas", canal.name.toString())
         assertEquals(NotificationManager.IMPORTANCE_HIGH, canal.importance)
