@@ -13,7 +13,7 @@ When Engram or Codegraph is available, use it: Codegraph first for structural co
 | Cambio | Comprobación |
 | --- | --- |
 | Código, pruebas, recursos, compilación o CI | `./gradlew build` sobre el commit final (`isswf-verify --tier job`) |
-| Pantallas o notificaciones | Además, capturas de antes y después en el emulador |
+| Pantallas o notificaciones | Además, `herramientas/pruebas-de-pantalla.sh` en `alm_api29` y en `alm_api37`, y capturas de antes y después en el emulador |
 | `strings.xml` | Además, `herramientas/buscar-textos-retirados.sh <versión anterior al cambio>` y revisar cada línea: un documento puede nombrar a propósito un texto antiguo |
 | Guiones `.sh` o `.py` | `./gradlew comprobarCabeceras` |
 | Filtrado, avisos, base de datos o arranque de la app | Además, `herramientas/probar-llamadas-400.sh` con un emulador en marcha |
