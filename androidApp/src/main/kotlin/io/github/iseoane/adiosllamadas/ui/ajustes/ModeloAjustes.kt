@@ -90,6 +90,16 @@ class ModeloAjustes(
         )
     }
 
+    /** El fallo de [ajuste] ya se ha visto: no vuelve a salir al entrar otra vez. */
+    fun olvidarFallo(ajuste: Ajuste) {
+        sinGuardar -= ajuste
+    }
+
+    /** Como [olvidarFallo], con los números que no se pudieron dejar de silenciar. */
+    fun olvidarFallosDeSilenciados() {
+        sinDejarDeSilenciar = emptySet()
+    }
+
     private fun guardar(
         ajuste: Ajuste,
         cambio: suspend RepositorioAjustes.() -> Unit,

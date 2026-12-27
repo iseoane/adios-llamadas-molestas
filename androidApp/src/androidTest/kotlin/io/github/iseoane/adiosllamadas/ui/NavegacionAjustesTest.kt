@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.ui
 
 import android.view.KeyEvent
+import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -10,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
@@ -24,6 +26,12 @@ import org.junit.Rule
 import org.junit.Test
 
 private const val GUARDADO_MS = 500L
+
+// Más de lo que tarda en irse una pantalla.
+private const val FOTOGRAMAS = 60
+
+// La pantalla desde la que se abre Ajustes.
+private const val FUERA = "fuera"
 
 /** Las idas y vueltas entre Ajustes, sus apartados y lo que se abre desde ellos. */
 class NavegacionAjustesTest {
@@ -42,11 +50,15 @@ class NavegacionAjustesTest {
         compose.setContent {
             navegador = rememberNavController()
             TemaAdiosLlamadas {
-                NavHost(navegador, startDestination = AJUSTES) {
+                NavHost(navegador, startDestination = FUERA) {
+                    composable(FUERA) { Text("Fuera") }
                     pantallasDeAjustes(navegador, PreferenciasBienvenida(contexto), alSalir = { salidas++ })
                 }
             }
         }
+        compose.runOnIdle { navegador.abrir(AJUSTES) }
+        // Las pruebas que paran el reloj necesitan la lista ya abierta.
+        compose.waitForIdle()
     }
 
     @After
@@ -60,6 +72,23 @@ class NavegacionAjustesTest {
     }
 
     private fun atras() = instrumentacion.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+
+    // Mientras el apartado se va, su lista ya no existe y además cambia lo que enseña.
+    private fun salirDeGolpe(salir: () -> Unit) {
+        listOf("Publicidad", "Desconocidos", "Silenciados").forEach { apartado ->
+            pulsar(apartado)
+            compose.waitForIdle()
+            compose.mainClock.autoAdvance = false
+            compose.runOnUiThread(salir)
+            compose.mainClock.advanceTimeByFrame()
+            runBlocking { ajustes.guardarModo400(Modo400.AVISAR) }
+            repeat(FOTOGRAMAS) { compose.mainClock.advanceTimeByFrame() }
+            compose.mainClock.autoAdvance = true
+            estoyEn(FUERA)
+            runBlocking { ajustes.guardarModo400(Modo400.SILENCIAR) }
+            compose.runOnIdle { navegador.abrir(AJUSTES) }
+        }
+    }
 
     // La segunda pulsación llega con la pantalla todavía cambiando.
     private fun pulsarVolverDosVeces() {
@@ -147,6 +176,18 @@ class NavegacionAjustesTest {
         Thread.sleep(GUARDADO_MS)
 
         assertEquals(Modo400.SILENCIAR, runBlocking { ajustes.leerModo400() })
+    }
+
+    // Es lo que hace la app al tocar un aviso.
+    @Test
+    fun deUnApartadoSePuedeSalirDeAjustesDeGolpe() = salirDeGolpe {
+        navegador.popBackStack(FUERA, inclusive = false)
+    }
+
+    // Es lo que hace la app al perder el rol.
+    @Test
+    fun conUnApartadoAbiertoSePuedeCambiarTodaLaPila() = salirDeGolpe {
+        navegador.navigate(FUERA) { popUpTo(navegador.graph.id) { inclusive = true } }
     }
 
     @Test

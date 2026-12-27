@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelStoreOwner
@@ -48,6 +51,7 @@ fun RutaPublicidad(
     alVolver: () -> Unit,
 ) {
     val ajustes by modelo.ajustes.collectAsStateWithLifecycle()
+    AlSalir { modelo.olvidarFallo(Ajuste.MODO_400) }
     PantallaPublicidad(ajustes, Ajuste.MODO_400 in modelo.sinGuardar, yaAbierta(modelo::elegirModo), alVolver)
 }
 
@@ -58,6 +62,7 @@ fun RutaDesconocidos(
     alVolver: () -> Unit,
 ) {
     val ajustes by modelo.ajustes.collectAsStateWithLifecycle()
+    AlSalir { modelo.olvidarFallo(Ajuste.AVISAR_DESCONOCIDOS) }
     PantallaDesconocidos(
         ajustes,
         recordarPeticionPermisos(preferencias).estado,
@@ -73,11 +78,22 @@ fun RutaSilenciados(
     alVolver: () -> Unit,
 ) {
     val silenciados by modelo.numerosSilenciados.collectAsStateWithLifecycle()
+    AlSalir { modelo.olvidarFallosDeSilenciados() }
     PantallaSilenciados(
         EstadoSilenciados(silenciados, modelo.sinDejarDeSilenciar),
         yaAbierta(modelo::dejarDeSilenciar),
         alVolver,
     )
+}
+
+/** Hace [accion] cuando se deja la pantalla, no al girar el móvil. */
+@Composable
+internal fun AlSalir(accion: () -> Unit) {
+    val actividad = LocalActivity.current
+    val ultima by rememberUpdatedState(accion)
+    DisposableEffect(actividad) {
+        onDispose { if (actividad?.isChangingConfigurations != true) ultima() }
+    }
 }
 
 /**

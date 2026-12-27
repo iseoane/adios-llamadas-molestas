@@ -14,7 +14,7 @@ La app es para cualquier persona, y sobre todo para personas mayores. Estas regl
 - Una idea por pantalla y pocas opciones; la recomendada, marcada.
 - Probar con TalkBack y con la letra del sistema al máximo.
 
-Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento, salvo en la bienvenida, «Mis llamadas» y el detalle de una llamada, que se rediseñaron en la fase 2 y siguen lo que dice aquí.
+Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento, salvo en la bienvenida, «Mis llamadas», el detalle de una llamada y Ajustes, que se rediseñaron en la fase 2 y siguen lo que dice aquí.
 
 ## Paleta
 
@@ -52,7 +52,9 @@ Ayuda «Evitar que el móvil pare la app» (fase 2, solo la primera vez)
       ▼
 Historial ──▶ Detalle de llamada
    │
-   └──▶ Ajustes ──▶ la misma ayuda
+   └──▶ Ajustes ──▶ sus apartados
+                      ├─ «¿No te avisa?» ──▶ la misma ayuda
+                      └─ «Más» ──▶ guardar o compartir, y «Acerca de»
 ```
 
 ## 1. Bienvenida y permisos
