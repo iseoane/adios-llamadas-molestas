@@ -16,13 +16,13 @@ Resultado: las pruebas de pantalla se lanzan con una orden que siempre acaba, lo
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: S: una tarea de Gradle, un guion pequeño y las frases de los documentos que dicen qué manda.
 - Objective: Lo que manda en los textos se dice una vez, una orden encuentra en los documentos los textos retirados y los guiones llevan la cabecera de licencia comprobada.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -34,7 +34,8 @@ Resultado: las pruebas de pantalla se lanzan con una orden que siempre acaba, lo
 
 ### Evidence
 
-- None.
+- V002 pass sobre 2283801a3f8d4d5a1555e355923f834108afc648; el buscador encuentra el caso histórico de docs/01 y comprobarCabeceras falla sin cabecera en .sh, .py y .kt. merge risk: medium (V002), por el cambio en build.gradle.kts.
+- merge risk: medium (V002)
 
 ## J002
 
