@@ -35,6 +35,8 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.time.TimeSource
@@ -270,12 +272,30 @@ class ModeloDetalleTest {
 
         esperarHasta { modelo.falloRespuesta == FalloRespuesta.NO_SE_PUDO_GUARDAR }
         esperarCargado(modelo) { it.quienEra().respuesta == null }
+    }
 
-        // Al volver a intentarlo, el fallo anterior deja de verse sin esperar a que se guarde.
-        instrumentacion.runOnMainSync {
-            modelo.responder(Respuesta.NO_LO_SE)
-            assertEquals(null, modelo.falloRespuesta)
-        }
+    @Test
+    fun alReintentarElFalloAnteriorDejaDeVerseSinEsperarAQueSeGuarde() {
+        val seguir = CountDownLatch(1)
+        var intentos = 0
+        val copia =
+            object : CopiaSilenciados by CopiaQueNoSeBorra {
+                override fun borrar() {
+                    // El segundo intento se queda a medias hasta que lo dice la prueba.
+                    if (++intentos > 1) seguir.await(PLAZO_MS, TimeUnit.MILLISECONDS)
+                    CopiaQueNoSeBorra.borrar()
+                }
+            }
+        val modelo = modelo(contestada()) { RepositorioSilenciados({ baseDatos }, Dispatchers.IO, copia) {} }
+        esperarCargado(modelo) { it.quienEra().respuesta == null }
+        instrumentacion.runOnMainSync { modelo.responder(Respuesta.NO_LO_SE) }
+        esperarHasta { modelo.falloRespuesta == FalloRespuesta.NO_SE_PUDO_GUARDAR }
+
+        instrumentacion.runOnMainSync { modelo.responder(Respuesta.NO_LO_SE) }
+
+        assertEquals(null, modelo.falloRespuesta)
+        seguir.countDown()
+        esperarHasta { modelo.falloRespuesta == FalloRespuesta.NO_SE_PUDO_GUARDAR }
     }
 
     @Test
