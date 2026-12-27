@@ -211,13 +211,13 @@ Duda para antes del brief de J004:
 
 ## J009
 
-- Status: pending
+- Status: in-progress
 - Size: M: cinco pasos con permisos y giros de pantalla.
 - Objective: La bienvenida pide una sola cosa en cada pantalla.
 - Depends on: J008
-- Brief: [brief-r1.md](jobs/J009/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J009/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando J008 esté integrado.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
