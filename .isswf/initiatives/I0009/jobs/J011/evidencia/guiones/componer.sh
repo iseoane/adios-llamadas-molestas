@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Uso: componer.sh <api>: una imagen de 360 px por pantalla y aspecto, con sus páginas una debajo de otra.
 W=$HOME/Work/adios-llamadas-molestas-worktrees/i0009-j011/.isswf/initiatives/I0009/jobs/J011/capturas
 mkdir -p $W; cd $HOME/.cache/i0009-j011/capturas/a$1 || exit 1

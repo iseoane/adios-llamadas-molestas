@@ -1,0 +1,35 @@
+== inicio 17:46:41
+ * 2 llamadas de publicidad silenciadas | None | 1970-01-01 llamadas_comerciales
+ * Sospechosa | 912 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Sospechosa | 687 654 321 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+ * ¿Quién te ha llamado? | 622 222 222 · hablaste 8 segundos | 1970-01-01 preguntas_llamadas
+ * ¿Quién te ha llamado? | +33123456789 · hablaste 8 segundos | 1970-01-01 preguntas_llamadas
+ * ¿Quién te ha llamado? | 600 000 000 · hablaste 8 segundos | 1970-01-01 preguntas_llamadas
+== +1741 s 18:15:42
+ * 2 llamadas de publicidad silenciadas | None | 1970-01-01 llamadas_comerciales
+ * Sospechosa | 912 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Sospechosa | 687 654 321 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+ * ¿Quién te ha llamado? | 622 222 222 · hablaste 8 segundos | 1970-01-01 preguntas_llamadas
+ * ¿Quién te ha llamado? | +33123456789 · hablaste 8 segundos | 1970-01-01 preguntas_llamadas
+== +1866 s 18:17:47
+ * 2 llamadas de publicidad silenciadas | None | 1970-01-01 llamadas_comerciales
+ * Sospechosa | 912 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Sospechosa | 687 654 321 · Recibiste una llamada 400 el mismo día, antes de esta llamada | 1970-01-01 numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales

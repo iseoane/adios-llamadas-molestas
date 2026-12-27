@@ -75,7 +75,7 @@ Usa la versión `release` y haz una llamada de calentamiento nada más arrancar 
 | Tema oscuro y letra grande | Ver «Letra grande, pantalla pequeña y lectura en voz alta» | Todo se lee. TalkBack se prueba en un móvil |
 | Sin `INTERNET` | `$ANDROID_HOME/build-tools/<versión>/aapt2 dump permissions androidApp/build/outputs/apk/release/androidApp-release.apk` | Solo `READ_CONTACTS`, `READ_PHONE_STATE`, `POST_NOTIFICATIONS` y el permiso interno de AndroidX |
 
-`timeout=PT2H` y `timeout=PT30M` salen así en `dumpsys notification` de Android 17. Android 10 no escribe la duración: allí las dos horas las comprueba `NotificacionPreguntaTest`, que lee el valor del aviso, y los 30 minutos se comprueban esperando.
+`timeout=PT2H` y `timeout=PT30M` salen así en `dumpsys notification` de Android 17. En `alm_api29` (Android 10) sale la misma duración escrita como una hora de 1970: `timeout=1970-01-01 00:30:00` son 30 minutos, y `02:00:00`, dos horas.
 
 Si haces varias pruebas seguidas y cambias la hora hacia atrás, `adb logcat -c` puede dejar líneas antiguas: compara lo nuevo con lo que había antes de la llamada.
 

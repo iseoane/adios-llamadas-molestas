@@ -1,0 +1,18 @@
+== bash guiones/hoja.sh llamadas-api29.csv
+LibreOffice 26.8.3.1
+
+filas 615 · última columna G
+Fecha | Hora | Número | Tipo | Qué pasó | Qué hizo la app | Tu respuesta
+A=28 de diciembre de 2026 | B=0.41875 | C=400 000 102 | D=Número 400 | E=No sonó | F=La silenció
+A=28 de diciembre de 2026 | B=0.417361111111111 | C=912 345 678 | D=Fijo | E=No contestaste | F=La dejó sonar
+A=28 de diciembre de 2026 | B=0.416666666666667 | C='+33123456789 | D=Extranjero | E=Contestaste | F=La dejó sonar
+A=28 de diciembre de 2026 | B=0.417361111111111 | D=Oculto | E=No contestaste | F=La dejó sonar
+== bash guiones/hoja.sh llamadas-api37.csv
+LibreOffice 26.8.3.1
+
+filas 616 · última columna G
+Fecha | Hora | Número | Tipo | Qué pasó | Qué hizo la app | Tu respuesta
+A=28 de diciembre de 2026 | B=0.454166666666667 | C=400 000 102 | D=Número 400 | E=No sonó | F=La silenció
+A=28 de diciembre de 2026 | B=0.417361111111111 | C=912 345 678 | D=Fijo | E=No contestaste | F=La dejó sonar
+A=28 de diciembre de 2026 | B=0.416666666666667 | C='+33123456789 | D=Extranjero | E=Contestaste | F=La dejó sonar
+A=28 de diciembre de 2026 | B=0.417361111111111 | D=Oculto | E=No contestaste | F=La dejó sonar

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Uso: pruebas-pantalla.sh <carpeta-apk> [opciones de am instrument]
 ADB=$HOME/Android/Sdk/platform-tools/adb
 P=io.github.iseoane.adiosllamadas

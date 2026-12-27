@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Uso: csv.sh <nombre>: comparte el CSV de todas las llamadas desde la app y lo copia.
 source ~/.cache/i0009-j011/guiones/emu.sh
 sh_ settings put system font_scale 1.0; sh_ cmd uimode night no >/dev/null; sh_ input keyevent HOME; sh_ am force-stop $P

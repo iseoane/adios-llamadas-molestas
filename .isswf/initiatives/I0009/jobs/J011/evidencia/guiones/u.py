@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as E
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Uso: arrancar.sh <avd> [opciones]. Si el emulador se cierra al arrancar, lo repite: hasta 3 intentos.
 AVD=$1; shift; G=$HOME/.cache/i0009-j011; ADB=$HOME/Android/Sdk/platform-tools/adb; mkdir -p $G/tmp
 for i in 1 2 3; do

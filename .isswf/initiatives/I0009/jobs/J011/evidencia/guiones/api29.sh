@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Todo lo de alm_api29 menos las pruebas de pantalla, con el emulador ya arrancado.
 C=$HOME/.cache/i0009-j011; G=$C/guiones; S=$C/sal
 export ANDROID_HOME=$HOME/Android/Sdk PYTHONPATH=$G

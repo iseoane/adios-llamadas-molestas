@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Uso: recorrido.py <fase> <api>. Recorre la app a 360 x 640 dp, saca las capturas y anota lo que ve.
 # Fases: bienvenida, datos, pantallas, difíciles, aviso, espera.
 import os, re, subprocess, sys, time, glob

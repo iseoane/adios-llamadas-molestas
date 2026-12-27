@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 # Lista lo que los documentos ponen entre comillas y no es un texto actual de la app.
 import re, sys, glob
 import xml.etree.ElementTree as ET
