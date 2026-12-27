@@ -1,0 +1,23 @@
+aviso en la sombra: 1
+Publicidad -> tocar aviso: BIEN ['Volver', 'Publicidad', '400 000 100', 'Hoy a las 10:01.']
+Publicidad -> «Atrás» tras el aviso: BIEN ['Mis llamadas', 'Ajustes']
+Publicidad -> sin rol, sin tocar nada: ['Volver', '¿Qué hago con la publicidad?', 'Silenciarlas']
+Publicidad -> sin rol, al volver: BIEN ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+Publicidad -> con el rol otra vez: ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+Publicidad -> rol quitado en segundo plano y volver: BIEN ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+aviso en la sombra: 1
+Desconocidos -> tocar aviso: BIEN ['Volver', 'Publicidad', '400 000 101', 'Hoy a las 10:02.']
+Desconocidos -> «Atrás» tras el aviso: BIEN ['Mis llamadas', 'Ajustes']
+Desconocidos -> sin rol, sin tocar nada: ['Volver', 'Desconocidos', 'Avisarme si llaman']
+Desconocidos -> sin rol, al volver: BIEN ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+Desconocidos -> con el rol otra vez: ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+Desconocidos -> rol quitado en segundo plano y volver: BIEN ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+aviso en la sombra: 1
+Silenciados -> tocar aviso: BIEN ['Volver', 'Publicidad', '400 000 102', 'Hoy a las 10:03.']
+Silenciados -> «Atrás» tras el aviso: BIEN ['Mis llamadas', 'Ajustes']
+Silenciados -> sin rol, sin tocar nada: ['Volver', 'Silenciados', '600 000 001']
+Silenciados -> sin rol, al volver: BIEN ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+Silenciados -> con el rol otra vez: ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+Silenciados -> rol quitado en segundo plano y volver: BIEN ['Paso 1 de 5', 'Adiós a las llamadas de publicidad', 'La app las silencia por ti. No envía nada por su cuenta.']
+caídas: ninguna
+pulsables vistos 0 sin nombre [] menores de 56 dp []

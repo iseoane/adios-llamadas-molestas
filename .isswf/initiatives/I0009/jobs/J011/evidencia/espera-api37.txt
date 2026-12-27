@@ -1,0 +1,19 @@
+1798382647
+15:44:07
+ * None | None | PT0S preguntas_llamadas
+ * ¿Quién te ha llamado? | 622 222 222 · hablaste 8 segundos | PT30M preguntas_llamadas
+ * ¿Quién te ha llamado? | +33123456789 · hablaste 8 segundos | PT30M preguntas_llamadas
+ * ¿Quién te ha llamado? | 600 000 000 · hablaste 8 segundos | PT30M preguntas_llamadas
+ * 2 llamadas de publicidad silenciadas | None | PT2H llamadas_comerciales
+ * Sospechosa | 912 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Muy sospechosa | 600 000 001 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Muy sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Sospechosa | 687 654 321 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | PT2H llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+== +29 min 3 s 16:13:03
+ * None | None | PT0S preguntas_llamadas
+ * ¿Quién te ha llamado? | 622 222 222 · hablaste 8 segundos | PT30M preguntas_llamadas
+== +31 min 8 s 16:15:08

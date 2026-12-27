@@ -1,0 +1,14 @@
+    topResumedActivity=ActivityRecord{240954019 u0 com.android.intentresolver/.ChooserActivityLauncher t1220}
+llamadas-2026-12-28-105620-653.csv
+csv.sh: line 9: xxd: command not found
+616 ~/.cache/i0009-j011/guiones/../sal/llamadas-api37.csv
+﻿"Fecha";"Hora";"Número";"Tipo";"Qué pasó";"Qué hizo la app";"Tu respuesta"
+"28 de diciembre de 2026";"10:54";"400 000 102";"Número 400";"No sonó";"La silenció";""
+"28 de diciembre de 2026";"10:52";"400 000 101";"Número 400";"No sonó";"La silenció";""
+"28 de diciembre de 2026";"10:51";"400 000 100";"Número 400";"No sonó";"La silenció";""
+"28 de diciembre de 2026";"10:01";"622 222 222";"Móvil";"Contestaste";"La dejó sonar";""
+"28 de diciembre de 2026";"10:54";"400 000 102";"Número 400";"No sonó";"La silenció";""
+"28 de diciembre de 2026";"10:52";"400 000 101";"Número 400";"No sonó";"La silenció";""
+"28 de diciembre de 2026";"10:51";"400 000 100";"Número 400";"No sonó";"La silenció";""
+"28 de diciembre de 2026";"10:00";"'+33123456789";"Extranjero";"Contestaste";"La dejó sonar";""
+"28 de diciembre de 2026";"10:00";"600 000 000";"Móvil";"Contestaste";"La dejó sonar";""
