@@ -39,13 +39,13 @@ Resultado: las pruebas de pantalla se lanzan con una orden que siempre acaba, lo
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: S: un guion y los documentos que lo citan; se prueba en dos emuladores.
 - Objective: Una orden arranca el emulador, ejecuta las pruebas de pantalla y acaba siempre, con error si alguna falla o no se ha podido medir.
 - Depends on: J001
-- Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Esperar a J001.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
