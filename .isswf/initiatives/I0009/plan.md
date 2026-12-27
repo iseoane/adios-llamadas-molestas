@@ -232,13 +232,13 @@ Duda para antes del brief de J004:
 
 ## J010
 
-- Status: pending
+- Status: in-progress
 - Size: M: una pantalla larga pasa a varias.
 - Objective: Ajustes es una lista corta de apartados, y cada uno abre su pantalla.
 - Depends on: J009
-- Brief: [brief-r1.md](jobs/J010/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J010/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando J009 esté integrado.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
