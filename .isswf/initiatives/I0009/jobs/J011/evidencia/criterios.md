@@ -51,3 +51,5 @@ Las pruebas de puntuación se hicieron con la hora del emulador en un día de di
 - Huellas de los APK: `apk-sha256.txt`.
 - De «Silenciados» se guardan las dos primeras páginas de ocho: las demás solo repiten filas. «Acerca de» se recorre en dos páginas, y `a37-sin-permisos-ajustes-oscuro-200` acaba antes de «Más», que sale en `a37-ajustes-oscuro-200`.
 - «Menores de 56 dp» en `pantallas*` solo señala, en la portada ya desplazada, la fila que asoma a medias por debajo de la cabecera y el botón «Ajustes» del punto anterior. Las mismas filas enteras miden 56 dp o más.
+- `a29-devolucion-claro-200` y `a29-detalle-repetido-silenciado-claro-200` acaban en su cuarta página, el tope del guion. El final de la primera sale entero en `a29-devolucion-dicha-claro-200`.
+- El toque en y = 318 de `observaciones-api37.txt` cae justo en el borde inferior del botón y no abrió Ajustes: no demuestra nada sobre la franja recortada.
