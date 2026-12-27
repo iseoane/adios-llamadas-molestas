@@ -2,8 +2,11 @@
 package io.github.iseoane.adiosllamadas.ui.llamadas
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -11,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,6 +37,7 @@ import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.historial.Actuacion
 import io.github.iseoane.adiosllamadas.historial.Calendario
+import io.github.iseoane.adiosllamadas.historial.Conversacion
 import io.github.iseoane.adiosllamadas.historial.Pregunta
 import io.github.iseoane.adiosllamadas.historial.actuacion
 import io.github.iseoane.adiosllamadas.historial.conversacion
@@ -41,6 +46,7 @@ import io.github.iseoane.adiosllamadas.historial.motivosDelAviso
 import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonVolver
 import io.github.iseoane.adiosllamadas.ui.componentes.CabeceraDesplegable
+import io.github.iseoane.adiosllamadas.ui.componentes.aLaVista
 import io.github.iseoane.adiosllamadas.ui.componentes.conPausa
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
@@ -106,6 +112,9 @@ private fun Llamada(
     // silenciarlo «Silenciar este número» queda en el mismo sitio.
     var estuvoSilenciado by rememberSaveable { mutableStateOf(estado.silenciado) }
     if (estado.silenciado) estuvoSilenciado = true
+    // Recién pedido desde «Más opciones»: lo que lo confirma sale más arriba, quizá fuera de la vista.
+    var silencioPedido by remember { mutableStateOf(false) }
+    LaunchedEffect(fallos.silencio) { if (fallos.silencio) silencioPedido = false }
     // Al responder o al pedir cambiar la respuesta, los botones de debajo se mueven.
     val atender =
         conPausa(
@@ -123,29 +132,64 @@ private fun Llamada(
     if (pregunta is Pregunta.QuienEra) {
         PreguntaQuienEra(estado, fallos.respuesta, cambiando, atender, acciones.responder)
     }
-    datos.nivel.aspecto?.let {
-        PorQueEsSospechosa(it, datos.motivosDelAviso, porQueAbierto) { abierto -> porQueAbierto = abierto }
-    }
-    if (datos.categoria == Categoria.COMERCIAL) PorQueEsPublicidad(porQueAbierto) { porQueAbierto = it }
+    PorQue(datos, porQueAbierto) { porQueAbierto = it }
     if (pregunta is Pregunta.Publicidad) {
         AvisoNoEraPublicidad(estado, pregunta, fallos.respuesta, acciones.noEraPublicidad)
     }
     val silencio: @Composable () -> Unit = {
         datos.numeroSilenciable?.let { numero ->
-            Silencio(estado.silenciado, fallos.silencio) { atender { acciones.cambiarSilencio(numero, it) } }
+            Silencio(estado.silenciado, fallos.silencio) {
+                atender {
+                    silencioPedido = it
+                    acciones.cambiarSilencio(numero, it)
+                }
+            }
         }
     }
-    // Sigue en la pantalla aunque no tenga nada dentro, y por eso TalkBack lee lo que aparece.
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        if (estuvoSilenciado) silencio()
+    // Juntos, para que sin nada que decir del silencio no quede un hueco doble.
+    Column {
+        SilencioSinPlegar(
+            seVe = estuvoSilenciado,
+            pendiente = silencioPedido && estado.silenciado,
+            alMostrar = { silencioPedido = false },
+            silencio,
+        )
+        CabeceraDesplegable(stringResource(R.string.mas_opciones), masAbierto, { masAbierto = it })
     }
-    CabeceraDesplegable(stringResource(R.string.mas_opciones), masAbierto, { masAbierto = it })
     if (masAbierto) {
         MasOpciones(estado) {
             if (!estuvoSilenciado) silencio()
             if (estado.admiteDevolucion) {
                 DevolucionDeLaLlamada(estado, fallos.devolucion, contandoDevolucion, atender, acciones.anotarDevolucion)
             }
+        }
+    }
+}
+
+/** Por qué es sospechosa o publicidad, si lo es. */
+@Composable
+private fun PorQue(
+    datos: DatosEvento,
+    abierto: Boolean,
+    alCambiar: (Boolean) -> Unit,
+) {
+    datos.nivel.aspecto?.let { PorQueEsSospechosa(it, datos.motivosDelAviso, abierto, alCambiar) }
+    if (datos.categoria == Categoria.COMERCIAL) PorQueEsPublicidad(abierto, alCambiar)
+}
+
+/** El [silencio] de un número silenciado, fuera de «Más opciones». [pendiente]: recién pedido y sin enseñar. */
+@Composable
+private fun SilencioSinPlegar(
+    seVe: Boolean,
+    pendiente: Boolean,
+    alMostrar: () -> Unit,
+    silencio: @Composable () -> Unit,
+) {
+    // Sigue en la pantalla aunque no tenga nada dentro, y por eso TalkBack lee lo que aparece.
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        if (seVe) {
+            Box(Modifier.aLaVista(pendiente, alMostrar)) { silencio() }
+            Spacer(Modifier.height(12.dp))
         }
     }
 }
@@ -240,13 +284,12 @@ private fun Cabecera(
         val cuando =
             stringResource(R.string.detalle_cuando_llamo, cuandoEnFrase(calendario, datos.instanteMs))
                 .replaceFirstChar { it.titlecase(CASTELLANO) }
-        // Si la app la frenó, que no se contestara ya se sabe.
-        val hablado =
-            if (pregunta is Pregunta.QuienEra && !datos.modoAplicado.frena) {
-                textoDeConversacion(datos.conversacion)
-            } else {
-                null
+        // Una silenciada se puede coger. Si no se cogió, sobra decirlo: el móvil no sonó.
+        val conversacion =
+            datos.conversacion.takeIf {
+                pregunta is Pregunta.QuienEra && (it is Conversacion.Hablada || !datos.modoAplicado.frena)
             }
+        val hablado = conversacion?.let { textoDeConversacion(it) }
         Text(
             listOfNotNull(cuando, hablado).joinToString(" "),
             color = Tema.colores.texto,

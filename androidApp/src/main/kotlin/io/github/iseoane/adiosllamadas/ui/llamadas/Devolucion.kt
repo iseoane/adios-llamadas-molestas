@@ -67,8 +67,10 @@ internal fun Devolucion(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val resultado = vista.estado.detalle.llamada.datos.resultadoSaliente
+        // Hasta que lo pulsado está guardado sigue la pregunta: lo anterior no se enseña ni se lee.
+        val guardando = vista.pendiente != null && vista.pendiente != resultado && !vista.sinGuardar
         when {
-            vista.contando -> QuePaso(resultado != null, acciones)
+            vista.contando || guardando -> QuePaso(resultado != null, acciones)
 
             resultado == null ->
                 BotonContorno(stringResource(R.string.devolvi_la_llamada), icono = null, acciones.abrir)

@@ -447,6 +447,40 @@ class PantallaDetalleTest {
         noSale("Silenciaste este número")
     }
 
+    private fun silenciadaAMano(duracionMs: Long?) = estado(
+        contestada().let {
+            val resultado = if (duracionMs == null) ResultadoLlamada.SILENCIADA else ResultadoLlamada.CONTESTADA
+            val datos =
+                it.datos.copy(
+                    resultado = resultado,
+                    modoAplicado = ModoAplicado.SILENCIAR,
+                    motivos = listOf(Motivos.SILENCIADO_A_MANO),
+                    duracionMs = duracionMs,
+                    timbreMs = 20_000,
+                )
+            it.copy(datos = datos)
+        },
+        silenciado = true,
+    )
+
+    @Test
+    fun unaSilenciadaQueSeCogioDiceCuantoSeHablo() {
+        mostrar(silenciadaAMano(duracionMs = 61_000))
+
+        ver("Hoy a las 10:41. Hablaste 1 minuto.")
+        ver("Silenciaste este número: tu móvil no sonó.")
+    }
+
+    @Test
+    fun unaSilenciadaSinCogerNoDiceQueNoSePudoMedir() {
+        mostrar(silenciadaAMano(duracionMs = null))
+
+        ver("Hoy a las 10:41.")
+        ver("Solo puedes marcar publicidad o estafa si contestaste.")
+        noSale("no pudo medir")
+        noSale("No contestaste.")
+    }
+
     @Test
     fun un400PermiteAvisarDeQueNoEraPublicidad() {
         mostrar(estado(publicidad(4, "2026-12-20T10:14:00")))
@@ -570,9 +604,10 @@ class PantallaDetalleTest {
 
         val respuestas =
             listOf("Hablamos más de un minuto", "Hablamos poco", "Nadie contestó", "No dio tono o se cortó")
+        esperarPausa()
+        pulsar("Le devolví la llamada")
+        // Aquí no se guarda nada, así que la pregunta sigue a la vista.
         respuestas.forEach {
-            esperarPausa()
-            pulsar("Le devolví la llamada")
             esperarPausa()
             pulsar(it)
         }

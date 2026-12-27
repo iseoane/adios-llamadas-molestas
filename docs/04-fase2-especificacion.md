@@ -4,7 +4,7 @@ Objetivo: que la app avise de los móviles y fijos desconocidos que probablement
 
 El autor autorizó empezar el 25/12/2026. Se construye en la rama `fase-2` y se prueba solo en emulador. Condición para pasar a `main`: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
-Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo.
+Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en «Mis llamadas» y en el detalle de una llamada, donde manda `docs/03-pantallas-fase1.md`.
 
 ## Alcance
 
@@ -245,7 +245,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 | Bienvenida y Ajustes | Explicación de los bloqueos ajenos a la app (ver "Si otro bloquea la publicidad") |
 | Ayuda según la marca | Nueva, opcional: al terminar la bienvenida y desde Ajustes (ver "Ayuda según la marca del móvil") |
 
-Textos de confirmación (del lienzo):
+Textos de confirmación:
 
 | Respuesta | Mensaje |
 | --- | --- |

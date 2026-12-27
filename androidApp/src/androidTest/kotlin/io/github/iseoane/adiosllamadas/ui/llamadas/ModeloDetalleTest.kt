@@ -270,6 +270,12 @@ class ModeloDetalleTest {
 
         esperarHasta { modelo.falloRespuesta == FalloRespuesta.NO_SE_PUDO_GUARDAR }
         esperarCargado(modelo) { it.quienEra().respuesta == null }
+
+        // Al volver a intentarlo, el fallo anterior deja de verse sin esperar a que se guarde.
+        instrumentacion.runOnMainSync {
+            modelo.responder(Respuesta.NO_LO_SE)
+            assertEquals(null, modelo.falloRespuesta)
+        }
     }
 
     @Test

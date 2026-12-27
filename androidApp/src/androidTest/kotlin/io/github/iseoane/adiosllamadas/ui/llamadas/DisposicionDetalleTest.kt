@@ -33,6 +33,7 @@ import io.github.iseoane.adiosllamadas.Motivos
 import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.historial.Pregunta
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 import org.junit.Assert.assertEquals
@@ -116,7 +117,7 @@ class DisposicionDetalleTest {
         val alPulsar =
             AccionesDetalle(
                 volver = {},
-                cambiarSilencio = { _, _ -> },
+                cambiarSilencio = { _, silenciar -> estado = estado(llamada, silenciado = silenciar) },
                 responder = { estado = estado(llamada, silenciado = it == Respuesta.PUBLICIDAD, respuesta = it) },
                 noEraPublicidad = { estado = estado.copy(pregunta = Pregunta.Publicidad(avisado = true)) },
                 anotarDevolucion = {
@@ -192,6 +193,34 @@ class DisposicionDetalleTest {
 
         compose.onNodeWithText("¿Quién era?").assertExists()
         compose.onNodeWithText("Entendido", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    private fun silenciarDesdeMasOpciones(escalaLetra: Float) {
+        mostrarYGuardar(contestada(), escalaLetra)
+        pulsar("Más opciones")
+
+        pulsarDesdeArriba("Silenciar este número", "Silenciado")
+        enteroALaVista("Dejar de silenciar")
+    }
+
+    @Test
+    fun trasSilenciarDesdeMasOpcionesSeVeSilenciado() = silenciarDesdeMasOpciones(1f)
+
+    @Test
+    fun conLaLetraAl200TrasSilenciarDesdeMasOpcionesSeVeSilenciado() = silenciarDesdeMasOpciones(2f)
+
+    @Test
+    fun alCambiarLoQuePasoNoSeEnseniaLoAnteriorMientrasSeGuarda() {
+        val estado = estado(conAviso(ResultadoSaliente.SIN_TONO))
+        mostrarEnMovil(1f) { PantallaDetalle(estado, FallosDetalle(), acciones) }
+        pulsar("Más opciones")
+        pulsar("Cambiar lo que pasó")
+        esperarPausa()
+
+        pulsar("Nadie contestó")
+
+        compose.onNodeWithText("¿Qué pasó?").assertExists()
+        compose.onNodeWithText("Le devolviste la llamada", useUnmergedTree = true).assertDoesNotExist()
     }
 
     private fun desplazado(): Float = compose

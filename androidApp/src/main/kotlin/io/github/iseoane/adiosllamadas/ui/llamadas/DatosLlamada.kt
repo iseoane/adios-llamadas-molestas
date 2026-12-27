@@ -51,12 +51,12 @@ internal fun CuantoSono(datos: DatosEvento) {
 }
 
 @Composable
-internal fun Bloque(
-    forma: RoundedCornerShape = RoundedCornerShape(ESQUINA),
-    contenido: @Composable ColumnScope.() -> Unit,
-) {
+internal fun Bloque(contenido: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.fillMaxWidth().background(Tema.colores.superficie, forma).padding(horizontal = 20.dp),
+        Modifier
+            .fillMaxWidth()
+            .background(Tema.colores.superficie, RoundedCornerShape(ESQUINA))
+            .padding(horizontal = 20.dp),
         content = contenido,
     )
 }

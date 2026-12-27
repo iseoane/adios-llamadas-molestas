@@ -14,7 +14,7 @@ La app es para cualquier persona, y sobre todo para personas mayores. Estas regl
 - Una idea por pantalla y pocas opciones; la recomendada, marcada.
 - Probar con TalkBack y con la letra del sistema al máximo.
 
-Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento.
+Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento, salvo en «Mis llamadas» y en el detalle de una llamada, que se rediseñaron en la fase 2 y siguen lo que dice aquí.
 
 ## Paleta
 
@@ -168,7 +168,7 @@ Objetivo: decir qué número era y, desde la fase 2, dejar que el usuario diga q
 └──────────────────────────────────────┘
 ```
 
-- Arriba van el número (o «Número oculto»), cuándo llamó y, si es una llamada sobre la que se pregunta y la app no la frenó, cuánto se habló («Hablaste …» o «No contestaste.»; si no se sabe, nada). Si la app hizo algo más que dejarla sonar, se dice: «Tu móvil no sonó.», «La app colgó: tu móvil no sonó.», «Tu móvil sonó, como elegiste.», «La app no pudo frenarla: tu móvil sonó.», «Silenciaste este número: tu móvil no sonó.» o «Lo marcaste como publicidad» o «como posible estafa». Una llamada de publicidad o de posible estafa lleva su etiqueta sobre el número.
+- Arriba van el número (o «Número oculto»), cuándo llamó y, si es una llamada sobre la que se pregunta, cuánto se habló («Hablaste …» o «No contestaste.»; si no se sabe, nada). Si la app la frenó, solo sale «Hablaste …»: una llamada silenciada también se puede coger. Si la app hizo algo más que dejarla sonar, se dice: «Tu móvil no sonó.», «La app colgó: tu móvil no sonó.», «Tu móvil sonó, como elegiste.», «La app no pudo frenarla: tu móvil sonó.», «Silenciaste este número: tu móvil no sonó.» o «Lo marcaste como publicidad» o «como posible estafa». Una llamada de publicidad o de posible estafa lleva su etiqueta sobre el número.
 - «¿Quién era?» ofrece las opciones permitidas, en botones grandes con icono. Si faltan, una frase dice por qué: «Solo puedes marcar publicidad o estafa si contestaste.», «…si hablaste un poco más.» o «La app no pudo medir si hablaste: solo puedes decir si la conoces.». Debajo, «Puedes responder hasta mañana a las 10:41.». Sin respuesta y pasado el plazo, «Ya no se puede responder».
 - La confirmación ocupa el sitio de los botones y, dentro del plazo, lleva debajo «Cambiar respuesta»:
     - Publicidad: «Gracias», «Ya no sonará cuando llame.» si el número quedó silenciado y, solo si llamó un móvil, que las empresas no pueden llamar con publicidad desde un móvil y que la app guarda la fecha y la hora.
