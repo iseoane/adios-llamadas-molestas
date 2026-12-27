@@ -51,6 +51,7 @@ No está iniciada. Necesita la confirmación del autor y una autorización apart
 - El autor autoriza la integración en `main`.
 - Lo que la fase 2 dejó sin probar en emulador está probado o tiene una decisión del autor.
 - Actualizar desde la fase 1 conserva el historial y los ajustes.
+- Cada fila de la tabla de comprobación cita su fichero de salida guardado o dice «No probado», y se entrega con un commit por versión de Android.
 
 ### Evidence
 

@@ -56,3 +56,10 @@ Aprobadas por el autor el 2026-12-24.
 - `.isswf/visual-surfaces.json`: los cambios de pantalla llevan capturas de antes y después, hechas en el emulador.
 - `.isswf/project-guards.json`: los cambios en la configuración de ktlint y detekt, y en los `build.gradle.kts`, se señalan en la revisión.
 - La comprobación de cierre de cada iniciativa se ejecuta en este equipo, además de la CI del pull request.
+
+## Acuerdos para los próximos trabajos
+
+Aprobados por el autor el 2026-12-27, a partir de la [retrospectiva de la fase 2](retrospectives/fase-2.md). El coordinador los copia en el encargo que corresponda.
+
+- **Primer trabajo de pantallas de cada fase.** Entre sus criterios de aceptación está enseñar al autor sus capturas en una sola página al cerrarlo, sin frenar lo demás. `## Decisions` anota qué vio y qué dijo antes de empezar el segundo trabajo de pantallas.
+- **Comprobación final de una fase.** Cada fila de su tabla de criterios cita el fichero de salida guardado; sin él, la fila dice «No probado». Se entrega con un commit por versión de Android.
