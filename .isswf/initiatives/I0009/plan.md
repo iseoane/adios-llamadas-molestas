@@ -232,13 +232,13 @@ Duda para antes del brief de J004:
 
 ## J010
 
-- Status: in-progress
+- Status: completed
 - Size: M: una pantalla larga pasa a varias.
 - Objective: Ajustes es una lista corta de apartados, y cada uno abre su pantalla.
 - Depends on: J009
 - Brief: [brief-r1.md](jobs/J010/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -248,7 +248,8 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- V002 pass, riesgo medium; ./gradlew build con sello; 45/45 pruebas de Ajustes en Android 10 y 17 tras la corrección; tanda completa 175/175 en Android 17 antes de ella; TalkBack y móvil real sin probar
+- merge risk: medium (V002)
 
 ## J011
 
