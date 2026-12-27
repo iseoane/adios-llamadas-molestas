@@ -81,11 +81,30 @@ Si haces varias pruebas seguidas y cambias la hora hacia atrás, `adb logcat -c`
 
 ### Pruebas de pantalla
 
-Necesitan un emulador en marcha y desinstalan la app al terminar:
+Una orden compila la app y sus pruebas, arranca el emulador que le digas sin ventana, instala la app limpia y con sus permisos, ejecuta las pruebas y para el emulador:
 
 ```bash
-./gradlew :androidApp:connectedDebugAndroidTest
+herramientas/pruebas-de-pantalla.sh alm_api29   # Android 10
+herramientas/pruebas-de-pantalla.sh alm_api37   # Android 17
 ```
+
+Para ejecutar una sola clase, o una sola prueba con `clase#prueba`, añade el nombre completo:
+
+```bash
+herramientas/pruebas-de-pantalla.sh alm_api29 io.github.iseoane.adiosllamadas.ui.ajustes.AlSalirTest
+```
+
+No arranques tú el emulador: el guion usa siempre uno propio, que no guarda cambios, y no toca los móviles ni los emuladores que ya estén conectados. Necesita `ANDROID_HOME`, Java y 4500 MB de memoria libre. La tanda completa tarda alrededor de un cuarto de hora en cada emulador.
+
+Al final dice cómo ha ido y sale con uno de estos códigos:
+
+| Código | Qué significa | Qué hacer |
+| --- | --- | --- |
+| 0 | Pasan todas | Nada |
+| 1 | Falla alguna, y dice cuáles | Mirar la salida completa de las pruebas |
+| 2 | No se ha podido medir, y dice por qué | Corregir la causa y repetir. No vale como prueba superada |
+
+La salida completa de las pruebas y el registro del emulador quedan en `build/pruebas-de-pantalla/`. Si el emulador se cierra o no termina de arrancar, el guion lo intenta hasta tres veces. Las pruebas tienen un límite de 1800 segundos; para cambiarlo, usa `PANTALLA_LIMITE_S`.
 
 ### Bienvenida
 
