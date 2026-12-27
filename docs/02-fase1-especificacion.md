@@ -199,7 +199,7 @@ Objetivo: completar `timbre_ms` y `resultado`.
 - El aviso dice lo que de verdad hizo la app: sale de la respuesta dada a Android, no del modo elegido.
 - Sale justo después de responder, sin retrasar la respuesta ni esperar a que se guarde la llamada.
 - El número español se muestra en grupos de tres; uno internacional, corto o no reconocido, completo.
-- «Avisarme también de ellos» (`avisar_desconocidos`) está apagado por defecto. La llamada suena con normalidad. Sin `READ_CONTACTS`, o si el ajuste o la agenda no se pueden comprobar a tiempo, no hay aviso de desconocidos.
+- «Avisarme también de ellos» (desde la fase 2, «Avisarme si llaman», en «Ajustes», «Desconocidos»; `avisar_desconocidos`) está apagado por defecto. La llamada suena con normalidad. Sin `READ_CONTACTS`, o si el ajuste o la agenda no se pueden comprobar a tiempo, no hay aviso de desconocidos.
 - Los contactos y los números ocultos no tienen aviso.
 - Cada llamada tiene su aviso. En la pantalla de bloqueo se respeta la preferencia de la persona.
 - Al tocar el aviso o el botón se abre la app con el identificador de la llamada, y el aviso se retira. Qué pantalla sale está en [Notificación](03-pantallas-fase1.md#notificación).

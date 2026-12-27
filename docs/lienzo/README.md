@@ -12,7 +12,7 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | --- | --- | --- |
 | `Bienvenida.dc.html` | Bienvenida y permisos | 1 |
 | `Main.dc.html` | Historial («Mis llamadas») | 1 |
-| `Detalle.dc.html` | Detalle de una llamada 400 | 1; el botón «¿No era publicidad? Avísanos» es de la 2 |
+| `Detalle.dc.html` | Detalle de una llamada 400 | 1; el botón «¿No era publicidad? Avísanos» es de la 2 (hoy, «No era publicidad») |
 | `Ajustes.dc.html` | Ajustes | 1; «Ayudar a otras personas» es de la 3 |
 | `Notificacion.dc.html` | Notificación de llamada silenciada | 1 |
 | `DetalleDesconocido.dc.html` | Detalle de un desconocido, «¿Quién era?» | 2 |
