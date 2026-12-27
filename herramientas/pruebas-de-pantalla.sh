@@ -90,6 +90,19 @@ escucha() {
   (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
 }
 
+# Si otro emulador hubiera ocupado el puerto, las órdenes irían a él: solo vale si quien escucha en
+# el puerto es el proceso que ha arrancado este guion.
+es_el_nuestro() {
+  local puerto inodo abiertos
+  puerto=$(printf '%04X' "$1")
+  abiertos=$(ls -l "/proc/$emulador/fd" 2>/dev/null) || return
+  # En /proc/net/tcp, el estado 0A es «escuchando» y la columna 10, el inodo del zócalo.
+  for inodo in $(awk -v puerto=":$puerto\$" '$4 == "0A" && $2 ~ puerto { print $10 }' /proc/net/tcp /proc/net/tcp6); do
+    grep -Fq "socket:[$inodo]" <<<"$abiertos" && return 0
+  done
+  return 1
+}
+
 # adb solo encuentra por sí mismo los emuladores de estos puertos.
 puerto_libre() {
   local conectados puerto
@@ -103,22 +116,21 @@ puerto_libre() {
   return 1
 }
 
+# Devuelve 1 si no termina de arrancar y 3 si el puerto es de otro proceso.
 arrancar() {
-  local puerto marca fin
+  local puerto fin
   puerto=$(puerto_libre) || no_se_puede "no hay ningún puerto libre para el emulador"
   serie=emulator-$puerto
-  marca=$$-$RANDOM
   # `setsid` le da un grupo propio: Ctrl+C no le llega y se para entero desde aquí.
-  ANDROID_TMP=$temporal setsid "$EMULADOR" -avd "$avd" -port "$puerto" -prop "qemu.marca=$marca" \
+  ANDROID_TMP=$temporal setsid "$EMULADOR" -avd "$avd" -port "$puerto" \
     -gpu swiftshader_indirect -no-window -no-audio -no-boot-anim -read-only -no-snapshot \
     </dev/null >>"$registro_emulador" 2>&1 9>&- &
   emulador=$!
   fin=$((SECONDS + LIMITE_ARRANQUE_S))
   while vivo && ((SECONDS < fin)); do
     if [[ $(timeout 10 "$ADB" -s "$serie" shell getprop sys.boot_completed 2>/dev/null) == 1* ]]; then
-      # Si otro emulador hubiera ocupado el puerto, no tendría la marca.
-      [[ $(timeout 10 "$ADB" -s "$serie" shell getprop qemu.marca) == "$marca"* ]] && return 0
-      return 1
+      es_el_nuestro "$puerto" || return 3
+      return 0
     fi
     sleep 2
   done
@@ -140,15 +152,19 @@ preparar_app() {
 }
 
 arrancar_y_preparar() {
-  local intento
+  local intento estado
   for ((intento = 1; intento <= INTENTOS; intento++)); do
     echo "Arrancando $avd (intento $intento de $INTENTOS)…"
-    if arrancar; then
+    estado=0
+    arrancar || estado=$?
+    if ((estado == 0)); then
       preparar_app && return 0
       # Si sigue en marcha, el fallo no es del emulador y repetirlo no lo arregla.
       sleep 2
       vivo && no_se_puede "no se ha podido instalar la app o darle el rol y los permisos"
       echo "El emulador se ha cerrado mientras se preparaba la app." >&2
+    elif ((estado == 3)); then
+      echo "El puerto de $serie es de otro proceso." >&2
     elif vivo; then
       echo "El emulador no ha terminado de arrancar en $LIMITE_ARRANQUE_S s." >&2
     else
