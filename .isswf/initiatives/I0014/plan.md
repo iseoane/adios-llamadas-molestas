@@ -13,6 +13,7 @@ Resultado: las pruebas de pantalla se lanzan con una orden que siempre acaba, lo
 - 2026-12-27: Inicio. El coordinador propuso cinco mejoras, y ampliar a los guiones la comprobación de la cabecera de licencia. Preguntó: "¿Apruebas las mejoras? Puedes decir «todas», incluida la de las licencias, o darme los números." El autor respondió: "Apruebo las mejoras, probar no porque no estoy delante del ordenador". Vale como inicio de esta iniciativa. Se integra en `fase-2` con la CI en verde, nunca en `main`.
 - 2026-12-27: Reparto (coordinador). Las propuestas 1 y 2 y la cabecera son J001 y J002. La 3 y la 5 no necesitan código: se anotan en `.isswf/project-setup.md`, «Acuerdos para los próximos trabajos», y la 5 también en I0013/J002. La 4 es la incidencia [isSWF #132](https://github.com/iseoane/isSWF/issues/132).
 - 2026-12-27: Qué manda en los textos (propuesta 2, aprobada por el autor). `strings.xml` tiene el texto exacto y `docs/03-pantallas-fase1.md` dice qué lleva cada pantalla y cuándo. El lienzo queda como histórico.
+- Operator 2026-12-27: retrospective skipped at close. "Retro fuera".
 
 ## J001
 
