@@ -216,7 +216,7 @@
     <!-- Bienvenida y Ajustes. Condicional: la app no puede saber si algo está bloqueando. -->
     <string name="bloqueo_titulo">Si otro bloquea la publicidad</string>
     <string name="bloqueo_que_pasa">Si tu móvil, tu operadora u otra app bloquean antes los 400, esta app no los ve. No saldrán en «Mis llamadas» ni servirán para avisarte de las llamadas que vengan después.</string>
-    <string name="bloqueo_revisar"><![CDATA[<b>Dónde mirarlo:</b> en la app Teléfono (números bloqueados y filtro de spam), con tu operadora y en otras apps que bloqueen llamadas.]]></string>
+    <string name="bloqueo_revisar"><![CDATA[<b>Dónde mirarlo:</b> en la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.]]></string>
     <string name="bloqueo_desactivar"><![CDATA[<b>Si quitas ese bloqueo,</b> pueden volver a sonar otras llamadas que esta app no frena.]]></string>
 
     <string name="ajustes">Ajustes</string>

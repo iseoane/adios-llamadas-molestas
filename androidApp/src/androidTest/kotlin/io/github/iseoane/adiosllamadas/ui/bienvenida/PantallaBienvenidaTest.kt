@@ -11,6 +11,7 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -164,9 +165,22 @@ class PantallaBienvenidaTest {
 
         recreacion.emulateSavedInstanceStateRestore()
 
-        enElPaso(2)
+        compose.onNodeWithText(TITULOS[2]).assertIsDisplayed()
         atras()
         enElPaso(1)
+    }
+
+    @Test
+    fun alRecrearNoSeMueveLoQueSeEstabaLeyendo() {
+        mostrar(todos(EstadoPaso.HECHO), escalaLetra = 2f)
+        enElPaso(4)
+        compose.onNodeWithText("Empezar").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(TITULOS[4]).assertIsNotDisplayed()
+
+        recreacion.emulateSavedInstanceStateRestore()
+
+        compose.onNodeWithText("Empezar").assertIsDisplayed()
+        compose.onNodeWithText(TITULOS[4]).assertIsNotDisplayed()
     }
 
     @Test

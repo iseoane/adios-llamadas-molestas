@@ -32,7 +32,7 @@ Los componentes usan estos tokens, nunca colores literales. Desde la fase 2 la a
 | `separador` | Líneas entre filas | `#E1E4E9` | `#2A3C5C` |
 | `neutro` | Fondo de iconos neutros | `#E6E9EE` | `#263858` |
 | `publicidadFondo` / `publicidadTinta` | Icono y avisos de publicidad o estafa | `#FFE9D6` / `#8A3F00` | `#43301F` / `#FFC48A` |
-| `bien` | «Hecho» y su marca, y el progreso de la bienvenida | `#155E46` | `#8FD9B6` |
+| `bien` | Progreso de la bienvenida | `#155E46` | `#8FD9B6` |
 | `bienFondo` / `bienTinta` | Confirmaciones y "Protección activada" | `#E3F1EA` / `#0F4A37` | `#143A38` / `#9FE2C2` |
 | `control` | Interruptores y radios apagados | `#5A6270` | `#9AA8C2` |
 | `acento` | Botones rellenos, interruptor encendido, el contorno de «¿Quién era?» y el color de los avisos | `#0B4F96` | `#9CC3F5` |
@@ -85,9 +85,9 @@ Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en 
 - Al conceder algo se pasa solo al siguiente. Lo ya concedido se salta, también al volver a la bienvenida por haber perdido el rol. Si se niega, la persona sigue en el paso.
 - «Atrás» vuelve al paso anterior sin conceder; si no hay ninguno, sale de la app. Al girar el móvil o recrear la pantalla se sigue en el mismo paso.
 - Durante un segundo tras pulsar un botón o cambiar de paso no se atiende otra pulsación, para que una doble no salte dos pasos.
-- Arriba va el progreso: cinco tramos, más gruesos los alcanzados, que TalkBack lee como «Paso 2 de 5». Al cambiar de paso, el foco va al título.
+- Arriba va el progreso: cinco tramos, más gruesos los alcanzados, que TalkBack lee como «Paso 2 de 5». Al cambiar de paso, el foco va al título; al girar el móvil no, para no mover lo que se está leyendo.
 - Cada paso cabe en una pantalla de 360 × 640 dp con la letra normal; con la letra grande se desplaza.
-- Diferencias con la propuesta: el paso 5 lleva también el progreso; los tramos pendientes son más finos, para no depender solo del color; y su texto dice «(números bloqueados y filtro de spam)» y que pueden volver a sonar otras llamadas «que esta app no frena», como pide la especificación.
+- Diferencias con la propuesta: el paso 5 lleva también el progreso; los tramos pendientes son más finos, para no depender solo del color; y su texto dice «(números bloqueados y filtro de spam)», «en la app o la atención al cliente de tu operadora» y que pueden volver a sonar otras llamadas «que esta app no frena», como pide la especificación.
 
 | Paso | Qué concede | Cuándo está concedido |
 | --- | --- | --- |

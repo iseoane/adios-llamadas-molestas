@@ -11,7 +11,8 @@ import org.junit.Assert.assertTrue
 val PARRAFOS_DE_BLOQUEOS =
     listOf(
         "Si tu móvil, tu operadora u otra app bloquean antes los 400",
-        "Dónde mirarlo: en la app Teléfono (números bloqueados y filtro de spam)",
+        "Dónde mirarlo: en la app Teléfono (números bloqueados y filtro de spam), " +
+            "en la app o la atención al cliente de tu operadora y en otras apps",
         "pueden volver a sonar otras llamadas que esta app no frena",
     )
 

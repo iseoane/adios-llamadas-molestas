@@ -4,7 +4,7 @@ Objetivo: que la app avise de los móviles y fijos desconocidos que probablement
 
 El autor autorizó empezar el 25/12/2026. Se construye en la rama `fase-2` y se prueba solo en emulador. Condición para pasar a `main`: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
-Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en «Mis llamadas» y en el detalle de una llamada, donde manda `docs/03-pantallas-fase1.md`.
+Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en la bienvenida, en «Mis llamadas» y en el detalle de una llamada, donde manda `docs/03-pantallas-fase1.md`.
 
 ## Alcance
 
@@ -281,7 +281,7 @@ Se entra desde Ajustes, con «Guardar o compartir mis llamadas». La app no sube
 
 Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo permitir el inicio automático y el consumo en segundo plano. Es opcional: la app no exige ningún paso ni quita funciones a quien no la sigue.
 
-- **Dónde:** al terminar la bienvenida, tras «Continuar», una sola vez y con una salida clara para dejarlo para otro momento. Siempre accesible desde un botón de Ajustes. Quien actualiza desde la fase 1 la encuentra en Ajustes. Si la bienvenida vuelve a salir porque falta el rol, la ayuda no se repite.
+- **Dónde:** al terminar la bienvenida, tras «Empezar», una sola vez y con una salida clara para dejarlo para otro momento. Siempre accesible desde un botón de Ajustes. Quien actualiza desde la fase 1 la encuentra en Ajustes. Si la bienvenida vuelve a salir porque falta el rol, la ayuda no se repite.
 - **Qué muestra:** los pasos de la marca del móvil (`Build.BRAND` y, si no se reconoce, `Build.MANUFACTURER`), numerados y con los nombres que salen en ese móvil. Si la marca no se reconoce o no tiene pasos comprobados, unos pasos generales.
 - **Marcas:** tienen pasos propios Samsung, Xiaomi (con Redmi y POCO), OPPO (con realme y OnePlus), Motorola y Honor. Cada marca lleva la fuente de sus pasos y la versión a la que se refiere, en `docs/notas-marcas.md`; lo que no se ha probado en un móvil real se anota así.
 - **Si la app muere** antes de que se cierre la ayuda de la bienvenida, vuelve a salir al abrirla. Si la app se abre desde un aviso, sale en otra ocasión.
