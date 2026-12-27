@@ -4,9 +4,9 @@ package io.github.iseoane.adiosllamadas.ui.llamadas
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -29,6 +29,7 @@ import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
+import io.github.iseoane.adiosllamadas.ui.componentes.aLaVista
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
@@ -40,36 +41,64 @@ internal fun Titulo(
     Text(stringResource(texto), modifier, style = Letra.destacado)
 }
 
-/** Solo promete lo que ya es cierto: que no sonará si el número ha quedado silenciado. */
+/**
+ * Lo que sale en el sitio de los botones, en una o dos frases. Solo promete lo que ya es cierto: que no
+ * sonará si el número ha quedado silenciado.
+ */
 @Composable
 internal fun Confirmacion(
     respuesta: Respuesta,
+    tipoNumero: TipoNumero,
     silenciado: Boolean,
+    pendiente: Boolean,
+    alMostrar: () -> Unit,
 ) {
-    val acusacion = respuesta == Respuesta.PUBLICIDAD || respuesta == Respuesta.ESTAFA
     val titulo =
         when (respuesta) {
             Respuesta.PUBLICIDAD, Respuesta.ESTAFA -> R.string.gracias
             Respuesta.CONOCIDO -> R.string.entendido
             Respuesta.NO_LO_SE -> R.string.de_acuerdo
         }
-    val texto =
-        when {
-            acusacion -> R.string.lo_hemos_silenciado.takeIf { silenciado }
+    val frases =
+        when (respuesta) {
+            Respuesta.PUBLICIDAD ->
+                listOfNotNull(
+                    R.string.ya_no_sonara.takeIf { silenciado },
+                    // La norma que se cita habla de los móviles: con cualquier otro número no se dice nada de ella.
+                    R.string.no_permitido_texto.takeIf { tipoNumero == TipoNumero.MOVIL },
+                )
+
+            Respuesta.ESTAFA -> listOfNotNull(R.string.ya_no_sonara.takeIf { silenciado }, R.string.estafa_texto)
 
             // Silenciado a mano después, la app sí avisa de sus llamadas.
-            respuesta == Respuesta.CONOCIDO -> R.string.conocido_texto.takeUnless { silenciado }
+            Respuesta.CONOCIDO -> listOfNotNull(R.string.conocido_texto.takeUnless { silenciado })
 
-            silenciado -> R.string.sigue_silenciado
-
-            else -> R.string.no_lo_se_texto
+            Respuesta.NO_LO_SE ->
+                listOf(if (silenciado) R.string.sigue_silenciado else R.string.no_lo_se_texto)
         }
+    TarjetaDeConfirmacion(stringResource(titulo), pendiente, alMostrar) {
+        frases.forEach {
+            // La frase de la estafa lleva el 017 en negrita.
+            TextoSobre(Tema.colores.bienTinta, AnnotatedString.fromHtml(stringResource(it)))
+        }
+    }
+}
+
+/** La tarjeta verde que confirma algo, que TalkBack lee de una vez. Con [pendiente], su título queda a la vista. */
+@Composable
+internal fun TarjetaDeConfirmacion(
+    titulo: String,
+    pendiente: Boolean,
+    alMostrar: () -> Unit,
+    contenido: @Composable ColumnScope.() -> Unit,
+) {
     Tarjeta(color = Tema.colores.bienFondo) {
         Column(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(
+                Modifier.aLaVista(pendiente, alMostrar),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -79,68 +108,43 @@ internal fun Confirmacion(
                     Modifier.size(28.dp),
                     tint = Tema.colores.bienTinta,
                 )
-                TextoSobre(Tema.colores.bienTinta, stringResource(titulo), destacado = true)
+                Text(titulo, color = Tema.colores.bienTinta, style = Letra.destacado)
             }
-            texto?.let { TextoSobre(Tema.colores.bienTinta, stringResource(it)) }
-            TextoSobre(Tema.colores.bienTinta, stringResource(R.string.respuesta_no_se_envia))
+            contenido()
         }
     }
 }
 
 @Composable
-internal fun BloqueDeRespuesta(
-    respuesta: Respuesta,
-    tipoNumero: TipoNumero,
-) {
-    // La norma que se cita habla de los móviles: con cualquier otro número no se dice nada de ella.
-    if (respuesta == Respuesta.PUBLICIDAD && tipoNumero == TipoNumero.MOVIL) {
-        Tarjeta {
-            Titulo(R.string.no_permitido_titulo)
-            Text(stringResource(R.string.no_permitido_texto), color = Tema.colores.texto, style = Letra.entrada)
-        }
-    }
-    if (respuesta == Respuesta.ESTAFA) {
-        Tarjeta(color = Tema.colores.publicidadFondo) {
-            TextoSobre(Tema.colores.publicidadTinta, stringResource(R.string.estafa_titulo), destacado = true)
-            Text(
-                AnnotatedString.fromHtml(stringResource(R.string.estafa_texto)),
-                color = Tema.colores.publicidadTinta,
-                style = Letra.entrada,
-            )
-        }
-    }
-}
-
-@Composable
-private fun TextoSobre(
+internal fun TextoSobre(
     color: Color,
-    texto: String,
-    destacado: Boolean = false,
+    texto: AnnotatedString,
 ) {
-    Text(texto, color = color, style = if (destacado) Letra.destacado else Letra.entrada)
+    Text(texto, color = color, style = Letra.entrada)
 }
 
-/** «¿No era publicidad? Avísanos» en un 400 y, después, lo que cambia según [modo]. */
+/** «No era publicidad» en un 400 y, después, lo que cambia según [modo]. */
 @Composable
 internal fun NoEraPublicidad(
     avisado: Boolean,
     modo: Modo400,
     fallo: FalloRespuesta?,
+    confirmacion: ConfirmacionPendiente,
     alAvisar: () -> Unit,
 ) {
     Column(
-        Modifier.padding(top = 20.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (avisado) {
-            val gracias =
+            val efecto =
                 when (modo) {
                     Modo400.SILENCIAR -> R.string.avisado_al_silenciar
                     Modo400.RECHAZAR -> R.string.avisado_al_colgar
                     Modo400.AVISAR -> R.string.avisado_al_avisar
                 }
-            Tarjeta(color = Tema.colores.bienFondo) {
-                TextoSobre(Tema.colores.bienTinta, stringResource(gracias))
+            TarjetaDeConfirmacion(stringResource(R.string.gracias), confirmacion.pendiente, confirmacion.mostrada) {
+                TextoSobre(Tema.colores.bienTinta, AnnotatedString(stringResource(efecto)))
             }
         } else {
             BotonContorno(stringResource(R.string.no_era_publicidad), icono = null, alAvisar)
@@ -148,3 +152,9 @@ internal fun NoEraPublicidad(
         if (fallo != null) TextoDeFallo(stringResource(R.string.fallo_al_guardar))
     }
 }
+
+/** Si la confirmación de algo recién pulsado falta por enseñar, y con qué se anota que ya se enseñó. */
+internal class ConfirmacionPendiente(
+    val pendiente: Boolean,
+    val mostrada: () -> Unit,
+)
