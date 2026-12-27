@@ -211,13 +211,13 @@ Duda para antes del brief de J004:
 
 ## J009
 
-- Status: in-progress
+- Status: completed
 - Size: M: cinco pasos con permisos y giros de pantalla.
 - Objective: La bienvenida pide una sola cosa en cada pantalla.
 - Depends on: J008
 - Brief: [brief-r1.md](jobs/J009/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -227,7 +227,8 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- Compilación completa en verde, 162 pruebas de pantalla en alm_api37 antes de la corrección, 37 de la bienvenida y Ajustes en alm_api29 y alm_api37 después y revisión V002 pass; merge risk: medium (V002)
+- merge risk: medium (V002)
 
 ## J010
 
