@@ -213,28 +213,40 @@
     <string name="avisado_al_colgar">No volveremos a colgar las llamadas de este número.</string>
     <string name="avisado_al_avisar">No volveremos a avisarte de publicidad de este número.</string>
 
-    <!-- Bienvenida y Ajustes. Condicional: la app no puede saber si algo está bloqueando. -->
-    <string name="bloqueo_titulo">Si otro bloquea la publicidad</string>
+    <!-- Bienvenida y «¿No te avisa?». Condicional: la app no puede saber si algo está bloqueando. -->
     <string name="bloqueo_que_pasa">Si tu móvil, tu operadora u otra app bloquean antes los 400, esta app no los ve. No saldrán en «Mis llamadas» ni servirán para avisarte de las llamadas que vengan después.</string>
     <string name="bloqueo_revisar"><![CDATA[<b>Dónde mirarlo:</b> en la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.]]></string>
     <string name="bloqueo_desactivar"><![CDATA[<b>Si quitas ese bloqueo,</b> pueden volver a sonar otras llamadas que esta app no frena.]]></string>
 
     <string name="ajustes">Ajustes</string>
-    <string name="ajustes_pregunta">¿Qué hago con las llamadas de publicidad?</string>
+    <string name="apartado_publicidad">Publicidad</string>
+    <string name="apartado_desconocidos">Desconocidos</string>
+    <string name="apartado_silenciados">Silenciados</string>
+    <string name="apartado_no_te_avisa">¿No te avisa?</string>
+    <string name="apartado_mas">Más</string>
+    <!-- Lo elegido, debajo del nombre de cada apartado. -->
+    <string name="valor_silenciarla">Silenciarla</string>
+    <string name="valor_colgarla">Colgarla</string>
+    <string name="valor_avisarme">Avisarme</string>
+    <string name="valor_no_avisarme">No avisarme</string>
+    <string name="valor_ningun_numero">Ninguno</string>
+    <plurals name="valor_numeros">
+        <item quantity="one">%1$d número</item>
+        <item quantity="other">%1$d números</item>
+    </plurals>
+    <string name="ajustes_pregunta">¿Qué hago con la publicidad?</string>
     <string name="modo_silenciar_titulo">Silenciarlas</string>
     <string name="modo_silenciar_explicacion">Recomendado. El móvil no suena.</string>
     <string name="modo_rechazar_titulo">Colgarlas</string>
     <string name="modo_rechazar_explicacion">Se cortan al momento.</string>
     <string name="modo_avisar_titulo">Solo avisarme</string>
     <string name="modo_avisar_explicacion">Suenan con un aviso.</string>
-    <string name="ajustes_desconocidos_titulo">Números desconocidos</string>
-    <string name="ajustes_desconocidos_interruptor">Avisarme también de ellos</string>
+    <string name="ajustes_desconocidos_interruptor">Avisarme si llaman</string>
     <string name="desconocidos_sin_contactos">No te avisará: falta el permiso de contactos.</string>
     <string name="desconocidos_sin_avisos">No te avisará: faltan los avisos.</string>
     <string name="desconocidos_sin_nada">No te avisará: faltan los avisos y el permiso de contactos.</string>
     <string name="ajustes_fallo_al_leer">No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.</string>
     <string name="fallo_al_guardar">No se ha podido guardar el cambio.</string>
-    <string name="silenciados_titulo">Números que silencias</string>
     <string name="silenciados_ninguno">No silencias ningún número. Para silenciar uno, abre su llamada en «Mis llamadas» y pulsa «Silenciar este número».</string>
     <string name="silenciado_a_mano">Silenciaste este número.</string>
     <string name="silenciado_publicidad">Lo marcaste como publicidad.</string>
@@ -243,7 +255,6 @@
     <string name="volvera_a_sonar">El %1$s volverá a sonar cuando llame.</string>
     <string name="silenciados_fallo_al_leer">No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.</string>
     <string name="proteccion_activada">Protección activada</string>
-    <string name="proteccion_activada_explicacion">Todos los permisos están bien.</string>
     <string name="proteccion_desactivada">Protección desactivada</string>
     <string name="proteccion_desactivada_explicacion">La app no puede frenar llamadas.</string>
     <string name="falta_permiso">Falta algún permiso</string>

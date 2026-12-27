@@ -1,114 +1,108 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
-import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
-import io.github.iseoane.adiosllamadas.ui.componentes.ExplicacionBloqueos
-import io.github.iseoane.adiosllamadas.ui.componentes.Opcion
+import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
 import io.github.iseoane.adiosllamadas.ui.componentes.PantallaConVolver
-import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
+import io.github.iseoane.adiosllamadas.ui.llamadas.DIAMETRO_DE_ICONO
+import io.github.iseoane.adiosllamadas.ui.llamadas.DisposicionDeFila
+import io.github.iseoane.adiosllamadas.ui.llamadas.IconoEnCirculo
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
+import io.github.iseoane.adiosllamadas.ui.llamadas.marcoDeFila
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-/** La pantalla de ajustes. Con [ajustes] nulo, porque aún se están leyendo, no sale ningún modo. */
+/**
+ * La lista de apartados, cada uno con su valor actual, y arriba lo que falta para proteger. Un valor que
+ * todavía no se ha leído, o que no se puede leer, no sale.
+ */
 @Composable
 fun PantallaAjustes(
     ajustes: Lectura<Ajustes>?,
-    sinGuardar: Set<Ajuste>,
+    silenciados: Lectura<Map<String, MarcaNumero>>?,
     permisos: EstadoBienvenida,
-    silenciados: EstadoSilenciados,
     acciones: AccionesAjustes,
 ) {
     PantallaConVolver(stringResource(R.string.ajustes), acciones.volver) {
-        when (ajustes) {
-            is Lectura.Hecha -> {
-                Modos(ajustes.valor.modo400, acciones.elegirModo)
-                if (Ajuste.MODO_400 in sinGuardar) FalloAlGuardar()
-                Desconocidos(ajustes.valor.avisarDesconocidos, permisos, acciones.avisarDeDesconocidos)
-                if (Ajuste.AVISAR_DESCONOCIDOS in sinGuardar) FalloAlGuardar()
+        // Arriba: a Ajustes se llega desde «Mis llamadas» cuando falta algo.
+        Proteccion(permisos, acciones.pedirPermiso)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Apartado.entries.forEach { apartado ->
+                Fila(apartado, valorDe(apartado, ajustes, silenciados)) { acciones.abrir(apartado) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun valorDe(
+    apartado: Apartado,
+    ajustes: Lectura<Ajustes>?,
+    silenciados: Lectura<Map<String, MarcaNumero>>?,
+): String? {
+    val leidos = (ajustes as? Lectura.Hecha)?.valor
+    return when (apartado) {
+        Apartado.PUBLICIDAD -> leidos?.let { stringResource(valorDe(it.modo400)) }
+
+        Apartado.DESCONOCIDOS ->
+            leidos?.let {
+                val valor = if (it.avisarDesconocidos) R.string.valor_avisarme else R.string.valor_no_avisarme
+                stringResource(valor)
             }
 
-            Lectura.Fallida -> Text(stringResource(R.string.ajustes_fallo_al_leer), style = Letra.dato)
+        Apartado.SILENCIADOS -> (silenciados as? Lectura.Hecha)?.let { cuantos(it.valor.size) }
 
-            null -> Unit
-        }
-        // Sin poder leer los ajustes las llamadas suenan: no se dice que la app protege.
-        Proteccion(permisos, todoLeido = ajustes is Lectura.Hecha, acciones.pedirPermiso)
-        BotonContorno(
-            stringResource(R.string.ayuda_marca_titulo),
-            icono = null,
-            acciones.verAyuda,
-            Modifier.fillMaxWidth(),
-        )
-        BotonContorno(
-            stringResource(R.string.exportar_titulo),
-            icono = null,
-            acciones.exportar,
-            Modifier.fillMaxWidth(),
-        )
-        // Debajo de los ajustes: una lista larga no los empuja fuera de la vista.
-        Silenciados(silenciados, acciones.dejarDeSilenciar)
-        ExplicacionBloqueos()
-        Text(
-            stringResource(R.string.no_envia_nada),
-            Modifier.padding(horizontal = 4.dp),
-            color = Tema.colores.secundario,
-            style = Letra.cuerpo,
-        )
-        BotonContorno(
-            stringResource(R.string.acerca_titulo),
-            R.drawable.ic_informacion,
-            acciones.verAcerca,
-            Modifier.fillMaxWidth(),
-        )
+        Apartado.NO_TE_AVISA, Apartado.MAS -> null
     }
 }
 
-@Composable
-private fun FalloAlGuardar() {
-    TextoDeFallo(stringResource(R.string.fallo_al_guardar))
+@StringRes
+private fun valorDe(modo: Modo400): Int = when (modo) {
+    Modo400.SILENCIAR -> R.string.valor_silenciarla
+    Modo400.RECHAZAR -> R.string.valor_colgarla
+    Modo400.AVISAR -> R.string.modo_avisar_titulo
 }
 
 @Composable
-private fun Modos(
-    elegido: Modo400,
-    alElegir: (Modo400) -> Unit,
+private fun cuantos(numeros: Int): String = if (numeros == 0) {
+    stringResource(R.string.valor_ningun_numero)
+} else {
+    pluralStringResource(R.plurals.valor_numeros, numeros, numeros)
+}
+
+@Composable
+private fun Fila(
+    apartado: Apartado,
+    valor: String?,
+    alPulsar: () -> Unit,
 ) {
-    Text(
-        stringResource(R.string.ajustes_pregunta),
-        Modifier.padding(horizontal = 4.dp).semantics { heading() },
-        style = Letra.tituloTarjeta,
-    )
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Modo400.entries.forEach { modo ->
-            val (titulo, explicacion) = textosDe(modo)
-            Opcion(
-                stringResource(titulo),
-                elegida = modo == elegido,
-                alElegir = { alElegir(modo) },
-                explicacion = stringResource(explicacion),
-            )
+    val colores = Tema.colores
+    DisposicionDeFila(
+        Modifier.marcoDeFila(colores.superficie, alPulsar).semantics(mergeDescendants = true) {},
+        icono = { IconoEnCirculo(apartado.icono, colores.neutro, colores.secundario, DIAMETRO_DE_ICONO) },
+        alFinal = {
+            Icon(painterResource(R.drawable.ic_siguiente), contentDescription = null, Modifier.size(24.dp))
+        },
+    ) { modifier ->
+        Column(modifier) {
+            Text(stringResource(apartado.titulo), style = Letra.tituloTarjeta)
+            valor?.let { Text(it, color = colores.secundario, style = Letra.cuerpo) }
         }
     }
-}
-
-private fun textosDe(modo: Modo400): Pair<Int, Int> = when (modo) {
-    Modo400.SILENCIAR -> R.string.modo_silenciar_titulo to R.string.modo_silenciar_explicacion
-    Modo400.RECHAZAR -> R.string.modo_rechazar_titulo to R.string.modo_rechazar_explicacion
-    Modo400.AVISAR -> R.string.modo_avisar_titulo to R.string.modo_avisar_explicacion
 }

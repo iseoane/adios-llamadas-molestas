@@ -2,21 +2,13 @@
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,18 +23,16 @@ import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-/** Si la app protege y, si no, qué falta y cómo concederlo. */
+/** Lo que falta para que la app proteja y cómo concederlo; con todo concedido, nada. */
 @Composable
 internal fun Proteccion(
     permisos: EstadoBienvenida,
-    todoLeido: Boolean,
     alPedir: (Paso) -> Unit,
 ) {
     val sinRol = permisos.filtrar != EstadoPaso.HECHO
     val faltan = Paso.entries.filter { it != Paso.FILTRAR && permisos[it] != EstadoPaso.HECHO }
     if (sinRol) SinRol(permisos.filtrar, alPedir = { alPedir(Paso.FILTRAR) })
     if (faltan.isNotEmpty()) PermisosQueFaltan(faltan, permisos, alPedir)
-    if (permisos.completa && todoLeido) Protegido()
 }
 
 @Composable
@@ -122,34 +112,4 @@ private fun efectoDeFaltar(paso: Paso): Int = when (paso) {
     Paso.AVISOS -> R.string.sin_avisos_efecto
     Paso.LLAMADAS -> R.string.sin_llamadas_efecto
     Paso.FILTRAR -> R.string.proteccion_desactivada_explicacion
-}
-
-@Composable
-private fun Protegido() {
-    val colores = Tema.colores
-    Row(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .background(colores.bienFondo, RoundedCornerShape(20.dp))
-            .padding(16.dp)
-            .semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_proteccion),
-            contentDescription = null,
-            modifier = Modifier.size(32.dp),
-            tint = colores.bienTinta,
-        )
-        Column {
-            Text(stringResource(R.string.proteccion_activada), color = colores.bienTinta, style = Letra.tituloTarjeta)
-            Text(
-                stringResource(R.string.proteccion_activada_explicacion),
-                color = colores.bienTinta,
-                style = Letra.cuerpo,
-            )
-        }
-    }
 }

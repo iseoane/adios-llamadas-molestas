@@ -4,7 +4,7 @@ Objetivo: que la app avise de los móviles y fijos desconocidos que probablement
 
 El autor autorizó empezar el 25/12/2026. Se construye en la rama `fase-2` y se prueba solo en emulador. Condición para pasar a `main`: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
-Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en la bienvenida, en «Mis llamadas» y en el detalle de una llamada, donde manda `docs/03-pantallas-fase1.md`.
+Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en la bienvenida, en «Mis llamadas», en el detalle de una llamada y en Ajustes, donde manda `docs/03-pantallas-fase1.md`.
 
 ## Alcance
 
@@ -151,7 +151,7 @@ Dos caminos, los dos decididos por el usuario:
 - Si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), el número silenciado no suena, porque lo decidió el usuario, pero no se registra ni se avisa.
 - En el detalle, sin silenciar: botón "Silenciar este número". Silenciado: fila "Silenciado" con el botón "Dejar de silenciar".
 - Silenciar usa `setSilenceCall(true)`, nunca rechazar: la llamada se sigue registrando (con `modo_aplicado = SILENCIAR`, `resultado = SILENCIADA` y el motivo "Silenciaste este número", si lo silenció a mano, o "Lo marcaste como publicidad" o "Lo marcaste como posible estafa") y sigue sirviendo para la correlación. Silenciarlo no cambia su categoría: no cuenta como publicidad, tampoco en el resumen de la semana.
-- No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en la lista "Números que silencias". Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
+- No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en «Silenciados». Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
 - La notificación de llamada silenciada de estos números dice "Llamada silenciada: lo marcaste como publicidad" (o "como posible estafa"), para que el usuario sepa por qué no sonó. La de un número silenciado a mano dice "Llamada silenciada: silenciaste este número".
 - `MotorReglas` no decide el silencio: lo decide `CallScreeningService` consultando `numero_silenciado` antes de evaluar las reglas, para responder en menos de 1 s. Los números silenciados se tienen que conocer sin esperar a la base: en la fase 1, con el móvil ocupado, abrirla podía tardar más que el plazo de 500 ms y la llamada sonaba. Allí se resolvió con una copia en un fichero ("Base de datos" de `docs/02-fase1-especificacion.md`).
 - Aquí la copia es `filesDir/numeros_silenciados`: un objeto JSON con lo que el filtro tiene que saber de cada número, por ejemplo `{"marcas":{"612345678":"PUBLICIDAD"}}`. La marca es `SILENCIADO_A_MANO` (también el marcado cuya respuesta cambió a `NO_LO_SE`), `PUBLICIDAD`, `ESTAFA` o `NO_ES_PUBLICIDAD` (un 400 señalado como que no era publicidad, que suena). Una copia con el formato anterior vale como no tenerla. Manda la base. Se borra antes de cambiar la lista y se escribe después, para que un corte a mitad no la deje distinta; al abrir la app se iguala con la base. Sin copia legible se lee la base dentro del plazo de las consultas, y si no llega, la llamada suena. Como el resto de `filesDir`, queda fuera de las copias de seguridad.
@@ -240,7 +240,7 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 | Detalle de desconocido | Nueva. Número, cuándo y cuánto se habló; pregunta "¿Quién era?" con las opciones de `opcionesPermitidas`, línea "Puedes responder hasta …", confirmación por respuesta en el sitio de los botones, "Cambiar respuesta" y estado "Ya no se puede responder". Plegados, "Por qué es sospechosa" y "Más opciones" ("Silenciar este número", "Le devolví la llamada", cuánto sonó y las otras llamadas). Un número silenciado enseña "Silenciado · Dejar de silenciar" sin abrir nada |
 | Detalle de 400 | Número, cuándo, si sonó, "Por qué es publicidad" plegado, el botón "No era publicidad" con su confirmación y "Más opciones" plegado |
 | Detalle de número con aviso | Lista de motivos del motor, en frases completas. Si la llamada sonó, "Le devolví la llamada" (ver "Llamadas salientes") |
-| Ajustes | Lista "Números que silencias", con "Dejar de silenciar" en cada uno. El interruptor de colaborar llega en la fase 3 |
+| Ajustes | Lista de apartados, cada uno con su pantalla y lo que hay elegido debajo: Publicidad, Desconocidos, Silenciados (con "Dejar de silenciar" en cada número), ¿No te avisa? y Más (ver `docs/03-pantallas-fase1.md`). El interruptor de colaborar llega en la fase 3 |
 | Exportar | Nueva, desde Ajustes: periodo y formato, y botón "Compartir" |
 | Bienvenida y Ajustes | Explicación de los bloqueos ajenos a la app (ver "Si otro bloquea la publicidad") |
 | Ayuda según la marca | Nueva, opcional: al terminar la bienvenida y desde Ajustes (ver "Ayuda según la marca del móvil") |
@@ -294,7 +294,7 @@ Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo pe
 
 La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app bloquean antes la publicidad o el spam, la app no puede contarlas ni usarlas. Hay que decirlo claramente, sin asustar.
 
-- **Dónde:** en la propia bienvenida y en Ajustes, no solo en la ayuda según la marca. En la bienvenida sustituye al aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Quien actualiza desde la fase 1 lo encuentra en Ajustes.
+- **Dónde:** en la propia bienvenida y en Ajustes («¿No te avisa?»), no solo en la ayuda según la marca. En la bienvenida sustituye al aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Quien actualiza desde la fase 1 lo encuentra en Ajustes.
 - **Qué explica:**
     1. Quién puede estar bloqueando: el móvil, la operadora u otra app.
     2. Qué pasa entonces con las llamadas 400: pueden no llegar a la app, no aparecer en «Mis llamadas» y no servir para avisar de las llamadas que vengan después.
@@ -302,7 +302,7 @@ La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app
     4. Qué pasa al desactivarlo: pueden volver a sonar otras llamadas que ese bloqueo frenaba y que esta app no frena.
 - **Lo que no hace:** no dice que haya un bloqueo activo, porque la app no puede saberlo; no obliga a desactivar nada ni lo cambia por su cuenta; no pide permisos.
 - Los puntos 2 y 4 se leen siempre juntos: nadie debe desactivar un bloqueo sin saber que otras llamadas pueden volver a sonar.
-- Los cuatro puntos van a la vista, sin desplegar nada, con el mismo texto en los dos sitios. En la bienvenida son el último paso, «Revisa otros bloqueos», antes de «Empezar»; en Ajustes, una tarjeta titulada «Si otro bloquea la publicidad», debajo de «Números que silencias».
+- Los cuatro puntos van a la vista, sin desplegar nada, con el mismo texto en los dos sitios. En la bienvenida son el último paso, «Revisa otros bloqueos», antes de «Empezar»; en Ajustes, en el apartado «¿No te avisa?».
 - No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
 
 ### Tema claro y oscuro
