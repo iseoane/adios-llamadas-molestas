@@ -39,13 +39,13 @@ Resultado: las pruebas de pantalla se lanzan con una orden que siempre acaba, lo
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: S: un guion y los documentos que lo citan; se prueba en dos emuladores.
 - Objective: Una orden arranca el emulador, ejecuta las pruebas de pantalla y acaba siempre, con error si alguna falla o no se ha podido medir.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -58,4 +58,5 @@ Resultado: las pruebas de pantalla se lanzan con una orden que siempre acaba, lo
 
 ### Evidence
 
-- None.
+- V002 pass; PR 19 integrado en `fase-2` con la CI en verde (run 52163037360); 180 de 180 pruebas de pantalla en Android 10 y 17 antes de las últimas correcciones y una clase en cada uno después; cada código de salida, provocado a propósito
+- merge risk: low (V002)
