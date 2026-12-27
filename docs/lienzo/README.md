@@ -1,10 +1,8 @@
 # Lienzo de pantallas
 
-Copia del lienzo de diseño «Adiós Llamadas Molestas — Pantallas» del autor, en su versión del 23/12/2026. **Sus textos prevalecen** sobre los bocetos de `docs/03-pantallas-fase1.md`.
+**Es histórico: no manda.** Copia del lienzo de diseño «Adiós Llamadas Molestas — Pantallas» del autor, en su versión del 23/12/2026. Lo que vale hoy está en `docs/03-pantallas-fase1.md`, [«Textos: qué manda»](../03-pantallas-fase1.md#textos-qué-manda), y en las especificaciones.
 
-Desde la fase 2, como las llamadas se pueden compartir en un fichero, «Nada sale de tu móvil.» pasa a «La app no envía nada por su cuenta.», y «Tu respuesta se queda solo en tu móvil.» ya no sale.
-
-`Bienvenida.dc.html`, `Main.dc.html`, `Detalle.dc.html`, `DetalleDesconocido.dc.html`, `Ajustes.dc.html` y los textos de la bienvenida, de «Mis llamadas», del detalle y de Ajustes de más abajo son los de antes del rediseño: en la fase 2 esas pantallas siguen a `docs/03-pantallas-fase1.md`.
+El diseño de `BienvenidaColaborar.dc.html`, y lo que `Ajustes.dc.html` dibuja de «Ayudar a otras personas», siguen siendo el punto de partida de la fase 3, no una norma.
 
 Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, textos y estados. Dependen de un visor que no está en el repositorio, así que no se ven completos al abrirlos en el navegador; se leen como referencia. Los colores que aparecen como `{{t.…}}` corresponden a los tokens de la paleta de `docs/03-pantallas-fase1.md`.
 
@@ -19,9 +17,9 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | `NotificacionPregunta.dc.html` | Notificación «¿Quién te ha llamado?» | 2 |
 | `BienvenidaColaborar.dc.html` | Bienvenida, último paso: ayudar | 3 |
 
-## Textos de la fase 1
+## Textos de la fase 1, como eran
 
-**Bienvenida.** Desde la fase 2 pide una cosa en cada pantalla y sus textos son los de `docs/03-pantallas-fase1.md`; lo que sigue es el de la fase 1. Título: «Te protegemos de las llamadas de publicidad». Entrada: «Esta app reconoce las llamadas de publicidad y las silencia por ti.» Pie: «Nada sale de tu móvil.» Botón final: «Continuar».
+**Bienvenida.** Título: «Te protegemos de las llamadas de publicidad». Entrada: «Esta app reconoce las llamadas de publicidad y las silencia por ti.» Pie: «Nada sale de tu móvil.» Botón final: «Continuar».
 
 | Paso | Título | Explicación | Botón | Concedido |
 | --- | --- | --- | --- | --- |
@@ -57,7 +55,7 @@ Resultado de cada fila: «No sonó», «La app colgó», «Contestaste», «No c
 
 «Cuánto sonó»: «Unos 27 segundos», «Alrededor de 1 segundo» o «No disponible». Sin otras llamadas: «No hay más llamadas de este número en la app.».
 
-**Ajustes.** Es el de la fase 1; desde la fase 2 son apartados. Botón: «Volver». Pregunta: «¿Qué hago con las llamadas de publicidad?»
+**Ajustes.** Botón: «Volver». Pregunta: «¿Qué hago con las llamadas de publicidad?»
 
 | Modo | Título | Explicación |
 | --- | --- | --- |
@@ -84,5 +82,4 @@ Después: «Números desconocidos», con el interruptor «Avisarme también de e
 
 - La fila «Número oculto» de «Mis llamadas» no se implementa: esas llamadas suenan y no se registran (ver `docs/02-fase1-especificacion.md`).
 - El lienzo solo dibuja la notificación del modo «Silenciarlas». Las de «Colgarlas», «Solo avisarme» y «Avisarme también de ellos» (desde la fase 2, «Avisarme si llaman»), con el mismo botón «Ver llamada», están en `docs/02-fase1-especificacion.md`, «Notificaciones».
-- La forma de la notificación (colores del fondo, esquinas y botón) la pone Android: la app solo da el icono, el color `acento`, los textos y la acción.
 - El lienzo no tiene: el cuarto paso de la bienvenida ni sus permisos denegados, el estado de un permiso denegado en Ajustes (incluida la explicación sin permiso de contactos), el historial vacío ni «Acerca de la app».

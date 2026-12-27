@@ -14,7 +14,15 @@ La app es para cualquier persona, y sobre todo para personas mayores. Estas regl
 - Una idea por pantalla y pocas opciones; la recomendada, marcada.
 - Probar con TalkBack y con la letra del sistema al máximo.
 
-Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento, salvo en la bienvenida, «Mis llamadas», el detalle de una llamada y Ajustes, que se rediseñaron en la fase 2 y siguen lo que dice aquí.
+## Textos: qué manda
+
+- [`strings.xml`](../androidApp/src/main/res/values/strings.xml) tiene el texto exacto de la app.
+- Este documento dice qué lleva cada pantalla, en qué orden y en qué caso sale cada texto.
+- Si se contradicen, es un fallo que se corrige.
+
+El [lienzo de diseño](lienzo/README.md) es histórico y no manda.
+
+La app no promete que nada sale del móvil, porque las llamadas se pueden compartir en un fichero: dice «La app no envía nada por su cuenta.».
 
 ## Paleta
 
@@ -59,7 +67,7 @@ Historial ──▶ Detalle de llamada
 
 ## 1. Bienvenida y permisos
 
-Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en cada pantalla. No está en el lienzo: la estructura, el orden y los textos salen de la versión «Propuesta» de [`propuesta.html`](../.isswf/initiatives/I0009/diseno/propuesta.html).
+Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en cada pantalla. La estructura y el orden salieron de la versión «Propuesta» de [`propuesta.html`](../.isswf/initiatives/I0009/diseno/propuesta.html).
 
 ```
 ┌──────────────────────────────────────┐
@@ -110,7 +118,7 @@ Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en 
 
 ## 2. Historial (pantalla principal)
 
-Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder y qué números llamaron. No está en el lienzo: la estructura, el orden y los textos salen de la versión «Propuesta» de [`propuesta.html`](../.isswf/initiatives/I0009/diseno/propuesta.html).
+Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder y qué números llamaron. La estructura y el orden salieron de la versión «Propuesta» de [`propuesta.html`](../.isswf/initiatives/I0009/diseno/propuesta.html).
 
 ```
 ┌──────────────────────────────────────┐
@@ -129,11 +137,11 @@ Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder 
 └──────────────────────────────────────┘
 ```
 
-- La primera tarjeta dice el estado de la protección y los 400 de hoy y los seis días anteriores: «Frenadas» son las silenciadas y las colgadas. Si alguna sonó, lo dice en otra línea.
+- La primera tarjeta dice el estado de la protección y los 400 de hoy y los seis días anteriores: «Frenadas» son las silenciadas y las colgadas. Sin ninguna, dice «Ninguna llamada de publicidad frenada esta semana». Si alguna sonó, lo dice en otra línea.
 - «Protección activada» solo sale con el rol y todos los permisos, y con las llamadas leídas. Si falta algún permiso dice «Falta algún permiso»; sin el rol, «Protección desactivada». En los dos casos la tarjeta lleva a «Ajustes».
 - «¿Quién era?» sale para la llamada contestada más reciente que admite todas las respuestas, no tiene ninguna y sigue en plazo. No sale si ya se sabe quién es ese número por otra llamada; tras un «No lo sé», solo si vuelve a llamar. Abre su detalle. Desaparece al responder o al vencer el plazo, también con la pantalla delante.
 - Lista agrupada por día en la zona horaria del móvil, la más reciente arriba: «Hoy», «Ayer» y, para el resto, «Viernes, 18 de diciembre» (con el año si no es el actual). «Hoy» cambia al pasar la medianoche.
-- Cada fila: el número en grande («Número oculto» si lo es) y, debajo, la hora y el nivel («Sospechosa» o «Muy sospechosa») si lo tiene, «Publicidad · No sonó» (o lo que pasara) en los 400 y el resultado en el resto. El nivel se distingue también por el icono. TalkBack la lee como una sola frase: categoría, número, resultado, hora y nivel.
+- Cada fila: el número en grande («Número oculto» si lo es) y, debajo, la hora y el nivel («Sospechosa» o «Muy sospechosa») si lo tiene, «Publicidad · No sonó» (o lo que pasara) en los 400 y el resultado en el resto. El resultado es «No sonó», «La app colgó», «Contestaste», «No contestaste» o, si no se sabe más, «Sonó». El nivel se distingue también por el icono. TalkBack la lee como una sola frase: categoría, número, resultado, hora y nivel.
 - Lo que dice cada fila sale de lo que pasó con la llamada, no del ajuste actual.
 - Diferencias con la propuesta, por las reglas de la especificación: el nivel amarillo lleva también su icono (la propuesta deja el teléfono), los 400 conservan el icono de publicidad y la tarjeta de estado, sin algún permiso, sigue contando las llamadas y dice «Toca para revisarlo».
 - La lista se actualiza sola, carga las llamadas de 50 en 50 y conserva la posición al volver del detalle.
@@ -192,7 +200,7 @@ Objetivo: decir qué número era y, desde la fase 2, dejar que el usuario diga q
 - «Por qué es publicidad» solo aparece en los 400, plegado, en una frase.
 - «No era publicidad», en un 400, dice después «Gracias» y, según lo que se haga ahora con los 400, «No volveremos a silenciar este número.», «…a colgar las llamadas de este número.» o «…a avisarte de publicidad de este número.».
 - «Más opciones» está plegado y lleva, en este orden: «Silenciar este número» (no en los 400, ocultos, internacionales ni sin identificar, y sin plazo), «Le devolví la llamada», «Cuánto sonó», en una llamada que la app solo dejó sonar «Este número no estaba en tus contactos. La app dejó sonar la llamada.», y las otras llamadas del número.
-- Un número silenciado sale sin abrir «Más opciones», con «Silenciado» y el botón «Dejar de silenciar», como en [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html). Al dejar de silenciarlo, «Silenciar este número» queda en ese mismo sitio mientras no se cierre la pantalla. Vale para todas las llamadas del número; si no se puede guardar, dice «No se ha podido guardar el cambio.».
+- Un número silenciado sale sin abrir «Más opciones», con «Silenciado» y el botón «Dejar de silenciar». Al dejar de silenciarlo, «Silenciar este número» queda en ese mismo sitio mientras no se cierre la pantalla. Vale para todas las llamadas del número; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - «Le devolví la llamada» sale en una llamada que sonó y lleva aviso, salvo que el número esté marcado como publicidad, estafa o conocido. Abre «¿Qué pasó?» con cuatro respuestas de un toque y «Cerrar sin responder». Con respuesta salen «Le devolviste la llamada», lo que se dijo, si se tendrá en cuenta, «Cambiar lo que pasó» y «Quitar esta respuesta». Tras cada cambio, durante un segundo no se atiende otra pulsación.
 - «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
 - `timbre_ms` es aproximado (en Android 17, a veces más de 2 s de más): no se presenta como exacto.
@@ -203,7 +211,7 @@ Objetivo: decir qué número era y, desde la fase 2, dejar que el usuario diga q
 
 ## 4. Ajustes
 
-Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin buscarlo si falta un permiso. Desde la fase 2 no sigue el lienzo: la estructura, el orden y los textos salen de la versión «Propuesta» de [`propuesta.html`](../.isswf/initiatives/I0009/diseno/propuesta.html).
+Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin buscarlo si falta un permiso. La estructura y el orden salieron de la versión «Propuesta» de [`propuesta.html`](../.isswf/initiatives/I0009/diseno/propuesta.html).
 
 ```
 ┌──────────────────────────────────────┐
@@ -237,7 +245,7 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 - Cada cambio se guarda al momento y vale para la siguiente llamada. La pantalla enseña lo guardado; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - Si los ajustes no se pueden leer, «¿Qué hago con la publicidad?» y «Desconocidos» dicen «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» en lugar de sus opciones.
 - «Avisarme si llaman» está apagado por defecto y toda su tarjeta es el interruptor. Si faltan los avisos o el permiso de contactos, la tarjeta dice que no avisará.
-- «Silenciar» funciona igual en todas las versiones, también en Android 10.
+- «Silenciarlas» funciona igual en todas las versiones, también en Android 10.
 - «Silenciados» lleva los números del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.», «Lo marcaste como publicidad.» o «Lo marcaste como posible estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y en su sitio, siempre a la vista, se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
 - La explicación de «¿No te avisa?» es la misma que la de la bienvenida, sin plegar (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»).
 - «Guardar o compartir mis llamadas» abre la pantalla de exportar (ver `docs/04-fase2-especificacion.md`, «Exportación para denunciar»). Mientras se prepara el fichero, el botón «Compartir» dice «Preparando el fichero…» y no se puede pulsar; «no hay llamadas» y los fallos salen encima de él.
@@ -246,7 +254,7 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 
 ### Ayuda según la marca (fase 2)
 
-No está en el lienzo. De arriba abajo: el título «Evitar que el móvil pare la app», una frase que dice para qué sirve, los pasos numerados de la marca, cada uno en su tarjeta y leído con su número, el aviso de que los nombres cambian de un móvil a otro, el botón «Abrir esta app en los ajustes del móvil» y la salida. Tras la bienvenida la salida es «Ahora no», al final; desde Ajustes, «Volver», arriba. «Atrás» vale en las dos. La fuente de cada paso está en `docs/notas-marcas.md`.
+De arriba abajo: el título «Evitar que el móvil pare la app», una frase que dice para qué sirve, los pasos numerados de la marca, cada uno en su tarjeta y leído con su número, el aviso de que los nombres cambian de un móvil a otro, el botón «Abrir esta app en los ajustes del móvil» y la salida. Tras la bienvenida la salida es «Ahora no», al final; desde Ajustes, «Volver», arriba. «Atrás» vale en las dos. La fuente de cada paso está en `docs/notas-marcas.md`.
 
 ### Acerca de la app
 
@@ -260,8 +268,8 @@ Llamada de publicidad silenciada
 [Ver llamada]
 ```
 
-Los textos de cada caso, y cuándo sale cada uno, están en `docs/02-fase1-especificacion.md`, "Notificaciones".
+Los textos de cada caso, y cuándo sale cada uno, están en `docs/02-fase1-especificacion.md`, "Notificaciones", y los de la fase 2, en `docs/04-fase2-especificacion.md`.
 
-El aviso no suena ni vibra. Con la letra grande, el texto ocupa las líneas que necesite al desplegarlo.
+El aviso no suena ni vibra. La forma de la notificación (fondo, esquinas y botones) la pone Android: la app solo da el icono, el color `acento`, los textos y las acciones. Con la letra grande, el texto ocupa las líneas que necesite al desplegarlo.
 
 Al tocarla se abre el detalle de esa llamada, con la app cerrada, abierta o en otra pantalla, y «Volver» lleva al historial. Si el aviso no trae identificador (se tocó antes de guardar la llamada) o la llamada no existe, se abre el historial. Si falta el rol, sale la bienvenida.
