@@ -33,6 +33,7 @@ Duda para antes del brief de J004:
 - 2026-12-26: Botones en oscuro. El coordinador preguntó si añadía un contorno a los botones azules del tema oscuro (I0009/J002/V001, F3). El autor escribió: "Y no sería mejor cambiarles el. Color en el modo oscuro??". Es el J006: los botones rellenos pasan en oscuro a `#9CC3F5` con texto `#111418`. El coordinador propuso dejar igual la tarjeta del resumen semanal, sin respuesta expresa del autor. Va después de J003 y repite las pruebas de pantalla y las capturas en oscuro.
 - 2026-12-26: Título tapado. El coordinador contó que, con la letra al 200 %, «De acuerdo» quedaba tapado al responder. El autor escribió: "Si dejalo arreglado". Va dentro del rediseño del detalle, J008.
 - 2026-12-26: Diseño más sencillo. El autor escribió: "Creo que tenemos demasiado texto y la idea es que la app fuera sencilla de entender y usar..". El coordinador enseñó una [propuesta](diseno/propuesta.html) y preguntó si le gustaba para hacerla dentro de la fase 2. El autor escribió: "El modo oscuro no uses fondo negro mejor un navy por lo demás me gusta más a falta de probarla a fondo", y al reparto en cuatro trabajos: "Ok". Son J007 a J010. J011 repite la comprobación final con las pantallas nuevas.
+- Operator 2026-12-25: retrospective accepted. "retrospectiva igual mejor cuando estén todas las iniciativas todas de una no??". Registro: `.isswf/retrospectives/fase-2.md`, de I0005 a I0009.
 
 ## J001
 
@@ -253,13 +254,13 @@ Duda para antes del brief de J004:
 
 ## J011
 
-- Status: in-progress
+- Status: completed
 - Size: S: repite comprobaciones que ya existen.
 - Objective: La fase 2 queda comprobada con las pantallas nuevas.
 - Depends on: J010
 - Brief: [brief-r1.md](jobs/J011/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -269,4 +270,5 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- V002 pass; PR 18 integrado en `fase-2` con la CI en verde (run 52146231443); 180 de 180 pruebas de pantalla y 30 llamadas 400 sin sonar en Android 10 y 17; todos los criterios de la fase 2 salvo TalkBack; móvil real sin probar
+- merge risk: low (V002)
