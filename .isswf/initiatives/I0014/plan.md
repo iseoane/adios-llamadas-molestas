@@ -16,13 +16,13 @@ Resultado: las pruebas de pantalla se lanzan con una orden que siempre acaba, lo
 
 ## J001
 
-- Status: pending
+- Status: in-progress
 - Size: S: una tarea de Gradle, un guion pequeño y las frases de los documentos que dicen qué manda.
 - Objective: Lo que manda en los textos se dice una vez, una orden encuentra en los documentos los textos retirados y los guiones llevan la cabecera de licencia comprobada.
 - Depends on: None
-- Brief: [brief-r1.md](jobs/J001/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 

@@ -4,7 +4,7 @@ Objetivo: que la app avise de los móviles y fijos desconocidos que probablement
 
 El autor autorizó empezar el 25/12/2026. Se construye en la rama `fase-2` y se prueba solo en emulador. Condición para pasar a `main`: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
-Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en la bienvenida, en «Mis llamadas», en el detalle de una llamada y en Ajustes, donde manda `docs/03-pantallas-fase1.md`.
+Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md`, que dice también [qué manda en los textos](03-pantallas-fase1.md#textos-qué-manda).
 
 ## Alcance
 
@@ -288,7 +288,7 @@ Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo pe
 - **Orden:** para qué sirve, los pasos, el botón y la salida: «Ahora no» tras la bienvenida y «Volver» desde Ajustes. Si el sistema no puede abrir los ajustes de la app, se dice.
 - **Botón:** abre los ajustes de la app en el sistema (`ACTION_APPLICATION_DETAILS_SETTINGS`), el mismo destino en todas las marcas. No se abren pantallas internas de cada fabricante, que cambian entre versiones.
 - **Lo que no hace:** no pide permisos nuevos (tampoco `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), no cambia nada por su cuenta y no dice «Hecho», porque Android no permite saber si el inicio automático está activado. No asusta: no dice que la app vaya a fallar sin estos pasos.
-- No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
+- Los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
 
 ### Si otro bloquea la publicidad
 
@@ -303,7 +303,7 @@ La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app
 - **Lo que no hace:** no dice que haya un bloqueo activo, porque la app no puede saberlo; no obliga a desactivar nada ni lo cambia por su cuenta; no pide permisos.
 - Los puntos 2 y 4 se leen siempre juntos: nadie debe desactivar un bloqueo sin saber que otras llamadas pueden volver a sonar.
 - Los cuatro puntos van a la vista, sin desplegar nada, con el mismo texto en los dos sitios. En la bienvenida son el último paso, «Revisa otros bloqueos», antes de «Empezar»; en Ajustes, en el apartado «¿No te avisa?».
-- No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
+- Los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
 
 ### Tema claro y oscuro
 

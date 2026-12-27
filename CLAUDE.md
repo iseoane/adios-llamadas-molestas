@@ -6,7 +6,7 @@ App gratuita y de código abierto que detecta llamadas comerciales en España: e
 
 - `docs/01-diseno-general.md`: diseño completo (contexto legal, arquitectura, motor de puntuación, backend, privacidad, plan por fases).
 - `docs/02-fase1-especificacion.md`: la fase 1, ya construida, y sus criterios de aceptación.
-- `docs/03-pantallas-fase1.md`: pantallas de la fase 1, principios de accesibilidad y paleta de colores.
+- `docs/03-pantallas-fase1.md`: pantallas, principios de accesibilidad, paleta de colores y qué manda en los textos.
 - `docs/04-fase2-especificacion.md`: **lo que hay que construir ahora** y sus criterios de aceptación.
 
 Si algo de la especificación es ambiguo o choca con el diseño general, pregunta antes de decidir.
@@ -23,7 +23,7 @@ La fase 2 se integra en `fase-2`, **nunca en `main`**, que conserva la fase 1. P
 shared/       Kotlin Multiplatform: normalización, reglas, modelos, SQLDelight
 androidApp/   Android: CallScreeningService, notificaciones, UI en Compose
 docs/         diseño y especificaciones
-herramientas/ guiones para probar en el emulador
+herramientas/ guiones de comprobación, en el emulador y en los documentos
 recursos/     icono de la app ya generado (ver recursos/icono/README.md)
 ```
 
@@ -51,6 +51,7 @@ El repositorio será público en GitHub:
   ```kotlin
   // SPDX-License-Identifier: GPL-3.0-or-later
   ```
+  En los guiones `.sh` y `.py` es un comentario con `#`, en la primera línea o tras la del intérprete (`#!`).
 - Solo se añaden dependencias con licencia compatible con la GPLv3 (Apache 2.0, MIT, BSD, LGPL, GPL).
 - Evita dependencias propietarias de Google en las fases 1 y 2, para no cerrar la puerta a F-Droid.
 
@@ -62,11 +63,12 @@ El repositorio será público en GitHub:
 ./gradlew ktlintCheck detekt           # solo estilo y análisis estático
 ./gradlew ktlintFormat                 # corrige el estilo
 ./gradlew comprobarPermisos            # permisos prohibidos en el manifiesto combinado
-./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq y .sqm con seguimiento en Git
+./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq, .sqm, .sh y .py con seguimiento en Git
 ./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador
 ./gradlew :androidApp:installRelease   # instala en un móvil, o en el emulador para probar llamadas: la de depuración responde más despacio
 ./gradlew :androidApp:connectedDebugAndroidTest  # pruebas de pantalla; necesita un emulador y desinstala la app
+herramientas/buscar-textos-retirados.sh <versión>  # al cambiar strings.xml: textos de esa versión, ya retirados, que siguen en los documentos
 herramientas/probar-llamadas-400.sh    # 30 llamadas 400 en el emulador; falla si alguna suena o tarda 500 ms o más
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```
