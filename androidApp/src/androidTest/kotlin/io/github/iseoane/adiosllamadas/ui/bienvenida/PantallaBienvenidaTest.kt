@@ -73,6 +73,8 @@ class PantallaBienvenidaTest {
     }
 
     private fun pulsar(texto: String) {
+        // La pausa cuenta desde que la pantalla ha cambiado, así que antes tiene que haber cambiado.
+        compose.waitForIdle()
         Thread.sleep(PAUSA_MS)
         compose.onNodeWithText(texto).performScrollTo().performClick()
     }
