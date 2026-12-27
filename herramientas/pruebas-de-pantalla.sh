@@ -65,20 +65,21 @@ vivo() {
 
 parar_emulador() {
   [[ -n $emulador ]] || return 0
-  kill -TERM -- "-$emulador" 2>/dev/null || true
+  # Recién lanzado aún no tiene grupo propio: entonces se para el proceso.
+  kill -TERM -- "-$emulador" 2>/dev/null || kill -TERM "$emulador" 2>/dev/null || true
   local i
   for ((i = 0; i < 60; i++)); do
     kill -0 -- "-$emulador" 2>/dev/null || break
     sleep 0.5
   done
-  kill -KILL -- "-$emulador" 2>/dev/null || true
+  kill -KILL -- "-$emulador" 2>/dev/null || kill -KILL "$emulador" 2>/dev/null || true
   wait "$emulador" 2>/dev/null || true
   emulador=
 }
 
 # shellcheck disable=SC2329 # Se llama desde la trampa de salida.
 limpiar() {
-  trap '' INT TERM HUP
+  trap '' INT TERM HUP QUIT
   trap - ERR
   set +e
   [[ -n $en_curso ]] && kill "$en_curso" 2>/dev/null && wait "$en_curso" 2>/dev/null
@@ -95,7 +96,8 @@ escucha() {
 es_el_nuestro() {
   local puerto inodo abiertos
   puerto=$(printf '%04X' "$1")
-  abiertos=$(ls -l "/proc/$emulador/fd" 2>/dev/null) || return
+  # `ls` falla si se cierra un descriptor mientras los lista, y no importa.
+  abiertos=$(ls -l "/proc/$emulador/fd" 2>/dev/null) || true
   # En /proc/net/tcp, el estado 0A es «escuchando» y la columna 10, el inodo del zócalo.
   for inodo in $(awk -v puerto=":$puerto\$" '$4 == "0A" && $2 ~ puerto { print $10 }' /proc/net/tcp /proc/net/tcp6); do
     grep -Fq "socket:[$inodo]" <<<"$abiertos" && return 0
@@ -207,14 +209,14 @@ readonly avd=$1 clase=${2:-}
 [[ -x $ADB && -x $EMULADOR ]] ||
   no_se_puede "no encuentro adb o el emulador. ANDROID_HOME debe ser la carpeta del Android SDK"
 # El nombre de la clase pasa por la consola del emulador, que interpretaría otros caracteres.
-[[ $clase =~ ^[A-Za-z0-9_.#,]*$ ]] || no_se_puede "nombre de clase no válido: $clase"
+[[ $clase =~ ^[A-Za-z0-9_.#]*$ ]] || no_se_puede "nombre de clase no válido: $clase"
 avds=$(timeout 60 "$EMULADOR" -list-avds) || no_se_puede "no se puede saber qué emuladores hay"
 grep -Fxq -- "$avd" <<<"$avds" || no_se_puede "no existe el emulador «$avd». Hay: ${avds//$'\n'/, }"
 
 # Una orden que falla no puede confundirse con una prueba que falla.
 trap 'no_se_puede "ha fallado una orden, en la línea $LINENO"' ERR
 trap limpiar EXIT
-trap 'no_se_puede "se ha interrumpido"' INT TERM HUP
+trap 'no_se_puede "se ha interrumpido"' INT TERM HUP QUIT
 
 readonly carpeta=build/pruebas-de-pantalla
 mkdir -p "$carpeta"
