@@ -23,6 +23,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+private const val GUARDADO_MS = 500L
+
 /** Las idas y vueltas entre Ajustes, sus apartados y lo que se abre desde ellos. */
 class NavegacionAjustesTest {
     @get:Rule
@@ -130,6 +132,21 @@ class NavegacionAjustesTest {
 
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Colgarla").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Publicidad").assertTextContains("Colgarla")
+    }
+
+    @Test
+    fun laSegundaPulsacionSobreUnaFilaNoCambiaNadaEnLaPantallaQueSeAbre() {
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText("Publicidad").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithText("Colgarlas").performClick()
+        compose.mainClock.autoAdvance = true
+        estoyEn("ajustes/publicidad")
+        // Lo que tardaría en guardarse, si se hubiera atendido.
+        Thread.sleep(GUARDADO_MS)
+
+        assertEquals(Modo400.SILENCIAR, runBlocking { ajustes.leerModo400() })
     }
 
     @Test

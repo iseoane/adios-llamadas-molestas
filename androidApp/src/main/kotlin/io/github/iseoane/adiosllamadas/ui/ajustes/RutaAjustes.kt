@@ -4,7 +4,9 @@ package io.github.iseoane.adiosllamadas.ui.ajustes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
@@ -46,7 +48,7 @@ fun RutaPublicidad(
     alVolver: () -> Unit,
 ) {
     val ajustes by modelo.ajustes.collectAsStateWithLifecycle()
-    PantallaPublicidad(ajustes, Ajuste.MODO_400 in modelo.sinGuardar, modelo::elegirModo, alVolver)
+    PantallaPublicidad(ajustes, Ajuste.MODO_400 in modelo.sinGuardar, yaAbierta(modelo::elegirModo), alVolver)
 }
 
 @Composable
@@ -60,7 +62,7 @@ fun RutaDesconocidos(
         ajustes,
         recordarPeticionPermisos(preferencias).estado,
         Ajuste.AVISAR_DESCONOCIDOS in modelo.sinGuardar,
-        modelo::avisarDeDesconocidos,
+        yaAbierta(modelo::avisarDeDesconocidos),
         alVolver,
     )
 }
@@ -73,7 +75,17 @@ fun RutaSilenciados(
     val silenciados by modelo.numerosSilenciados.collectAsStateWithLifecycle()
     PantallaSilenciados(
         EstadoSilenciados(silenciados, modelo.sinDejarDeSilenciar),
-        modelo::dejarDeSilenciar,
+        yaAbierta(modelo::dejarDeSilenciar),
         alVolver,
     )
+}
+
+/**
+ * [cambio], salvo mientras la pantalla se está abriendo: la segunda de dos pulsaciones seguidas sobre la fila
+ * que la abre cae en ella.
+ */
+@Composable
+private fun <T> yaAbierta(cambio: (T) -> Unit): (T) -> Unit {
+    val duenio = LocalLifecycleOwner.current
+    return { if (duenio.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) cambio(it) }
 }

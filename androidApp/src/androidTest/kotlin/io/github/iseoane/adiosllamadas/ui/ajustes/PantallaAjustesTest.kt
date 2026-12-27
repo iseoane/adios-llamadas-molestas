@@ -2,10 +2,15 @@
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
 import android.os.SystemClock
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -76,11 +81,16 @@ class PantallaAjustesTest {
     private fun montar(
         escalaLetra: Float = 1f,
         pantalla: DpSize? = null,
+        sinBarras: Boolean = false,
         contenido: @Composable () -> Unit,
     ) = poner {
         val letra = DeviceConfigurationOverride.FontScale(escalaLetra)
         val aparato = pantalla?.let { DeviceConfigurationOverride.ForcedSize(it) then letra } ?: letra
-        DeviceConfigurationOverride(aparato) { TemaAdiosLlamadas(contenido = contenido) }
+        DeviceConfigurationOverride(aparato) {
+            // Las barras de cada emulador miden distinto: quien ya las descuenta de [pantalla] las quita.
+            val barras = if (sinBarras) Modifier.consumeWindowInsets(WindowInsets.safeDrawing) else Modifier
+            Box(barras) { TemaAdiosLlamadas(contenido = contenido) }
+        }
     }
 
     private fun lista(
@@ -88,7 +98,8 @@ class PantallaAjustesTest {
         ajustes: Lectura<Ajustes>? = leidos,
         escalaLetra: Float = 1f,
         pantalla: DpSize? = null,
-    ) = montar(escalaLetra, pantalla) {
+        sinBarras: Boolean = false,
+    ) = montar(escalaLetra, pantalla, sinBarras) {
         PantallaAjustes(
             ajustes,
             silenciados.lista,
@@ -168,7 +179,7 @@ class PantallaAjustesTest {
     fun conTodoConcedidoLaListaCabeSinDesplazarYNoDiceQueFalteNada() {
         silenciados = dos
         // El alto de 640 dp sin las barras del sistema.
-        lista(pantalla = DpSize(360.dp, 568.dp))
+        lista(pantalla = DpSize(360.dp, 568.dp), sinBarras = true)
 
         val desplazamiento =
             compose.onNode(hasScrollAction()).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
