@@ -94,7 +94,7 @@ Para ejecutar una sola clase, o una sola prueba con `clase#prueba`, añade el no
 herramientas/pruebas-de-pantalla.sh alm_api29 io.github.iseoane.adiosllamadas.ui.ajustes.AlSalirTest
 ```
 
-No arranques tú el emulador: el guion usa siempre uno propio, que no guarda cambios, y no toca los móviles ni los emuladores que ya estén conectados. Necesita `ANDROID_HOME`, Java y 4500 MB de memoria libre. La tanda completa tarda alrededor de un cuarto de hora en cada emulador.
+No arranques tú el emulador: el guion usa siempre uno propio, que no guarda cambios, y no toca los móviles ni los emuladores que ya estén conectados. Necesita `ANDROID_HOME`, Java y 4500 MB de memoria libre. La tanda completa tarda unos 8 minutos en `alm_api29` y unos 16 en `alm_api37`.
 
 Al final dice cómo ha ido y sale con uno de estos códigos:
 
