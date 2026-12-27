@@ -15,12 +15,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
+import io.github.iseoane.adiosllamadas.ui.componentes.PantallaConVolver
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
 import io.github.iseoane.adiosllamadas.ui.componentes.anunciado
@@ -30,18 +30,24 @@ import io.github.iseoane.adiosllamadas.ui.llamadas.numeroEnPantalla
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-/** «Números que silencias», cada uno con la forma de deshacerlo. */
+/** Los números que se silencian, cada uno con la forma de deshacerlo. */
 @Composable
-internal fun Silenciados(
+fun PantallaSilenciados(
+    estado: EstadoSilenciados,
+    alDejar: (String) -> Unit,
+    alVolver: () -> Unit,
+) {
+    PantallaConVolver(stringResource(R.string.apartado_silenciados), alVolver) {
+        Silenciados(estado, alDejar)
+    }
+}
+
+@Composable
+private fun Silenciados(
     estado: EstadoSilenciados,
     alDejar: (String) -> Unit,
 ) {
     val lista = estado.lista ?: return
-    Text(
-        stringResource(R.string.silenciados_titulo),
-        Modifier.padding(start = 4.dp, top = 8.dp, end = 4.dp).semantics { heading() },
-        style = Letra.tituloTarjeta,
-    )
     when (lista) {
         Lectura.Fallida -> Text(stringResource(R.string.silenciados_fallo_al_leer), style = Letra.dato)
 

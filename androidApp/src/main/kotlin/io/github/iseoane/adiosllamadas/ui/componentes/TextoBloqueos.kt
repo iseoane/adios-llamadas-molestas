@@ -5,26 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.sp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
-
-/** La tarjeta de Ajustes sobre los bloqueos ajenos a la app. */
-@Composable
-fun ExplicacionBloqueos() {
-    Tarjeta {
-        Text(stringResource(R.string.bloqueo_titulo), Modifier.semantics { heading() }, style = Letra.tituloTarjeta)
-        TextoBloqueos()
-    }
-}
 
 /** Qué pasa si el móvil, la operadora u otra app bloquean llamadas antes de que lleguen. */
 @Composable

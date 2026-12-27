@@ -42,17 +42,11 @@ data class EstadoSilenciados(
 /** Cada cosa que se puede cambiar. */
 enum class Ajuste { MODO_400, AVISAR_DESCONOCIDOS }
 
-/** Lo que se puede hacer desde la pantalla de ajustes. */
-@Suppress("LongParameterList") // Una acción por cada cosa que se puede pulsar.
+/** Lo que se puede hacer en la lista de apartados. */
 class AccionesAjustes(
-    val elegirModo: (Modo400) -> Unit,
-    val avisarDeDesconocidos: (Boolean) -> Unit,
-    val dejarDeSilenciar: (String) -> Unit,
     val pedirPermiso: (Paso) -> Unit,
-    val exportar: () -> Unit,
-    val verAyuda: () -> Unit,
+    val abrir: (Apartado) -> Unit,
     val volver: () -> Unit,
-    val verAcerca: () -> Unit,
 )
 
 class ModeloAjustes(

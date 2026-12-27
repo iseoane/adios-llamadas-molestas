@@ -15,24 +15,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.iseoane.adiosllamadas.notificaciones.AvisoAbierto
-import io.github.iseoane.adiosllamadas.ui.acerca.RutaAcerca
-import io.github.iseoane.adiosllamadas.ui.ajustes.RutaAjustes
 import io.github.iseoane.adiosllamadas.ui.ayuda.RutaAyuda
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.RutaBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.tieneRolDeFiltrado
-import io.github.iseoane.adiosllamadas.ui.exportar.RutaExportar
 import io.github.iseoane.adiosllamadas.ui.llamadas.RutaDetalle
 import io.github.iseoane.adiosllamadas.ui.llamadas.RutaHistorial
 
 private const val BIENVENIDA = "bienvenida"
 private const val HISTORIAL = "historial"
-private const val AJUSTES = "ajustes"
-private const val ACERCA = "acerca"
-private const val EXPORTAR = "exportar"
-private const val AYUDA = "ayuda"
 
-// La ayuda al terminar la bienvenida, con «Ahora no»; la de Ajustes es [AYUDA].
+// La ayuda al terminar la bienvenida, con «Ahora no»; la de Ajustes es otra pantalla.
 private const val AYUDA_INICIAL = "ayuda_inicial"
 private const val ARGUMENTO_ID = "id"
 private const val DETALLE = "llamada/{$ARGUMENTO_ID}"
@@ -64,22 +57,12 @@ fun Navegacion(
                 alAjustes = { navegador.abrir(AJUSTES) },
             )
         }
-        composable(AJUSTES) {
-            RutaAjustes(
-                preferencias,
-                alVolver = { navegador.popBackStack(HISTORIAL, inclusive = false) },
-                alVerAcerca = { navegador.abrir(ACERCA) },
-                alExportar = { navegador.abrir(EXPORTAR) },
-                alVerAyuda = { navegador.abrir(AYUDA) },
-            )
-        }
-        pantallasDeAyuda(navegador, preferencias)
-        composable(EXPORTAR) {
-            RutaExportar(alVolver = { navegador.popBackStack(AJUSTES, inclusive = false) })
-        }
-        composable(ACERCA) {
-            RutaAcerca(alVolver = { navegador.popBackStack(AJUSTES, inclusive = false) })
-        }
+        pantallasDeAjustes(
+            navegador,
+            preferencias,
+            alSalir = { navegador.popBackStack(HISTORIAL, inclusive = false) },
+        )
+        ayudaInicial(navegador, preferencias)
         composable(DETALLE, listOf(navArgument(ARGUMENTO_ID) { type = NavType.LongType })) { entrada ->
             val id = checkNotNull(entrada.arguments).getLong(ARGUMENTO_ID)
             // Hasta el historial y no un paso atrás: dos pulsaciones seguidas no vacían la pila.
@@ -123,13 +106,10 @@ private fun AyudaSinCerrar(
     }
 }
 
-private fun NavGraphBuilder.pantallasDeAyuda(
+private fun NavGraphBuilder.ayudaInicial(
     navegador: NavHostController,
     preferencias: PreferenciasBienvenida,
 ) {
-    composable(AYUDA) {
-        RutaAyuda(enBienvenida = false, alSalir = { navegador.popBackStack(AJUSTES, inclusive = false) })
-    }
     composable(AYUDA_INICIAL) {
         val cerrar: () -> Unit = {
             preferencias.cerrarAyuda()
@@ -142,7 +122,7 @@ private fun NavGraphBuilder.pantallasDeAyuda(
 }
 
 // Dos pulsaciones seguidas no apilan la misma pantalla.
-private fun NavHostController.abrir(destino: String) = navigate(destino) { launchSingleTop = true }
+internal fun NavHostController.abrir(destino: String) = navigate(destino) { launchSingleTop = true }
 
 private fun NavHostController.abrirAyudaPendiente(preferencias: PreferenciasBienvenida) {
     if (preferencias.ayudaPendiente) abrir(AYUDA_INICIAL)
