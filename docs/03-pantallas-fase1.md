@@ -14,7 +14,7 @@ La app es para cualquier persona, y sobre todo para personas mayores. Estas regl
 - Una idea por pantalla y pocas opciones; la recomendada, marcada.
 - Probar con TalkBack y con la letra del sistema al máximo.
 
-Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento, salvo en «Mis llamadas» y en el detalle de una llamada, que se rediseñaron en la fase 2 y siguen lo que dice aquí.
+Diseño gráfico de referencia: lienzo "Adiós Llamadas Molestas — Pantallas", copiado en [`docs/lienzo/`](lienzo/README.md). Los textos del lienzo prevalecen sobre los bocetos de este documento, salvo en la bienvenida, «Mis llamadas» y el detalle de una llamada, que se rediseñaron en la fase 2 y siguen lo que dice aquí.
 
 ## Paleta
 
@@ -24,7 +24,7 @@ Los componentes usan estos tokens, nunca colores literales. Desde la fase 2 la a
 | --- | --- | --- | --- |
 | `fondo` | Fondo de pantalla | `#F4F5F7` | `#0E1B33` |
 | `superficie` | Tarjetas y botones con contorno | `#FFFFFF` | `#182844` |
-| `tinta` | Títulos, texto principal y botón que cierra una pantalla («Continuar») | `#15181D` | `#EEF2F8` |
+| `tinta` | Títulos, texto principal y botón que cierra una pantalla («Empezar») | `#15181D` | `#EEF2F8` |
 | `sobreTinta` | Texto del botón con fondo `tinta` | `#FFFFFF` | `#0E1B33` |
 | `texto` | Párrafos | `#2C3139` | `#D6DEEA` |
 | `secundario` | Texto secundario | `#3B414B` | `#B7C3D6` |
@@ -32,7 +32,7 @@ Los componentes usan estos tokens, nunca colores literales. Desde la fase 2 la a
 | `separador` | Líneas entre filas | `#E1E4E9` | `#2A3C5C` |
 | `neutro` | Fondo de iconos neutros | `#E6E9EE` | `#263858` |
 | `publicidadFondo` / `publicidadTinta` | Icono y avisos de publicidad o estafa | `#FFE9D6` / `#8A3F00` | `#43301F` / `#FFC48A` |
-| `bien` | «Hecho» y su marca | `#155E46` | `#8FD9B6` |
+| `bien` | «Hecho» y su marca, y el progreso de la bienvenida | `#155E46` | `#8FD9B6` |
 | `bienFondo` / `bienTinta` | Confirmaciones y "Protección activada" | `#E3F1EA` / `#0F4A37` | `#143A38` / `#9FE2C2` |
 | `control` | Interruptores y radios apagados | `#5A6270` | `#9AA8C2` |
 | `acento` | Botones rellenos, interruptor encendido, el contorno de «¿Quién era?» y el color de los avisos | `#0B4F96` | `#9CC3F5` |
@@ -57,32 +57,39 @@ Historial ──▶ Detalle de llamada
 
 ## 1. Bienvenida y permisos
 
-Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la app con cada uno. Las medidas y el orden son los de [`Bienvenida.dc.html`](lienzo/Bienvenida.dc.html), con botones de al menos 56 dp; los textos están en [`docs/lienzo/README.md`](lienzo/README.md).
+Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en cada pantalla. No está en el lienzo: la estructura, el orden y los textos salen de la versión «Propuesta» de [`propuesta.html`](../.isswf/initiatives/I0009/diseno/propuesta.html).
 
 ```
 ┌──────────────────────────────────────┐
-│  Te protegemos de las llamadas       │
-│  de publicidad                       │
-│  Esta app reconoce las llamadas de   │
-│  publicidad y las silencia por ti.   │
+│  ▬▬▬ ▬▬▬ ─── ─── ───                 │
 │                                      │
-│  (1) Filtrar llamadas                │
-│      [          Activar           ]  │
-│  (2) Contactos                       │
-│      [          Permitir          ]  │
-│  (3) Avisos                          │
-│      ✓ Hecho                         │
-│  (4) Llamadas contestadas            │
-│      [          Permitir          ]  │
+│                (👤)                  │
+│          Que suene tu gente          │
+│   Con tus contactos, la app sabe     │
+│          a quién no frenar.          │
 │                                      │
-│  Solo el primer paso es obligatorio. │
-│  Si otro bloquea la publicidad …     │
-│  [            Continuar           ]  │
-│ La app no envía nada por su cuenta.  │
+│  [        Permitir contactos      ]  │
+│  [             Ahora no           ]  │
 └──────────────────────────────────────┘
 ```
 
-| Paso | Qué concede | Cuándo está «Hecho» |
+| Paso | Título | Frase | Botón |
+| --- | --- | --- | --- |
+| 1 | Adiós a las llamadas de publicidad | La app las silencia por ti. No envía nada por su cuenta. | Activar |
+| 2 | Que suene tu gente | Con tus contactos, la app sabe a quién no frenar. | Permitir contactos |
+| 3 | Entérate de lo que frena | Te avisa sin que suene la llamada. | Permitir avisos |
+| 4 | Saber si contestaste | La app nunca llama por ti. | Permitir llamadas |
+| 5 | Revisa otros bloqueos | El texto de «Si otro bloquea la publicidad» | Empezar |
+
+- Los pasos 2 a 4 llevan además «Ahora no». El primero es obligatorio: sin el rol no se pasa de él.
+- Al conceder algo se pasa solo al siguiente. Lo ya concedido se salta, también al volver a la bienvenida por haber perdido el rol. Si se niega, la persona sigue en el paso.
+- «Atrás» vuelve al paso anterior sin conceder; si no hay ninguno, sale de la app. Al girar el móvil o recrear la pantalla se sigue en el mismo paso.
+- Durante un segundo tras pulsar un botón o cambiar de paso no se atiende otra pulsación, para que una doble no salte dos pasos.
+- Arriba va el progreso: cinco tramos, más gruesos los alcanzados, que TalkBack lee como «Paso 2 de 5». Al cambiar de paso, el foco va al título.
+- Cada paso cabe en una pantalla de 360 × 640 dp con la letra normal; con la letra grande se desplaza.
+- Diferencias con la propuesta: el paso 5 lleva también el progreso; los tramos pendientes son más finos, para no depender solo del color; y su texto dice «(números bloqueados y filtro de spam)» y que pueden volver a sonar otras llamadas «que esta app no frena», como pide la especificación.
+
+| Paso | Qué concede | Cuándo está concedido |
 | --- | --- | --- |
 | 1. Filtrar llamadas | `ROLE_CALL_SCREENING` | La app tiene el rol |
 | 2. Contactos | `READ_CONTACTS` | Permiso concedido |
@@ -90,14 +97,14 @@ Objetivo: conseguir el rol de filtrado y los permisos, explicando qué hace la a
 | 4. Llamadas contestadas | `READ_PHONE_STATE` | Permiso concedido |
 
 - El estado se lee del sistema al abrir la pantalla y al volver a ella.
-- Cuando Android ya no deja preguntar, el paso dice «Permítelo en los ajustes del móvil.» y su botón es «Abrir ajustes». En Android 10 a 12, «Avisos» desactivados se muestra igual.
+- Cuando Android ya no deja preguntar, el paso dice «Permítelo en los ajustes del móvil.» y su botón es «Abrir ajustes». En Android 10 a 12, el paso de los avisos solo sale si están desactivados, y entonces se muestra así. En Android 17, el rol concede también los avisos y su paso se salta.
 - Cerrar el diálogo de un permiso sin contestar no es un rechazo: el paso sigue igual y se puede volver a pedir. Tras dos cierres seguidos, o si la petición vuelve en menos de medio segundo, pasa a «Abrir ajustes», porque Android no dice si el permiso ya estaba bloqueado.
 - En el rol, Android no dice si volverá a preguntar: la app pasa a «Abrir ajustes» tras dos rechazos, o si la petición vuelve cancelada en menos de 2 segundos.
-- Si el móvil no ofrece el rol, el paso 1 dice «Tu móvil no permite filtrar llamadas.».
-- «Continuar» solo exige el rol de filtrado.
-- Desde la fase 2, antes de «Continuar» sale la tarjeta «Si otro bloquea la publicidad», en lugar del aviso «No bloquees los números 400…». Es la misma que en Ajustes y no se pliega (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»).
+- Si el móvil no ofrece el rol, el paso 1 dice «Tu móvil no permite filtrar llamadas.» y no tiene botón.
+- «Empezar» solo exige el rol de filtrado.
+- El paso 5 explica los bloqueos ajenos con el mismo texto que la tarjeta de Ajustes (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»). No se pliega.
 - La bienvenida sale la primera vez y siempre que falte el rol, también con la app ya abierta.
-- TalkBack anuncia cada título como encabezado, con «Hecho», «Pendiente» o «No disponible».
+- TalkBack anuncia cada título como encabezado.
 
 ## 2. Historial (pantalla principal)
 
@@ -175,7 +182,7 @@ Objetivo: decir qué número era y, desde la fase 2, dejar que el usuario diga q
     - Estafa: «Gracias», «Ya no sonará cuando llame.» si quedó silenciado y el aviso del 017.
     - La conozco: «Entendido», «No te avisaremos de este número. Puedes guardarlo en tus contactos.».
     - No lo sé: «De acuerdo», «Si vuelve a llamar, te lo volveremos a preguntar.».
-- Si tras pulsar una respuesta, anotar la devolución o «No era publicidad» el título de la confirmación no está a la vista, la pantalla se mueve hasta él. Al abrir una llamada ya respondida o al girar el móvil no se mueve. TalkBack la lee una vez.
+- Si tras pulsar una respuesta, anotar la devolución, «No era publicidad» o «Silenciar este número» el título de la confirmación no está a la vista, la pantalla se mueve hasta él. Al abrir una llamada ya respondida o al girar el móvil no se mueve. TalkBack la lee una vez.
 - Si el número está silenciado, «No lo sé» y «Ya no se puede responder» no prometen volver a preguntar: dicen que está silenciado y que el móvil no sonará cuando llame.
 - Si el plazo acaba con la pantalla delante, no se guarda nada y la pantalla lo dice. Si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - Tras responder, cambiar la respuesta o cambiar el silencio, los botones se mueven: durante un segundo no se atiende otra pulsación, como en Ajustes.

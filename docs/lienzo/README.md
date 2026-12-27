@@ -21,7 +21,7 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 
 ## Textos de la fase 1
 
-**Bienvenida.** Título: «Te protegemos de las llamadas de publicidad». Entrada: «Esta app reconoce las llamadas de publicidad y las silencia por ti.» Pie: «Nada sale de tu móvil.» Botón final: «Continuar».
+**Bienvenida.** Desde la fase 2 pide una cosa en cada pantalla y sus textos son los de `docs/03-pantallas-fase1.md`; lo que sigue es el de la fase 1. Título: «Te protegemos de las llamadas de publicidad». Entrada: «Esta app reconoce las llamadas de publicidad y las silencia por ti.» Pie: «Nada sale de tu móvil.» Botón final: «Continuar».
 
 | Paso | Título | Explicación | Botón | Concedido |
 | --- | --- | --- | --- | --- |
