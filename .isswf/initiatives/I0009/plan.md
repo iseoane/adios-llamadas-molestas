@@ -253,13 +253,13 @@ Duda para antes del brief de J004:
 
 ## J011
 
-- Status: pending
+- Status: in-progress
 - Size: S: repite comprobaciones que ya existen.
 - Objective: La fase 2 queda comprobada con las pantallas nuevas.
 - Depends on: J010
-- Brief: [brief-r1.md](jobs/J011/brief-r1.md) (pending until prepared)
+- Brief: [brief-r1.md](jobs/J011/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el brief cuando J010 esté integrado.
+- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
 
 ### Acceptance
 
