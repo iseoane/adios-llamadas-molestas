@@ -23,7 +23,7 @@ La fase 2 se integra en `fase-2`, **nunca en `main`**, que conserva la fase 1. P
 shared/       Kotlin Multiplatform: normalización, reglas, modelos, SQLDelight
 androidApp/   Android: CallScreeningService, notificaciones, UI en Compose
 docs/         diseño y especificaciones
-herramientas/ guiones para probar en el emulador
+herramientas/ guiones de comprobación, en el emulador y en los documentos
 recursos/     icono de la app ya generado (ver recursos/icono/README.md)
 ```
 

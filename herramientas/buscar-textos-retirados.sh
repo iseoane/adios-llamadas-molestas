@@ -59,7 +59,7 @@ def valores(xml):
                 yield limpiar(texto)
 
 
-def patron(texto):
+def patron(texto, siempre_entre_comillas=False):
     """La expresión que encuentra el texto, o None si solo tiene huecos y signos."""
     nucleo = texto.rstrip(".:")
     # Al partir por los huecos, las posiciones impares son su tipo: «s» o «d».
@@ -68,12 +68,13 @@ def patron(texto):
     palabras = re.findall(r"\w+", " ".join(literales))
     if not palabras:
         return None
-    huecos = {"s": f"[^{ABRE}{CIERRA}]+?", "d": r"\d+"}
-    cuerpo = re.escape(literales[0])
+    huecos = {"s": f"[^{ABRE}{CIERRA}]+?", "d": r"(?:\d+|N|…)"}
+    # Cada parte fija es un grupo, detrás del grupo «texto».
+    cuerpo = f"({re.escape(literales[0])})"
     for tipo, literal in zip(partes[1::2], literales[1:]):
-        cuerpo += huecos[tipo] + re.escape(literal)
-    # Una o dos palabras salen en cualquier frase: solo cuentan entre comillas.
-    if len(palabras) <= 2:
+        cuerpo += huecos[tipo] + f"({re.escape(literal)})"
+    # Una o dos palabras salen en cualquier frase: solo cuentan entre comillas. Una cifra vale como palabra.
+    if siempre_entre_comillas or len(palabras) + partes[1::2].count("d") <= 2:
         return re.compile(f"[{ABRE}](?P<texto>{cuerpo})[.:…]?[{CIERRA}]")
     inicio = r"(?<!\w)" if re.match(r"\w", nucleo) else ""
     fin = r"(?!\w)" if re.search(r"\w$", nucleo) else ""
@@ -93,6 +94,9 @@ def buscar(ruta_textos):
     retirados = sorted(set(valores(os.environ["ANTES"])) - ahora)
     patrones = [(texto, expresion) for texto in retirados if (expresion := patron(texto))]
     vigentes = [texto for texto in ahora if not HUECO.search(texto)]
+    vigentes_con_hueco = [
+        expresion for texto in ahora if HUECO.search(texto) and (expresion := patron(texto, True))
+    ]
 
     listado = subprocess.run(
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "docs", "README.md"],
@@ -112,6 +116,10 @@ def buscar(ruta_textos):
                 linea = limpiar(linea)
                 # Lo que forma parte de un texto vigente no es un texto retirado.
                 cubiertos = [tramo for texto in vigentes if texto in linea for tramo in tramos(texto, linea)]
+                # De uno con huecos cuentan sus partes fijas: en un hueco sí puede haber un texto retirado.
+                for expresion in vigentes_con_hueco:
+                    for hallazgo in expresion.finditer(linea):
+                        cubiertos += [hallazgo.span(grupo) for grupo in range(2, expresion.groups + 1)]
                 for texto, expresion in patrones:
                     for hallazgo in expresion.finditer(linea):
                         desde, hasta = hallazgo.span("texto")
