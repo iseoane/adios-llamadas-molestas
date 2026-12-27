@@ -38,7 +38,7 @@ La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada,
 5. Instala encima la versión de la fase 2 con `adb install -r androidApp/build/outputs/apk/release/androidApp-release.apk`, sin abrirla, y llama desde `400123456`.
 6. Repite la orden del paso 4.
 
-Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 3, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
+Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 3, las filas y los ajustes de antes no cambian (salvo el formato interno de `seguimiento_llamada`) y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
 
 ### Criterios de la fase 2
 
@@ -75,7 +75,7 @@ Usa la versión `release` y haz una llamada de calentamiento nada más arrancar 
 | Tema oscuro y letra grande | Ver «Letra grande, pantalla pequeña y lectura en voz alta» | Todo se lee. TalkBack se prueba en un móvil |
 | Sin `INTERNET` | `$ANDROID_HOME/build-tools/<versión>/aapt2 dump permissions androidApp/build/outputs/apk/release/androidApp-release.apk` | Solo `READ_CONTACTS`, `READ_PHONE_STATE`, `POST_NOTIFICATIONS` y el permiso interno de AndroidX |
 
-`timeout=PT2H` y `timeout=PT30M` salen así en `dumpsys notification` de Android 17. Android 10 no escribe la duración: allí las dos horas las comprueba `NotificacionPreguntaTest`, que lee el valor del aviso, y los 30 minutos se comprueban esperando.
+`timeout=PT2H` y `timeout=PT30M` salen así en `dumpsys notification` de Android 17. En `alm_api29` (Android 10) sale la misma duración escrita como una hora de 1970: `timeout=1970-01-01 00:30:00` son 30 minutos, y `02:00:00`, dos horas.
 
 Si haces varias pruebas seguidas y cambias la hora hacia atrás, `adb logcat -c` puede dejar líneas antiguas: compara lo nuevo con lo que había antes de la llamada.
 
@@ -153,7 +153,7 @@ La app nunca escribe números en el registro del sistema.
 
 ### Elegir el modo
 
-En «Mis llamadas», botón «Ajustes». Sin abrir la app, con la base ya creada por una primera llamada, hay que cambiarlo en la base y borrar la copia que lee el filtro. Si no se borra, sigue valiendo el modo anterior:
+En «Mis llamadas», botón «Ajustes» y apartado «Publicidad». Sin abrir la app, con la base ya creada por una primera llamada, hay que cambiarlo en la base y borrar la copia que lee el filtro. Si no se borra, sigue valiendo el modo anterior:
 
 ```bash
 adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
@@ -337,9 +337,9 @@ adb shell date 122810002026.00      # lunes 28/12/2026 a las 10:00
 ```
 
 1. Llama desde `400123456` y cuelga sin contestar.
-2. A las 10:30 (`adb shell date 122810302026.00`) llama desde `612345678` y cuelga sin contestar. Sale como «Llamada sospechosa».
+2. A las 10:30 (`adb shell date 122810302026.00`) llama desde `612345678` y cuelga sin contestar. En la lista y en el aviso sale como «Sospechosa».
 3. En su detalle, abre «Más opciones» y pulsa «Le devolví la llamada» y «No dio tono o se cortó». Gira el móvil y cierra la app: la respuesta sigue.
-4. Al día siguiente, llama desde `400123456` a las 10:00 y desde `612345678` a las 10:20. Sale como «Llamada muy sospechosa», con el motivo «Cuando devolviste la llamada a este número, no dio tono o se cortó».
+4. Al día siguiente, llama desde `400123456` a las 10:00 y desde `612345678` a las 10:20. Sale como «Muy sospechosa», con el motivo «Cuando devolviste la llamada a este número, no dio tono o se cortó».
 5. En el detalle de la primera llamada de `612345678`, pulsa «Cambiar lo que pasó» y «Hablamos más de un minuto». Repite las dos llamadas un día después, a las 10:00 y a las 10:40. La de `612345678` sale sin aviso.
 6. Devuelve la hora automática: `adb shell settings put global auto_time 1`.
 

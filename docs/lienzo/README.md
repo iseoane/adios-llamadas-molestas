@@ -2,7 +2,7 @@
 
 Copia del lienzo de diseño «Adiós Llamadas Molestas — Pantallas» del autor, en su versión del 23/12/2026. **Sus textos prevalecen** sobre los bocetos de `docs/03-pantallas-fase1.md`.
 
-Desde la fase 2 hay dos textos distintos, porque las llamadas se pueden compartir en un fichero: «Nada sale de tu móvil.» pasa a «La app no envía nada por su cuenta.», y «Tu respuesta se queda solo en tu móvil.», a «La app no envía tu respuesta a nadie.».
+Desde la fase 2, como las llamadas se pueden compartir en un fichero, «Nada sale de tu móvil.» pasa a «La app no envía nada por su cuenta.», y «Tu respuesta se queda solo en tu móvil.» ya no sale.
 
 `Bienvenida.dc.html`, `Main.dc.html`, `Detalle.dc.html`, `DetalleDesconocido.dc.html`, `Ajustes.dc.html` y los textos de la bienvenida, de «Mis llamadas», del detalle y de Ajustes de más abajo son los de antes del rediseño: en la fase 2 esas pantallas siguen a `docs/03-pantallas-fase1.md`.
 
@@ -12,7 +12,7 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | --- | --- | --- |
 | `Bienvenida.dc.html` | Bienvenida y permisos | 1 |
 | `Main.dc.html` | Historial («Mis llamadas») | 1 |
-| `Detalle.dc.html` | Detalle de una llamada 400 | 1; el botón «¿No era publicidad? Avísanos» es de la 2 |
+| `Detalle.dc.html` | Detalle de una llamada 400 | 1; el botón «¿No era publicidad? Avísanos» es de la 2 (hoy, «No era publicidad») |
 | `Ajustes.dc.html` | Ajustes | 1; «Ayudar a otras personas» es de la 3 |
 | `Notificacion.dc.html` | Notificación de llamada silenciada | 1 |
 | `DetalleDesconocido.dc.html` | Detalle de un desconocido, «¿Quién era?» | 2 |
@@ -30,7 +30,7 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | 3 | Avisos | Para contarte lo que ha frenado. | Permitir | Hecho |
 | 4 | Llamadas contestadas | Para saber si contestaste. La app nunca llama por ti. | Permitir | Hecho |
 
-El paso 4 no está en el lienzo. Bajo los pasos: «Solo el primer paso es obligatorio.» y, desde la fase 2, la tarjeta «Si otro bloquea la publicidad» (ver `docs/04-fase2-especificacion.md`), que sustituye al aviso de la fase 1. Un permiso que Android ya no deja preguntar: «Permítelo en los ajustes del móvil.», con el botón «Abrir ajustes». Un móvil sin filtrado de llamadas: «Tu móvil no permite filtrar llamadas.».
+El paso 4 no está en el lienzo. Bajo los pasos: «Solo el primer paso es obligatorio.» y, desde la fase 2, la explicación de los bloqueos ajenos (paso «Revisa otros bloqueos»; ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»), que sustituye al aviso de la fase 1. Un permiso que Android ya no deja preguntar: «Permítelo en los ajustes del móvil.», con el botón «Abrir ajustes». Un móvil sin filtrado de llamadas: «Tu móvil no permite filtrar llamadas.».
 
 **Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.» Historial vacío: «Aún no hay llamadas de números desconocidos.» Sin poder leer la base: «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.»
 

@@ -173,7 +173,7 @@ El usuario dice quién le llamó solo si contestó la llamada, porque sin hablar
 | No lo sé | Llamada contestada | Vuelve a preguntar si llama otra vez | No |
 
 - Se pregunta en dos sitios: una notificación justo después de colgar y el detalle de la llamada en el historial.
-- Las llamadas 400 no se preguntan: ya son publicidad por ley. Su detalle tiene el botón “¿No era publicidad? Avísanos”, que deja de silenciar ese número.
+- Las llamadas 400 no se preguntan: ya son publicidad por ley. Su detalle tiene el botón “No era publicidad”, que deja de silenciar ese número.
 - La respuesta se puede cambiar dentro del mismo plazo de 24 horas.
 - Los desconocidos suenan por defecto. Un móvil solo se silencia si el propio usuario lo marcó como publicidad o estafa (queda silenciado por defecto) o pulsó "Silenciar este número" en su detalle, lo contestara o no. Se deshace con "Dejar de silenciar" en el detalle o en Ajustes. Hasta la fase 2 incluida, es la única excepción a no silenciar números que no sean 400, y la llamada se sigue registrando. Nunca se silencia por la puntuación que calcula la app. En la fase 3 se añadirá otra excepción, que la persona tiene que activar: el [silencio automático](#silencio-automático-por-lo-que-marcan-otros-usuarios-fase-3) por lo que marcan otros usuarios.
 

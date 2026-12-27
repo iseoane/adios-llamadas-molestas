@@ -1,0 +1,9 @@
+== C5- sin pregunta: sin contestar, 2 s y 400 contestado
+600000000 telecom=START_RINGER  app=Respuesta PERMITIR en 32
+600000001 telecom=START_RINGER  app=Respuesta PERMITIR en 11
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 10
+ * 1 llamada de publicidad silenciada | None | 1970-01-01 llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+== C5- sin pregunta: contacto contestado
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 29
+ (ninguno)

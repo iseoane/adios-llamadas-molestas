@@ -1,0 +1,14 @@
+detalle-fijo-claro 2 | Volver / 912 345 678 / Hoy a las 10:32. Hablaste 8 segundos. / ¿Quién era? / Publicidad / Estafa / La conozco / No lo sé / Puedes responder hasta mañana a las 10:32. / Por qué es sospechosa / Más opciones
+detalle-fijo-publicidad-claro 1 | Volver / 912 345 678 / Hoy a las 10:32. Hablaste 8 segundos. / Gracias / Ya no sonará cuando llame. / Cambiar respuesta / Por qué es sospechosa / Silenciado / Dejar de silenciar / Más opciones
+--- texto completo
+Volver
+912 345 678
+Hoy a las 10:32. Hablaste 8 segundos.
+Gracias
+Ya no sonará cuando llame.
+Cambiar respuesta
+Por qué es sospechosa
+Silenciado
+Dejar de silenciar
+Más opciones
+guardado PUBLICIDAD

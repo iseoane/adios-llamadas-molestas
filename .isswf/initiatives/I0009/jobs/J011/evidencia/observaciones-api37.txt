@@ -1,0 +1,5 @@
+«Ajustes» sin desplazar [663, 150, 1044, 318] alto dp 56.0
+«Ajustes» desplazada [663, 150, 1044, 318] alto dp 56.0
+toque en y = 318 -> ['Mis llamadas', 'Ajustes', 'Número desconocido, Número oculto, No contestaste, 10:01.']
+12-28 10:03:16.384   630   693 I ActivityManager: Killing 2446:io.github.iseoane.adiosllamadas/u0a162 (adj 0): permissions revoked
+caídas: ninguna
