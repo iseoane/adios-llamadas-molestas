@@ -106,7 +106,7 @@ class RepositorioRespuestas(
     }
 
     /**
-     * «¿No era publicidad?» sobre el 400 de la llamada [eventoId], sin plazo: sus siguientes llamadas
+     * «No era publicidad» sobre el 400 de la llamada [eventoId], sin plazo: sus siguientes llamadas
      * suenan. Devuelve falso, sin guardar nada, si no es la llamada de un 400.
      */
     suspend fun noEraPublicidad(eventoId: Long): Boolean = silenciados.cambiar { base ->

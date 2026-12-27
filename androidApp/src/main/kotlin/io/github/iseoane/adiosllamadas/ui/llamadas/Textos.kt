@@ -55,29 +55,6 @@ fun tituloDeDia(
     }
 }
 
-/** «Hoy, 20 de diciembre, a las 10:14»; más atrás, con el día de la semana en vez de «Hoy» o «Ayer». */
-@Composable
-fun cuandoCompleto(
-    calendario: Calendario,
-    instanteMs: Long,
-): String {
-    val momento = calendario.momento(instanteMs)
-    val dia =
-        when (calendario.cercania(momento.date)) {
-            Cercania.HOY, Cercania.AYER ->
-                stringResource(
-                    R.string.dia_y_hora,
-                    tituloDeDia(calendario, momento.date),
-                    diaDelMes(calendario, momento.date),
-                )
-
-            Cercania.ESTA_SEMANA, Cercania.OTRA -> tituloDeDia(calendario, momento.date)
-        }
-    // En castellano la una va en singular.
-    val union = if (momento.hour == 1) R.string.cuando_a_la else R.string.cuando_a_las
-    return stringResource(union, dia, hora(calendario, instanteMs))
-}
-
 /** La forma corta de las filas del detalle: «Ayer, 17:02», «Viernes, 10:20» o «3 de diciembre, 10:20». */
 @Composable
 fun cuandoBreve(

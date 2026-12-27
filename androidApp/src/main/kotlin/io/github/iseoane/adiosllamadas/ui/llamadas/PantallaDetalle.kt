@@ -1,58 +1,52 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.llamadas
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.R
-import io.github.iseoane.adiosllamadas.datos.EventoLlamada
+import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.historial.Actuacion
 import io.github.iseoane.adiosllamadas.historial.Calendario
+import io.github.iseoane.adiosllamadas.historial.Conversacion
 import io.github.iseoane.adiosllamadas.historial.Pregunta
-import io.github.iseoane.adiosllamadas.historial.Timbre
 import io.github.iseoane.adiosllamadas.historial.actuacion
-import io.github.iseoane.adiosllamadas.historial.desenlace
+import io.github.iseoane.adiosllamadas.historial.conversacion
+import io.github.iseoane.adiosllamadas.historial.frena
 import io.github.iseoane.adiosllamadas.historial.motivosDelAviso
 import io.github.iseoane.adiosllamadas.historial.numeroSilenciable
-import io.github.iseoane.adiosllamadas.historial.timbre
-import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonVolver
-import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
+import io.github.iseoane.adiosllamadas.ui.componentes.CabeceraDesplegable
+import io.github.iseoane.adiosllamadas.ui.componentes.aLaVista
 import io.github.iseoane.adiosllamadas.ui.componentes.conPausa
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
@@ -82,104 +76,231 @@ fun PantallaDetalle(
     fallos: FallosDetalle,
     acciones: AccionesDetalle,
 ) {
-    // Con «Cambiar respuesta» vuelven las opciones; la anterior sigue guardada hasta elegir otra.
-    var cambiando by rememberSaveable { mutableStateOf(false) }
-    // «¿Qué pasó?» abierto, para responder o para cambiar lo respondido.
-    var contandoDevolucion by rememberSaveable { mutableStateOf(false) }
-    val cargado = estado as? EstadoDetalle.Cargado
-    // Al responder o al pedir cambiar la respuesta, los botones de debajo se mueven.
-    val devuelta = cargado?.detalle?.llamada?.datos?.resultadoSaliente
-    val atender =
-        conPausa(listOf(cargado?.pregunta, cargado?.silenciado, cambiando, devuelta, contandoDevolucion))
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
-        LazyColumn(Modifier.safeDrawingPadding(), contentPadding = PaddingValues(20.dp)) {
-            item(key = "volver") { BotonVolver(acciones.volver) }
-            if (estado == EstadoDetalle.NoSePuedeLeer) item(key = "fallo") { AvisoFalloLectura() }
-            if (estado !is EstadoDetalle.Cargado) return@LazyColumn
-            val datos = estado.detalle.llamada.datos
-            val pregunta = estado.pregunta
-            item(key = "cabecera") { Cabecera(datos.categoria) }
-            if (pregunta is Pregunta.QuienEra) item(key = "llamada") { QuienLlamo(estado.calendario, datos) }
-            item(key = "actuacion") { TextoActuacion(datos.actuacion) }
-            datos.nivel.aspecto?.let { item(key = "sospecha") { PorQueEsSospechosa(it, datos.motivosDelAviso) } }
-            preguntaODatos(
-                estado,
-                VistaRespuesta(datos, estado.silenciado, cambiando, fallos.respuesta),
-                AccionesRespuesta(
-                    cambiar = { atender { cambiando = true } },
-                    responder = {
-                        atender {
-                            cambiando = false
-                            acciones.responder(it)
-                        }
-                    },
-                ),
-            )
-            if (estado.admiteDevolucion) {
-                item(key = "devolucion") {
-                    Devolucion(
-                        VistaDevolucion(estado, contandoDevolucion, fallos.devolucion),
-                        accionesDevolucion(atender, { contandoDevolucion = it }, acciones.anotarDevolucion),
-                    )
-                }
-            }
-            datos.numeroSilenciable?.let { numero ->
-                item(key = "silencio") {
-                    Silencio(estado.silenciado, fallos.silencio) { atender { acciones.cambiarSilencio(numero, it) } }
-                }
-            }
-            if (pregunta is Pregunta.QuienEra) {
-                if (datos.timbre != Timbre.NoSono) item(key = "timbre") { CuantoSono(datos) }
-            }
-            otrasLlamadas(estado.calendario, estado.detalle.otras)
-            if (pregunta is Pregunta.Publicidad) {
-                item(key = "no-era-publicidad") {
-                    NoEraPublicidad(pregunta.avisado, estado.modo400, fallos.respuesta, acciones.noEraPublicidad)
-                }
+        Column(
+            Modifier
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BotonVolver(acciones.volver)
+            when (estado) {
+                EstadoDetalle.NoSePuedeLeer -> AvisoFalloLectura()
+                is EstadoDetalle.Cargado -> Llamada(estado, fallos, acciones)
+                EstadoDetalle.NoExiste, null -> Unit
             }
         }
     }
 }
 
-/** «¿Quién era?» o, en las llamadas que no la llevan, los datos. */
-private fun LazyListScope.preguntaODatos(
+/** Lo primero, el número, cuándo llamó y la pregunta; lo demás, plegado. */
+@Composable
+private fun Llamada(
     estado: EstadoDetalle.Cargado,
-    vista: VistaRespuesta,
-    acciones: AccionesRespuesta,
+    fallos: FallosDetalle,
+    acciones: AccionesDetalle,
 ) {
+    val datos = estado.detalle.llamada.datos
+    // Con «Cambiar respuesta» vuelven las opciones; la anterior sigue guardada hasta elegir otra.
+    val cambiando = rememberSaveable { mutableStateOf(false) }
+    // «¿Qué pasó?» abierto, para responder o para cambiar lo respondido.
+    val contandoDevolucion = rememberSaveable { mutableStateOf(false) }
+    var porQueAbierto by rememberSaveable { mutableStateOf(false) }
+    var masAbierto by rememberSaveable { mutableStateOf(false) }
+    // Silenciado, o lo ha estado mientras se mira: entonces se ve sin abrir «Más opciones», y al dejar de
+    // silenciarlo «Silenciar este número» queda en el mismo sitio.
+    var estuvoSilenciado by rememberSaveable { mutableStateOf(estado.silenciado) }
+    if (estado.silenciado) estuvoSilenciado = true
+    // Recién pedido desde «Más opciones»: lo que lo confirma sale más arriba, quizá fuera de la vista.
+    var silencioPedido by remember { mutableStateOf(false) }
+    LaunchedEffect(fallos.silencio) { if (fallos.silencio) silencioPedido = false }
+    // Al responder o al pedir cambiar la respuesta, los botones de debajo se mueven.
+    val atender =
+        conPausa(
+            listOf(
+                estado.pregunta,
+                estado.silenciado,
+                cambiando.value,
+                datos.resultadoSaliente,
+                contandoDevolucion.value,
+            ),
+        )
+
+    Cabecera(estado.calendario, datos, estado.pregunta)
     val pregunta = estado.pregunta
     if (pregunta is Pregunta.QuienEra) {
-        item(key = "pregunta") { QuienEra(estado.calendario, pregunta, vista, acciones) }
-    } else {
-        item(key = "datos") { Datos(estado.calendario, vista.datos) }
+        PreguntaQuienEra(estado, fallos.respuesta, cambiando, atender, acciones.responder)
     }
-}
-
-@Composable
-private fun Cabecera(categoria: Categoria) {
-    val titulo: @Composable () -> Unit = {
-        Text(
-            stringResource(textoDeCategoria(categoria)),
-            Modifier.semantics { heading() },
-            style = Letra.tituloHistorial,
+    PorQue(datos, porQueAbierto) { porQueAbierto = it }
+    if (pregunta is Pregunta.Publicidad) {
+        AvisoNoEraPublicidad(estado, pregunta, fallos.respuesta, acciones.noEraPublicidad)
+    }
+    val silencio: @Composable () -> Unit = {
+        datos.numeroSilenciable?.let { numero ->
+            Silencio(estado.silenciado, fallos.silencio) {
+                atender {
+                    silencioPedido = it
+                    acciones.cambiarSilencio(numero, it)
+                }
+            }
+        }
+    }
+    // Juntos, para que sin nada que decir del silencio no quede un hueco doble.
+    Column {
+        SilencioSinPlegar(
+            seVe = estuvoSilenciado,
+            pendiente = silencioPedido && estado.silenciado,
+            alMostrar = { silencioPedido = false },
+            silencio,
         )
+        CabeceraDesplegable(stringResource(R.string.mas_opciones), masAbierto, { masAbierto = it })
     }
-    val margen = Modifier.padding(start = 4.dp, top = 12.dp, end = 4.dp)
-    if (letraMuyGrande()) {
-        Column(margen, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            IconoCategoria(categoria, 60.dp)
-            titulo()
+    if (masAbierto) {
+        MasOpciones(estado) {
+            if (!estuvoSilenciado) silencio()
+            if (estado.admiteDevolucion) {
+                DevolucionDeLaLlamada(estado, fallos.devolucion, contandoDevolucion, atender, acciones.anotarDevolucion)
+            }
         }
-    } else {
-        Row(margen, Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
-            IconoCategoria(categoria, 60.dp)
-            titulo()
+    }
+}
+
+/** Por qué es sospechosa o publicidad, si lo es. */
+@Composable
+private fun PorQue(
+    datos: DatosEvento,
+    abierto: Boolean,
+    alCambiar: (Boolean) -> Unit,
+) {
+    datos.nivel.aspecto?.let { PorQueEsSospechosa(it, datos.motivosDelAviso, abierto, alCambiar) }
+    if (datos.categoria == Categoria.COMERCIAL) PorQueEsPublicidad(abierto, alCambiar)
+}
+
+/** El [silencio] de un número silenciado, fuera de «Más opciones». [pendiente]: recién pedido y sin enseñar. */
+@Composable
+private fun SilencioSinPlegar(
+    seVe: Boolean,
+    pendiente: Boolean,
+    alMostrar: () -> Unit,
+    silencio: @Composable () -> Unit,
+) {
+    // Sigue en la pantalla aunque no tenga nada dentro, y por eso TalkBack lee lo que aparece.
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        if (seVe) {
+            Box(Modifier.aLaVista(pendiente, alMostrar)) { silencio() }
+            Spacer(Modifier.height(12.dp))
         }
     }
 }
 
 @Composable
-private fun TextoActuacion(actuacion: Actuacion) {
+private fun PreguntaQuienEra(
+    estado: EstadoDetalle.Cargado,
+    fallo: FalloRespuesta?,
+    cambiando: MutableState<Boolean>,
+    atender: (() -> Unit) -> Unit,
+    responder: (Respuesta) -> Unit,
+) {
+    val datos = estado.detalle.llamada.datos
+    val pregunta = estado.pregunta as? Pregunta.QuienEra ?: return
+    // Lo recién pulsado. No se guarda: al recrear la pantalla no hay nada que enseñar.
+    var respondido by remember { mutableStateOf<Respuesta?>(null) }
+    QuienEra(
+        estado.calendario,
+        pregunta,
+        datos.conversacion,
+        VistaRespuesta(datos, estado.silenciado, cambiando.value, fallo, respondido),
+        AccionesRespuesta(
+            cambiar = { atender { cambiando.value = true } },
+            responder = {
+                atender {
+                    cambiando.value = false
+                    respondido = it
+                    responder(it)
+                }
+            },
+            mostrada = { respondido = null },
+        ),
+    )
+}
+
+@Composable
+private fun AvisoNoEraPublicidad(
+    estado: EstadoDetalle.Cargado,
+    pregunta: Pregunta.Publicidad,
+    fallo: FalloRespuesta?,
+    noEraPublicidad: () -> Unit,
+) {
+    var avisado by remember { mutableStateOf(false) }
+    val confirmacion = ConfirmacionPendiente(avisado && pregunta.avisado) { avisado = false }
+    NoEraPublicidad(pregunta.avisado, estado.modo400, fallo, confirmacion) {
+        avisado = true
+        noEraPublicidad()
+    }
+}
+
+@Composable
+private fun DevolucionDeLaLlamada(
+    estado: EstadoDetalle.Cargado,
+    sinGuardar: Boolean,
+    contando: MutableState<Boolean>,
+    atender: (() -> Unit) -> Unit,
+    anotar: (ResultadoSaliente?) -> Unit,
+) {
+    var anotado by remember { mutableStateOf<ResultadoSaliente?>(null) }
+    Devolucion(
+        VistaDevolucion(estado, contando.value, sinGuardar, anotado),
+        accionesDevolucion(
+            atender,
+            { contando.value = it },
+            {
+                anotado = it
+                anotar(it)
+            },
+            { anotado = null },
+        ),
+    )
+}
+
+/** El número, cuándo llamó, cuánto se habló y, si hizo algo más que dejarla sonar, qué hizo la app. */
+@Composable
+private fun Cabecera(
+    calendario: Calendario,
+    datos: DatosEvento,
+    pregunta: Pregunta,
+) {
+    Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (datos.categoria == Categoria.COMERCIAL || datos.categoria == Categoria.ESTAFA) {
+            val colores = Tema.colores
+            Etiqueta(
+                stringResource(textoDeCategoria(datos.categoria)),
+                if (datos.categoria == Categoria.COMERCIAL) R.drawable.ic_publicidad else R.drawable.ic_sospechosa,
+                fondo = colores.publicidadFondo,
+                tinta = colores.publicidadTinta,
+            )
+        }
+        Text(numeroDeFila(datos), Modifier.semantics { heading() }, style = Letra.tituloHistorial)
+        val cuando =
+            stringResource(R.string.detalle_cuando_llamo, cuandoEnFrase(calendario, datos.instanteMs))
+                .replaceFirstChar { it.titlecase(CASTELLANO) }
+        // Una silenciada se puede coger. Si no se cogió, sobra decirlo: el móvil no sonó.
+        val conversacion =
+            datos.conversacion.takeIf {
+                pregunta is Pregunta.QuienEra && (it is Conversacion.Hablada || !datos.modoAplicado.frena)
+            }
+        val hablado = conversacion?.let { textoDeConversacion(it) }
+        Text(
+            listOfNotNull(cuando, hablado).joinToString(" "),
+            color = Tema.colores.texto,
+            style = Letra.entrada,
+        )
+        if (datos.actuacion != Actuacion.DEJO_SONAR) TextoActuacion(datos.actuacion)
+    }
+}
+
+@Composable
+internal fun TextoActuacion(actuacion: Actuacion) {
     val texto =
         when (actuacion) {
             Actuacion.SILENCIO -> R.string.detalle_silencio
@@ -193,95 +314,24 @@ private fun TextoActuacion(actuacion: Actuacion) {
         }
     Text(
         AnnotatedString.fromHtml(stringResource(texto)),
-        Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
         color = Tema.colores.texto,
         style = Letra.entrada,
     )
 }
 
-/** «Silenciar este número», o que ya está silenciado, con la forma de deshacerlo. */
 @Composable
-private fun Silencio(
-    silenciado: Boolean,
-    sinGuardar: Boolean,
+private fun PorQueEsPublicidad(
+    abierto: Boolean,
     alCambiar: (Boolean) -> Unit,
 ) {
-    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // Sigue en la pantalla al cambiar lo de dentro, y por eso TalkBack lee lo nuevo.
-        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-            if (silenciado) {
-                Silenciado(alDejar = { alCambiar(false) })
-            } else {
-                BotonContorno(
-                    stringResource(R.string.silenciar_numero),
-                    R.drawable.ic_silenciar,
-                    { alCambiar(true) },
-                )
-            }
-        }
-        if (sinGuardar) TextoDeFallo(stringResource(R.string.fallo_al_guardar))
-    }
-}
-
-@Composable
-private fun Silenciado(alDejar: () -> Unit) {
-    // Con la letra grande el botón pasa debajo.
-    FlowRow(
-        Modifier
-            .fillMaxWidth()
-            .background(Tema.colores.superficie, RoundedCornerShape(ESQUINA))
-            .padding(start = 18.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            stringResource(R.string.silenciado),
-            Modifier.align(Alignment.CenterVertically).padding(end = 12.dp),
-            style = Letra.entrada.copy(fontWeight = FontWeight.Bold),
-        )
-        BotonContorno(stringResource(R.string.dejar_de_silenciar), icono = null, alDejar)
-    }
-}
-
-private fun LazyListScope.otrasLlamadas(
-    calendario: Calendario,
-    otras: List<EventoLlamada>,
-) {
-    item(key = "titulo-otras") {
-        val titulo =
-            if (otras.isEmpty()) {
-                stringResource(R.string.detalle_sin_otras)
-            } else {
-                pluralStringResource(R.plurals.detalle_veces, otras.size + 1, otras.size + 1)
-            }
-        Text(
-            titulo,
-            Modifier.padding(start = 4.dp, top = 20.dp, end = 4.dp, bottom = 12.dp).semantics { heading() },
-            style = Letra.tituloTarjeta,
-        )
-    }
-    // Las filas forman una sola tarjeta, redondeada en la primera y en la última.
-    itemsIndexed(otras, key = { _, llamada -> llamada.id }) { posicion, llamada ->
-        val arriba = if (posicion == 0) ESQUINA else 0.dp
-        val abajo = if (posicion == otras.lastIndex) ESQUINA else 0.dp
-        Bloque(RoundedCornerShape(arriba, arriba, abajo, abajo)) {
-            if (posicion > 0) HorizontalDivider(color = Tema.colores.separador)
-            // Si las dos partes no caben en una línea, el resultado baja.
-            FlowRow(
-                Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics(mergeDescendants = true) {},
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(
-                    cuandoBreve(calendario, llamada.datos.instanteMs),
-                    Modifier.padding(end = 12.dp),
-                    style = Letra.entrada,
-                )
-                Text(
-                    stringResource(textoDeDesenlace(llamada.datos.desenlace)),
-                    color = Tema.colores.secundario,
-                    style = Letra.entrada,
-                )
-            }
+    CabeceraDesplegable(stringResource(R.string.detalle_por_que), abierto, alCambiar)
+    if (abierto) {
+        Bloque {
+            Text(
+                stringResource(R.string.detalle_por_que_400),
+                Modifier.padding(vertical = 14.dp),
+                style = Letra.entrada,
+            )
         }
     }
 }

@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -29,4 +30,26 @@ internal fun Modifier.anunciado(texto: String): Modifier {
         visto = true
     }
     return bringIntoViewRequester(vista).semantics { liveRegion = LiveRegionMode.Polite }
+}
+
+/**
+ * Para el título de lo que responde a una pulsación: con [pendiente], la pantalla se mueve hasta él si no
+ * está a la vista y avisa con [alMostrar]. Sin [pendiente] no se mueve, así que abrir o recrear una pantalla
+ * con la respuesta ya guardada la deja donde estaba.
+ */
+@Composable
+internal fun Modifier.aLaVista(
+    pendiente: Boolean,
+    alMostrar: () -> Unit,
+): Modifier {
+    val vista = remember { BringIntoViewRequester() }
+    if (pendiente) {
+        LaunchedEffect(Unit) {
+            // Lo que se acaba de cambiar todavía no está colocado.
+            withFrameNanos {}
+            vista.bringIntoView()
+            alMostrar()
+        }
+    }
+    return bringIntoViewRequester(vista)
 }

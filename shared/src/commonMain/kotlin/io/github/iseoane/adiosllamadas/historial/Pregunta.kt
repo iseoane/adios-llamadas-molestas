@@ -20,11 +20,10 @@ sealed interface Pregunta {
     data class QuienEra(
         val respuesta: Respuesta?,
         val opciones: Set<Respuesta>,
-        val contestada: Boolean,
         val hastaMs: Long,
     ) : Pregunta
 
-    /** «¿No era publicidad?», de un 400. [avisado]: el usuario ya dijo que ese número no lo era. */
+    /** «No era publicidad», de un 400. [avisado]: el usuario ya dijo que ese número no lo era. */
     data class Publicidad(
         val avisado: Boolean,
     ) : Pregunta
@@ -55,7 +54,6 @@ fun preguntaSobre(
             Pregunta.QuienEra(
                 respuesta = respuesta,
                 opciones = validador.opcionesPermitidas(evento, ahora),
-                contestada = validador.contestada(evento),
                 hastaMs = datos.instanteMs + Plazos.RESPUESTA.inWholeMilliseconds,
             )
     }

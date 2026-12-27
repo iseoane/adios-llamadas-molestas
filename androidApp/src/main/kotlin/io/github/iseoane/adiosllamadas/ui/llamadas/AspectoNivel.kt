@@ -14,14 +14,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.R
+import io.github.iseoane.adiosllamadas.ui.componentes.CabeceraDesplegable
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
@@ -43,45 +44,63 @@ internal val NivelAviso.aspecto: AspectoNivel?
         NivelAviso.ROJO -> AspectoNivel.ROJO
     }
 
-/** El icono y las palabras de un nivel, en una línea o en las que hagan falta. */
+/** Un icono y unas palabras, en una línea o en las que hagan falta. */
 @Composable
-internal fun EtiquetaNivel(aspecto: AspectoNivel) {
-    val colores = Tema.colores
-    val rojo = aspecto == AspectoNivel.ROJO
-    val tinta = if (rojo) colores.publicidadTinta else colores.tinta
+internal fun Etiqueta(
+    texto: String,
+    icono: Int,
+    fondo: Color,
+    tinta: Color,
+) {
     Row(
         Modifier
-            .background(if (rojo) colores.publicidadFondo else colores.neutro, RoundedCornerShape(12.dp))
+            .background(fondo, RoundedCornerShape(12.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(aspecto.icono), contentDescription = null, Modifier.size(22.dp), tint = tinta)
-        Text(stringResource(aspecto.texto), color = tinta, style = Letra.cuerpo.copy(fontWeight = FontWeight.Bold))
+        Icon(painterResource(icono), contentDescription = null, Modifier.size(22.dp), tint = tinta)
+        Text(texto, color = tinta, style = Letra.cuerpo.copy(fontWeight = FontWeight.Bold))
     }
 }
 
-/** El nivel de la llamada y sus motivos, cada uno en su frase. Sin motivos, solo el nivel. */
+/** El icono y las palabras de un nivel. */
+@Composable
+internal fun EtiquetaNivel(aspecto: AspectoNivel) {
+    val colores = Tema.colores
+    val rojo = aspecto == AspectoNivel.ROJO
+    Etiqueta(
+        stringResource(aspecto.texto),
+        aspecto.icono,
+        fondo = if (rojo) colores.publicidadFondo else colores.neutro,
+        tinta = if (rojo) colores.publicidadTinta else colores.tinta,
+    )
+}
+
+/**
+ * «Por qué es sospechosa», con el icono del nivel, y sus motivos, cada uno en su frase. Sin motivos no hay
+ * nada que abrir: solo el nivel.
+ */
 @Composable
 internal fun PorQueEsSospechosa(
     aspecto: AspectoNivel,
     motivos: List<String>,
+    abierto: Boolean,
+    alCambiar: (Boolean) -> Unit,
 ) {
-    Column(Modifier.padding(bottom = 12.dp)) {
+    if (motivos.isEmpty()) {
+        EtiquetaNivel(aspecto)
+        return
+    }
+    val titulo =
+        if (aspecto == AspectoNivel.ROJO) R.string.por_que_muy_sospechosa else R.string.por_que_sospechosa
+    CabeceraDesplegable(stringResource(titulo), abierto, alCambiar, aspecto.icono)
+    if (abierto) {
         Bloque {
             Column(
                 Modifier.fillMaxWidth().padding(vertical = 14.dp).semantics(mergeDescendants = true) {},
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                EtiquetaNivel(aspecto)
-                if (motivos.isNotEmpty()) {
-                    Text(
-                        stringResource(R.string.detalle_por_que_sospecha),
-                        Modifier.semantics { heading() },
-                        color = Tema.colores.secundario,
-                        style = Letra.cuerpo,
-                    )
-                }
                 motivos.forEach { Text(stringResource(R.string.detalle_motivo, it), style = Letra.entrada) }
             }
         }

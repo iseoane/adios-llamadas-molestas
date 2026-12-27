@@ -52,11 +52,11 @@ class PreguntaTest {
         val hasta = (LLAMADA + 24.hours).toEpochMilliseconds()
 
         assertEquals(
-            Pregunta.QuienEra(null, Respuesta.entries.toSet(), contestada = true, hasta),
+            Pregunta.QuienEra(null, Respuesta.entries.toSet(), hasta),
             preguntar(evento()),
         )
         assertEquals(
-            Pregunta.QuienEra(null, emptySet(), contestada = true, hasta),
+            Pregunta.QuienEra(null, emptySet(), hasta),
             preguntar(evento(), ahora = LLAMADA + 24.hours + 1.milliseconds),
         )
     }
@@ -66,7 +66,6 @@ class PreguntaTest {
         val pregunta = preguntar(evento(duracionMs = null)) as Pregunta.QuienEra
 
         assertEquals(setOf(Respuesta.CONOCIDO), pregunta.opciones)
-        assertEquals(false, pregunta.contestada)
     }
 
     @Test

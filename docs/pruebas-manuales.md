@@ -60,15 +60,15 @@ Usa la versión `release` y haz una llamada de calentamiento nada más arrancar 
 | Fijo con muchas señales | `912345678`; al día siguiente, `400123456`, `400000000`, `687654321` y `912345678` | El último suma más de 60 puntos y sigue en «Sospechosa», nunca «Muy sospechosa» |
 | Fijo sin otra señal | `400123456` y, dos horas después, `912345678` | Suena sin aviso |
 | Móvil en rojo | `400123456`, `400000000`, `687654321` y `612345678`, seguidas | La última suena y avisa «Muy sospechosa» |
-| Nada sobre la norma de un fijo | Contestar 7 s a `912345678` y responder «Publicidad» en su detalle | No sale «Esto no está permitido» |
+| Nada sobre la norma de un fijo | Contestar 7 s a `912345678` y responder «Publicidad» en su detalle | No sale nada sobre lo que las empresas pueden hacer |
 | La pregunta y su caducidad | Contestar 7 s a un desconocido y no tocar la app durante 31 minutos de reloj (cambiar la hora no vale) | A los 29 minutos la pregunta sigue; a los 31, ya no. No la pares ni reinstales entretanto: se borran los avisos |
 | «Publicidad» desde la notificación | Ver «¿Quién te ha llamado?». Los botones salen en mayúsculas y, en Android 17, puede que haya que desplegar el aviso | Se guarda sin abrir la app y la siguiente llamada no suena |
-| Sin contestar | Detalle de una llamada sin contestar | Solo «Alguien que conozco» |
+| Sin contestar | Detalle de una llamada sin contestar | Solo «La conozco» |
 | Plazo de 24 h | Contestar 7 s, adelantar la hora 23 h y abrir el detalle; adelantarla 2 h más y volver a abrirlo | Primero las opciones; después, «Ya no se puede responder» |
-| Conocido | En el detalle de un número con aviso, «Alguien que conozco»; activar «Avisarme también de ellos» y volver a llamar después de un 400 | Suena sin ningún aviso, tampoco el de número desconocido, y al contestar no pregunta |
+| Conocido | En el detalle de un número con aviso, «La conozco»; activar «Avisarme también de ellos» y volver a llamar después de un 400 | Suena sin ningún aviso, tampoco el de número desconocido, y al contestar no pregunta |
 | Publicidad y estafa | Ver «Respuestas del usuario». Tras «Dejar de silenciar», llamar tres veces, una contestada | No suena mientras está marcado; después suena siempre |
 | Silenciar un no contestado | Ver «Números silenciados» | La siguiente llamada no suena; otro número, sí |
-| «¿No era publicidad?» | `400123456`, pulsarlo en su detalle y volver a llamar | Suena. `400000000` sigue sin sonar |
+| «No era publicidad» | `400123456`, pulsarlo en su detalle y volver a llamar | Suena. `400000000` sigue sin sonar |
 | CSV | Ver «Guardar o compartir las llamadas» | Columnas y tildes correctas |
 | Ayuda según la marca | Ver «Ayuda según la marca» | Sale una vez |
 | Bloqueos ajenos | Ver «Bienvenida» | La tarjeta, en la bienvenida y en «Ajustes» |
@@ -201,7 +201,7 @@ Si el administrador oculta esos contactos o el perfil está en pausa, la app pue
 
 ### Números silenciados
 
-Con el emulador preparado como en «Preparación de las llamadas». Haz una llamada desde `612345678` sin contestar, abre la app, entra en su detalle y pulsa «Silenciar este número»; para deshacerlo, «Dejar de silenciar». Después sal de la app y comprueba la copia:
+Con el emulador preparado como en «Preparación de las llamadas». Haz una llamada desde `612345678` sin contestar, abre la app, entra en su detalle, abre «Más opciones» y pulsa «Silenciar este número»; para deshacerlo, «Dejar de silenciar». Después sal de la app y comprueba la copia:
 
 ```bash
 adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"marcas":{"612345678":"SILENCIADO_A_MANO"}} o {"marcas":{}}
@@ -229,7 +229,7 @@ En «Ajustes», bajo «Números que silencias»:
 | --- | --- | --- |
 | Sin ninguno | Abrir Ajustes sin haber silenciado | «No silencias ningún número.» y dónde se silencian |
 | Varios | Silenciar `600000000` y `612345678` desde su detalle | Los dos, el último arriba, cada uno con «Silenciaste este número.» y «Dejar de silenciar» |
-| Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y su detalle ofrece «Silenciar este número»; `600000000` suena y `612345678` no |
+| Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y en «Más opciones» de su detalle está «Silenciar este número»; `600000000` suena y `612345678` no |
 | Dos pulsaciones seguidas | Con dos o más silenciados, pulsar dos veces seguidas el botón del primero | Solo sale el primero y se lee «El … volverá a sonar cuando llame.» |
 | No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir Ajustes y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
 
@@ -274,19 +274,19 @@ adb emu gsm call 612345678; sleep 3; adb emu gsm accept 612345678; sleep 7; adb 
 
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
-| Pregunta | Abrir el detalle del móvil | «… te llamó hoy a las …. Hablaste N segundos.», las cuatro opciones y «Puedes responder hasta mañana a las ….» |
-| Publicidad en un móvil | «Publicidad» y volver a llamar | «Gracias», «Lo hemos silenciado…», «Esto no está permitido» y «Silenciado»; la llamada no suena y su detalle dice «Lo marcaste como publicidad: tu móvil no sonó.» |
-| Cambiar | «Cambiar respuesta» y elegir cada una de las demás | «Intento de estafa»: el aviso del 017 y silenciado, y la siguiente llamada no suena. «Alguien que conozco»: «Entendido», sin silencio, y la siguiente suena. «No lo sé»: «De acuerdo» |
-| Publicidad en un fijo | «Publicidad» en el detalle de `912345678` | «Gracias» y «Lo hemos silenciado…», sin «Esto no está permitido» ni nada sobre la norma |
-| Sin contestar | Llamar sin contestar y abrir el detalle | «No contestaste.» y solo «Alguien que conozco» |
-| Muy corta | Contestar y colgar a los 2 s | «Hablaste N segundos.», «Solo puedes decir que era publicidad o una estafa si hablaste un poco más…» y solo «Alguien que conozco» |
-| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no ha podido medir si hablaste ni cuánto tiempo…» y solo «Alguien que conozco» |
-| Doble pulsación | Pulsar dos veces seguidas «Alguien que conozco», y después «Cambiar respuesta» | Solo cuenta la primera: el número no queda silenciado ni cambia la respuesta |
+| Pregunta | Abrir el detalle del móvil | El número, «Hoy a las …. Hablaste N segundos.», las cuatro opciones sin desplazar la pantalla y «Puedes responder hasta mañana a las ….»; «Por qué es sospechosa», si la llamada lleva aviso, y «Más opciones», plegados |
+| Publicidad en un móvil | «Publicidad» y volver a llamar | «Gracias», «Ya no sonará cuando llame.», lo que las empresas no pueden hacer desde un móvil y, debajo, «Silenciado»; el título queda a la vista; la llamada no suena y su detalle dice «Lo marcaste como publicidad: tu móvil no sonó.» |
+| Cambiar | «Cambiar respuesta» y elegir cada una de las demás | «Estafa»: el aviso del 017 y silenciado, y la siguiente llamada no suena. «La conozco»: «Entendido», sin silencio, y la siguiente suena. «No lo sé»: «De acuerdo» |
+| Publicidad en un fijo | «Publicidad» en el detalle de `912345678` | «Gracias» y «Ya no sonará cuando llame.», sin nada sobre la norma |
+| Sin contestar | Llamar sin contestar y abrir el detalle | «No contestaste.», solo «La conozco» y «Solo puedes marcar publicidad o estafa si contestaste.» |
+| Muy corta | Contestar y colgar a los 2 s | «Hablaste N segundos.», «Solo puedes marcar publicidad o estafa si hablaste un poco más.» y solo «La conozco» |
+| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no pudo medir si hablaste…» y solo «La conozco» |
+| Doble pulsación | Pulsar dos veces seguidas «La conozco», y después «Cambiar respuesta» | Solo cuenta la primera: el número no queda silenciado ni cambia la respuesta |
 | Ya silenciado | «Publicidad», «Cambiar respuesta» y «No lo sé» | «Está silenciado: tu móvil no sonará cuando llame.» |
-| Extranjero | Llamar desde `+33123456789`, contestar más de 5 s y responder «Publicidad» | «Gracias», sin prometer silencio, sin la norma y sin «Silenciar este número» |
+| Extranjero | Llamar desde `+33123456789`, contestar más de 5 s y responder «Publicidad» | «Gracias», sin prometer silencio, sin la norma y sin «Silenciar este número» en «Más opciones» |
 | Plazo que vence con la pantalla abierta | Atrasar `instante_ms` a 23 h y 59 min, abrir el detalle y esperar | La pregunta pasa sola a «Ya no se puede responder» |
 | Plazo vencido | Atrasar `instante_ms` de una llamada respondida y de otra sin responder más de 24 h, y volver a abrir la app | La primera conserva la respuesta sin «Cambiar respuesta»; la segunda dice «Ya no se puede responder» |
-| 400 | «¿No era publicidad? Avísanos» y volver a llamar | «Gracias. No volveremos a silenciar este número.»; la llamada suena |
+| 400 | «No era publicidad» y volver a llamar | «Gracias», «No volveremos a silenciar este número.»; la llamada suena |
 | Girar y volver a abrir | Girar el móvil en cada estado; `adb shell am force-stop …` y abrir el detalle | El mismo estado. Lo que se está cambiando y aún no se ha elegido se conserva al girar |
 | Ajustes | Con un número de cada marca, «Números que silencias» | «Silenciaste este número.», «Lo marcaste como publicidad.» y «Lo marcaste como posible estafa.» |
 
@@ -335,7 +335,7 @@ adb shell date 122810002026.00      # lunes 28/12/2026 a las 10:00
 
 1. Llama desde `400123456` y cuelga sin contestar.
 2. A las 10:30 (`adb shell date 122810302026.00`) llama desde `612345678` y cuelga sin contestar. Sale como «Llamada sospechosa».
-3. En su detalle, pulsa «Le devolví la llamada» y «No dio tono o se cortó». Gira el móvil y cierra la app: la respuesta sigue.
+3. En su detalle, abre «Más opciones» y pulsa «Le devolví la llamada» y «No dio tono o se cortó». Gira el móvil y cierra la app: la respuesta sigue.
 4. Al día siguiente, llama desde `400123456` a las 10:00 y desde `612345678` a las 10:20. Sale como «Llamada muy sospechosa», con el motivo «Cuando devolviste la llamada a este número, no dio tono o se cortó».
 5. En el detalle de la primera llamada de `612345678`, pulsa «Cambiar lo que pasó» y «Hablamos más de un minuto». Repite las dos llamadas un día después, a las 10:00 y a las 10:40. La de `612345678` sale sin aviso.
 6. Devuelve la hora automática: `adb shell settings put global auto_time 1`.
@@ -411,7 +411,7 @@ Con el emulador preparado como en «Preparación de las llamadas» y el modo «S
 
 Repite el primer caso con la app recién muerta (`adb shell am kill`) antes de la última llamada. El caso del fijo solo cercano necesita que la segunda llamada llegue en otra franja: cambia la hora entre las dos.
 
-Los avisos comparten grupo y caducidad (`timeout=PT2H`) con los de llamadas silenciadas. Al tocar uno se abre su detalle, con el nivel y «Por qué». Contestar la llamada más de 5 s cambia el aviso por «¿Quién te ha llamado?».
+Los avisos comparten grupo y caducidad (`timeout=PT2H`) con los de llamadas silenciadas. Al tocar uno se abre su detalle, con «Por qué es sospechosa» plegado. Contestar la llamada más de 5 s cambia el aviso por «¿Quién te ha llamado?».
 
 Para medir la respuesta con un historial largo, inserta miles de llamadas antiguas y llama desde un número desconocido; el tiempo sale en `adb logcat -s AdiosLlamadas`:
 
@@ -474,7 +474,7 @@ Con llamadas de la tabla anterior guardadas. Para probar en otros días, adelant
 | Sin un permiso | Quitar uno (`adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS`), abrir la app y tocar la tarjeta | Dice «Falta algún permiso», no «Protección activada», y lleva a «Ajustes» |
 | ¿Quién era? | Contestar 7 s a `612345678`, abrir la app, tocar «¿Quién era?» y responder | Abre su detalle; al volver ya no sale, tampoco por otra llamada anterior de ese número. Si vuelve a llamar, solo sale si se respondió «No lo sé». Sin contestar, o con menos de 5 s, no sale |
 | Llega una llamada | Con «Mis llamadas» abierta, llamar | Aparece sola, arriba; con un 400, la primera tarjeta cuenta una más |
-| Detalle | Abrir una fila | Número, momento, qué hizo la app y, en los 400, «Por qué es publicidad» |
+| Detalle | Abrir una fila | Número, momento, qué hizo la app si hizo algo más que dejarla sonar y, en los 400, «Por qué es publicidad» plegado |
 | Medianoche | Con la lista arriba del todo, `adb shell settings put global auto_time 0` y `adb shell date 122423592026.40` (mes, día, hora, minuto, año y segundos); esperar 30 s. Al acabar, `auto_time 1` | Lo de «Hoy» pasa a «Ayer» |
 | Volver | Bajar, abrir una llamada y pulsar «Volver» | La misma posición |
 | Girar | Girar en el historial y en el detalle | La misma pantalla y posición |
@@ -702,8 +702,8 @@ Para las que necesitan una llamada, pide a alguien que te llame desde un número
 | Timbre y conversación reales | Que te llamen y deja sonar unos 10 segundos sin coger; que vuelvan a llamar, coge y habla 20 segundos | «Cuánto sonó» y «Hablaste …» se parecen a lo real |
 | La pregunta | Contesta una llamada de más de 5 segundos | Sale «¿Quién te ha llamado?» y, si no la tocas, se va a los 30 minutos |
 | Avisos con la pantalla bloqueada | Lo mismo, con el móvil bloqueado. Pulsa «Conocido» sin desbloquear, si tu móvil lo permite | Sale el aviso según lo que permitas ver en la pantalla bloqueada; anota si pide desbloquear y si la respuesta queda guardada |
-| Devolver una llamada sospechosa | Solo si te llega un aviso: en su detalle, «Le devolví la llamada» y lo que pasó. No devuelvas una llamada solo para probar | La respuesta sigue al volver a abrir la app |
-| Silenciar | En el detalle de la persona que te ayuda, «Silenciar este número», que te llame, y «Dejar de silenciar» | No suena y, después, vuelve a sonar |
+| Devolver una llamada sospechosa | Solo si te llega un aviso: en su detalle, «Más opciones», «Le devolví la llamada» y lo que pasó. No devuelvas una llamada solo para probar | La respuesta sigue al volver a abrir la app |
+| Silenciar | En el detalle de la persona que te ayuda, «Más opciones», «Silenciar este número», que te llame, y «Dejar de silenciar» | No suena y, después, vuelve a sonar |
 | TalkBack | Actívalo y recorre la ayuda, el historial, un detalle con «¿Quién era?», Ajustes y «Guardar o compartir mis llamadas». Silencia un número y deja de silenciarlo desde «Ajustes» | Se llega a todos los botones; al quitarlo de la lista se oye «El … volverá a sonar cuando llame.» sin tocar nada |
 | TalkBack y un fallo al guardar | No se puede provocar | Si sale «No se ha podido guardar el cambio.», se oye solo |
 | Ayuda de tu marca | «Ajustes» → «Evitar que el móvil pare la app» y sigue los pasos | Los menús existen y se llaman así. Anota marca, modelo, versión y lo que no coincida |
