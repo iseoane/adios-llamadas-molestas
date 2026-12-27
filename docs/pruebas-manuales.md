@@ -27,7 +27,7 @@ La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada,
 
 1. Desinstala la app, instala el APK de la fase 1 y dale el rol y los permisos (ver «Preparación de las llamadas»).
 2. Haz unas llamadas: una de `400123456` sin contestar, una de `612345678` contestada y otra de `600000000` sin contestar.
-3. Abre la app, pulsa «Continuar» y en «Ajustes» elige «Colgarlas» y activa «Avisarme también de ellos».
+3. Abre la app, pulsa «Continuar» (es la bienvenida de la fase 1) y en «Ajustes» elige «Colgarlas» y activa «Avisarme también de ellos».
 4. Guarda lo que hay:
 
     ```bash
@@ -71,7 +71,7 @@ Usa la versión `release` y haz una llamada de calentamiento nada más arrancar 
 | «No era publicidad» | `400123456`, pulsarlo en su detalle y volver a llamar | Suena. `400000000` sigue sin sonar |
 | CSV | Ver «Guardar o compartir las llamadas» | Columnas y tildes correctas |
 | Ayuda según la marca | Ver «Ayuda según la marca» | Sale una vez |
-| Bloqueos ajenos | Ver «Bienvenida» | La tarjeta, en la bienvenida y en «Ajustes» |
+| Bloqueos ajenos | Ver «Bienvenida» | El mismo texto, en la bienvenida y en la tarjeta de «Ajustes» |
 | Tema oscuro y letra grande | Ver «Letra grande, pantalla pequeña y lectura en voz alta» | Todo se lee. TalkBack se prueba en un móvil |
 | Sin `INTERNET` | `$ANDROID_HOME/build-tools/<versión>/aapt2 dump permissions androidApp/build/outputs/apk/release/androidApp-release.apk` | Solo `READ_CONTACTS`, `READ_PHONE_STATE`, `POST_NOTIFICATIONS` y el permiso interno de AndroidX |
 
@@ -93,17 +93,20 @@ Desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y
 
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
-| Primera vez | Abrir la app | Bienvenida. «Continuar» desactivado. En Android 10, «Avisos» ya está «Hecho» |
-| Bloqueos ajenos | Leer «Si otro bloquea la publicidad» en la bienvenida y en «Ajustes» | El mismo texto en las dos: quién puede bloquear, qué pasa con los 400, dónde revisarlo y qué pasa al desactivarlo. No dice que haya un bloqueo activo |
-| Conceder | Cada botón, y aceptar | El paso pasa a «Hecho». Con el rol, «Continuar» se activa. En Android 17, el rol concede también los avisos |
-| Rechazar una vez | Rechazar un permiso o el rol | El botón sigue igual |
+| Primera vez | Abrir la app | Paso 1 de 5, «Activar», sin «Ahora no» |
+| Conceder | En cada paso, su botón, y aceptar | Se pasa solo al siguiente paso sin conceder. En Android 17, el rol concede también los avisos y su paso se salta; en Android 10 los avisos ya están concedidos |
+| Rechazar una vez | Rechazar un permiso o el rol | Sigue en el paso, con el mismo botón |
 | Cerrar sin contestar (Android 17) | «Atrás» en el primer diálogo de un permiso. En Android 10 el diálogo no se cierra así | El botón sigue igual y vuelve a preguntar. Al segundo cierre seguido, «Abrir ajustes» |
 | Rechazar dos veces | Rechazar otra vez | «Abrir ajustes». El botón abre los ajustes |
 | No volver a preguntar en el rol | En el segundo diálogo, marcar la casilla y confirmar. En Android 17 hay que elegir antes «None»; en Android 10 no existe esa opción | «Abrir ajustes» |
-| Conceder en los ajustes | Concederlo allí y volver | «Hecho» sin reiniciar la app |
-| Avisos desactivados (Android 10) | Desactivarlos en los ajustes de la app y volver | «Avisos» muestra «Abrir ajustes» |
-| Terminar | «Continuar», «Ahora no», cerrar y abrir la app | Se abre «Mis llamadas» |
-| Perder el rol | `adb shell cmd role remove-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas` y volver a abrir la app | Bienvenida |
+| Conceder en los ajustes | Concederlo allí y volver | Se pasa solo al siguiente paso, sin reiniciar la app |
+| Avisos desactivados (Android 10) | Desactivarlos en los ajustes de la app antes de llegar a su paso | El paso de los avisos, con «Abrir ajustes» |
+| «Ahora no» y «Atrás» | «Ahora no» en un paso y luego «Atrás» | Vuelve a ese paso. «Atrás» no vuelve a los ya concedidos; sin ninguno antes, sale de la app |
+| Dos pulsaciones seguidas | Pulsar dos veces deprisa «Ahora no» | Avanza un solo paso |
+| Girar | Girar el móvil en el paso 2 o posterior | El mismo paso |
+| Bloqueos ajenos | Leer el paso «Revisa otros bloqueos» y la tarjeta «Si otro bloquea la publicidad» de «Ajustes» | El mismo texto en los dos: quién puede bloquear, qué pasa con los 400, dónde revisarlo y qué pasa al desactivarlo. No dice que haya un bloqueo activo |
+| Terminar solo con el rol | Conceder el rol, «Ahora no» en el resto, «Empezar», «Ahora no», cerrar y abrir la app | Se abre «Mis llamadas» |
+| Perder el rol | `adb shell cmd role remove-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas` y volver a abrir la app | Paso 1. Al conceder el rol, el primer paso sin conceder |
 
 ### Ayuda según la marca
 
@@ -111,10 +114,10 @@ El emulador se identifica como Google, así que enseña los pasos generales. Los
 
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
-| Primera vez | Instalación limpia: conceder el rol y pulsar «Continuar» | «Evitar que el móvil pare la app», con «Ahora no» al final |
+| Primera vez | Instalación limpia: conceder el rol, «Ahora no» en el resto y «Empezar» | «Evitar que el móvil pare la app», con «Ahora no» al final |
 | Se cierra la app | Con la ayuda delante, `adb shell am force-stop io.github.iseoane.adiosllamadas` y abrirla | Vuelve a salir |
 | Saltar | «Ahora no» (o «Atrás»), cerrar y abrir la app | «Mis llamadas», sin la ayuda |
-| Perder el rol | Como en «Bienvenida», conceder el rol y «Continuar» | «Mis llamadas», sin la ayuda |
+| Perder el rol | Como en «Bienvenida», conceder el rol y «Empezar» | «Mis llamadas», sin la ayuda |
 | Actualizar | Instalar encima de una versión sin la ayuda, con la bienvenida ya terminada | No sale sola |
 | Desde Ajustes | «Evitar que el móvil pare la app» | La misma ayuda, con «Volver» y sin «Ahora no» |
 | Botón | «Abrir esta app en los ajustes del móvil» y «Atrás» | Los ajustes de la app en el sistema; al volver, la ayuda sigue ahí |
@@ -132,7 +135,7 @@ adb shell pm grant io.github.iseoane.adiosllamadas android.permission.POST_NOTIF
 adb root
 ```
 
-Para las llamadas no hace falta abrir la app. Para ver las pantallas, pulsa «Continuar» en la bienvenida la primera vez, y «Ahora no» en la ayuda que sale después.
+Para las llamadas no hace falta abrir la app. Para ver las pantallas, termina la bienvenida la primera vez («Ahora no» en cada paso y «Empezar»), y «Ahora no» en la ayuda que sale después.
 
 ### Llamar y comprobar
 
@@ -622,7 +625,7 @@ Los nombres de los menús cambian de un móvil a otro.
 
 ### Dar cada permiso
 
-Abre «Adiós Llamadas» y pulsa cada botón de la bienvenida:
+Abre «Adiós Llamadas» y pulsa cada botón de la bienvenida. Es la de la fase 1, que enseña los cuatro pasos en una pantalla:
 
 | Paso | Botón | Qué hacer | Para qué |
 | --- | --- | --- | --- |
@@ -685,7 +688,7 @@ Lee los tiempos cuanto antes: el móvil borra las líneas antiguas a medida que 
 | Número oculto | Que alguien te llame ocultando su número | Suena y no aparece en «Mis llamadas» |
 | Segunda llamada mientras hablas | Que te llamen desde un número no guardado durante otra llamada | La llamada en curso no cambia; anota si aparece la segunda |
 | Después de reiniciar | Reinicia el móvil, desbloquéalo una vez, no abras la app y haz que te llamen desde un número no guardado. Hasta ese primer desbloqueo, Android puede no arrancar la app: las llamadas sonarían, también las de los 400, y no se apuntarían | La llamada aparece igual en «Mis llamadas» |
-| TalkBack | Actívalo (Ajustes → Accesibilidad) y recorre la bienvenida, el historial, un detalle, Ajustes y «Acerca de la app» | Se llega a todos los botones; cada fila se lee como una frase; los títulos, como encabezados; los pasos dicen «Hecho» o «Pendiente»; el interruptor dice si está activado |
+| TalkBack | Actívalo (Ajustes → Accesibilidad) y recorre la bienvenida, el historial, un detalle, Ajustes y «Acerca de la app» | Se llega a todos los botones; cada fila se lee como una frase; los títulos, como encabezados; la bienvenida dice «Paso 1 de 5» y, al cambiar de paso, empieza por el título; el interruptor dice si está activado |
 | TalkBack y un fallo al guardar | No se puede provocar. Si alguna vez ves «No se ha podido guardar el cambio.», fíjate en si TalkBack lo lee | Lo lee solo |
 | Ayuda según la marca | Solo cuando la fase 2 esté en `main` y en tu móvil: abre «Evitar que el móvil pare la app» en «Ajustes» y sigue los pasos | Los menús existen y se llaman así. Anota la marca, el modelo, la versión y lo que no coincida |
 | Letra muy grande | Pon la letra del móvil al máximo y recorre las pantallas | Nada cortado y todos los botones se pueden pulsar |

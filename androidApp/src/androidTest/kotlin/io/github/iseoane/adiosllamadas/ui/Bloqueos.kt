@@ -10,10 +10,10 @@ import org.junit.Assert.assertTrue
 /** Un fragmento de cada párrafo de la explicación de los bloqueos ajenos, en su orden. */
 val PARRAFOS_DE_BLOQUEOS =
     listOf(
-        "Tu móvil, tu operadora u otra app pueden bloquear",
-        "las llamadas 400 pueden no llegar a esta app",
-        "Puedes revisarlo en los ajustes de la app Teléfono",
-        "pueden volver a sonar otras llamadas",
+        "Si tu móvil, tu operadora u otra app bloquean antes los 400",
+        "Dónde mirarlo: en la app Teléfono (números bloqueados y filtro de spam), " +
+            "en la app o la atención al cliente de tu operadora y en otras apps",
+        "pueden volver a sonar otras llamadas que esta app no frena",
     )
 
 /** Cada texto está más abajo que el anterior, se vea ahora o haya que desplazarse. */

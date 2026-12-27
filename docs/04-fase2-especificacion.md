@@ -4,7 +4,7 @@ Objetivo: que la app avise de los móviles y fijos desconocidos que probablement
 
 El autor autorizó empezar el 25/12/2026. Se construye en la rama `fase-2` y se prueba solo en emulador. Condición para pasar a `main`: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
-Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en «Mis llamadas» y en el detalle de una llamada, donde manda `docs/03-pantallas-fase1.md`.
+Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en la bienvenida, en «Mis llamadas» y en el detalle de una llamada, donde manda `docs/03-pantallas-fase1.md`.
 
 ## Alcance
 
@@ -281,7 +281,7 @@ Se entra desde Ajustes, con «Guardar o compartir mis llamadas». La app no sube
 
 Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo permitir el inicio automático y el consumo en segundo plano. Es opcional: la app no exige ningún paso ni quita funciones a quien no la sigue.
 
-- **Dónde:** al terminar la bienvenida, tras «Continuar», una sola vez y con una salida clara para dejarlo para otro momento. Siempre accesible desde un botón de Ajustes. Quien actualiza desde la fase 1 la encuentra en Ajustes. Si la bienvenida vuelve a salir porque falta el rol, la ayuda no se repite.
+- **Dónde:** al terminar la bienvenida, tras «Empezar», una sola vez y con una salida clara para dejarlo para otro momento. Siempre accesible desde un botón de Ajustes. Quien actualiza desde la fase 1 la encuentra en Ajustes. Si la bienvenida vuelve a salir porque falta el rol, la ayuda no se repite.
 - **Qué muestra:** los pasos de la marca del móvil (`Build.BRAND` y, si no se reconoce, `Build.MANUFACTURER`), numerados y con los nombres que salen en ese móvil. Si la marca no se reconoce o no tiene pasos comprobados, unos pasos generales.
 - **Marcas:** tienen pasos propios Samsung, Xiaomi (con Redmi y POCO), OPPO (con realme y OnePlus), Motorola y Honor. Cada marca lleva la fuente de sus pasos y la versión a la que se refiere, en `docs/notas-marcas.md`; lo que no se ha probado en un móvil real se anota así.
 - **Si la app muere** antes de que se cierre la ayuda de la bienvenida, vuelve a salir al abrirla. Si la app se abre desde un aviso, sale en otra ocasión.
@@ -302,7 +302,7 @@ La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app
     4. Qué pasa al desactivarlo: pueden volver a sonar otras llamadas que ese bloqueo frenaba y que esta app no frena.
 - **Lo que no hace:** no dice que haya un bloqueo activo, porque la app no puede saberlo; no obliga a desactivar nada ni lo cambia por su cuenta; no pide permisos.
 - Los puntos 2 y 4 se leen siempre juntos: nadie debe desactivar un bloqueo sin saber que otras llamadas pueden volver a sonar.
-- Es una tarjeta titulada «Si otro bloquea la publicidad», con los cuatro puntos a la vista, sin desplegar nada. En la bienvenida va antes de «Continuar»; en Ajustes, debajo de «Números que silencias».
+- Los cuatro puntos van a la vista, sin desplegar nada, con el mismo texto en los dos sitios. En la bienvenida son el último paso, «Revisa otros bloqueos», antes de «Empezar»; en Ajustes, una tarjeta titulada «Si otro bloquea la publicidad», debajo de «Números que silencias».
 - No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
 
 ### Tema claro y oscuro
