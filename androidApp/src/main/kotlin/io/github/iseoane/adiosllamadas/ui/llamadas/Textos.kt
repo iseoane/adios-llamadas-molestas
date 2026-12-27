@@ -18,7 +18,7 @@ import java.time.temporal.TemporalAccessor
 import java.util.Locale
 
 // Las fechas y las horas van en castellano aunque el móvil esté en otro idioma.
-private val CASTELLANO = Locale.forLanguageTag("es-ES")
+internal val CASTELLANO = Locale.forLanguageTag("es-ES")
 
 private const val ESPACIO_DE_NO_SEPARACION = '\u00A0'
 
@@ -53,29 +53,6 @@ fun tituloDeDia(
             if (esteAnio) R.string.formato_dia_con_semana else R.string.formato_dia_con_semana_de_otro_anio
         formatear(fecha.toJavaLocalDate(), patron).conInicialMayuscula()
     }
-}
-
-/** «Hoy, 20 de diciembre, a las 10:14»; más atrás, con el día de la semana en vez de «Hoy» o «Ayer». */
-@Composable
-fun cuandoCompleto(
-    calendario: Calendario,
-    instanteMs: Long,
-): String {
-    val momento = calendario.momento(instanteMs)
-    val dia =
-        when (calendario.cercania(momento.date)) {
-            Cercania.HOY, Cercania.AYER ->
-                stringResource(
-                    R.string.dia_y_hora,
-                    tituloDeDia(calendario, momento.date),
-                    diaDelMes(calendario, momento.date),
-                )
-
-            Cercania.ESTA_SEMANA, Cercania.OTRA -> tituloDeDia(calendario, momento.date)
-        }
-    // En castellano la una va en singular.
-    val union = if (momento.hour == 1) R.string.cuando_a_la else R.string.cuando_a_las
-    return stringResource(union, dia, hora(calendario, instanteMs))
 }
 
 /** La forma corta de las filas del detalle: «Ayer, 17:02», «Viernes, 10:20» o «3 de diciembre, 10:20». */

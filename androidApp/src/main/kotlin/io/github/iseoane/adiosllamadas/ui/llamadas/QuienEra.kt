@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.llamadas
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -24,10 +25,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
@@ -36,7 +33,6 @@ import io.github.iseoane.adiosllamadas.historial.Calendario
 import io.github.iseoane.adiosllamadas.historial.Cercania
 import io.github.iseoane.adiosllamadas.historial.Conversacion
 import io.github.iseoane.adiosllamadas.historial.Pregunta
-import io.github.iseoane.adiosllamadas.historial.conversacion
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.Tarjeta
 import io.github.iseoane.adiosllamadas.ui.componentes.TextoDeFallo
@@ -46,30 +42,9 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 import kotlinx.datetime.toJavaLocalDate
 
-/** «612 345 678 te llamó hoy a las 10:41. Hablaste 1 minuto.», sin decir si habló cuando no se sabe. */
+/** Cuánto se habló, sin decir nada cuando no se sabe. */
 @Composable
-internal fun QuienLlamo(
-    calendario: Calendario,
-    datos: DatosEvento,
-) {
-    val numero = numeroEnPantalla(datos.numeroNacional, datos.numeroOriginal)
-    val llamo = stringResource(R.string.detalle_te_llamo, cuandoEnFrase(calendario, datos.instanteMs))
-    val hablado = textoDeConversacion(datos.conversacion)
-    Text(
-        buildAnnotatedString {
-            withStyle(SpanStyle(color = Tema.colores.tinta, fontWeight = FontWeight.Bold)) { append(numero) }
-            append(" ")
-            append(llamo)
-            if (hablado != null) append(" $hablado")
-        },
-        Modifier.padding(start = 4.dp, top = 12.dp, end = 4.dp),
-        color = Tema.colores.texto,
-        style = Letra.entrada,
-    )
-}
-
-@Composable
-private fun textoDeConversacion(conversacion: Conversacion): String? = when (conversacion) {
+internal fun textoDeConversacion(conversacion: Conversacion): String? = when (conversacion) {
     is Conversacion.Hablada -> {
         val minutos = conversacion.minutos?.toInt()
         if (minutos == null) {
@@ -87,18 +62,20 @@ private fun textoDeConversacion(conversacion: Conversacion): String? = when (con
 
 /**
  * Lo que, además de la pregunta, cambia lo que se ve. Con [cambiando] vuelven las opciones aunque ya haya
- * una respuesta guardada.
+ * una respuesta guardada. [pendiente] es la respuesta recién pulsada cuya confirmación falta por enseñar.
  */
 internal data class VistaRespuesta(
     val datos: DatosEvento,
     val silenciado: Boolean,
     val cambiando: Boolean,
     val fallo: FalloRespuesta?,
+    val pendiente: Respuesta?,
 )
 
 internal class AccionesRespuesta(
     val cambiar: () -> Unit,
     val responder: (Respuesta) -> Unit,
+    val mostrada: () -> Unit,
 )
 
 /** La pregunta «¿Quién era?», su respuesta o que ya no se puede responder. */
@@ -106,26 +83,33 @@ internal class AccionesRespuesta(
 internal fun QuienEra(
     calendario: Calendario,
     pregunta: Pregunta.QuienEra,
+    conversacion: Conversacion,
     vista: VistaRespuesta,
     acciones: AccionesRespuesta,
 ) {
     val sePuede = pregunta.opciones.isNotEmpty()
     val respuesta = pregunta.respuesta
+    // Hasta que lo pulsado está guardado siguen las opciones: la respuesta anterior no se enseña ni se lee.
+    val guardando = vista.pendiente != null && vista.pendiente != respuesta && vista.fallo == null
     // Sigue en la pantalla al cambiar lo de dentro, y por eso TalkBack lee lo nuevo.
     Column(
-        Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         when {
-            sePuede && (respuesta == null || vista.cambiando) -> {
-                Opciones(calendario, pregunta, vista.datos.conversacion, acciones.responder)
-            }
+            sePuede && (respuesta == null || vista.cambiando || guardando) ->
+                Opciones(calendario, pregunta, conversacion, acciones.responder)
 
             respuesta == null -> Caducada(vista.silenciado)
 
             else -> {
-                Confirmacion(respuesta, vista.silenciado)
-                BloqueDeRespuesta(respuesta, vista.datos.tipoNumero)
+                Confirmacion(
+                    respuesta,
+                    vista.datos.tipoNumero,
+                    vista.silenciado,
+                    pendiente = vista.pendiente == respuesta,
+                    alMostrar = acciones.mostrada,
+                )
                 if (sePuede) BotonContorno(stringResource(R.string.cambiar_respuesta), icono = null, acciones.cambiar)
             }
         }
@@ -144,53 +128,74 @@ private fun Opciones(
     conversacion: Conversacion,
     alResponder: (Respuesta) -> Unit,
 ) {
-    Tarjeta {
-        Titulo(R.string.quien_era, Modifier.semantics { heading() })
-        val explicacion =
+    Titulo(R.string.quien_era, Modifier.padding(horizontal = 4.dp).semantics { heading() })
+    // En el orden en que se declaran las respuestas.
+    Respuesta.entries.filter { it in pregunta.opciones }.forEach { opcion ->
+        Opcion(textoDeBoton(opcion), iconoDeRespuesta(opcion)) { alResponder(opcion) }
+    }
+    if (pregunta.opciones.size < Respuesta.entries.size) {
+        val motivo =
             when {
-                pregunta.contestada -> R.string.quien_era_contestada
                 conversacion is Conversacion.Hablada -> R.string.quien_era_muy_corta
                 conversacion == Conversacion.SinContestar -> R.string.quien_era_sin_contestar
                 else -> R.string.quien_era_sin_saber
             }
-        Text(stringResource(explicacion), color = Tema.colores.secundario, style = Letra.cuerpo)
-        // En el orden en que se declaran las respuestas.
-        Respuesta.entries.filter { it in pregunta.opciones }.forEach { opcion ->
-            Opcion(textoDeRespuesta(opcion)) { alResponder(opcion) }
-        }
-        Text(
-            stringResource(R.string.puedes_responder, cuandoEnFrase(calendario, pregunta.hastaMs)),
-            color = Tema.colores.secundario,
-            style = Letra.cuerpo,
-        )
+        Aclaracion(stringResource(motivo))
     }
+    Aclaracion(stringResource(R.string.puedes_responder, cuandoEnFrase(calendario, pregunta.hastaMs)))
 }
 
+@Composable
+private fun Aclaracion(texto: String) {
+    Text(texto, Modifier.padding(horizontal = 4.dp), color = Tema.colores.secundario, style = Letra.cuerpo)
+}
+
+/** Como se escribe la respuesta en el fichero que se exporta. */
 @StringRes
-private fun textoDeRespuesta(respuesta: Respuesta): Int = when (respuesta) {
+internal fun textoDeRespuesta(respuesta: Respuesta): Int = when (respuesta) {
     Respuesta.PUBLICIDAD -> R.string.respuesta_publicidad
     Respuesta.ESTAFA -> R.string.respuesta_estafa
     Respuesta.CONOCIDO -> R.string.respuesta_conocido
     Respuesta.NO_LO_SE -> R.string.respuesta_no_lo_se
 }
 
+/** Más corto que [textoDeRespuesta], para el botón. */
+@StringRes
+private fun textoDeBoton(respuesta: Respuesta): Int = when (respuesta) {
+    Respuesta.PUBLICIDAD -> R.string.respuesta_publicidad
+    Respuesta.ESTAFA -> R.string.boton_estafa
+    Respuesta.CONOCIDO -> R.string.boton_conocido
+    Respuesta.NO_LO_SE -> R.string.respuesta_no_lo_se
+}
+
+@DrawableRes
+private fun iconoDeRespuesta(respuesta: Respuesta): Int = when (respuesta) {
+    Respuesta.PUBLICIDAD -> R.drawable.ic_publicidad
+    Respuesta.ESTAFA -> R.drawable.ic_sospechosa
+    Respuesta.CONOCIDO -> R.drawable.ic_persona
+    Respuesta.NO_LO_SE -> R.drawable.ic_pregunta
+}
+
+/** Un botón grande de una pregunta, con su [icono] si lo tiene. */
 @Composable
 internal fun Opcion(
     @StringRes texto: Int,
+    @DrawableRes icono: Int? = null,
     alPulsar: () -> Unit,
 ) {
     OutlinedButton(
         onClick = alPulsar,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.5.dp, Tema.colores.borde),
         colors =
         ButtonDefaults.outlinedButtonColors(
-            containerColor = Tema.colores.fondo,
+            containerColor = Tema.colores.superficie,
             contentColor = Tema.colores.tinta,
         ),
-        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
     ) {
+        icono?.let { Icon(painterResource(it), contentDescription = null, Modifier.padding(end = 12.dp).size(28.dp)) }
         Text(stringResource(texto), Modifier.weight(1f).padding(end = 8.dp), style = Letra.dato)
         Icon(painterResource(R.drawable.ic_siguiente), contentDescription = null, Modifier.size(22.dp))
     }

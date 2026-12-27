@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <color name="acento">#9CC3F5</color>
+    <color name="fondo">#0E1B33</color>
+    <color name="tinta">#EEF2F8</color>
+    <color name="neutro">#263858</color>
+    <color name="publicidadFondo">#43301F</color>
+    <color name="publicidadTinta">#FFC48A</color>
+</resources>

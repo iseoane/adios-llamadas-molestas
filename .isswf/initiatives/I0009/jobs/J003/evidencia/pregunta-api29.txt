@@ -1,0 +1,33 @@
+== C5- sin pregunta: sin contestar, 2 s y 400 contestado
+600000000 telecom=START_RINGER  app=Respuesta PERMITIR en 36
+600000001 telecom=START_RINGER  app=Respuesta PERMITIR en 12
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 10
+ * 1 llamada de publicidad silenciada | None | 1970-01-01 llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+== C5- sin pregunta: contacto contestado
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 32
+ (ninguno)
+== C5 pregunta y C6 Publicidad desde la notificación, app muerta
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 27
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | 1970-01-01 preguntas_llamadas
+pid=
+¿Quién te ha llamado?
+612 345 678 · hablaste 7 segundos
+PUBLICIDAD [desc: Publicidad]
+CONOCIDO [desc: Conocido]
+OTRO [desc: Otro]
+612345678
+ * Gracias. Lo hemos silenciado. | None | 1970-01-01 preguntas_llamadas
+Gracias. Lo hemos silenciado.
+actividad:     mResumedActivity: ActivityRecord{ec03585 u0 com.android.launcher3/.Launcher t124}
+-- a los 6 s
+ (ninguno)
+612345678|PUBLICIDAD
+612345678|MARCADO|1
+612345678 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 8
+== C5- número ya respondido como conocido: sin pregunta
+-- tras force-stop no queda ningún aviso
+ (ninguno)
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 42
+ (ninguno)
+3|612345678|CONTESTADA|NINGUNO|NINGUNA|NINGUNO|0|6995|[]

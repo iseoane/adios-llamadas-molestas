@@ -1,0 +1,23 @@
+== preparar: silenciar 600 000 000
+== fallo en la lista de silenciados
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
+      4 cambio fuera de una región, tipo 1
+No se ha podido guardar el cambio.
+== otra vez el mismo fallo
+== fallo al silenciar en el detalle
+      1 ANUNCIADO tipo 0: ¿Quién era? / Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables. / Alguien que conozco / Puedes responder hasta mañana a las 10:50. /
+      1 ANUNCIADO tipo 0: Silenciar este número /
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
+      3 cambio fuera de una región, tipo 1
+No se ha podido guardar el cambio.
+== fallo al guardar quién era
+      1 ANUNCIADO tipo 0: ¿Quién era? / Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables. / Alguien que conozco / Puedes responder hasta mañana a las 10:50. / No se ha podido guardar el cambio. /
+      1 ANUNCIADO tipo 0: Silenciar este número /
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
+      2 ANUNCIADO tipo 1: ¿Quién era? / Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables. / Alguien que conozco / Puedes responder hasta mañana a las 10:50. / No se ha podido guardar el cambio. /
+      2 cambio fuera de una región, tipo 1
+No se ha podido guardar el cambio.
+== fallo al cambiar el modo
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
+     10 cambio fuera de una región, tipo 1
+No se ha podido guardar el cambio.

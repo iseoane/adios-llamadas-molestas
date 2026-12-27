@@ -82,6 +82,15 @@ class RepositorioLlamadas(
         return consulta.asFlow().mapToList(despachador)
     }
 
+    /**
+     * Las llamadas desde [desdeMs], incluido, por las que falta decir quién era: ni ellas ni su número tienen
+     * una respuesta que cuente, y no hay un «No lo sé» sobre otra posterior del mismo número.
+     */
+    fun sinRespuestaDesde(desdeMs: Long): Flow<List<EventoLlamada>> {
+        val consulta = consultas.sinRespuestaDesde(desdeMs, ::aEvento)
+        return consulta.asFlow().mapToList(despachador)
+    }
+
     /** Emite nulo si no hay ninguna llamada con ese [id]. */
     fun porId(id: Long): Flow<EventoLlamada?> {
         val consulta = consultas.porId(id, ::aEvento)
@@ -102,6 +111,56 @@ class RepositorioLlamadas(
                 else -> return flowOf(emptyList())
             }
         return consulta.asFlow().mapToList(despachador)
+    }
+
+    /**
+     * Las llamadas desde [desdeMs], incluido, de la más reciente a la más antigua, cada una convertida con
+     * [fila], que recibe además la respuesta del usuario sobre ella.
+     */
+    suspend fun <T : Any> paraExportar(
+        desdeMs: Long,
+        fila: (DatosEvento, Respuesta?) -> T,
+    ): List<T> = withContext(despachador) {
+        consultas.paraExportar(desdeMs) {
+                id,
+                original,
+                nacional,
+                tipo,
+                direccion,
+                instante,
+                timbre,
+                resultado,
+                modo,
+                puntuacion,
+                categoria,
+                motivos,
+                duracion,
+                saliente,
+                pregunta,
+                nivel,
+                respuesta,
+            ->
+            val evento =
+                aEvento(
+                    id,
+                    original,
+                    nacional,
+                    tipo,
+                    direccion,
+                    instante,
+                    timbre,
+                    resultado,
+                    modo,
+                    puntuacion,
+                    categoria,
+                    motivos,
+                    duracion,
+                    saliente,
+                    pregunta,
+                    nivel,
+                )
+            fila(evento.datos, respuesta)
+        }.executeAsList()
     }
 
     /**

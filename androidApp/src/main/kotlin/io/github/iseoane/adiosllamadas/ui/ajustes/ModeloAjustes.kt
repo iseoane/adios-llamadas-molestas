@@ -42,14 +42,11 @@ data class EstadoSilenciados(
 /** Cada cosa que se puede cambiar. */
 enum class Ajuste { MODO_400, AVISAR_DESCONOCIDOS }
 
-/** Lo que se puede hacer desde la pantalla de ajustes. */
+/** Lo que se puede hacer en la lista de apartados. */
 class AccionesAjustes(
-    val elegirModo: (Modo400) -> Unit,
-    val avisarDeDesconocidos: (Boolean) -> Unit,
-    val dejarDeSilenciar: (String) -> Unit,
     val pedirPermiso: (Paso) -> Unit,
+    val abrir: (Apartado) -> Unit,
     val volver: () -> Unit,
-    val verAcerca: () -> Unit,
 )
 
 class ModeloAjustes(
@@ -91,6 +88,16 @@ class ModeloAjustes(
                     if (guardado) sinDejarDeSilenciar - numeroNacional else sinDejarDeSilenciar + numeroNacional
             },
         )
+    }
+
+    /** El fallo de [ajuste] ya se ha visto: no vuelve a salir al entrar otra vez. */
+    fun olvidarFallo(ajuste: Ajuste) {
+        sinGuardar -= ajuste
+    }
+
+    /** Como [olvidarFallo], con los números que no se pudieron dejar de silenciar. */
+    fun olvidarFallosDeSilenciados() {
+        sinDejarDeSilenciar = emptySet()
     }
 
     private fun guardar(

@@ -1,0 +1,114 @@
+== C12 silenciar un desconocido no contestado
+600000000 telecom=START_RINGER  app=Respuesta PERMITIR en 32
+Silenciado
+Dejar de silenciar
+600000000 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 21
+600000001 telecom=START_RINGER  app=Respuesta PERMITIR en 11
+ * Llamadas silenciadas | None | 1970-01-01 llamadas_comerciales
+ * Llamada silenciada | 600 000 000 · Silenciaste este número | 1970-01-01 llamadas_comerciales
+1|600000000|PERDIDA|NINGUNO|NINGUNA|NINGUNO|10||["Llamó un día de diario, en horario de trabajo"]
+2|600000000|SILENCIADA|SILENCIAR|NINGUNA|NINGUNO|10||["Llamó un día de diario, en horario de trabajo","Silenciaste este número"]
+3|600000001|PERDIDA|NINGUNO|NINGUNA|NINGUNO|10||["Llamó un día de diario, en horario de trabajo"]
+== C13 no era publicidad
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 31
+Gracias. No volveremos a silenciar este número.
+400123456 telecom=START_RINGER  app=Respuesta PERMITIR en 26
+400000000 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 9
+ * 1 llamada de publicidad silenciada | None | 1970-01-01 llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | 1970-01-01 llamadas_comerciales
+1|400123456|SILENCIADA|SILENCIAR|COMERCIAL|NINGUNO|100||["Prefijo 400: llamada comercial"]
+2|400123456|PERDIDA|NINGUNO|NINGUNA|NINGUNO|0||[]
+3|400000000|SILENCIADA|SILENCIAR|COMERCIAL|NINGUNO|100||["Prefijo 400: llamada comercial"]
+400123456|CONOCIDO|1
+== C10 marcado como PUBLICIDAD (612345678)
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 118
+612 345 678 te llamó hoy a las 10:01. Hablaste 8 segundos.
+Publicidad
+Intento de estafa
+Alguien que conozco
+No lo sé
+Puedes responder hasta mañana a las 10:01.
+Volver
+Número desconocido
+612 345 678 te llamó hoy a las 10:01. Hablaste 8 segundos.
+Este número no estaba en tus contactos. La app dejó sonar la llamada.
+Gracias
+Lo hemos silenciado: tu móvil no sonará cuando llame.
+La app no envía tu respuesta a nadie.
+Esto no está permitido
+Las empresas no pueden llamar con publicidad desde un móvil. La app guarda la fecha y la hora por si quieres denunciarlo.
+Cambiar respuesta
+Silenciado
+Dejar de silenciar
+Cuánto sonó
+Unos 3 segundos
+Cambiar respuesta
+Silenciado
+Dejar de silenciar
+Cuánto sonó
+Unos 3 segundos
+No hay más llamadas de este número en la app.
+612345678 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 61
+ * Llamadas silenciadas | None | 1970-01-01 llamadas_comerciales
+ * Llamada silenciada | 612 345 678 · Lo marcaste como publicidad | 1970-01-01 llamadas_comerciales
+1|612345678|CONTESTADA|NINGUNO|NINGUNA|NINGUNO|10|7999|["Llamó un día de diario, en horario de trabajo"]
+2|612345678|SILENCIADA|SILENCIAR|SOSPECHOSA|ROJO|100||["Marcaste este número como publicidad","Llamó un día de diario, en horario de trabajo","Lo marcaste como publicidad"]
+Número desconocido, 612 345 678, No sonó, 10:02. Llamada muy sospechosa.
+Número desconocido, 612 345 678, Contestaste, 10:01.
+Este número no estaba en tus contactos. La app dejó sonar la llamada.
+Silenciar este número
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 12
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 15
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 6
+ * Avisos de llamadas | None | 1970-01-01 llamadas_comerciales
+ * Muy sospechosa | 612 345 678 · Marcaste este número como publicidad | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 612 345 678 · Marcaste este número como publicidad | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 612 345 678 · Marcaste este número como publicidad | 1970-01-01 numeros_sospechosos
+612345678|MARCADO|0
+{"marcas":{}}
+== C10 marcado como ESTAFA (687654321)
+687654321 telecom=START_RINGER  app=Respuesta PERMITIR en 37
+687 654 321 te llamó hoy a las 10:03. Hablaste 8 segundos.
+Publicidad
+Intento de estafa
+Alguien que conozco
+No lo sé
+Puedes responder hasta mañana a las 10:03.
+Volver
+Número desconocido
+687 654 321 te llamó hoy a las 10:03. Hablaste 8 segundos.
+Este número no estaba en tus contactos. La app dejó sonar la llamada.
+Gracias
+Lo hemos silenciado: tu móvil no sonará cuando llame.
+La app no envía tu respuesta a nadie.
+Si te pidieron datos o dinero
+No des ninguna información y cuelga. Si tienes dudas, llama gratis al 017, la línea de ayuda en ciberseguridad.
+Cambiar respuesta
+Silenciado
+Dejar de silenciar
+Cuánto sonó
+Unos 3 segundos
+Cambiar respuesta
+Silenciado
+Dejar de silenciar
+Cuánto sonó
+Unos 3 segundos
+No hay más llamadas de este número en la app.
+687654321 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 48
+ * Llamadas silenciadas | None | 1970-01-01 llamadas_comerciales
+ * Llamada silenciada | 687 654 321 · Lo marcaste como posible estafa | 1970-01-01 llamadas_comerciales
+1|687654321|CONTESTADA|NINGUNO|NINGUNA|NINGUNO|10|7974|["Llamó un día de diario, en horario de trabajo"]
+2|687654321|SILENCIADA|SILENCIAR|ESTAFA|ROJO|100||["Marcaste este número como posible estafa","Llamó un día de diario, en horario de trabajo","Lo marcaste como posible estafa"]
+Posible estafa, 687 654 321, No sonó, 10:04. Llamada muy sospechosa.
+Número desconocido, 687 654 321, Contestaste, 10:03.
+Este número no estaba en tus contactos. La app dejó sonar la llamada.
+Silenciar este número
+687654321 telecom=START_RINGER  app=Respuesta PERMITIR en 16
+687654321 telecom=START_RINGER  app=Respuesta PERMITIR en 5
+687654321 telecom=START_RINGER  app=Respuesta PERMITIR en 6
+ * Avisos de llamadas | None | 1970-01-01 llamadas_comerciales
+ * Muy sospechosa | 687 654 321 · Marcaste este número como posible estafa | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 687 654 321 · Marcaste este número como posible estafa | 1970-01-01 numeros_sospechosos
+ * Muy sospechosa | 687 654 321 · Marcaste este número como posible estafa | 1970-01-01 numeros_sospechosos
+687654321|MARCADO|0
+{"marcas":{}}

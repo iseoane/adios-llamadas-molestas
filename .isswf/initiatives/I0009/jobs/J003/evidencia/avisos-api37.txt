@@ -1,0 +1,92 @@
+== C1 móvil tras 400 en la misma franja
+date: Max 1 argument (see "date --help")
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 134
+date: Max 1 argument (see "date --help")
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 68
+-- filas
+400123456|SILENCIADA|SILENCIAR|NINGUNO|100|["Prefijo 400: llamada comercial"]
+612345678|PERDIDA|NINGUNO|AMARILLO|55|["Recibiste una llamada 400 el mismo día, antes de esta llamada","Esta llamada llegó a una hora parecida a la de una llamada 400","Llamó un día de diario, en horario de trabajo"]
+-- avisos
+ * 1 llamada de publicidad silenciada | None | PT2H llamadas_comerciales
+ * Sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+== C1- móvil sin 400 previo
+date: Max 1 argument (see "date --help")
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 36
+-- filas
+612345678|PERDIDA|NINGUNO|NINGUNO|10|["Llamó un día de diario, en horario de trabajo"]
+-- avisos
+ (ninguno)
+== C1- contacto tras 400
+date: Max 1 argument (see "date --help")
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 32
+date: Max 1 argument (see "date --help")
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 17
+-- filas
+400123456|SILENCIADA|SILENCIAR|NINGUNO|100|["Prefijo 400: llamada comercial"]
+-- avisos
+ * 1 llamada de publicidad silenciada | None | PT2H llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+== C2 fijo tras 400
+date: Max 1 argument (see "date --help")
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 30
+date: Max 1 argument (see "date --help")
+912345678 telecom=START_RINGER  app=Respuesta PERMITIR en 76
+-- filas
+400123456|SILENCIADA|SILENCIAR|NINGUNO|100|["Prefijo 400: llamada comercial"]
+912345678|PERDIDA|NINGUNO|AMARILLO|55|["Recibiste una llamada 400 el mismo día, antes de esta llamada","Esta llamada llegó a una hora parecida a la de una llamada 400","Llamó un día de diario, en horario de trabajo"]
+-- avisos
+ * 1 llamada de publicidad silenciada | None | PT2H llamadas_comerciales
+ * Sospechosa | 912 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+== C2 fijo con el máximo de señales
+date: Max 1 argument (see "date --help")
+912345678 telecom=START_RINGER  app=Respuesta PERMITIR en 35
+date: Max 1 argument (see "date --help")
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 5
+date: Max 1 argument (see "date --help")
+400000000 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 45
+date: Max 1 argument (see "date --help")
+687654321 telecom=START_RINGER  app=Respuesta PERMITIR en 81
+date: Max 1 argument (see "date --help")
+912345678 telecom=START_RINGER  app=Respuesta PERMITIR en 5
+-- filas
+912345678|PERDIDA|NINGUNO|NINGUNO|10|["Llamó un día de diario, en horario de trabajo"]
+400123456|SILENCIADA|SILENCIAR|NINGUNO|100|["Prefijo 400: llamada comercial"]
+400000000|SILENCIADA|SILENCIAR|NINGUNO|100|["Prefijo 400: llamada comercial"]
+687654321|PERDIDA|NINGUNO|AMARILLO|55|["Recibiste una llamada 400 el mismo día, antes de esta llamada","Esta llamada llegó a una hora parecida a la de una llamada 400","Llamó un día de diario, en horario de trabajo"]
+912345678|PERDIDA|NINGUNO|AMARILLO|72|["Recibiste una llamada 400 el mismo día, antes de esta llamada","Esta llamada llegó a una hora parecida a la de una llamada 400","Antes de esta llamada te llamó otro número desconocido, y no llegaron más llamadas 400","Después de una llamada 400 te llamó también otro número desconocido","Llamó un día de diario, en horario de trabajo"]
+-- avisos
+ * 2 llamadas de publicidad silenciadas | None | PT2H llamadas_comerciales
+ * Sospechosa | 912 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Sospechosa | 687 654 321 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | PT2H llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+== C3 fijo dos horas después, sin otra señal
+date: Max 1 argument (see "date --help")
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 369
+date: Max 1 argument (see "date --help")
+912345678 telecom=START_RINGER  app=Respuesta PERMITIR en 18
+-- filas
+400123456|SILENCIADA|SILENCIAR|NINGUNO|100|["Prefijo 400: llamada comercial"]
+912345678|PERDIDA|NINGUNO|NINGUNO|38|["Recibiste una llamada 400 el mismo día, antes de esta llamada","Llamó un día de diario, en horario de trabajo"]
+-- avisos
+ * 1 llamada de publicidad silenciada | None | PT2H llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+== C11 móvil en rojo
+date: Max 1 argument (see "date --help")
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 27
+400000000 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 23
+687654321 telecom=START_RINGER  app=Respuesta PERMITIR en 12
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 8
+-- filas
+400123456|SILENCIADA|SILENCIAR|NINGUNO|100|["Prefijo 400: llamada comercial"]
+400000000|SILENCIADA|SILENCIAR|NINGUNO|100|["Prefijo 400: llamada comercial"]
+687654321|PERDIDA|NINGUNO|AMARILLO|55|["Recibiste una llamada 400 el mismo día, antes de esta llamada","Esta llamada llegó a una hora parecida a la de una llamada 400","Llamó un día de diario, en horario de trabajo"]
+612345678|PERDIDA|NINGUNO|ROJO|72|["Recibiste una llamada 400 el mismo día, antes de esta llamada","Esta llamada llegó a una hora parecida a la de una llamada 400","Antes de esta llamada te llamó otro número desconocido, y no llegaron más llamadas 400","Después de una llamada 400 te llamó también otro número desconocido","Llamó un día de diario, en horario de trabajo"]
+-- avisos
+ * 2 llamadas de publicidad silenciadas | None | PT2H llamadas_comerciales
+ * Muy sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Sospechosa | 687 654 321 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | PT2H llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales

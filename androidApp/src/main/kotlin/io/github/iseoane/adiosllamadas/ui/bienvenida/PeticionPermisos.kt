@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,16 +23,24 @@ class PeticionPermisos(
     val pedir: (Paso) -> Unit,
 )
 
+/** El rol y los permisos, leídos al entrar y cada vez que se vuelve. */
+@Composable
+fun recordarEstadoPermisos(preferencias: PreferenciasBienvenida): MutableState<EstadoBienvenida> {
+    val actividad: Activity = checkNotNull(LocalActivity.current)
+    val estado = remember { mutableStateOf(leerEstado(actividad, preferencias)) }
+    // También al volver de los ajustes del sistema o de un diálogo.
+    LifecycleResumeEffect(actividad) {
+        estado.value = leerEstado(actividad, preferencias)
+        onPauseOrDispose {}
+    }
+    return estado
+}
+
 /** Une el rol, los permisos y los ajustes del sistema con la pantalla que los pide. */
 @Composable
 fun recordarPeticionPermisos(preferencias: PreferenciasBienvenida): PeticionPermisos {
     val actividad: Activity = checkNotNull(LocalActivity.current)
-    var estado by remember { mutableStateOf(leerEstado(actividad, preferencias)) }
-    // También al volver de los ajustes del sistema o de un diálogo.
-    LifecycleResumeEffect(actividad) {
-        estado = leerEstado(actividad, preferencias)
-        onPauseOrDispose {}
-    }
+    var estado by recordarEstadoPermisos(preferencias)
 
     // Sobreviven a que la actividad se recree con un diálogo abierto.
     var pedidoMs by rememberSaveable { mutableLongStateOf(0L) }

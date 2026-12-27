@@ -1,0 +1,6 @@
+Haciendo 30 llamadas… Carga del equipo al empezar: 4.15, 3.64, 4.02
+Carga del equipo al acabar: 5.78, 4.22, 4.19
+Telecom confirma 30 llamadas: 0 sonaron.
+Llamadas: 30. Respondidas: 30. Sonaron: 0. Respuesta más lenta: 279 ms.
+Tiempos en ms, por orden: 17 129 151 41 133 43 57 15 58 39 171 141 110 39 31 27 47 90 29 97 69 19 31 22 24 279 115 15 102 77
+BIEN

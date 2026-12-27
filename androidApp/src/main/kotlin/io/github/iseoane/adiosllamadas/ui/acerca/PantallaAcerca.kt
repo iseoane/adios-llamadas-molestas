@@ -13,7 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,7 +37,7 @@ fun PantallaAcerca(
     alVerCodigo: () -> Boolean,
     alVolver: () -> Unit,
 ) {
-    var sinNavegador by remember { mutableStateOf(false) }
+    var sinNavegador by rememberSaveable { mutableStateOf(false) }
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         // Los avisos legales son muy largos: solo se dibuja lo que se ve.
         LazyColumn(

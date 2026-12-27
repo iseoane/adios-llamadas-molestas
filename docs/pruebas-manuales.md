@@ -2,12 +2,12 @@
 
 Esta guía tiene dos partes:
 
-- [En el emulador](#en-el-emulador): cómo repetir las pruebas de la fase 1 en Android 10 y en Android 17.
+- [En el emulador](#en-el-emulador): cómo repetir las pruebas de las fases 1 y 2 en Android 10 y en Android 17. Los criterios de la fase 2 están en [Criterios de la fase 2](#criterios-de-la-fase-2).
 - [En tu móvil](#en-tu-móvil): cómo instalar la app, usarla dos semanas y comprobar lo que el emulador no puede demostrar.
 
 ## En el emulador
 
-El 24/12/2026 se recorrieron estas pruebas en los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17), con imágenes sin servicios de Google (`default`). El rol y los permisos se conceden en la bienvenida; para las pruebas de llamadas es más rápido hacerlo con `adb`.
+El 24/12/2026 se recorrieron las pruebas de la fase 1 en los emuladores `alm_api29` (Android 10) y `alm_api37` (Android 17), con imágenes sin servicios de Google (`default`). El rol y los permisos se conceden en la bienvenida; para las pruebas de llamadas es más rápido hacerlo con `adb`.
 
 > **Solo en el emulador.** Las órdenes `adb` de esta parte borran la app, conceden permisos, cambian la base y la hora del sistema y algunas necesitan `root`. No las ejecutes en un móvil con datos reales.
 
@@ -19,13 +19,15 @@ $ANDROID_HOME/emulator/emulator -avd alm_api29 -no-window -no-audio -no-boot-ani
 
 Espera a que termine de arrancar (`adb shell getprop sys.boot_completed` devuelve `1`). Una llamada lanzada nada más arrancar puede no llegar a la app. Usa un solo emulador cada vez.
 
+Con `-read-only`, el emulador escribe en la carpeta temporal. Si `/tmp` es pequeño o tiene cuota y se llena, Android se reinicia solo en mitad de las pruebas; para evitarlo, arráncalo con `ANDROID_TMP` apuntando a una carpeta del disco. Si Android 17 enseña «Phone isn't responding», pulsa «Wait», espera un minuto y empieza la prueba de nuevo.
+
 ### Actualizar desde la fase 1
 
 La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada, hace falta el APK `release` de la fase 1, compilado desde `main` en el mismo ordenador (con otra firma, `adb install -r` lo rechaza). Hazlo en las dos versiones de Android.
 
 1. Desinstala la app, instala el APK de la fase 1 y dale el rol y los permisos (ver «Preparación de las llamadas»).
 2. Haz unas llamadas: una de `400123456` sin contestar, una de `612345678` contestada y otra de `600000000` sin contestar.
-3. Abre la app, pulsa «Continuar» y en «Ajustes» elige «Colgarlas» y activa «Avisarme también de ellos».
+3. Abre la app, pulsa «Continuar» (es la bienvenida de la fase 1) y en «Ajustes» elige «Colgarlas» y activa «Avisarme también de ellos».
 4. Guarda lo que hay:
 
     ```bash
@@ -36,7 +38,46 @@ La fase 2 cambia la base de datos. Para comprobar que actualizar no pierde nada,
 5. Instala encima la versión de la fase 2 con `adb install -r androidApp/build/outputs/apk/release/androidApp-release.apk`, sin abrirla, y llama desde `400123456`.
 6. Repite la orden del paso 4.
 
-Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 3, las filas y los ajustes de antes no cambian y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
+Resultado: la llamada del paso 5 no suena, `user_version` pasa de 1 a 3, las filas y los ajustes de antes no cambian (salvo el formato interno de `seguimiento_llamada`) y solo se añade la fila de esa llamada. Al abrir la app salen todas las llamadas y el modo elegido.
+
+### Criterios de la fase 2
+
+Cada prueba empieza con la app limpia: `adb shell pm clear io.github.iseoane.adiosllamadas` y las órdenes del rol y los permisos de «Preparación de las llamadas», sin reinstalar. Los avisos de números sospechosos dependen de la hora, así que fija antes un día de diario en horario de trabajo:
+
+```bash
+adb root      # sin root no se puede cambiar la hora
+adb shell settings put global auto_time 0
+adb shell date 122810002026.00      # lunes 28/12/2026 a las 10:00
+# al acabar: adb shell settings put global auto_time 1
+```
+
+Usa la versión `release` y haz una llamada de calentamiento nada más arrancar el emulador. «Sin contestar» es `adb emu gsm call <número>`, unos segundos y `adb emu gsm cancel <número>`.
+
+| Criterio | Pasos | Resultado |
+| --- | --- | --- |
+| Móvil tras un 400 | `400123456` y, media hora después, `612345678`, sin contestar | La segunda suena y avisa «Sospechosa», con motivos. Sin la llamada 400, o con `612345678` en la agenda, no hay aviso |
+| Fijo tras un 400 | `400123456` y, media hora después, `912345678` | Suena y avisa «Sospechosa» |
+| Fijo con muchas señales | `912345678`; al día siguiente, `400123456`, `400000000`, `687654321` y `912345678` | El último suma más de 60 puntos y sigue en «Sospechosa», nunca «Muy sospechosa» |
+| Fijo sin otra señal | `400123456` y, dos horas después, `912345678` | Suena sin aviso |
+| Móvil en rojo | `400123456`, `400000000`, `687654321` y `612345678`, seguidas | La última suena y avisa «Muy sospechosa» |
+| Nada sobre la norma de un fijo | Contestar 7 s a `912345678` y responder «Publicidad» en su detalle | No sale nada sobre lo que las empresas pueden hacer |
+| La pregunta y su caducidad | Contestar 7 s a un desconocido y no tocar la app durante 31 minutos de reloj (cambiar la hora no vale) | A los 29 minutos la pregunta sigue; a los 31, ya no. No la pares ni reinstales entretanto: se borran los avisos |
+| «Publicidad» desde la notificación | Ver «¿Quién te ha llamado?». Los botones salen en mayúsculas y, en Android 17, puede que haya que desplegar el aviso | Se guarda sin abrir la app y la siguiente llamada no suena |
+| Sin contestar | Detalle de una llamada sin contestar | Solo «La conozco» |
+| Plazo de 24 h | Contestar 7 s, adelantar la hora 23 h y abrir el detalle; adelantarla 2 h más y volver a abrirlo | Primero las opciones; después, «Ya no se puede responder» |
+| Conocido | En el detalle de un número con aviso, «La conozco»; activar «Avisarme si llaman» (en «Ajustes», «Desconocidos») y volver a llamar después de un 400 | Suena sin ningún aviso, tampoco el de número desconocido, y al contestar no pregunta |
+| Publicidad y estafa | Ver «Respuestas del usuario». Tras «Dejar de silenciar», llamar tres veces, una contestada | No suena mientras está marcado; después suena siempre |
+| Silenciar un no contestado | Ver «Números silenciados» | La siguiente llamada no suena; otro número, sí |
+| «No era publicidad» | `400123456`, pulsarlo en su detalle y volver a llamar | Suena. `400000000` sigue sin sonar |
+| CSV | Ver «Guardar o compartir las llamadas» | Columnas y tildes correctas |
+| Ayuda según la marca | Ver «Ayuda según la marca» | Sale una vez |
+| Bloqueos ajenos | Ver «Bienvenida» | El mismo texto, en la bienvenida y en «Ajustes», «¿No te avisa?» |
+| Tema oscuro y letra grande | Ver «Letra grande, pantalla pequeña y lectura en voz alta» | Todo se lee. TalkBack se prueba en un móvil |
+| Sin `INTERNET` | `$ANDROID_HOME/build-tools/<versión>/aapt2 dump permissions androidApp/build/outputs/apk/release/androidApp-release.apk` | Solo `READ_CONTACTS`, `READ_PHONE_STATE`, `POST_NOTIFICATIONS` y el permiso interno de AndroidX |
+
+`timeout=PT2H` y `timeout=PT30M` salen así en `dumpsys notification` de Android 17. En `alm_api29` (Android 10) sale la misma duración escrita como una hora de 1970: `timeout=1970-01-01 00:30:00` son 30 minutos, y `02:00:00`, dos horas.
+
+Si haces varias pruebas seguidas y cambias la hora hacia atrás, `adb logcat -c` puede dejar líneas antiguas: compara lo nuevo con lo que había antes de la llamada.
 
 ### Pruebas de pantalla
 
@@ -52,16 +93,34 @@ Desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y
 
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
-| Primera vez | Abrir la app | Bienvenida. «Continuar» desactivado. En Android 10, «Avisos» ya está «Hecho» |
-| Conceder | Cada botón, y aceptar | El paso pasa a «Hecho». Con el rol, «Continuar» se activa. En Android 17, el rol concede también los avisos |
-| Rechazar una vez | Rechazar un permiso o el rol | El botón sigue igual |
+| Primera vez | Abrir la app | Paso 1 de 5, «Activar», sin «Ahora no» |
+| Conceder | En cada paso, su botón, y aceptar | Se pasa solo al siguiente paso sin conceder. En Android 17, el rol concede también los avisos y su paso se salta; en Android 10 los avisos ya están concedidos |
+| Rechazar una vez | Rechazar un permiso o el rol | Sigue en el paso, con el mismo botón |
 | Cerrar sin contestar (Android 17) | «Atrás» en el primer diálogo de un permiso. En Android 10 el diálogo no se cierra así | El botón sigue igual y vuelve a preguntar. Al segundo cierre seguido, «Abrir ajustes» |
 | Rechazar dos veces | Rechazar otra vez | «Abrir ajustes». El botón abre los ajustes |
 | No volver a preguntar en el rol | En el segundo diálogo, marcar la casilla y confirmar. En Android 17 hay que elegir antes «None»; en Android 10 no existe esa opción | «Abrir ajustes» |
-| Conceder en los ajustes | Concederlo allí y volver | «Hecho» sin reiniciar la app |
-| Avisos desactivados (Android 10) | Desactivarlos en los ajustes de la app y volver | «Avisos» muestra «Abrir ajustes» |
-| Terminar | «Continuar», cerrar y abrir la app | Se abre «Mis llamadas» |
-| Perder el rol | `adb shell cmd role remove-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas` y volver a abrir la app | Bienvenida |
+| Conceder en los ajustes | Concederlo allí y volver | Se pasa solo al siguiente paso, sin reiniciar la app |
+| Avisos desactivados (Android 10) | Desactivarlos en los ajustes de la app antes de llegar a su paso | El paso de los avisos, con «Abrir ajustes» |
+| «Ahora no» y «Atrás» | «Ahora no» en un paso y luego «Atrás» | Vuelve a ese paso. «Atrás» no vuelve a los ya concedidos; sin ninguno antes, sale de la app |
+| Dos pulsaciones seguidas | Pulsar dos veces deprisa «Ahora no» | Avanza un solo paso |
+| Girar | Girar el móvil en el paso 2 o posterior | El mismo paso |
+| Bloqueos ajenos | Leer el paso «Revisa otros bloqueos» y «¿No te avisa?», en «Ajustes» | El mismo texto en los dos: quién puede bloquear, qué pasa con los 400, dónde revisarlo y qué pasa al desactivarlo. No dice que haya un bloqueo activo |
+| Terminar solo con el rol | Conceder el rol, «Ahora no» en el resto, «Empezar», «Ahora no», cerrar y abrir la app | Se abre «Mis llamadas» |
+| Perder el rol | `adb shell cmd role remove-role-holder android.app.role.CALL_SCREENING io.github.iseoane.adiosllamadas` y volver a abrir la app | Paso 1. Al conceder el rol, el primer paso sin conceder |
+
+### Ayuda según la marca
+
+El emulador se identifica como Google, así que enseña los pasos generales. Los de cada marca se prueban en `PantallaAyudaTest`. En las dos versiones:
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Primera vez | Instalación limpia: conceder el rol, «Ahora no» en el resto y «Empezar» | «Evitar que el móvil pare la app», con «Ahora no» al final |
+| Se cierra la app | Con la ayuda delante, `adb shell am force-stop io.github.iseoane.adiosllamadas` y abrirla | Vuelve a salir |
+| Saltar | «Ahora no» (o «Atrás»), cerrar y abrir la app | «Mis llamadas», sin la ayuda |
+| Perder el rol | Como en «Bienvenida», conceder el rol y «Empezar» | «Mis llamadas», sin la ayuda |
+| Actualizar | Instalar encima de una versión sin la ayuda, con la bienvenida ya terminada | No sale sola |
+| Desde Ajustes | «¿No te avisa?» y «Evitar que el móvil pare la app» | La misma ayuda, con «Volver» y sin «Ahora no» |
+| Botón | «Abrir esta app en los ajustes del móvil» y «Atrás» | Los ajustes de la app en el sistema; al volver, la ayuda sigue ahí |
 
 ### Preparación de las llamadas
 
@@ -76,7 +135,7 @@ adb shell pm grant io.github.iseoane.adiosllamadas android.permission.POST_NOTIF
 adb root
 ```
 
-Para las llamadas no hace falta abrir la app. Para ver las pantallas, pulsa «Continuar» en la bienvenida la primera vez.
+Para las llamadas no hace falta abrir la app. Para ver las pantallas, termina la bienvenida la primera vez («Ahora no» en cada paso y «Empezar»), y «Ahora no» en la ayuda que sale después.
 
 ### Llamar y comprobar
 
@@ -94,7 +153,7 @@ La app nunca escribe números en el registro del sistema.
 
 ### Elegir el modo
 
-En «Mis llamadas», botón «Ajustes». Sin abrir la app, con la base ya creada por una primera llamada, hay que cambiarlo en la base y borrar la copia que lee el filtro. Si no se borra, sigue valiendo el modo anterior:
+En «Mis llamadas», botón «Ajustes» y apartado «Publicidad». Sin abrir la app, con la base ya creada por una primera llamada, hay que cambiarlo en la base y borrar la copia que lee el filtro. Si no se borra, sigue valiendo el modo anterior:
 
 ```bash
 adb shell "sqlite3 /data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db \
@@ -145,7 +204,7 @@ Si el administrador oculta esos contactos o el perfil está en pausa, la app pue
 
 ### Números silenciados
 
-Con el emulador preparado como en «Preparación de las llamadas». Haz una llamada desde `612345678` sin contestar, abre la app, entra en su detalle y pulsa «Silenciar este número»; para deshacerlo, «Dejar de silenciar». Después sal de la app y comprueba la copia:
+Con el emulador preparado como en «Preparación de las llamadas». Haz una llamada desde `612345678` sin contestar, abre la app, entra en su detalle, abre «Más opciones» y pulsa «Silenciar este número»; para deshacerlo, «Dejar de silenciar». Después sal de la app y comprueba la copia:
 
 ```bash
 adb shell cat /data/data/io.github.iseoane.adiosllamadas/files/numeros_silenciados   # {"marcas":{"612345678":"SILENCIADO_A_MANO"}} o {"marcas":{}}
@@ -167,15 +226,44 @@ El estado sigue igual al girar el móvil y al cerrar la app (`adb shell am force
 
 El aviso de una llamada silenciada dice «Llamada silenciada», «612 345 678 · Silenciaste este número», y el detalle, «Silenciaste este número: tu móvil no sonó.».
 
-En «Ajustes», bajo «Números que silencias»:
+En «Ajustes», «Silenciados»:
 
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
-| Sin ninguno | Abrir Ajustes sin haber silenciado | «No silencias ningún número.» y dónde se silencian |
+| Sin ninguno | Abrir «Silenciados» sin haber silenciado | «No silencias ningún número.» y dónde se silencian |
 | Varios | Silenciar `600000000` y `612345678` desde su detalle | Los dos, el último arriba, cada uno con «Silenciaste este número.» y «Dejar de silenciar» |
-| Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y su detalle ofrece «Silenciar este número»; `600000000` suena y `612345678` no |
+| Dejar uno | «Dejar de silenciar» en `600000000` y llamar con los dos | Sale de la lista y en «Más opciones» de su detalle está «Silenciar este número»; `600000000` suena y `612345678` no |
 | Dos pulsaciones seguidas | Con dos o más silenciados, pulsar dos veces seguidas el botón del primero | Solo sale el primero y se lee «El … volverá a sonar cuando llame.» |
-| No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir Ajustes y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
+| No se puede guardar | `adb shell am force-stop …`, `adb shell "run-as io.github.iseoane.adiosllamadas sh -c 'rm -f files/numeros_silenciados; mkdir files/numeros_silenciados; touch files/numeros_silenciados/x'"` (con la versión de depuración), abrir «Silenciados» y «Dejar de silenciar» (al acabar, borrar el directorio) | «No se ha podido guardar el cambio.» bajo el número, que sigue en la lista |
+
+### Guardar o compartir las llamadas
+
+Con algunas llamadas guardadas, en «Ajustes» pulsa «Más» y «Guardar o compartir mis llamadas».
+
+| Caso | Pasos | Resultado |
+| --- | --- | --- |
+| Sin llamadas | Con la app recién instalada, «Compartir» | «No hay llamadas que guardar en esos días. No se ha creado ningún fichero.» |
+| PDF | «Para leer o imprimir (PDF)», «Compartir» y, en el selector, «Print» | La vista previa enseña la tabla, «Dónde reclamar» y el número de página |
+| CSV | «Para una hoja de cálculo (CSV)» y «Compartir» | Sale el selector o, si solo hay una app que lo admita (en Android 10, el correo), esa app. El fichero queda creado |
+| Muchas llamadas | Insertarlas como en «Avisos de llamadas sospechosas», elegir «Todas» y compartir | «Preparando el fichero…» y después el selector; en el PDF, la cabecera se repite y ninguna fila se corta |
+| Girar mientras prepara | Girar el móvil antes de que salga el selector | El selector sale igual |
+
+Para comprobar los ficheros, con la versión de depuración (con `release` y `adb root`, se leen de `/data/data/$P/cache/exportaciones`):
+
+```bash
+P=io.github.iseoane.adiosllamadas
+adb shell run-as $P ls -l cache/exportaciones
+adb exec-out run-as $P cat cache/exportaciones/<fichero> > llamadas.csv   # o llamadas.pdf
+soffice --headless --infilter="CSV:59,34,76,1,,3082" --convert-to ods llamadas.csv
+pdftoppm -r 90 -png llamadas.pdf pagina
+# Sin el permiso que se da al compartir, falla con «Permission Denial»:
+adb unroot
+adb shell content read --uri content://$P.exportaciones/exportaciones/<fichero>
+```
+
+Esa orden de `soffice` fija el separador. Para ver si lo reconoce solo, pon `CSV:DETECT,34,76,1,,3082` y convierte a PDF. En la ventana de LibreOffice, en español, elige «Separado por punto y coma» y el juego de caracteres UTF-8.
+
+Mientras la app elegida lo tiene abierto, `adb shell dumpsys activity permissions` enseña un permiso `mode=0x1` (solo lectura) sobre ese fichero.
 
 ### Respuestas del usuario
 
@@ -189,21 +277,21 @@ adb emu gsm call 612345678; sleep 3; adb emu gsm accept 612345678; sleep 7; adb 
 
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
-| Pregunta | Abrir el detalle del móvil | «… te llamó hoy a las …. Hablaste N segundos.», las cuatro opciones y «Puedes responder hasta mañana a las ….» |
-| Publicidad en un móvil | «Publicidad» y volver a llamar | «Gracias», «Lo hemos silenciado…», «Esto no está permitido» y «Silenciado»; la llamada no suena y su detalle dice «Lo marcaste como publicidad: tu móvil no sonó.» |
-| Cambiar | «Cambiar respuesta» y elegir cada una de las demás | «Intento de estafa»: el aviso del 017 y silenciado, y la siguiente llamada no suena. «Alguien que conozco»: «Entendido», sin silencio, y la siguiente suena. «No lo sé»: «De acuerdo» |
-| Publicidad en un fijo | «Publicidad» en el detalle de `912345678` | «Gracias» y «Lo hemos silenciado…», sin «Esto no está permitido» ni nada sobre la norma |
-| Sin contestar | Llamar sin contestar y abrir el detalle | «No contestaste.» y solo «Alguien que conozco» |
-| Muy corta | Contestar y colgar a los 2 s | «Hablaste N segundos.», «Solo puedes decir que era publicidad o una estafa si hablaste un poco más…» y solo «Alguien que conozco» |
-| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no ha podido medir si hablaste ni cuánto tiempo…» y solo «Alguien que conozco» |
-| Doble pulsación | Pulsar dos veces seguidas «Alguien que conozco», y después «Cambiar respuesta» | Solo cuenta la primera: el número no queda silenciado ni cambia la respuesta |
+| Pregunta | Abrir el detalle del móvil | El número, «Hoy a las …. Hablaste N segundos.», las cuatro opciones sin desplazar la pantalla y «Puedes responder hasta mañana a las ….»; «Por qué es sospechosa», si la llamada lleva aviso, y «Más opciones», plegados |
+| Publicidad en un móvil | «Publicidad» y volver a llamar | «Gracias», «Ya no sonará cuando llame.», lo que las empresas no pueden hacer desde un móvil y, debajo, «Silenciado»; el título queda a la vista; la llamada no suena y su detalle dice «Lo marcaste como publicidad: tu móvil no sonó.» |
+| Cambiar | «Cambiar respuesta» y elegir cada una de las demás | «Estafa»: el aviso del 017 y silenciado, y la siguiente llamada no suena. «La conozco»: «Entendido», sin silencio, y la siguiente suena. «No lo sé»: «De acuerdo» |
+| Publicidad en un fijo | «Publicidad» en el detalle de `912345678` | «Gracias» y «Ya no sonará cuando llame.», sin nada sobre la norma |
+| Sin contestar | Llamar sin contestar y abrir el detalle | «No contestaste.», solo «La conozco» y «Solo puedes marcar publicidad o estafa si contestaste.» |
+| Muy corta | Contestar y colgar a los 2 s | «Hablaste N segundos.», «Solo puedes marcar publicidad o estafa si hablaste un poco más.» y solo «La conozco» |
+| Sin medir | Quitar `duracion_ms` a una llamada contestada | «La app no pudo medir si hablaste…» y solo «La conozco» |
+| Doble pulsación | Pulsar dos veces seguidas «La conozco», y después «Cambiar respuesta» | Solo cuenta la primera: el número no queda silenciado ni cambia la respuesta |
 | Ya silenciado | «Publicidad», «Cambiar respuesta» y «No lo sé» | «Está silenciado: tu móvil no sonará cuando llame.» |
-| Extranjero | Llamar desde `+33123456789`, contestar más de 5 s y responder «Publicidad» | «Gracias», sin prometer silencio, sin la norma y sin «Silenciar este número» |
+| Extranjero | Llamar desde `+33123456789`, contestar más de 5 s y responder «Publicidad» | «Gracias», sin prometer silencio, sin la norma y sin «Silenciar este número» en «Más opciones» |
 | Plazo que vence con la pantalla abierta | Atrasar `instante_ms` a 23 h y 59 min, abrir el detalle y esperar | La pregunta pasa sola a «Ya no se puede responder» |
 | Plazo vencido | Atrasar `instante_ms` de una llamada respondida y de otra sin responder más de 24 h, y volver a abrir la app | La primera conserva la respuesta sin «Cambiar respuesta»; la segunda dice «Ya no se puede responder» |
-| 400 | «¿No era publicidad? Avísanos» y volver a llamar | «Gracias. No volveremos a silenciar este número.»; la llamada suena |
+| 400 | «No era publicidad» y volver a llamar | «Gracias», «No volveremos a silenciar este número.»; la llamada suena |
 | Girar y volver a abrir | Girar el móvil en cada estado; `adb shell am force-stop …` y abrir el detalle | El mismo estado. Lo que se está cambiando y aún no se ha elegido se conserva al girar |
-| Ajustes | Con un número de cada marca, «Números que silencias» | «Silenciaste este número.», «Lo marcaste como publicidad.» y «Lo marcaste como posible estafa.» |
+| Ajustes | Con un número de cada marca, «Silenciados» | «Silenciaste este número.», «Lo marcaste como publicidad.» y «Lo marcaste como posible estafa.» |
 
 #### Con la base preparada a mano
 
@@ -249,9 +337,9 @@ adb shell date 122810002026.00      # lunes 28/12/2026 a las 10:00
 ```
 
 1. Llama desde `400123456` y cuelga sin contestar.
-2. A las 10:30 (`adb shell date 122810302026.00`) llama desde `612345678` y cuelga sin contestar. Sale como «Llamada sospechosa».
-3. En su detalle, pulsa «Le devolví la llamada» y «No dio tono o se cortó». Gira el móvil y cierra la app: la respuesta sigue.
-4. Al día siguiente, llama desde `400123456` a las 10:00 y desde `612345678` a las 10:20. Sale como «Llamada muy sospechosa», con el motivo «Cuando devolviste la llamada a este número, no dio tono o se cortó».
+2. A las 10:30 (`adb shell date 122810302026.00`) llama desde `612345678` y cuelga sin contestar. En la lista y en el aviso sale como «Sospechosa».
+3. En su detalle, abre «Más opciones» y pulsa «Le devolví la llamada» y «No dio tono o se cortó». Gira el móvil y cierra la app: la respuesta sigue.
+4. Al día siguiente, llama desde `400123456` a las 10:00 y desde `612345678` a las 10:20. Sale como «Muy sospechosa», con el motivo «Cuando devolviste la llamada a este número, no dio tono o se cortó».
 5. En el detalle de la primera llamada de `612345678`, pulsa «Cambiar lo que pasó» y «Hablamos más de un minuto». Repite las dos llamadas un día después, a las 10:00 y a las 10:40. La de `612345678` sale sin aviso.
 6. Devuelve la hora automática: `adb shell settings put global auto_time 1`.
 
@@ -296,10 +384,10 @@ adb shell dumpsys notification --noredact | grep -E 'tag=adiosllamadas|timeout=|
 | Publicidad | «Publicidad», dos veces seguidas | «Gracias. Lo hemos silenciado.», que se va a los 4 s; una sola respuesta guardada |
 | Conocido | «Conocido» | «Gracias», sin abrir la app |
 | Letra grande | `adb shell settings put system font_scale 1.3`, y 2.0 (Android 17) | Al 1.3, «Publicidad» y «Conocido» enteros; al 2.0, solo «Responder», que abre el detalle |
-| Con otro aviso | Con «Avisarme también de ellos» activado y un aviso de otra llamada en la sombra, contestar 7 s a un desconocido | El aviso «Número desconocido» de esa llamada se va al salir la pregunta, que enseña sus botones sin desplegarla |
+| Con otro aviso | Con «Avisarme si llaman» activado y un aviso de otra llamada en la sombra, contestar 7 s a un desconocido | El aviso «Número desconocido» de esa llamada se va al salir la pregunta, que enseña sus botones sin desplegarla |
 | Insiste | Contestar dos veces 7 s al mismo número | Una sola pregunta, la de la última llamada |
 | Respondida en la app | Con una pregunta en la sombra, abrir la app desde su icono y responder en el detalle | La pregunta se va |
-| No se puede guardar | El directorio en lugar de `numeros_silenciados` de «No se puede guardar», en Ajustes, y «Publicidad» en la notificación | «No se ha podido guardar el cambio.», sin gracias |
+| No se puede guardar | El directorio en lugar de `numeros_silenciados` de «No se puede guardar», en «Silenciados», y «Publicidad» en la notificación | «No se ha podido guardar el cambio.», sin gracias |
 | Fuera de plazo | Atrasar `instante_ms` más de 24 h con la pregunta en la sombra, y «Publicidad» | Dice que ya no se puede responder, sin gracias |
 | Otro | «Otro», y en otra llamada tocar la notificación | El detalle de esa llamada; la notificación desaparece |
 
@@ -326,7 +414,7 @@ Con el emulador preparado como en «Preparación de las llamadas» y el modo «S
 
 Repite el primer caso con la app recién muerta (`adb shell am kill`) antes de la última llamada. El caso del fijo solo cercano necesita que la segunda llamada llegue en otra franja: cambia la hora entre las dos.
 
-Los avisos comparten grupo y caducidad (`timeout=PT2H`) con los de llamadas silenciadas. Al tocar uno se abre su detalle, con el nivel y «Por qué». Contestar la llamada más de 5 s cambia el aviso por «¿Quién te ha llamado?».
+Los avisos comparten grupo y caducidad (`timeout=PT2H`) con los de llamadas silenciadas. Al tocar uno se abre su detalle, con «Por qué es sospechosa» plegado. Contestar la llamada más de 5 s cambia el aviso por «¿Quién te ha llamado?».
 
 Para medir la respuesta con un historial largo, inserta miles de llamadas antiguas y llama desde un número desconocido; el tiempo sale en `adb logcat -s AdiosLlamadas`:
 
@@ -385,9 +473,11 @@ Con llamadas de la tabla anterior guardadas. Para probar en otros días, adelant
 
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
-| Sin llamadas | Abrir la app recién instalada | «Aún no hay llamadas de números desconocidos.» |
-| Llega una llamada | Con «Mis llamadas» abierta, llamar | Aparece sola, arriba, y el resumen cambia |
-| Detalle | Abrir una fila | Número, momento, qué hizo la app y, en los 400, «Por qué es publicidad» |
+| Sin llamadas | Abrir la app recién instalada | «Protección activada», «Aún no hay llamadas de números desconocidos.» y lo de los contactos |
+| Sin un permiso | Quitar uno (`adb shell pm revoke io.github.iseoane.adiosllamadas android.permission.READ_CONTACTS`), abrir la app y tocar la tarjeta | Dice «Falta algún permiso», no «Protección activada», y lleva a «Ajustes» |
+| ¿Quién era? | Contestar 7 s a `612345678`, abrir la app, tocar «¿Quién era?» y responder | Abre su detalle; al volver ya no sale, tampoco por otra llamada anterior de ese número. Si vuelve a llamar, solo sale si se respondió «No lo sé». Sin contestar, o con menos de 5 s, no sale |
+| Llega una llamada | Con «Mis llamadas» abierta, llamar | Aparece sola, arriba; con un 400, la primera tarjeta cuenta una más |
+| Detalle | Abrir una fila | Número, momento, qué hizo la app si hizo algo más que dejarla sonar y, en los 400, «Por qué es publicidad» plegado |
 | Medianoche | Con la lista arriba del todo, `adb shell settings put global auto_time 0` y `adb shell date 122423592026.40` (mes, día, hora, minuto, año y segundos); esperar 30 s. Al acabar, `auto_time 1` | Lo de «Hoy» pasa a «Ayer» |
 | Volver | Bajar, abrir una llamada y pulsar «Volver» | La misma posición |
 | Girar | Girar en el historial y en el detalle | La misma pantalla y posición |
@@ -399,22 +489,25 @@ El aviso sin identificador válido se simula así, con la app cerrada y abierta;
 adb shell am start -n io.github.iseoane.adiosllamadas/.ActividadPrincipal -d adiosllamadas://llamada/1 --el id_llamada 9999
 ```
 
-En Android 10, al abrir la app con el proceso parado, las barras del sistema se ven claras y con iconos oscuros desde el primer momento.
+En Android 10, al abrir la app con el proceso parado, las barras del sistema se ven desde el primer momento con los colores del tema del móvil: claras con iconos oscuros, u oscuras con iconos claros.
 
 ### Ajustes y «Acerca de la app»
 
 | Caso | Pasos | Resultado |
 | --- | --- | --- |
 | Cambiar de modo | Elegir cada modo y llamar desde un 400 | La llamada se trata con el modo elegido, también tras `adb shell am force-stop` |
-| Avisos de desconocidos | Activar «Avisarme también de ellos» y llamar desde `612345678` sin ese contacto | Aviso «Número desconocido» |
-| Quitar un permiso | Con la app en segundo plano, `adb shell pm revoke` de cada permiso, o desactivar los avisos en los ajustes del sistema (Android 10); volver y abrir Ajustes | «Falta algún permiso» con su efecto; no sale «Protección activada» |
-| Bloquear solo el canal | Tras un primer aviso, apagar «Llamadas comerciales» en los ajustes de avisos de la app y volver | Falta «Avisos», con «Abrir ajustes», que lleva a ese canal; al activarlo, «Protección activada» |
-| Bloquear solo el canal de sospechosas | Con «Avisarme también de ellos» activado, apagar «Avisos de llamadas» en los ajustes de avisos de la app y volver | Falta «Avisos»: «No verás todos los avisos de la app.». La tarjeta de desconocidos no dice que falten los avisos. «Abrir ajustes» lleva a ese canal |
+| Lista | Abrir «Ajustes» con todos los permisos, a 360 × 640 dp y letra normal | Cinco apartados en una pantalla, cada uno con lo elegido debajo (menos «¿No te avisa?» y «Más») |
+| Idas y vueltas | Abrir cada apartado, exportar, la ayuda y «Acerca de la app»; volver con «Volver» y con «Atrás», y pulsar dos veces seguidas una fila y «Volver» | Se vuelve a la pantalla desde la que se abrió, sin saltar ninguna |
+| Valor al volver | Cambiar el modo, el interruptor y dejar de silenciar un número, y volver | La lista dice lo nuevo |
+| Avisos de desconocidos | Activar «Avisarme si llaman», en «Desconocidos», y llamar desde `612345678` sin ese contacto | Aviso «Número desconocido» |
+| Quitar un permiso | Con la app en segundo plano, `adb shell pm revoke` de cada permiso, o desactivar los avisos en los ajustes del sistema (Android 10); volver y abrir Ajustes | «Falta algún permiso», con su efecto, encima de los apartados |
+| Bloquear solo el canal | Tras un primer aviso, apagar «Llamadas comerciales» en los ajustes de avisos de la app y volver | Falta «Avisos», con «Abrir ajustes», que lleva a ese canal; al activarlo, deja de salir |
+| Bloquear solo el canal de sospechosas | Con «Avisarme si llaman» activado, apagar «Avisos de llamadas» en los ajustes de avisos de la app y volver | Falta «Avisos»: «No verás todos los avisos de la app.». El apartado «Desconocidos» no dice que falten los avisos. «Abrir ajustes» lleva a ese canal |
 | Conceder | «Permitir»; rechazar dos veces; «Abrir ajustes», concederlo y volver | La fila desaparece sin reiniciar la app |
 | Perder el rol | Como en «Bienvenida» | Bienvenida |
 | No se puede guardar | `adb shell "sqlite3 <base> \"create trigger prueba before insert on ajustes begin select raise(abort,'x'); end\""` y cambiar de modo (al acabar, `drop trigger prueba`) | «No se ha podido guardar el cambio.» y sigue marcado el modo anterior |
-| No se puede leer | «Base que falla» | «No se han podido leer tus ajustes. …», sin modos ni «Protección activada» |
-| Acerca, sin red | `adb shell svc wifi disable; adb shell svc data disable` y abrir «Acerca de la app» | Versión, GPLv3, repositorio y avisos legales |
+| No se puede leer | «Base que falla» | «Publicidad» y «Desconocidos» dicen «No se han podido leer tus ajustes. …», sin modos ni interruptor; la lista sale sin sus valores |
+| Acerca, sin red | `adb shell svc wifi disable; adb shell svc data disable` y abrir «Acerca de la app», en «Más» | Versión, GPLv3, repositorio y avisos legales |
 | Enlace | «Ver el código en internet» | Se abre el navegador |
 
 `<base>` es `/data/data/io.github.iseoane.adiosllamadas/databases/adios-llamadas.db`.
@@ -477,11 +570,11 @@ adb shell "rmdir $B; mv $B.bien $B"
 | --- | --- | --- |
 | Historial | Abrir la app | «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.» en lugar de la lista |
 | Detalle | `adb shell am force-stop …` y la orden `am start` del aviso, con `--el id_llamada 1` | El mismo mensaje, bajo «Volver» |
-| Ajustes | Abrir la app y pulsar «Ajustes» | «No se han podido leer tus ajustes. …» |
+| Ajustes | Abrir la app, pulsar «Ajustes» y «Publicidad» | «No se han podido leer tus ajustes. …» |
 
 ### Letra grande, pantalla pequeña y lectura en voz alta
 
-Recorre todas las pantallas (bienvenida, historial, detalle, ajustes y «Acerca de la app») con la letra al 200 % y una pantalla de 360 × 640 dp:
+Recorre todas las pantallas (bienvenida, ayuda según la marca, historial, cada clase de detalle, ajustes, exportar, «Acerca de la app» y los avisos) en claro, en oscuro (`adb shell cmd uimode night yes`; en Android 10, tras `adb root`) y con la letra al 200 %, con una pantalla de 360 × 640 dp:
 
 ```bash
 adb shell settings put system font_scale 2.0
@@ -491,7 +584,10 @@ adb shell wm density 320
 adb shell settings put system font_scale 1.0
 adb shell wm size reset
 adb shell wm density reset
+adb shell cmd uimode night no
 ```
+
+Con la letra al 200 %, el reloj del sistema es más alto que su barra y tapa un poco lo que queda recortado debajo al desplazar.
 
 Las pantallas se desplazan, no se corta ningún texto ni se parte ninguna palabra y todos los botones miden al menos 56 dp.
 
@@ -501,13 +597,20 @@ Las imágenes `default` no traen TalkBack. Para ver qué elementos y textos enco
 adb shell uiautomator dump /sdcard/pantalla.xml && adb exec-out cat /sdcard/pantalla.xml
 ```
 
-El volcado no dice cómo suena, ni los encabezados, ni los avisos que se leen solos. Eso se prueba en un móvil.
+El volcado no dice cómo suena, ni los encabezados, ni los avisos que se leen solos. Eso se prueba en un móvil. Que «El … volverá a sonar cuando llame.» y «No se ha podido guardar el cambio.» se anuncian se puede comprobar sin TalkBack con una sonda: un servicio de accesibilidad sin voz que anota cada cambio de una región anunciada. `uiautomator` y las pruebas de pantalla no sirven para esto, porque sin un servicio activo la app no emite los sucesos. Solo para el emulador:
+
+1. Instálala y actívala con `.isswf/initiatives/I0009/jobs/J003/evidencia/sonda/construir.sh`. Necesita `ANDROID_HOME`, el JDK y la clave de depuración del equipo.
+2. Antes de pulsar, mira cuántas líneas hay con `adb logcat -d -s SONDA`; después de pulsar, vuelve a mirarlas.
+3. Control: en el detalle de un número desconocido, «Silenciar este número» deja una línea «ANUNCIADO … Silenciado / Dejar de silenciar».
+4. Con la pantalla a 360 × 640 dp, cuatro números silenciados y «Silenciados» desplazado hasta el final de la lista, «Dejar de silenciar» en el último deja «ANUNCIADO … El … volverá a sonar cuando llame.» y el mensaje queda a la vista. Repítelo con la letra al 200 %. Con una pantalla más alta la prueba no vale: ahí cabe todo.
+5. Con «No se puede guardar» (ver «Números silenciados»; con `release`, haz las mismas órdenes tras `adb root`, sin `run-as`), cada botón que falla deja «ANUNCIADO … No se ha podido guardar el cambio.». Si vuelve a fallar con el mensaje ya en pantalla, no hay línea nueva.
+6. Desactívala: `adb shell settings delete secure enabled_accessibility_services` y `adb uninstall ejemplo.sonda`.
 
 ## En tu móvil
 
 **Instala la fase 1 desde `main`, no desde `fase-2`.** La fase 2 se prueba solo en el emulador hasta que pase a `main`: cambia la base de datos, y volver después a la fase 1 obligaría a desinstalar la app y perder el historial.
 
-Aquí pruebas la app con llamadas de verdad. Ninguna de estas órdenes borra datos ni necesita `root`.
+Aquí pruebas la app con llamadas de verdad. Ninguna de estas órdenes borra datos ni necesita `root`. Las [comprobaciones de la fase 2](#comprobaciones-de-la-fase-2-en-el-móvil) esperan a que la fase 2 esté en `main`.
 
 ### Instalar la app
 
@@ -525,7 +628,7 @@ Los nombres de los menús cambian de un móvil a otro.
 
 ### Dar cada permiso
 
-Abre «Adiós Llamadas» y pulsa cada botón de la bienvenida:
+Abre «Adiós Llamadas» y pulsa cada botón de la bienvenida. Es la de la fase 1, que enseña los cuatro pasos en una pantalla:
 
 | Paso | Botón | Qué hacer | Para qué |
 | --- | --- | --- | --- |
@@ -538,8 +641,8 @@ Si un paso dice «Abrir ajustes», púlsalo y concede allí el permiso. Cuando e
 
 Además:
 
-- No bloquees los números 400 en el móvil ni en tu operadora: la app no los vería.
-- Algunos fabricantes paran las apps para ahorrar batería. Si en los ajustes de la app hay una opción de batería, elige «Sin restricciones».
+- No bloquees los números 400 en el móvil, en tu operadora ni con otra app: la app no los vería. Si desactivas un bloqueo que ya tenías, pueden volver a sonar otras llamadas que frenaba.
+- Algunos fabricantes paran las apps para ahorrar batería. En «Ajustes», «¿No te avisa?», «Evitar que el móvil pare la app» explica los pasos de tu marca (la fase 1 no lo tiene: si en los ajustes de la app hay una opción de batería, elige «Sin restricciones»).
 - Si ya usas otra app de identificación de llamadas y spam, al activar esta deja de funcionar la otra.
 
 ### Qué mirar durante dos semanas
@@ -550,7 +653,7 @@ Usa el móvil como siempre. Cada par de días abre la app y mira:
 - ¿Ha sonado siempre quien está en tus contactos, y no aparece en «Mis llamadas»? La única excepción puede ser un contacto con un número 400, si el móvil estaba muy ocupado.
 - ¿Falta alguna llamada de un número desconocido?
 - ¿«Contestaste» y «No contestaste» coinciden con lo que hiciste?
-- ¿En «Ajustes» sigue saliendo «Protección activada»?
+- ¿Sigue saliendo «Protección activada»? En la fase 1 está en «Ajustes»; en la fase 2, en «Mis llamadas».
 - ¿Se ha cerrado la app sola alguna vez?
 
 ### Cómo anotarlo
@@ -581,13 +684,35 @@ Lee los tiempos cuanto antes: el móvil borra las líneas antiguas a medida que 
 | Lo mismo con perfil de trabajo | Solo si tu móvil lo tiene: lo mismo, con el perfil activado | Igual; anota N |
 | Dos 400 seguidos, con avisos activos | No se puede provocar. Si te ocurre, mira si alguno sonó y qué dice cada aviso. En cuanto puedas, conecta el móvil y ejecuta la segunda orden | Con «Silenciarlas», ninguno suena y cada uno tiene su aviso. Anota la respuesta y N de las dos llamadas: «SILENCIAR» y menos de 1000 ms. «PERMITIR» quiere decir que la app no pudo leer a tiempo lo que elegiste |
 | Nombre bajo el icono | Mira la pantalla de inicio | «Adiós Llamadas» se lee entero |
-| Avisos con el móvil bloqueado | Con el móvil bloqueado, llama desde un número no guardado con «Avisarme también de ellos» activado | Llega el aviso, según lo que permitas ver en la pantalla de bloqueo |
+| Avisos con el móvil bloqueado | Con el móvil bloqueado, llama desde un número no guardado con «Avisarme si llaman» activado (en la fase 1, «Avisarme también de ellos») | Llega el aviso, según lo que permitas ver en la pantalla de bloqueo |
 | Contestar y no contestar | Desde un número no guardado, llama una vez y contesta; llama otra y no contestes | «Contestaste» y «No contestaste», y en el detalle «Cuánto sonó» parecido al real |
 | Rechazar a mano | Cuelga tú una llamada de un número no guardado | Anota qué dice la fila: no se ha medido |
 | Contacto | Que te llame un contacto | Suena y no aparece en «Mis llamadas» |
 | Número oculto | Que alguien te llame ocultando su número | Suena y no aparece en «Mis llamadas» |
 | Segunda llamada mientras hablas | Que te llamen desde un número no guardado durante otra llamada | La llamada en curso no cambia; anota si aparece la segunda |
 | Después de reiniciar | Reinicia el móvil, desbloquéalo una vez, no abras la app y haz que te llamen desde un número no guardado. Hasta ese primer desbloqueo, Android puede no arrancar la app: las llamadas sonarían, también las de los 400, y no se apuntarían | La llamada aparece igual en «Mis llamadas» |
-| TalkBack | Actívalo (Ajustes → Accesibilidad) y recorre la bienvenida, el historial, un detalle, Ajustes y «Acerca de la app» | Se llega a todos los botones; cada fila se lee como una frase; los títulos, como encabezados; los pasos dicen «Hecho» o «Pendiente»; el interruptor dice si está activado |
+| TalkBack | Actívalo (Ajustes → Accesibilidad) y recorre la bienvenida, el historial, un detalle, Ajustes con sus apartados y «Acerca de la app» | Se llega a todos los botones; cada fila se lee como una frase; los títulos, como encabezados; la bienvenida dice «Paso 1 de 5» y, al cambiar de paso, empieza por el título; el interruptor dice si está activado |
 | TalkBack y un fallo al guardar | No se puede provocar. Si alguna vez ves «No se ha podido guardar el cambio.», fíjate en si TalkBack lo lee | Lo lee solo |
+| Ayuda según la marca | Solo cuando la fase 2 esté en `main` y en tu móvil: abre «Evitar que el móvil pare la app», en «Ajustes», «¿No te avisa?», y sigue los pasos | Los menús existen y se llaman así. Anota la marca, el modelo, la versión y lo que no coincida |
 | Letra muy grande | Pon la letra del móvil al máximo y recorre las pantallas | Nada cortado y todos los botones se pueden pulsar |
+
+### Comprobaciones de la fase 2 en el móvil
+
+Hazlas solo cuando la fase 2 esté en `main`. Instálala encima de la fase 1, desde el mismo ordenador: se conserva el historial. No se puede volver a la fase 1 sin desinstalar y perderlo.
+
+Para las que necesitan una llamada, pide a alguien que te llame desde un número que no tengas guardado.
+
+| Comprobación | Pasos | Qué esperar |
+| --- | --- | --- |
+| Actualizar | Antes de instalar, apunta cuántas llamadas hay y qué tienes elegido en «Ajustes» | Las mismas llamadas y los mismos ajustes; el siguiente 400 no suena |
+| Timbre y conversación reales | Que te llamen y deja sonar unos 10 segundos sin coger; que vuelvan a llamar, coge y habla 20 segundos | «Cuánto sonó» y «Hablaste …» se parecen a lo real |
+| La pregunta | Contesta una llamada de más de 5 segundos | Sale «¿Quién te ha llamado?» y, si no la tocas, se va a los 30 minutos |
+| Avisos con la pantalla bloqueada | Lo mismo, con el móvil bloqueado. Pulsa «Conocido» sin desbloquear, si tu móvil lo permite | Sale el aviso según lo que permitas ver en la pantalla bloqueada; anota si pide desbloquear y si la respuesta queda guardada |
+| Devolver una llamada sospechosa | Solo si te llega un aviso: en su detalle, «Más opciones», «Le devolví la llamada» y lo que pasó. No devuelvas una llamada solo para probar | La respuesta sigue al volver a abrir la app |
+| Silenciar | En el detalle de la persona que te ayuda, «Más opciones», «Silenciar este número», que te llame, y «Dejar de silenciar» | No suena y, después, vuelve a sonar |
+| TalkBack | Actívalo y recorre la ayuda, el historial, un detalle con «¿Quién era?», Ajustes con sus apartados y «Guardar o compartir mis llamadas». Silencia un número y deja de silenciarlo desde «Ajustes», «Silenciados» | Se llega a todos los botones; al quitarlo de la lista se oye «El … volverá a sonar cuando llame.» sin tocar nada |
+| TalkBack y un fallo al guardar | No se puede provocar | Si sale «No se ha podido guardar el cambio.», se oye solo |
+| Ayuda de tu marca | «Ajustes» → «¿No te avisa?» → «Evitar que el móvil pare la app» y sigue los pasos | Los menús existen y se llaman así. Anota marca, modelo, versión y lo que no coincida |
+| Bloqueos de tu operadora | Mira en la app o la atención al cliente de tu operadora, en la app Teléfono y en otras apps si hay un filtro de publicidad o spam | Anota qué hay. Si lo desactivas, pueden volver a sonar otras llamadas que frenaba |
+| Guardar las llamadas | Comparte el PDF y el CSV contigo y ábrelos | Se leen; el CSV también en Excel, si lo usas. Excel no se ha probado |
+| Tema oscuro y letra muy grande | Pon el móvil en oscuro y con la letra al máximo, y recorre las pantallas | Nada cortado y todos los botones se pueden pulsar |

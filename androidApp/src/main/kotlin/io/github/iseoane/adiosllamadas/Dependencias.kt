@@ -15,6 +15,7 @@ import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
+import io.github.iseoane.adiosllamadas.exportacion.Exportador
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
 import io.github.iseoane.adiosllamadas.notificaciones.NotificacionPregunta
 import io.github.iseoane.adiosllamadas.notificaciones.Notificaciones
@@ -52,6 +53,7 @@ class Dependencias(
         RepositorioRespuestas(repositorioSilenciados, { baseDatos }, Clock.System, Dispatchers.IO)
     }
     val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
+    val exportador = Exportador(contexto, { repositorioLlamadas }, Dispatchers.IO)
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
 
     private val notificaciones = Notificaciones(contexto)
@@ -148,6 +150,15 @@ class Dependencias(
     fun prepararCopias() {
         ambito.launch { runCatching { repositorioAjustes.igualarCopia() }.onFailure(::anotarFalloCopia) }
         ambito.launch { runCatching { repositorioSilenciados.igualarCopia() }.onFailure(::anotarFalloCopia) }
+    }
+
+    /** Borra los ficheros de llamadas ya compartidos. No bloquea. */
+    fun limpiarExportaciones() {
+        ambito.launch {
+            // Solo el tipo del error.
+            runCatching { exportador.limpiar() }
+                .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al borrar exportaciones: ${it.javaClass.name}") }
+        }
     }
 
     private fun anotarFalloCopia(error: Throwable) {

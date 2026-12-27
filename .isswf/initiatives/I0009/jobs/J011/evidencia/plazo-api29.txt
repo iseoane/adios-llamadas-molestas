@@ -1,0 +1,70 @@
+== C8 plazo de 24 h
+2026-12-29-10:00
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 35
+600000000 telecom=START_RINGER  app=Respuesta PERMITIR en 6
+2026-12-30-09:00
+-- 612345678
+Ayer a las 10:00. Hablaste 7 segundos.
+Publicidad
+Estafa
+La conozco
+No lo sé
+Puedes responder hasta hoy a las 10:00.
+-- 600000000
+Ayer a las 10:00. No contestaste.
+La conozco
+Solo puedes marcar publicidad o estafa si contestaste.
+Puedes responder hasta hoy a las 10:00.
+2026-12-30-11:00
+-- 612345678
+Ayer a las 10:00. Hablaste 7 segundos.
+Ya no se puede responder
+-- 600000000
+Ayer a las 10:00. No contestaste.
+Ya no se puede responder
+== C15 y C16 (instalación limpia)
+-- bienvenida, con rol y permisos dados
+Paso 5 de 5
+Revisa otros bloqueos
+Si tu móvil, tu operadora u otra app bloquean antes los 400, esta app no los ve. No saldrán en «Mis llamadas» ni servirán para avisarte de las llamadas que vengan después.
+Dónde mirarlo: en la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.
+Si quitas ese bloqueo, pueden volver a sonar otras llamadas que esta app no frena.
+Empezar
+-- tras Empezar
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.
+1
+-- con la ayuda delante, se cierra la app
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.
+-- tras Ahora no
+Mis llamadas
+Ajustes
+Protección activada
+-- al volver a abrir
+Mis llamadas
+Ajustes
+Protección activada
+-- ¿No te avisa?
+Volver
+¿No te avisa?
+Si tu móvil, tu operadora u otra app bloquean antes los 400, esta app no los ve. No saldrán en «Mis llamadas» ni servirán para avisarte de las llamadas que vengan después.
+Dónde mirarlo: en la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.
+Si quitas ese bloqueo, pueden volver a sonar otras llamadas que esta app no frena.
+Evitar que el móvil pare la app
+-- desde Ajustes
+Volver
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.
+1
+Ahora no: 0
+    mResumedActivity: ActivityRecord{ffb3f42 u0 com.android.settings/.applications.InstalledAppDetails t424}
+Navigate up
+App info
+Search settings
+Adiós Llamadas Molestas
+OPEN
+-- atrás
+Volver
+Evitar que el móvil pare la app
+Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.

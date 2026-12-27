@@ -14,14 +14,13 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.Motivos
 import io.github.iseoane.adiosllamadas.NivelAviso
@@ -34,18 +33,14 @@ import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 import io.github.iseoane.adiosllamadas.datos.ResultadoSaliente
 import io.github.iseoane.adiosllamadas.historial.Detalle
 import io.github.iseoane.adiosllamadas.historial.Pregunta
-import io.github.iseoane.adiosllamadas.historial.admiteDevolucion
-import io.github.iseoane.adiosllamadas.historial.cuentaLaDevolucion
-import io.github.iseoane.adiosllamadas.historial.preguntaSobre
 import io.github.iseoane.adiosllamadas.ui.tema.TemaAdiosLlamadas
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
-import kotlin.time.Instant
 
 private const val POR_QUE_400 =
-    "Empieza por 400. Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, " +
-        "teléfono o bancos tienen que usar números 400 para llamar con publicidad."
+    "Empieza por 400, el prefijo de las llamadas comerciales: desde el 17 de octubre de 2026 tienen que " +
+        "usarlo las grandes empresas y las de servicios como luz, teléfono o bancos."
 
 class PantallaDetalleTest {
     @get:Rule
@@ -64,26 +59,6 @@ class PantallaDetalleTest {
             noEraPublicidad = { avisos++ },
             anotarDevolucion = { devoluciones += it },
         )
-
-    private fun estado(
-        llamada: EventoLlamada,
-        silenciado: Boolean = false,
-        respuesta: Respuesta? = null,
-        ahora: Instant = instante("2026-12-20T11:00:00"),
-    ): EstadoDetalle.Cargado {
-        val pregunta = preguntaSobre(llamada, respuesta, emptySet(), ahora)
-        val detalle = Detalle(llamada, emptyList())
-        val admite = admiteDevolucion(llamada.datos, respuesta)
-        return EstadoDetalle.Cargado(
-            calendario = CALENDARIO,
-            detalle = detalle,
-            silenciado = silenciado,
-            pregunta = pregunta,
-            modo400 = Modo400.SILENCIAR,
-            admiteDevolucion = admite,
-            devolucionCuenta = detalle.cuentaLaDevolucion(ahora),
-        )
-    }
 
     private fun mostrar(
         estado: EstadoDetalle,
@@ -114,10 +89,10 @@ class PantallaDetalleTest {
             }
         mostrar(llamada)
 
-        listOf("Llamada sospechosa", "${Motivos.HORA_PARECIDA}.", "${Motivos.HORARIO_LABORAL}.").forEach {
-            compose.onNode(hasScrollAction()).performScrollToNode(hasText(it))
-            compose.onNodeWithText(it).assertIsDisplayed()
-        }
+        noSale(Motivos.HORA_PARECIDA)
+        pulsar("Por qué es sospechosa")
+        ver("${Motivos.HORA_PARECIDA}.")
+        ver("${Motivos.HORARIO_LABORAL}.")
         compose.onAllNodesWithText("norma", substring = true).assertCountEquals(0)
         compose.onAllNodesWithText("permitido", substring = true).assertCountEquals(0)
     }
@@ -137,11 +112,9 @@ class PantallaDetalleTest {
         mostrar(llamada)
 
         compose.onNodeWithText("Llamada muy sospechosa").assertExists()
-        compose.onAllNodesWithText("Por qué").assertCountEquals(0)
+        noSale("Por qué es")
         compose.onAllNodesWithText("Marcaste este número", substring = true).assertCountEquals(0)
     }
-
-    private fun contestada() = desconocida(1, "2026-12-20T10:41:00", duracionMs = 61_000)
 
     private fun fijo() = contestada().let {
         val datos =
@@ -158,9 +131,10 @@ class PantallaDetalleTest {
     }
 
     private fun pulsar(texto: String) {
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText(texto))
-        compose.onNodeWithText(texto).assertHeightIsAtLeast(56.dp).performClick()
+        compose.onNodeWithText(texto).performScrollTo().assertHeightIsAtLeast(56.dp).performClick()
     }
+
+    private fun abrirMas() = pulsar("Más opciones")
 
     // El segundo en que no se atiende otra pulsación va con el reloj del sistema, no con el de la prueba.
     private fun esperarPausa() {
@@ -176,8 +150,7 @@ class PantallaDetalleTest {
     }
 
     private fun ver(texto: String) {
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText(texto, substring = true))
-        compose.onNodeWithText(texto, substring = true).assertIsDisplayed()
+        compose.onNodeWithText(texto, substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -192,9 +165,14 @@ class PantallaDetalleTest {
         mostrar(publicidad(4, "2026-12-20T10:14:00"), otras)
 
         compose.onNodeWithText("Volver").assertHeightIsAtLeast(56.dp)
-        ver("La app silenció esta llamada: tu móvil no sonó.")
-        ver("Hoy, 20 de diciembre, a las 10:14")
+        ver("Publicidad")
+        ver("400\u00A0123\u00A0456")
+        ver("Hoy a las 10:14.")
+        ver("Tu móvil no sonó.")
+        noSale(POR_QUE_400)
+        pulsar("Por qué es publicidad")
         ver(POR_QUE_400)
+        abrirMas()
         compose.onNodeWithText("Cuánto sonó").assertDoesNotExist()
         noHayNadaDeSilencio()
         ver("Este número ha llamado 4 veces")
@@ -207,6 +185,7 @@ class PantallaDetalleTest {
     fun conLaLetraAl200SeLeeQuienTieneQueUsarUn400() {
         mostrar(estado(publicidad(4, "2026-12-20T10:14:00")), escalaLetra = 2f)
 
+        pulsar("Por qué es publicidad")
         ver(POR_QUE_400)
     }
 
@@ -214,30 +193,34 @@ class PantallaDetalleTest {
     fun unDesconocidoSinMedidaNoDiceSiHabloNiQueNoContesto() {
         mostrar(desconocida(1, "2026-12-18T01:05:00"))
 
-        ver("612\u00A0345\u00A0678 te llamó el viernes a la 1:05.")
+        ver("612\u00A0345\u00A0678")
+        ver("El viernes a la 1:05.")
         noSale("Hablaste")
         noSale("No contestaste.")
+        noSale("no estaba en tus contactos")
+        abrirMas()
         ver("Este número no estaba en tus contactos. La app dejó sonar la llamada.")
         ver("No disponible")
         ver("No hay más llamadas de este número en la app.")
         compose.onNodeWithText("Por qué es publicidad").assertDoesNotExist()
-        noSale("¿No era publicidad?")
+        noSale("No era publicidad")
     }
 
     @Test
     fun trasUnaLlamadaContestadaPreguntaQuienEraConLasCuatroOpciones() {
         mostrar(estado(contestada()))
 
-        ver("612\u00A0345\u00A0678 te llamó hoy a las 10:41. Hablaste 1 minuto.")
+        ver("612\u00A0345\u00A0678")
+        ver("Hoy a las 10:41. Hablaste 1 minuto.")
         ver("¿Quién era?")
-        ver("Tu respuesta nos ayuda a avisarte si vuelve a llamar.")
+        noSale("Solo puedes marcar")
         ver("Puedes responder hasta mañana a las 10:41.")
-        listOf("Publicidad", "Intento de estafa", "Alguien que conozco", "No lo sé").forEach {
-            compose.onNode(hasScrollAction()).performScrollToNode(hasText(it))
-            compose.onNode(hasText(it) and hasClickAction()).assertHeightIsAtLeast(56.dp).performClick()
+        listOf("Publicidad", "Estafa", "La conozco", "No lo sé").forEach {
+            pulsar(it)
             esperarPausa()
         }
         assertEquals(Respuesta.entries, respondidas)
+        abrirMas()
         ver("Silenciar este número")
     }
 
@@ -247,11 +230,11 @@ class PantallaDetalleTest {
 
         mostrar(estado(perdida))
 
-        ver("te llamó hoy a las 10:41. No contestaste.")
-        ver("Solo puedes decir que era publicidad o una estafa si contestaste la llamada.")
-        ver("Alguien que conozco")
-        noSale("Intento de estafa")
+        ver("Hoy a las 10:41. No contestaste.")
+        ver("Solo puedes marcar publicidad o estafa si contestaste.")
+        ver("La conozco")
         noSale("No lo sé")
+        compose.onNode(hasText("Estafa") and hasClickAction()).assertDoesNotExist()
         compose.onNode(hasText("Publicidad") and hasClickAction()).assertDoesNotExist()
     }
 
@@ -262,14 +245,14 @@ class PantallaDetalleTest {
         compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
 
         ver("Hablaste 3 segundos.")
-        ver("Solo puedes decir que era publicidad o una estafa si hablaste un poco más.")
-        ver("Alguien que conozco")
+        ver("Solo puedes marcar publicidad o estafa si hablaste un poco más.")
+        ver("La conozco")
         noSale("si contestaste")
 
         estado = estado(corta.copy(datos = corta.datos.copy(duracionMs = null)))
 
-        ver("La app no ha podido medir si hablaste ni cuánto tiempo.")
-        ver("Alguien que conozco")
+        ver("La app no pudo medir si hablaste")
+        ver("La conozco")
         noSale("Hablaste")
     }
 
@@ -289,13 +272,14 @@ class PantallaDetalleTest {
             )
         compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), alResponder) } }
 
-        pulsar("Alguien que conozco")
+        abrirMas()
+        pulsar("La conozco")
         pulsar("Silenciar este número")
         assertEquals(emptyList<Pair<String, Boolean>>(), cambios)
 
         esperarPausa()
         pulsar("Cambiar respuesta")
-        pulsar("Intento de estafa")
+        pulsar("Estafa")
         assertEquals(listOf(Respuesta.CONOCIDO), respondidas)
 
         esperarPausa()
@@ -330,10 +314,9 @@ class PantallaDetalleTest {
         mostrar(estado(contestada(), silenciado = true, respuesta = Respuesta.PUBLICIDAD))
 
         ver("Gracias")
-        ver("Lo hemos silenciado: tu móvil no sonará cuando llame.")
-        ver("Tu respuesta se queda solo en tu móvil.")
-        ver("Esto no está permitido")
-        ver("Las empresas no pueden llamar con publicidad desde un móvil.")
+        ver("Ya no sonará cuando llame.")
+        ver("Las empresas no pueden llamar con publicidad desde un móvil")
+        ver("si quieres denunciarlo")
         ver("Dejar de silenciar")
         noSale("¿Quién era?")
     }
@@ -342,7 +325,7 @@ class PantallaDetalleTest {
     fun publicidadDesdeUnFijoNoDiceNadaDeLaNorma() {
         mostrar(estado(fijo(), silenciado = true, respuesta = Respuesta.PUBLICIDAD))
 
-        ver("Lo hemos silenciado")
+        ver("Ya no sonará cuando llame.")
         ver("Dejar de silenciar")
         noSale("permitido")
         noSale("no pueden")
@@ -362,8 +345,9 @@ class PantallaDetalleTest {
         mostrar(estado(llamada.copy(datos = datos), respuesta = Respuesta.PUBLICIDAD))
 
         ver("Gracias")
-        noSale("silenciado")
-        noSale("Silenciar")
+        noSale("Ya no sonará")
+        abrirMas()
+        noSale("Silencia")
         noSale("permitido")
     }
 
@@ -372,9 +356,10 @@ class PantallaDetalleTest {
         mostrar(estado(contestada(), silenciado = false, respuesta = Respuesta.ESTAFA))
 
         ver("Gracias")
-        noSale("Lo hemos silenciado")
-        ver("Si te pidieron datos o dinero")
+        noSale("Ya no sonará")
+        ver("No des ninguna información y cuelga")
         ver("llama gratis al 017")
+        abrirMas()
         ver("Silenciar este número")
     }
 
@@ -415,7 +400,8 @@ class PantallaDetalleTest {
         ver("Ya no se puede responder")
         ver("Solo se puede decir quién era durante el día siguiente a la llamada.")
         noSale("¿Quién era?")
-        noSale("Alguien que conozco")
+        noSale("La conozco")
+        abrirMas()
         ver("Silenciar este número")
     }
 
@@ -461,13 +447,47 @@ class PantallaDetalleTest {
         noSale("Silenciaste este número")
     }
 
+    private fun silenciadaAMano(duracionMs: Long?) = estado(
+        contestada().let {
+            val resultado = if (duracionMs == null) ResultadoLlamada.SILENCIADA else ResultadoLlamada.CONTESTADA
+            val datos =
+                it.datos.copy(
+                    resultado = resultado,
+                    modoAplicado = ModoAplicado.SILENCIAR,
+                    motivos = listOf(Motivos.SILENCIADO_A_MANO),
+                    duracionMs = duracionMs,
+                    timbreMs = 20_000,
+                )
+            it.copy(datos = datos)
+        },
+        silenciado = true,
+    )
+
+    @Test
+    fun unaSilenciadaQueSeCogioDiceCuantoSeHablo() {
+        mostrar(silenciadaAMano(duracionMs = 61_000))
+
+        ver("Hoy a las 10:41. Hablaste 1 minuto.")
+        ver("Silenciaste este número: tu móvil no sonó.")
+    }
+
+    @Test
+    fun unaSilenciadaSinCogerNoDiceQueNoSePudoMedir() {
+        mostrar(silenciadaAMano(duracionMs = null))
+
+        ver("Hoy a las 10:41.")
+        ver("Solo puedes marcar publicidad o estafa si contestaste.")
+        noSale("no pudo medir")
+        noSale("No contestaste.")
+    }
+
     @Test
     fun un400PermiteAvisarDeQueNoEraPublicidad() {
         mostrar(estado(publicidad(4, "2026-12-20T10:14:00")))
 
         noSale("¿Quién era?")
         noSale("Ya no se puede responder")
-        pulsar("¿No era publicidad? Avísanos")
+        pulsar("No era publicidad")
         assertEquals(1, avisos)
     }
 
@@ -479,22 +499,24 @@ class PantallaDetalleTest {
         var estado by mutableStateOf(de(Modo400.SILENCIAR))
         compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
 
-        ver("Gracias. No volveremos a silenciar este número.")
-        noSale("¿No era publicidad?")
+        ver("Gracias")
+        ver("No volveremos a silenciar este número.")
+        noSale("No era publicidad")
 
         estado = de(Modo400.RECHAZAR)
-        ver("Gracias. No volveremos a colgar las llamadas de este número.")
+        ver("No volveremos a colgar las llamadas de este número.")
 
         estado = de(Modo400.AVISAR)
-        ver("Gracias. No volveremos a avisarte de publicidad de este número.")
+        ver("No volveremos a avisarte de publicidad de este número.")
     }
 
     @Test
     fun unDesconocidoSinSilenciarSePuedeSilenciar() {
         mostrar(desconocida(1, "2026-12-18T01:05:00"))
 
-        ver("Silenciar este número")
-        compose.onNodeWithText("Silenciar este número").assertHeightIsAtLeast(56.dp).performClick()
+        noSale("Silenciar este número")
+        abrirMas()
+        pulsar("Silenciar este número")
         compose.onNodeWithText("Dejar de silenciar").assertDoesNotExist()
         compose.onNodeWithText("No se ha podido guardar el cambio.").assertDoesNotExist()
         assertEquals(listOf("612345678" to true), cambios)
@@ -504,18 +526,31 @@ class PantallaDetalleTest {
     fun unDesconocidoSilenciadoLoDiceYSePuedeDejarDeSilenciar() {
         mostrar(desconocida(1, "2026-12-18T01:05:00"), silenciado = true)
 
+        // Se ve sin abrir «Más opciones».
         ver("Silenciado")
-        ver("Dejar de silenciar")
-        compose.onNodeWithText("Dejar de silenciar").assertHeightIsAtLeast(56.dp).performClick()
+        pulsar("Dejar de silenciar")
+        abrirMas()
         compose.onNodeWithText("Silenciar este número").assertDoesNotExist()
         assertEquals(listOf("612345678" to false), cambios)
     }
 
     @Test
     fun elCambioDeSilencioSeAnuncia() {
-        mostrar(desconocida(1, "2026-12-18T01:05:00"))
-
+        val llamada = desconocida(1, "2026-12-18T01:05:00")
+        var estado by mutableStateOf(estado(llamada))
+        compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
         val anunciado = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
+
+        abrirMas()
+        pulsar("Silenciar este número")
+        estado = estado(llamada, silenciado = true)
+
+        compose.onNode(anunciado and hasAnyDescendant(hasText("Silenciado"))).assertExists()
+        esperarPausa()
+        pulsar("Dejar de silenciar")
+        estado = estado(llamada)
+
+        // Queda en el mismo sitio, sin volver a «Más opciones».
         compose.onNode(anunciado and hasAnyDescendant(hasText("Silenciar este número"))).assertExists()
     }
 
@@ -523,6 +558,7 @@ class PantallaDetalleTest {
     fun siElCambioNoSePuedeGuardarLoDice() {
         mostrar(desconocida(1, "2026-12-18T01:05:00"), sinGuardar = true)
 
+        abrirMas()
         ver("No se ha podido guardar el cambio.")
     }
 
@@ -530,6 +566,7 @@ class PantallaDetalleTest {
     fun unNumeroOcultoNoSePuedeSilenciar() {
         mostrar(sinNumeroNacional(TipoNumero.OCULTO, null))
 
+        abrirMas()
         ver("No hay más llamadas de este número en la app.")
         noHayNadaDeSilencio()
     }
@@ -538,6 +575,7 @@ class PantallaDetalleTest {
     fun unNumeroInternacionalNoSePuedeSilenciar() {
         mostrar(sinNumeroNacional(TipoNumero.INTERNACIONAL, "+10000000000"))
 
+        abrirMas()
         ver("No hay más llamadas de este número en la app.")
         noHayNadaDeSilencio()
     }
@@ -546,17 +584,9 @@ class PantallaDetalleTest {
     fun unNumeroSinIdentificarNoSePuedeSilenciar() {
         mostrar(sinNumeroNacional(TipoNumero.DESCONOCIDO, "#"))
 
+        abrirMas()
         ver("No hay más llamadas de este número en la app.")
         noHayNadaDeSilencio()
-    }
-
-    private fun conAviso(
-        resultado: ResultadoSaliente? = null,
-        duracionMs: Long = 40_000,
-    ) = contestada().let {
-        val datos =
-            it.datos.copy(nivel = NivelAviso.AMARILLO, resultadoSaliente = resultado, duracionMs = duracionMs)
-        it.copy(datos = datos)
     }
 
     @Test
@@ -564,6 +594,7 @@ class PantallaDetalleTest {
         mostrar(estado(conAviso()), escalaLetra = 2f)
         noSale("¿Qué pasó?")
 
+        abrirMas()
         pulsar("Le devolví la llamada")
         ver("¿Qué pasó?")
         esperarPausa()
@@ -573,9 +604,10 @@ class PantallaDetalleTest {
 
         val respuestas =
             listOf("Hablamos más de un minuto", "Hablamos poco", "Nadie contestó", "No dio tono o se cortó")
+        esperarPausa()
+        pulsar("Le devolví la llamada")
+        // Aquí no se guarda nada, así que la pregunta sigue a la vista.
         respuestas.forEach {
-            esperarPausa()
-            pulsar("Le devolví la llamada")
             esperarPausa()
             pulsar(it)
         }
@@ -587,6 +619,7 @@ class PantallaDetalleTest {
         var estado by mutableStateOf(estado(conAviso(ResultadoSaliente.SIN_RESPUESTA)))
         compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
 
+        abrirMas()
         ver("Le devolviste la llamada")
         ver("Dijiste: Nadie contestó.")
         ver("Lo tendremos en cuenta si vuelve a llamar.")
@@ -609,6 +642,7 @@ class PantallaDetalleTest {
         var estado by mutableStateOf(estado(trasHablar))
         compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
 
+        abrirMas()
         ver("Dijiste: Nadie contestó.")
         ver("Esto no cambia los avisos de este número.")
         noSale("Lo tendremos en cuenta")
@@ -634,14 +668,12 @@ class PantallaDetalleTest {
             )
         var estado by mutableStateOf(estado(conAviso, respuesta = Respuesta.NO_LO_SE))
         compose.setContent { TemaAdiosLlamadas { PantallaDetalle(estado, FallosDetalle(), acciones) } }
+        abrirMas()
         ver("Le devolví la llamada")
 
         sinDevolucion.forEach {
             estado = it
             compose.waitForIdle()
-            // La lista solo compone lo que cabe: se recorre entera antes de darlo por ausente.
-            val ultimo = hasText("No hay más llamadas de este número en la app.")
-            compose.onNode(hasScrollAction()).performScrollToNode(ultimo)
             noSale("Le devolví la llamada")
         }
     }
@@ -650,6 +682,7 @@ class PantallaDetalleTest {
     fun siLaDevolucionNoSeGuardaLoDiceYSeAnunciaElCambio() {
         mostrar(estado(conAviso()), FallosDetalle(devolucion = true))
 
+        abrirMas()
         ver("No se ha podido guardar el cambio.")
         val anunciado = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
         compose.onNode(anunciado and hasAnyDescendant(hasText("Le devolví la llamada"))).assertExists()

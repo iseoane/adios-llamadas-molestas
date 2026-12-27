@@ -74,13 +74,14 @@ class ModeloHistorial(
     repositorio: () -> RepositorioLlamadas,
     calendario: Flow<Calendario>,
     private val guardado: SavedStateHandle,
+    private val reloj: Clock = Clock.System,
 ) : ViewModel() {
     private val limite = guardado.getStateFlow(CLAVE_LIMITE, LLAMADAS_POR_TANDA)
 
     /** Nulo mientras no se ha leído. */
     val historial: StateFlow<Lectura<Historial>?> =
         combine(calendario, limite, ::Pair)
-            .flatMapLatest { (dia, cuantas) -> leer { repositorio().historial(dia, cuantas) } }
+            .flatMapLatest { (dia, cuantas) -> leer { repositorio().historial(dia, cuantas, reloj) } }
             .enPantalla(viewModelScope)
 
     fun cargarMas() {
@@ -195,6 +196,7 @@ class ModeloDetalle(
         silenciar: Boolean,
     ) = guardar(
         "cambiar el silencio",
+        alEmpezar = { sinGuardar = false },
         cambio = {
             if (silenciar) {
                 check(fuentes.silenciados().silenciar(numeroNacional, reloj.now().toEpochMilliseconds()))
@@ -207,6 +209,7 @@ class ModeloDetalle(
 
     fun responder(respuesta: Respuesta) = guardar(
         "guardar la respuesta",
+        alEmpezar = { falloRespuesta = null },
         cambio = { fuentes.respuestas().responder(id, respuesta) },
         alTerminar = { resultado ->
             falloRespuesta =
@@ -227,21 +230,26 @@ class ModeloDetalle(
 
     fun noEraPublicidad() = guardar(
         "guardar que no era publicidad",
+        alEmpezar = { falloRespuesta = null },
         cambio = { check(fuentes.respuestas().noEraPublicidad(id)) },
         alTerminar = { falloRespuesta = FalloRespuesta.NO_SE_PUDO_GUARDAR.takeIf { _ -> it.isFailure } },
     )
 
     fun anotarDevolucion(resultado: ResultadoSaliente?) = guardar(
         "anotar la devolución",
+        alEmpezar = { sinGuardarDevolucion = false },
         cambio = { fuentes.llamadas().anotarDevolucion(id, resultado) },
         alTerminar = { sinGuardarDevolucion = it.isFailure },
     )
 
+    // [alEmpezar] quita el fallo anterior: si sigue a la vista, parece que tampoco se ha guardado esto.
     private fun <T> guardar(
         que: String,
+        alEmpezar: () -> Unit,
         cambio: suspend () -> T,
         alTerminar: (Result<T>) -> Unit,
     ) {
+        alEmpezar()
         viewModelScope.launch {
             turno.withLock {
                 val resultado = runCatching { withContext(Dispatchers.IO) { cambio() } }

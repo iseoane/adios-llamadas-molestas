@@ -1,0 +1,648 @@
+Columnas: ancho x alto en dp, si el nodo sale cortado, lo que se lee. Lo genera guiones/arbol.py.
+== a29-ajustes-claro
+117x56		Volver
+320x79		Colgarlas Se cortan al momento.
+320x79		Solo avisarme Suenan con un aviso.
+320x72	cortado-por-el-desplazamiento	Números desconocidos Avisarme también de ellos
+320x79		Colgarlas Se cortan al momento.
+320x79		Solo avisarme Suenan con un aviso.
+320x105		Números desconocidos Avisarme también de ellos
+320x56		Evitar que el móvil pare la app
+320x56		Guardar o compartir mis llamadas
+320x50	cortado-por-el-desplazamiento	Avisarme también de ellos
+320x56		Evitar que el móvil pare la app
+320x56		Guardar o compartir mis llamadas
+179x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+179x39	cortado-por-el-desplazamiento	Dejar de silenciar el 600 000 000 Dejar de silenciar
+179x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+179x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+179x36	cortado-por-el-desplazamiento	Dejar de silenciar el 600 000 000
+320x56		Acerca de la app
+== a29-ajustes-grande
+151x56		Volver
+320x119	cortado-por-el-desplazamiento	Colgarlas Se cortan al momento.
+320x151		Colgarlas Se cortan al momento.
+320x151		Solo avisarme Suenan con un aviso.
+320x88	cortado-por-el-desplazamiento	Números desconocidos
+320x35	cortado-por-el-desplazamiento	SIN-NOMBRE
+320x151		Solo avisarme Suenan con un aviso.
+320x247		Números desconocidos Avisarme también de ellos
+320x152	cortado-por-el-desplazamiento	Avisarme también de ellos
+320x91		Evitar que el móvil pare la app
+320x80	cortado-por-el-desplazamiento	Guardar o compartir mis llamadas
+320x91		Evitar que el móvil pare la app
+320x91		Guardar o compartir mis llamadas
+270x42	cortado-por-el-desplazamiento	Dejar de silenciar el 600 000 001 Dejar de silenciar
+270x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+270x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+270x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+320x56		Acerca de la app
+== a29-ajustes-oscuro
+117x56		Volver
+320x79		Colgarlas Se cortan al momento.
+320x79		Solo avisarme Suenan con un aviso.
+320x72	cortado-por-el-desplazamiento	Números desconocidos Avisarme también de ellos
+320x79		Colgarlas Se cortan al momento.
+320x79		Solo avisarme Suenan con un aviso.
+320x105		Números desconocidos Avisarme también de ellos
+320x56		Evitar que el móvil pare la app
+320x56		Guardar o compartir mis llamadas
+320x27	cortado-por-el-desplazamiento	SIN-NOMBRE
+320x56		Evitar que el móvil pare la app
+320x56		Guardar o compartir mis llamadas
+179x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+179x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+179x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+179x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+320x0	cortado-por-el-desplazamiento	SIN-NOMBRE
+320x56		Acerca de la app
+== a29-avisos-claro
+== a29-avisos-grande
+320x72		Todas
+320x161		Para una hoja de cálculo (CSV)
+320x110	cortado-por-el-desplazamiento	Para una hoja de cálculo (CSV)
+320x56		Compartir
+== a29-avisos-oscuro
+== a29-ayuda-claro
+320x61		Abrir esta app en los ajustes del móvil
+320x32	cortado-por-el-desplazamiento	Ahora no
+320x61		Abrir esta app en los ajustes del móvil
+320x56		Ahora no
+== a29-ayuda-grande
+320x113	cortado-por-el-desplazamiento	Abrir esta app en los ajustes del móvil
+320x131		Abrir esta app en los ajustes del móvil
+320x56		Ahora no
+== a29-ayuda-oscuro
+320x61		Abrir esta app en los ajustes del móvil
+320x54	cortado-por-el-desplazamiento	Ahora no
+320x61		Abrir esta app en los ajustes del móvil
+320x56		Ahora no
+== a29-bienvenida-claro
+312x60		Continuar
+== a29-bienvenida-grande
+312x60		Continuar
+== a29-bienvenida-oscuro
+312x60		Continuar
+== a29-detalle-400-claro
+117x56		Volver
+278x56		¿No era publicidad? Avísanos
+== a29-detalle-400-grande
+151x56		Volver
+320x91		¿No era publicidad? Avísanos
+== a29-detalle-400-oscuro
+117x56		Volver
+278x56		¿No era publicidad? Avísanos
+== a29-detalle-devolucion-claro
+117x56		Volver
+288x60		Alguien que conozco
+288x60		Alguien que conozco
+206x56		Cambiar lo que pasó
+214x56		Quitar esta respuesta
+241x56		Silenciar este número
+206x56		Cambiar lo que pasó
+214x56		Quitar esta respuesta
+241x56		Silenciar este número
+== a29-detalle-devolucion-grande
+151x56		Volver
+288x71	cortado-por-el-desplazamiento	Alguien que conozco
+288x100		Alguien que conozco
+288x32	cortado-por-el-desplazamiento	SIN-NOMBRE
+314x56		Cambiar lo que pasó
+314x56		Cambiar lo que pasó
+320x91		Quitar esta respuesta
+320x91		Silenciar este número
+314x56		Cambiar lo que pasó
+320x91		Quitar esta respuesta
+320x91		Silenciar este número
+== a29-detalle-devolucion-oscuro
+117x56		Volver
+288x60		Alguien que conozco
+288x60		Alguien que conozco
+206x56		Cambiar lo que pasó
+214x56		Quitar esta respuesta
+241x56		Silenciar este número
+206x56		Cambiar lo que pasó
+214x56		Quitar esta respuesta
+241x56		Silenciar este número
+== a29-detalle-estafa-claro
+117x56		Volver
+193x56		Cambiar respuesta
+179x56		Dejar de silenciar
+193x56		Cambiar respuesta
+179x56		Dejar de silenciar
+== a29-detalle-estafa-grande
+151x56		Volver
+292x56		Cambiar respuesta
+270x56		Dejar de silenciar
+292x56		Cambiar respuesta
+270x56		Dejar de silenciar
+== a29-detalle-estafa-oscuro
+117x56		Volver
+193x56		Cambiar respuesta
+179x56		Dejar de silenciar
+193x56		Cambiar respuesta
+179x56		Dejar de silenciar
+== a29-detalle-quien-era-claro
+117x56		Volver
+288x60		Publicidad
+288x60		Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+288x60		Publicidad
+288x60		Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+209x56		Le devolví la llamada
+241x56		Silenciar este número
+288x60	cortado-por-el-desplazamiento	Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+209x56		Le devolví la llamada
+241x56		Silenciar este número
+== a29-detalle-quien-era-grande
+151x56		Volver
+288x60		Publicidad
+288x73	cortado-por-el-desplazamiento	Intento de estafa
+288x60		Publicidad
+288x100		Intento de estafa
+288x100		Alguien que conozco
+288x60		No lo sé
+288x41	cortado-por-el-desplazamiento	Intento de estafa
+288x100		Alguien que conozco
+288x60		No lo sé
+319x56		Le devolví la llamada
+320x91		Silenciar este número
+319x56		Le devolví la llamada
+320x91		Silenciar este número
+== a29-detalle-quien-era-oscuro
+117x56		Volver
+288x6	cortado-por-el-desplazamiento	SIN-NOMBRE
+288x60		Publicidad
+288x60		Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+288x60		Publicidad
+288x60		Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+209x56		Le devolví la llamada
+241x56		Silenciar este número
+288x60	cortado-por-el-desplazamiento	Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+209x56		Le devolví la llamada
+241x56		Silenciar este número
+== a29-detalle-silenciado-claro
+117x56		Volver
+288x60		Alguien que conozco
+209x56		Le devolví la llamada
+179x24	cortado-por-el-desplazamiento	Dejar de silenciar
+288x60		Alguien que conozco
+209x56		Le devolví la llamada
+179x56		Dejar de silenciar
+== a29-detalle-silenciado-grande
+151x56		Volver
+288x18	cortado-por-el-desplazamiento	Alguien que conozco
+288x100		Alguien que conozco
+319x52	cortado-por-el-desplazamiento	Le devolví la llamada
+288x91	cortado-por-el-desplazamiento	Alguien que conozco
+319x56		Le devolví la llamada
+270x56		Dejar de silenciar
+319x56		Le devolví la llamada
+270x56		Dejar de silenciar
+== a29-detalle-silenciado-oscuro
+117x56		Volver
+288x60		Alguien que conozco
+209x56		Le devolví la llamada
+179x3	cortado-por-el-desplazamiento	SIN-NOMBRE
+288x60		Alguien que conozco
+209x56		Le devolví la llamada
+179x56		Dejar de silenciar
+== a29-exportar-claro
+117x56		Volver
+320x64		Últimos 7 días
+320x64		Todas
+320x21	cortado-por-el-desplazamiento	Para una hoja de cálculo (CSV)
+320x64		Todas
+320x81		Para una hoja de cálculo (CSV)
+320x43	cortado-por-el-desplazamiento	SIN-NOMBRE
+320x81		Para una hoja de cálculo (CSV)
+320x56		Compartir
+== a29-exportar-grande
+151x56		Volver
+320x72		Últimos 7 días
+320x72		Todas
+320x72	cortado-por-el-desplazamiento	Últimos 7 días
+320x72		Todas
+320x96	cortado-por-el-desplazamiento	Para una hoja de cálculo (CSV)
+320x161		Para una hoja de cálculo (CSV)
+320x56	cortado-por-el-desplazamiento	Para una hoja de cálculo (CSV)
+320x56		Compartir
+== a29-exportar-oscuro
+117x56		Volver
+320x64		Últimos 7 días
+320x64		Todas
+320x21	cortado-por-el-desplazamiento	Para una hoja de cálculo (CSV)
+320x64		Todas
+320x81		Para una hoja de cálculo (CSV)
+320x43	cortado-por-el-desplazamiento	SIN-NOMBRE
+320x81		Para una hoja de cálculo (CSV)
+320x56		Compartir
+== a29-historial-claro
+127x56	cortado-por-el-desplazamiento	Ajustes
+336x189		Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x79	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:01. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x147	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x189		Número desconocido, 622 222 222, Contestaste, 10:01. Llamada muy sospechosa.
+336x151	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x49	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:01. Llamada muy sospechosa.
+336x189		Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x52	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x166	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x132	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x97	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x84		Publicidad, 400 000 000, No sonó, 10:00.
+336x84		Publicidad, 400 123 456, No sonó, 10:00.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x188	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x84		Publicidad, 400 000 000, No sonó, 10:00.
+336x84		Publicidad, 400 123 456, No sonó, 10:00.
+== a29-historial-grande
+167x56	cortado-por-el-desplazamiento	Ajustes
+336x64	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+167x56	cortado-por-el-desplazamiento	Ajustes
+336x346		Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x3	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:01. Llamada muy sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x156	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x287	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:01. Llamada muy sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x236	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:01. Llamada muy sospechosa.
+336x207	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x293	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+336x150	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x341	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x102	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x54	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x346		Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x34	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x122	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x320	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x178	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x170		Publicidad, 400 000 000, No sonó, 10:00.
+336x87	cortado-por-el-desplazamiento	Publicidad, 400 123 456, No sonó, 10:00.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x68	cortado-por-el-desplazamiento	Publicidad, 400 000 000, No sonó, 10:00.
+336x170		Publicidad, 400 123 456, No sonó, 10:00.
+167x56	cortado-por-el-desplazamiento	Ajustes
+336x170	cortado-por-el-desplazamiento	Publicidad, 400 123 456, No sonó, 10:00.
+== a29-historial-oscuro
+127x56	cortado-por-el-desplazamiento	Ajustes
+336x189		Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x79	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:01. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x110	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x189		Número desconocido, 622 222 222, Contestaste, 10:01. Llamada muy sospechosa.
+336x188	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+127x53	cortado-por-el-desplazamiento	Ajustes
+336x189	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x96	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x118	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x180	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+127x56	cortado-por-el-desplazamiento	Ajustes
+336x189	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x84		Publicidad, 400 000 000, No sonó, 10:00.
+336x84		Publicidad, 400 123 456, No sonó, 10:00.
+== a37-ajustes-claro
+116x56		Volver
+320x79		Colgarlas Se cortan al momento.
+320x79		Solo avisarme Suenan con un aviso.
+320x62	cortado-por-el-desplazamiento	Números desconocidos
+320x79		Colgarlas Se cortan al momento.
+320x79		Solo avisarme Suenan con un aviso.
+320x105		Números desconocidos Avisarme también de ellos
+320x56		Evitar que el móvil pare la app
+320x56		Guardar o compartir mis llamadas
+320x56		Evitar que el móvil pare la app
+320x56		Guardar o compartir mis llamadas
+178x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+178x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+178x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+178x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+320x56		Acerca de la app
+== a37-ajustes-grande
+151x56		Volver
+320x109	cortado-por-el-desplazamiento	Colgarlas Se cortan al momento.
+320x151		Colgarlas Se cortan al momento.
+320x151		Solo avisarme Suenan con un aviso.
+320x94	cortado-por-el-desplazamiento	Números desconocidos
+320x151		Solo avisarme Suenan con un aviso.
+320x247		Números desconocidos Avisarme también de ellos
+320x144	cortado-por-el-desplazamiento	Avisarme también de ellos
+320x91		Evitar que el móvil pare la app
+320x78	cortado-por-el-desplazamiento	Guardar o compartir mis llamadas
+320x91		Evitar que el móvil pare la app
+320x91		Guardar o compartir mis llamadas
+270x48	cortado-por-el-desplazamiento	Dejar de silenciar el 600 000 001
+270x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+270x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+270x56	cortado-por-el-desplazamiento	Dejar de silenciar el 600 000 001 Dejar de silenciar
+270x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+320x56		Acerca de la app
+== a37-ajustes-oscuro
+116x56		Volver
+320x79		Colgarlas Se cortan al momento.
+320x79		Solo avisarme Suenan con un aviso.
+320x62	cortado-por-el-desplazamiento	Números desconocidos
+320x79		Colgarlas Se cortan al momento.
+320x79		Solo avisarme Suenan con un aviso.
+320x105		Números desconocidos Avisarme también de ellos
+320x56		Evitar que el móvil pare la app
+320x56		Guardar o compartir mis llamadas
+320x56		Evitar que el móvil pare la app
+320x56		Guardar o compartir mis llamadas
+178x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+178x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+178x56		Dejar de silenciar el 600 000 001 Dejar de silenciar
+178x56		Dejar de silenciar el 600 000 000 Dejar de silenciar
+320x56		Acerca de la app
+== a37-avisos-claro
+320x57	cortado-por-el-desplazamiento	Todas
+320x64		Para leer o imprimir (PDF)
+320x56		Compartir
+== a37-avisos-grande
+320x72		Todas
+320x161		Para una hoja de cálculo (CSV)
+320x161		Para una hoja de cálculo (CSV)
+320x56		Compartir
+== a37-avisos-oscuro
+== a37-ayuda-claro
+320x61		Abrir esta app en los ajustes del móvil
+320x56		Ahora no
+== a37-ayuda-grande
+320x84	cortado-por-el-desplazamiento	Abrir esta app en los ajustes del móvil
+320x131		Abrir esta app en los ajustes del móvil
+320x56		Ahora no
+== a37-ayuda-oscuro
+320x61		Abrir esta app en los ajustes del móvil
+320x48	cortado-por-el-desplazamiento	Ahora no
+320x61		Abrir esta app en los ajustes del móvil
+320x56		Ahora no
+== a37-bienvenida-claro
+312x60		Continuar
+== a37-bienvenida-grande
+312x60		Continuar
+312x60		Continuar
+== a37-bienvenida-oscuro
+312x60		Continuar
+== a37-detalle-400-claro
+116x56		Volver
+276x56		¿No era publicidad? Avísanos
+== a37-detalle-400-grande
+151x56		Volver
+320x91		¿No era publicidad? Avísanos
+== a37-detalle-400-oscuro
+116x56		Volver
+276x56		¿No era publicidad? Avísanos
+== a37-detalle-devolucion-claro
+116x56		Volver
+288x60		Alguien que conozco
+288x60		Alguien que conozco
+204x56		Cambiar lo que pasó
+212x56		Quitar esta respuesta
+240x56		Silenciar este número
+204x56		Cambiar lo que pasó
+212x56		Quitar esta respuesta
+240x56		Silenciar este número
+== a37-detalle-devolucion-grande
+151x56		Volver
+288x48	cortado-por-el-desplazamiento	Alguien que conozco
+288x100		Alguien que conozco
+288x99	cortado-por-el-desplazamiento	Alguien que conozco
+314x56		Cambiar lo que pasó
+320x91		Quitar esta respuesta
+320x70	cortado-por-el-desplazamiento	Silenciar este número
+314x56		Cambiar lo que pasó
+320x91		Quitar esta respuesta
+320x91		Silenciar este número
+== a37-detalle-devolucion-oscuro
+116x56		Volver
+288x60		Alguien que conozco
+288x60		Alguien que conozco
+204x56		Cambiar lo que pasó
+212x56		Quitar esta respuesta
+240x51	cortado-por-el-desplazamiento	Silenciar este número
+204x56		Cambiar lo que pasó
+212x56		Quitar esta respuesta
+240x56		Silenciar este número
+== a37-detalle-estafa-claro
+116x56		Volver
+192x56		Cambiar respuesta
+178x56		Dejar de silenciar
+192x56		Cambiar respuesta
+178x56		Dejar de silenciar
+== a37-detalle-estafa-grande
+151x56		Volver
+293x48	cortado-por-el-desplazamiento	Cambiar respuesta
+293x56		Cambiar respuesta
+270x56		Dejar de silenciar
+== a37-detalle-estafa-oscuro
+116x56		Volver
+192x56		Cambiar respuesta
+178x56		Dejar de silenciar
+192x56		Cambiar respuesta
+178x56		Dejar de silenciar
+== a37-detalle-quien-era-claro
+116x56		Volver
+288x60		Publicidad
+288x60		Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+288x60		Publicidad
+288x60		Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+206x56		Le devolví la llamada
+240x56		Silenciar este número
+288x53	cortado-por-el-desplazamiento	Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+206x56		Le devolví la llamada
+240x56		Silenciar este número
+== a37-detalle-quien-era-grande
+151x56		Volver
+288x60		Publicidad
+288x48	cortado-por-el-desplazamiento	SIN-NOMBRE
+288x60		Publicidad
+288x100		Intento de estafa
+288x100		Alguien que conozco
+288x56	cortado-por-el-desplazamiento	No lo sé
+288x100	cortado-por-el-desplazamiento	Intento de estafa
+288x100		Alguien que conozco
+288x60		No lo sé
+319x56		Le devolví la llamada
+320x82	cortado-por-el-desplazamiento	Silenciar este número
+319x56		Le devolví la llamada
+320x91		Silenciar este número
+== a37-detalle-quien-era-oscuro
+116x56		Volver
+288x60		Publicidad
+288x60		Intento de estafa
+288x60		Alguien que conozco
+288x48	cortado-por-el-desplazamiento	No lo sé
+288x60		Publicidad
+288x60		Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+206x56		Le devolví la llamada
+240x56		Silenciar este número
+288x53	cortado-por-el-desplazamiento	Intento de estafa
+288x60		Alguien que conozco
+288x60		No lo sé
+206x56		Le devolví la llamada
+240x56		Silenciar este número
+== a37-detalle-silenciado-claro
+116x56		Volver
+288x60		Alguien que conozco
+206x56		Le devolví la llamada
+288x60		Alguien que conozco
+206x56		Le devolví la llamada
+178x56		Dejar de silenciar
+== a37-detalle-silenciado-grande
+151x56		Volver
+288x100		Alguien que conozco
+319x48	cortado-por-el-desplazamiento	SIN-NOMBRE
+288x100		Alguien que conozco
+319x56		Le devolví la llamada
+270x56		Dejar de silenciar
+319x56		Le devolví la llamada
+270x56		Dejar de silenciar
+== a37-detalle-silenciado-oscuro
+116x56		Volver
+288x60		Alguien que conozco
+206x56		Le devolví la llamada
+288x60		Alguien que conozco
+206x56		Le devolví la llamada
+178x56		Dejar de silenciar
+== a37-exportar-claro
+116x56		Volver
+320x64		Últimos 7 días
+320x64		Todas
+320x48	cortado-por-el-desplazamiento	SIN-NOMBRE
+320x64		Todas
+320x81		Para una hoja de cálculo (CSV)
+320x57	cortado-por-el-desplazamiento	Todas
+320x81		Para una hoja de cálculo (CSV)
+320x56		Compartir
+== a37-exportar-grande
+151x56		Volver
+320x72		Últimos 7 días
+320x72		Todas
+320x72	cortado-por-el-desplazamiento	Últimos 7 días
+320x72		Todas
+320x89	cortado-por-el-desplazamiento	Para una hoja de cálculo (CSV)
+320x161		Para una hoja de cálculo (CSV)
+320x68	cortado-por-el-desplazamiento	Para una hoja de cálculo (CSV)
+320x56		Compartir
+== a37-exportar-oscuro
+116x56		Volver
+320x64		Últimos 7 días
+320x64		Todas
+320x48	cortado-por-el-desplazamiento	SIN-NOMBRE
+320x26	cortado-por-el-desplazamiento	SIN-NOMBRE
+320x64		Todas
+320x81		Para una hoja de cálculo (CSV)
+320x57	cortado-por-el-desplazamiento	Todas
+320x81		Para una hoja de cálculo (CSV)
+320x56		Compartir
+== a37-historial-claro
+127x56	cortado-por-el-desplazamiento	Ajustes
+336x189		Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x69	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:00. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x115	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x189		Número desconocido, 622 222 222, Contestaste, 10:00. Llamada muy sospechosa.
+336x173	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+127x51	cortado-por-el-desplazamiento	Ajustes
+336x189	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x88	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x96	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x188	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x84		Publicidad, 400 000 000, No sonó, 10:00.
+336x84		Publicidad, 400 123 456, No sonó, 10:00.
+== a37-historial-grande
+167x56	cortado-por-el-desplazamiento	Ajustes
+336x54	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+167x56	cortado-por-el-desplazamiento	Ajustes
+336x329	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x147	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x286	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:00. Llamada muy sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x200	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:00. Llamada muy sospechosa.
+336x233	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x247	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+336x185	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x302	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x130	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+167x56	cortado-por-el-desplazamiento	Ajustes
+336x346	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x66	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x60	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x346		Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x48	cortado-por-el-desplazamiento	Publicidad, 400 000 000, No sonó, 10:00.
+167x40	cortado-por-el-desplazamiento	Ajustes
+336x137	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x170		Publicidad, 400 000 000, No sonó, 10:00.
+336x118	cortado-por-el-desplazamiento	Publicidad, 400 123 456, No sonó, 10:00.
+167x56	cortado-por-el-desplazamiento	Ajustes
+336x170	cortado-por-el-desplazamiento	Publicidad, 400 123 456, No sonó, 10:00.
+== a37-historial-oscuro
+127x56	cortado-por-el-desplazamiento	Ajustes
+336x189		Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x69	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:00. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x148	cortado-por-el-desplazamiento	Número desconocido, 912 345 678, Contestaste, 10:10. Llamada sospechosa.
+336x189		Número desconocido, 622 222 222, Contestaste, 10:00. Llamada muy sospechosa.
+336x140	cortado-por-el-desplazamiento	Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x49	cortado-por-el-desplazamiento	Número desconocido, 622 222 222, Contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 600 000 001, No contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x48	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x139	cortado-por-el-desplazamiento	Número desconocido, 600 000 000, Contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x149	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x84	cortado-por-el-desplazamiento	Número desconocido, 612 345 678, No contestaste, 10:00. Llamada muy sospechosa.
+336x189		Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x84		Publicidad, 400 000 000, No sonó, 10:00.
+336x84		Publicidad, 400 123 456, No sonó, 10:00.
+127x40	cortado-por-el-desplazamiento	Ajustes
+336x178	cortado-por-el-desplazamiento	Número desconocido, 687 654 321, No contestaste, 10:00. Llamada sospechosa.
+336x84		Publicidad, 400 000 000, No sonó, 10:00.
+336x84		Publicidad, 400 123 456, No sonó, 10:00.

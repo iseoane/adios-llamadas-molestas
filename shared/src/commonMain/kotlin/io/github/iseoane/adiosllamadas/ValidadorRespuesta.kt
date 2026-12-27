@@ -18,7 +18,7 @@ class ValidadorRespuesta(
         val datos = evento.datos
         val transcurrido = ahora - Instant.fromEpochMilliseconds(datos.instanteMs)
         return when {
-            // Los 400 solo admiten «¿No era publicidad?», que no tiene plazo.
+            // Los 400 solo admiten «No era publicidad», que no tiene plazo.
             datos.tipoNumero == TipoNumero.COMERCIAL_400 || transcurrido > plazos.RESPUESTA -> emptySet()
 
             contestada(evento) -> Respuesta.entries.toSet()

@@ -31,4 +31,7 @@ object Plazos {
 
     /** Las llamadas más antiguas que esto no cuentan para la puntuación. */
     val HISTORIAL_PUNTUACION = 30.days
+
+    /** Lo que se conserva el último fichero exportado, que otra app puede estar leyendo. */
+    val CONSERVAR_EXPORTACION = 1.hours
 }

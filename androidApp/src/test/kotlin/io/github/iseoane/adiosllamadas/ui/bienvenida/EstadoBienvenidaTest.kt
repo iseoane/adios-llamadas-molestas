@@ -4,6 +4,7 @@ package io.github.iseoane.adiosllamadas.ui.bienvenida
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class EstadoBienvenidaTest {
@@ -73,5 +74,28 @@ class EstadoBienvenidaTest {
             )
         assertTrue(soloRol.puedeContinuar)
         assertFalse(todoMenosElRol.puedeContinuar)
+    }
+
+    private val soloElRol =
+        EstadoBienvenida(EstadoPaso.HECHO, EstadoPaso.PENDIENTE, EstadoPaso.PENDIENTE, EstadoPaso.PENDIENTE)
+
+    @Test
+    fun sinElRolSeVeSiempreElPrimerPaso() {
+        val sinRol = soloElRol.copy(filtrar = EstadoPaso.PENDIENTE)
+
+        assertEquals(0, sinRol.pasoEnPantalla(posicion = 0))
+        assertEquals(0, sinRol.pasoEnPantalla(posicion = 3))
+        assertNull(sinRol.pasoAnterior(0))
+    }
+
+    @Test
+    fun losPasosConcedidosSeSaltanHaciaDelanteYHaciaAtras() {
+        val estado = soloElRol.copy(avisos = EstadoPaso.HECHO)
+
+        assertEquals(1, estado.pasoEnPantalla(posicion = 0))
+        assertEquals(3, estado.pasoEnPantalla(posicion = 2))
+        assertEquals(PASO_FINAL, estado.pasoEnPantalla(posicion = 4))
+        assertEquals(1, estado.pasoAnterior(3))
+        assertNull(estado.pasoAnterior(1))
     }
 }

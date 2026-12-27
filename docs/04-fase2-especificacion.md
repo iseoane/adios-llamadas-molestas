@@ -4,7 +4,7 @@ Objetivo: que la app avise de los móviles y fijos desconocidos que probablement
 
 El autor autorizó empezar el 25/12/2026. Se construye en la rama `fase-2` y se prueba solo en emulador. Condición para pasar a `main`: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
-Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo.
+Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md` y el lienzo de diseño; donde difieran, manda el texto del lienzo, salvo en la bienvenida, en «Mis llamadas», en el detalle de una llamada y en Ajustes, donde manda `docs/03-pantallas-fase1.md`.
 
 ## Alcance
 
@@ -14,7 +14,7 @@ Incluido:
 - La misma relación con un 400 anterior para los fijos españoles, con aviso amarillo como máximo (ver "Fijos españoles").
 - Medición de la duración de la conversación en llamadas entrantes (para saber si se contestó).
 - Respuesta del usuario "¿Quién era?" con sus cuatro opciones, sus reglas y sus plazos.
-- Botón "¿No era publicidad? Avísanos" en el detalle de las llamadas 400.
+- Botón "No era publicidad" en el detalle de las llamadas 400.
 - Silenciar los números que el usuario marcó como publicidad o estafa, con opción de volver a dejarlos sonar.
 - Botón "Silenciar este número" en el detalle de cualquier número desconocido, lo haya contestado o no.
 - Notificación "¿Quién te ha llamado?" con acciones, y caducidad de todas las notificaciones.
@@ -122,7 +122,7 @@ Reglas de `opcionesPermitidas`:
 
 | Situación | Opciones |
 | --- | --- |
-| Llamada 400 | Ninguna (va por "¿No era publicidad?") |
+| Llamada 400 | Ninguna (va por "No era publicidad") |
 | Han pasado más de `RESPUESTA` desde la llamada | Ninguna: caducada |
 | Contestada (`duracion_ms` ≥ `CONTESTADA_MINIMO`) | Las cuatro |
 | No contestada, o duración desconocida | Solo `CONOCIDO` |
@@ -130,7 +130,7 @@ Reglas de `opcionesPermitidas`:
 - Cambiar la respuesta sigue las mismas reglas: dentro del plazo se sobrescribe la anterior de ese evento.
 - `NO_LO_SE` no cuenta para el motor; si el número vuelve a llamar, se vuelve a preguntar.
 - `CONOCIDO` sobre una llamada no contestada queda marcada como `solo_local` y nunca se enviará al servidor.
-- "¿No era publicidad? Avísanos" en un 400 guarda `CONOCIDO` con `solo_local`, sin plazo, y deja de silenciar ese número. Es la única excepción a la regla del 400.
+- "No era publicidad" en un 400 guarda `CONOCIDO` con `solo_local`, sin plazo, y deja de silenciar ese número. Es la única excepción a la regla del 400.
 - Desde entonces, las llamadas de ese 400 suenan, no llevan aviso de publicidad y no cuentan en el resumen de la semana; las anteriores siguen contando. Con la agenda sin comprobar no se registran, porque pueden ser de un contacto.
 
 ### Silenciar un número
@@ -143,7 +143,7 @@ Dos caminos, los dos decididos por el usuario:
 | `MANUAL` | Botón "Silenciar este número" en el detalle de cualquier desconocido, sin plazo y sin haber contestado | Nunca: no dice nada de quién llamaba |
 
 
-- Responder `PUBLICIDAD` o `ESTAFA` silencia el número **por defecto**, también cuando la respuesta llega desde la notificación. La confirmación lo dice ("Silenciado: tu móvil no sonará cuando llame.") y ofrece "Dejar de silenciar"; tras pulsarlo, "Este número volverá a sonar cuando llame." y "Volver a silenciar".
+- Responder `PUBLICIDAD` o `ESTAFA` silencia el número **por defecto**, también cuando la respuesta llega desde la notificación. La confirmación lo dice ("Ya no sonará cuando llame.") y, debajo, el detalle ofrece "Dejar de silenciar"; tras pulsarlo, ofrece "Silenciar este número".
 - Solo se silencian números por esos dos caminos. Nunca por la puntuación que calcula la app. Lo que se podrá activar en la fase 3 está en `docs/01-diseno-general.md`, "Silencio automático por lo que marcan otros usuarios".
 - Solo se silencian números con `numero_nacional` que no sean 400: los 400 siguen el modo elegido para ellos.
 - Un número que el usuario dejó de silenciar solo se vuelve a silenciar si él lo pide. Si lo último que dijo de él, sin contar «No lo sé», es que era publicidad o estafa, conserva ese motivo.
@@ -151,7 +151,7 @@ Dos caminos, los dos decididos por el usuario:
 - Si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), el número silenciado no suena, porque lo decidió el usuario, pero no se registra ni se avisa.
 - En el detalle, sin silenciar: botón "Silenciar este número". Silenciado: fila "Silenciado" con el botón "Dejar de silenciar".
 - Silenciar usa `setSilenceCall(true)`, nunca rechazar: la llamada se sigue registrando (con `modo_aplicado = SILENCIAR`, `resultado = SILENCIADA` y el motivo "Silenciaste este número", si lo silenció a mano, o "Lo marcaste como publicidad" o "Lo marcaste como posible estafa") y sigue sirviendo para la correlación. Silenciarlo no cambia su categoría: no cuenta como publicidad, tampoco en el resumen de la semana.
-- No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en la lista "Números que silencias". Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
+- No caduca. Se deshace con "Dejar de silenciar" en el detalle de la llamada o en Ajustes, en «Silenciados». Cambiar la respuesta a `CONOCIDO` también lo deshace; `NO_LO_SE` lo deja como estaba.
 - La notificación de llamada silenciada de estos números dice "Llamada silenciada: lo marcaste como publicidad" (o "como posible estafa"), para que el usuario sepa por qué no sonó. La de un número silenciado a mano dice "Llamada silenciada: silenciaste este número".
 - `MotorReglas` no decide el silencio: lo decide `CallScreeningService` consultando `numero_silenciado` antes de evaluar las reglas, para responder en menos de 1 s. Los números silenciados se tienen que conocer sin esperar a la base: en la fase 1, con el móvil ocupado, abrirla podía tardar más que el plazo de 500 ms y la llamada sonaba. Allí se resolvió con una copia en un fichero ("Base de datos" de `docs/02-fase1-especificacion.md`).
 - Aquí la copia es `filesDir/numeros_silenciados`: un objeto JSON con lo que el filtro tiene que saber de cada número, por ejemplo `{"marcas":{"612345678":"PUBLICIDAD"}}`. La marca es `SILENCIADO_A_MANO` (también el marcado cuya respuesta cambió a `NO_LO_SE`), `PUBLICIDAD`, `ESTAFA` o `NO_ES_PUBLICIDAD` (un 400 señalado como que no era publicidad, que suena). Una copia con el formato anterior vale como no tenerla. Manda la base. Se borra antes de cambiar la lista y se escribe después, para que un corte a mitad no la deje distinta; al abrir la app se iguala con la base. Sin copia legible se lee la base dentro del plazo de las consultas, y si no llega, la llamada suena. Como el resto de `filesDir`, queda fuera de las copias de seguridad.
@@ -236,21 +236,21 @@ Ajustes nuevos: `colaborar` (falso; sin interruptor visible hasta la fase 3).
 
 | Pantalla | Cambio |
 | --- | --- |
-| Historial | Las filas de números con aviso muestran el nivel con icono y texto, nunca solo color. Fila de desconocido contestado: "Contestaste" |
-| Detalle de desconocido | Nueva. Pregunta "¿Quién era?" con las opciones de `opcionesPermitidas`, línea "Puedes responder hasta …", confirmación por respuesta, "Cambiar respuesta", estado "Ya no se puede responder" y, siempre, "Silenciar este número" o "Silenciado · Dejar de silenciar" |
-| Detalle de 400 | Botón "¿No era publicidad? Avísanos" y su confirmación |
+| Historial | Tarjeta con el estado de la protección y los 400 frenados esta semana, y acceso a "¿Quién era?" para la llamada contestada más reciente sin responder y en plazo, salvo que el número ya tenga una respuesta que cuenta; con «No lo sé», solo por una llamada posterior. Cada fila: el número y, debajo, la hora y el nivel, "Publicidad · No sonó" o el resultado ("Contestaste"). El nivel se distingue con icono y texto, nunca solo color |
+| Detalle de desconocido | Nueva. Número, cuándo y cuánto se habló; pregunta "¿Quién era?" con las opciones de `opcionesPermitidas`, línea "Puedes responder hasta …", confirmación por respuesta en el sitio de los botones, "Cambiar respuesta" y estado "Ya no se puede responder". Plegados, "Por qué es sospechosa" y "Más opciones" ("Silenciar este número", "Le devolví la llamada", cuánto sonó y las otras llamadas). Un número silenciado enseña "Silenciado · Dejar de silenciar" sin abrir nada |
+| Detalle de 400 | Número, cuándo, si sonó, "Por qué es publicidad" plegado, el botón "No era publicidad" con su confirmación y "Más opciones" plegado |
 | Detalle de número con aviso | Lista de motivos del motor, en frases completas. Si la llamada sonó, "Le devolví la llamada" (ver "Llamadas salientes") |
-| Ajustes | Lista "Números que silencias", con "Dejar de silenciar" en cada uno. El interruptor de colaborar llega en la fase 3 |
-| Exportar | Nueva, desde el historial: periodo y formato, y botón "Compartir" |
+| Ajustes | Lista de apartados, cada uno con su pantalla y lo que hay elegido debajo: Publicidad, Desconocidos, Silenciados (con "Dejar de silenciar" en cada número), ¿No te avisa? y Más (ver `docs/03-pantallas-fase1.md`). El interruptor de colaborar llega en la fase 3 |
+| Exportar | Nueva, desde Ajustes: periodo y formato, y botón "Compartir" |
 | Bienvenida y Ajustes | Explicación de los bloqueos ajenos a la app (ver "Si otro bloquea la publicidad") |
 | Ayuda según la marca | Nueva, opcional: al terminar la bienvenida y desde Ajustes (ver "Ayuda según la marca del móvil") |
 
-Textos de confirmación (del lienzo):
+Textos de confirmación:
 
 | Respuesta | Mensaje |
 | --- | --- |
-| Publicidad | "Si vuelve a llamar, te avisaremos." + bloque "Esto no está permitido", **solo si llamó un móvil** (las empresas no pueden llamar con publicidad desde un móvil; la app guarda fecha y hora por si quiere denunciarlo) y bloque de silencio (ver "Silenciar un número marcado") |
-| Estafa | "Si vuelve a llamar, te avisaremos de que puede ser una estafa." + bloque con "No des ninguna información y cuelga" y el 017, y bloque de silencio |
+| Publicidad | "Gracias" y, si quedó silenciado, "Ya no sonará cuando llame." (ver "Silenciar un número"). **Solo si llamó un móvil**: "Las empresas no pueden llamar con publicidad desde un móvil; la app guarda la fecha y la hora por si quieres denunciarlo." |
+| Estafa | "Gracias" y, si quedó silenciado, "Ya no sonará cuando llame.". "No des ninguna información y cuelga; si dudas, llama gratis al 017." |
 | Conocido | "No te avisaremos de este número. Puedes guardarlo en tus contactos." |
 | No lo sé | "Si vuelve a llamar, te lo volveremos a preguntar." |
 
@@ -258,7 +258,7 @@ Textos de confirmación (del lienzo):
 
 La app no detecta las llamadas salientes: **pregunta**. Decisión del autor del 26/12/2026, «de momento», tras las mediciones de `docs/notas-salientes.md`. No hay permisos ni roles nuevos (ni `READ_CALL_LOG` ni `CallRedirectionService`), la app no llama ni pregunta en una notificación y no guarda ninguna llamada saliente.
 
-- **Dónde:** en el detalle de una llamada de un móvil o un fijo que sonó y lleva nivel de aviso, mientras la última respuesta sobre el número que diga algo no sea publicidad, estafa o conocido. Debajo de «¿Quién era?».
+- **Dónde:** en el detalle de una llamada de un móvil o un fijo que sonó y lleva nivel de aviso, mientras la última respuesta sobre el número que diga algo no sea publicidad, estafa o conocido. Dentro de «Más opciones».
 - **Cómo:** el botón «Le devolví la llamada» abre «¿Qué pasó?» con cuatro respuestas: «Hablamos más de un minuto», «Hablamos poco», «Nadie contestó» y «No dio tono o se cortó». Se puede cerrar sin responder. Después se ve lo respondido, se puede cambiar o quitar y no hay plazo.
 - **Qué se guarda:** en `resultado_saliente` de la llamada entrante sobre la que se pregunta: `CONVERSACION`, `DESCONOCIDO`, `SIN_RESPUESTA` y `SIN_TONO`, en ese orden. No hace falta migración.
 - **Qué cuenta:** vale para las siguientes llamadas del número; el nivel de la que se está viendo no cambia. «Nadie contestó» y «No dio tono o se cortó» activan la señal 10; «Hablamos más de un minuto», la señal en contra de la conversación; «Hablamos poco», nada.
@@ -268,18 +268,24 @@ La app no detecta las llamadas salientes: **pregunta**. Decisión del autor del 
 
 ### Exportación para denunciar
 
-- CSV (UTF-8 con BOM, separador `;` para que Excel en español lo abra bien) y PDF generado con `android.graphics.pdf.PdfDocument`, sin dependencias nuevas.
-- Contenido: fecha, hora, número, tipo, resultado, modo aplicado y la respuesta del usuario. Nunca contactos.
-- Se comparte con `Intent.ACTION_SEND` y un `FileProvider`; la app no sube nada.
-- El PDF incluye un encabezado con el periodo y una línea que explica que la AEPD acepta denuncias en su sede electrónica.
+Se entra desde Ajustes, con «Guardar o compartir mis llamadas». La app no sube ni envía nada.
+
+- **Qué se elige:** el periodo (últimos 7 días, últimos 30, que viene marcado, o todas; los días son de calendario e incluyen hoy) y el formato, explicado por su uso: «Para leer o imprimir (PDF)» o «Para una hoja de cálculo (CSV)». Antes del botón «Compartir» se dice qué lleva el fichero y que, al elegir una app, puede salir del móvil. Sin llamadas en el periodo no se crea ningún fichero y se dice.
+- **Contenido:** fecha, hora (la del móvil), número, tipo, qué pasó, qué hizo la app y la respuesta del usuario, de la llamada más reciente a la más antigua. No lleva puntuaciones ni motivos. Sale solo lo guardado, que no incluye contactos salvo la excepción de los 400. En un 400, «Alguien que conozco» se escribe «Dijiste que no era publicidad». «Qué hizo la app» dice «La silenció», «La colgó», «Solo avisó» o «La dejó sonar»; esta última no dice si hubo aviso.
+- **Qué se decide en `shared`:** filas, orden, palabras de cada columna (con los textos de la app) y el CSV entero.
+- **CSV:** UTF-8 con BOM, separador `;`, saltos `\r\n` y todas las celdas entre comillas, con las comillas dobladas. Una celda que empiece por `=`, `+`, `-`, `@`, tabulador o retorno lleva un apóstrofo delante, igual que un número sin grupos que perdería ceros o cifras. La hoja de cálculo enseña ese apóstrofo.
+- **PDF:** con `android.graphics.pdf.PdfDocument`, A4 apaisado, letra de 11 puntos, título, periodo, fecha de creación, cabecera de la tabla repetida, número de página y ninguna fila cortada entre páginas. Antes de la tabla, «Dónde reclamar»: si crees que una llamada de publicidad debía usar un número 400, la Oficina de Atención al Usuario de Telecomunicaciones o la CNMC; si usaron tus datos sin permiso o te llamaron con publicidad sin tu consentimiento, la AEPD, en su sede electrónica. Encima dice que la lista puede tener llamadas que no son publicidad y que estar en ella no significa incumplir la norma.
+- **Ficheros:** en `cacheDir/exportaciones`, con la fecha y la hora en el nombre. Se comparten con `ACTION_SEND` y un `FileProvider` no exportado que solo sirve esa carpeta, con permiso de solo lectura. Al crear otro y al abrir la app se borran los anteriores, salvo el último si tiene menos de una hora (`Plazos.CONSERVAR_EXPORTACION`), que otra app puede estar leyendo.
 
 ### Ayuda según la marca del móvil
 
 Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo permitir el inicio automático y el consumo en segundo plano. Es opcional: la app no exige ningún paso ni quita funciones a quien no la sigue.
 
-- **Dónde:** al terminar la bienvenida, tras «Continuar», una sola vez y con una salida clara para dejarlo para otro momento. Siempre accesible desde un botón de Ajustes. Quien actualiza desde la fase 1 la encuentra en Ajustes. Si la bienvenida vuelve a salir porque falta el rol, la ayuda no se repite.
-- **Qué muestra:** los pasos de la marca del móvil (`Build.MANUFACTURER`), numerados y con los nombres que salen en ese móvil. Si la marca no se reconoce o no tiene pasos comprobados, unos pasos generales.
-- **Marcas:** se empieza por las más usadas en España. La lista se cierra al preparar el trabajo. Cada marca lleva la fuente de sus pasos y la versión comprobada, en `docs/notas-marcas.md`; lo que no se ha probado en un móvil real se anota así.
+- **Dónde:** al terminar la bienvenida, tras «Empezar», una sola vez y con una salida clara para dejarlo para otro momento. Siempre accesible desde un botón de Ajustes. Quien actualiza desde la fase 1 la encuentra en Ajustes. Si la bienvenida vuelve a salir porque falta el rol, la ayuda no se repite.
+- **Qué muestra:** los pasos de la marca del móvil (`Build.BRAND` y, si no se reconoce, `Build.MANUFACTURER`), numerados y con los nombres que salen en ese móvil. Si la marca no se reconoce o no tiene pasos comprobados, unos pasos generales.
+- **Marcas:** tienen pasos propios Samsung, Xiaomi (con Redmi y POCO), OPPO (con realme y OnePlus), Motorola y Honor. Cada marca lleva la fuente de sus pasos y la versión a la que se refiere, en `docs/notas-marcas.md`; lo que no se ha probado en un móvil real se anota así.
+- **Si la app muere** antes de que se cierre la ayuda de la bienvenida, vuelve a salir al abrirla. Si la app se abre desde un aviso, sale en otra ocasión.
+- **Orden:** para qué sirve, los pasos, el botón y la salida: «Ahora no» tras la bienvenida y «Volver» desde Ajustes. Si el sistema no puede abrir los ajustes de la app, se dice.
 - **Botón:** abre los ajustes de la app en el sistema (`ACTION_APPLICATION_DETAILS_SETTINGS`), el mismo destino en todas las marcas. No se abren pantallas internas de cada fabricante, que cambian entre versiones.
 - **Lo que no hace:** no pide permisos nuevos (tampoco `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`), no cambia nada por su cuenta y no dice «Hecho», porque Android no permite saber si el inicio automático está activado. No asusta: no dice que la app vaya a fallar sin estos pasos.
 - No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
@@ -288,7 +294,7 @@ Algunas marcas paran las apps para ahorrar batería. Esta ayuda explica cómo pe
 
 La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app bloquean antes la publicidad o el spam, la app no puede contarlas ni usarlas. Hay que decirlo claramente, sin asustar.
 
-- **Dónde:** en la propia bienvenida y en Ajustes, no solo en la ayuda según la marca. En la bienvenida sustituye al aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Quien actualiza desde la fase 1 lo encuentra en Ajustes.
+- **Dónde:** en la propia bienvenida y en Ajustes («¿No te avisa?»), no solo en la ayuda según la marca. En la bienvenida sustituye al aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Quien actualiza desde la fase 1 lo encuentra en Ajustes.
 - **Qué explica:**
     1. Quién puede estar bloqueando: el móvil, la operadora u otra app.
     2. Qué pasa entonces con las llamadas 400: pueden no llegar a la app, no aparecer en «Mis llamadas» y no servir para avisar de las llamadas que vengan después.
@@ -296,6 +302,7 @@ La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app
     4. Qué pasa al desactivarlo: pueden volver a sonar otras llamadas que ese bloqueo frenaba y que esta app no frena.
 - **Lo que no hace:** no dice que haya un bloqueo activo, porque la app no puede saberlo; no obliga a desactivar nada ni lo cambia por su cuenta; no pide permisos.
 - Los puntos 2 y 4 se leen siempre juntos: nadie debe desactivar un bloqueo sin saber que otras llamadas pueden volver a sonar.
+- Los cuatro puntos van a la vista, sin desplegar nada, con el mismo texto en los dos sitios. En la bienvenida son el último paso, «Revisa otros bloqueos», antes de «Empezar»; en Ajustes, en el apartado «¿No te avisa?».
 - No está en el lienzo: los textos se escriben con los principios de `docs/03-pantallas-fase1.md`.
 
 ### Tema claro y oscuro
@@ -313,25 +320,25 @@ La app solo ve las llamadas que le llegan. Si el móvil, la operadora u otra app
     - `ReglaRespuestaUsuario`: publicidad, estafa, conocido y no lo sé.
     - Usar un reloj falso (`Clock` inyectado) en todas las pruebas con plazos.
 - Prueba manual en el emulador: `adb emu gsm call 400123456`, colgar, y a los pocos minutos `adb emu gsm call 612345678`; contestar más de 5 s (`adb emu gsm accept 612345678`) y comprobar la notificación y el aviso. Pasos en `docs/pruebas-manuales.md`.
-- Comprobar las pantallas con TalkBack, letra al 200 % y tema oscuro.
+- Comprobar las pantallas con TalkBack, letra al 200 % y tema oscuro (azul marino, ver la paleta de `docs/03-pantallas-fase1.md`).
 
 ## Criterios de aceptación
 
-- [ ] Un móvil que llama tras un 400 perdido en la misma franja horaria recibe aviso con motivos, y **suena**.
-- [ ] Un fijo español que llama tras un 400 perdido en la misma franja horaria recibe un aviso amarillo con motivos, nunca rojo, y **suena**.
-- [ ] Un fijo español que llama en horario laboral poco después de un 400, sin ninguna otra señal, suena sin aviso.
-- [ ] Ningún texto de la app dice ni da a entender que un fijo incumple la norma, salvo que se haya confirmado antes.
-- [ ] Tras una llamada contestada de 5 s o más aparece "¿Quién te ha llamado?" y desaparece sola a los 30 minutos.
-- [ ] Desde la notificación, "Publicidad" guarda la respuesta sin abrir la app.
-- [ ] En una llamada no contestada, el detalle solo ofrece "Alguien que conozco".
-- [ ] Pasadas 24 h, el detalle muestra "Ya no se puede responder" (probado con reloj falso).
-- [ ] Un número marcado como "Alguien que conozco" no vuelve a generar avisos.
-- [ ] Un móvil marcado como publicidad o estafa no suena en su siguiente llamada, que aparece en el historial como silenciada; tras "Dejar de silenciar", vuelve a sonar y no se vuelve a silenciar solo.
-- [ ] Un móvil con aviso rojo que el usuario no ha marcado **suena**.
-- [ ] Un desconocido no contestado se puede silenciar desde su detalle, y su siguiente llamada no suena.
-- [ ] "¿No era publicidad?" en un 400 hace que la siguiente llamada de ese número suene.
-- [ ] El CSV exportado se abre bien en una hoja de cálculo en español.
-- [ ] La ayuda según la marca sale una vez al terminar la bienvenida, se puede saltar, se abre desde Ajustes y su botón abre los ajustes de la app.
-- [ ] La bienvenida y Ajustes explican qué pasa si el móvil, la operadora u otra app bloquean la publicidad, dónde revisarlo y que, al desactivarlo, pueden volver a sonar otras llamadas.
+- [x] Un móvil que llama tras un 400 perdido en la misma franja horaria recibe aviso con motivos, y **suena**.
+- [x] Un fijo español que llama tras un 400 perdido en la misma franja horaria recibe un aviso amarillo con motivos, nunca rojo, y **suena**.
+- [x] Un fijo español que llama en horario laboral poco después de un 400, sin ninguna otra señal, suena sin aviso.
+- [x] Ningún texto de la app dice ni da a entender que un fijo incumple la norma, salvo que se haya confirmado antes.
+- [x] Tras una llamada contestada de 5 s o más aparece "¿Quién te ha llamado?" y desaparece sola a los 30 minutos.
+- [x] Desde la notificación, "Publicidad" guarda la respuesta sin abrir la app.
+- [x] En una llamada no contestada, el detalle solo ofrece "La conozco".
+- [x] Pasadas 24 h, el detalle muestra "Ya no se puede responder" (probado con reloj falso).
+- [x] Un número marcado como "Alguien que conozco" no vuelve a generar avisos.
+- [x] Un móvil marcado como publicidad o estafa no suena en su siguiente llamada, que aparece en el historial como silenciada; tras "Dejar de silenciar", vuelve a sonar y no se vuelve a silenciar solo.
+- [x] Un móvil con aviso rojo que el usuario no ha marcado **suena**.
+- [x] Un desconocido no contestado se puede silenciar desde su detalle, y su siguiente llamada no suena.
+- [x] "No era publicidad" en un 400 hace que la siguiente llamada de ese número suene.
+- [x] El CSV exportado se abre bien en una hoja de cálculo en español.
+- [x] La ayuda según la marca sale una vez al terminar la bienvenida, se puede saltar, se abre desde Ajustes y su botón abre los ajustes de la app.
+- [x] La bienvenida y Ajustes explican qué pasa si el móvil, la operadora u otra app bloquean la publicidad, dónde revisarlo y que, al desactivarlo, pueden volver a sonar otras llamadas.
 - [ ] Todas las pantallas se leen bien en tema oscuro y con TalkBack.
-- [ ] El manifiesto sigue sin el permiso `INTERNET`.
+- [x] El manifiesto sigue sin el permiso `INTERNET`.

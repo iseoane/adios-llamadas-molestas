@@ -1,0 +1,2 @@
+# El CSV es la salida real de la app: saltos CRLF.
+*.csv -text whitespace=cr-at-eol

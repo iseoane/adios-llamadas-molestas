@@ -1,0 +1,25 @@
+== C5 pregunta y C6 Publicidad desde la notificación, app muerta
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 25
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | 1970-01-01 preguntas_llamadas
+    NotificationRecord(0x096f0880: pkg=io.github.iseoane.adiosllamadas user=UserHandle{0} id=1 tag=adiosllamadas://pregunta/1 importance=3 key=0|io.github.iseoane.adiosllamadas|1|adiosllamadas://pregunta/1|10122appImportanceLocked=false: Notification(channel=preguntas_llamadas pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x18 color=0xff0b4f96 actions=3 vis=PRIVATE))
+      color=0xff0b4f96      timeout=1970-01-01 00:30:00
+      actions={
+          [0] "Publicidad" -> PendingIntent{e8392fe: PendingIntentRecord{c1ebebb io.github.iseoane.adiosllamadas broadcastIntent (whitelist: aa41719:+30s0ms)}}
+          [1] "Conocido" -> PendingIntent{3432a5f: PendingIntentRecord{6d65fd8 io.github.iseoane.adiosllamadas broadcastIntent (whitelist: aa41719:+30s0ms)}}
+          [2] "Otro" -> PendingIntent{efc2cac: PendingIntentRecord{cd18f4a io.github.iseoane.adiosllamadas startActivity (whitelist: aa41719:+30s0ms)}}
+pid=
+¿Quién te ha llamado?
+612 345 678 · hablaste 7 segundos
+(plegado: se despliega)
+ * Gracias. Lo hemos silenciado. | None | 1970-01-01 preguntas_llamadas
+Gracias. Lo hemos silenciado.
+actividad:     mResumedActivity: ActivityRecord{81dd65d u0 com.android.launcher3/.Launcher t124}
+ ResumedActivity:ActivityRecord{81dd65d u0 com.android.launcher3/.Launcher t124}
+-- a los 6 s
+ (ninguno)
+612345678|PUBLICIDAD
+612345678|MARCADO|1
+612345678 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 7
+== C5- número ya respondido como conocido: sin pregunta
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 20
+ (ninguno)

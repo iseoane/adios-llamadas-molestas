@@ -20,11 +20,10 @@ sealed interface Pregunta {
     data class QuienEra(
         val respuesta: Respuesta?,
         val opciones: Set<Respuesta>,
-        val contestada: Boolean,
         val hastaMs: Long,
     ) : Pregunta
 
-    /** «¿No era publicidad?», de un 400. [avisado]: el usuario ya dijo que ese número no lo era. */
+    /** «No era publicidad», de un 400. [avisado]: el usuario ya dijo que ese número no lo era. */
     data class Publicidad(
         val avisado: Boolean,
     ) : Pregunta
@@ -55,8 +54,19 @@ fun preguntaSobre(
             Pregunta.QuienEra(
                 respuesta = respuesta,
                 opciones = validador.opcionesPermitidas(evento, ahora),
-                contestada = validador.contestada(evento),
                 hastaMs = datos.instanteMs + Plazos.RESPUESTA.inWholeMilliseconds,
             )
     }
+}
+
+/**
+ * La llamada por la que el historial pregunta «¿Quién era?»: la primera de [sinRespuesta], que va de la más
+ * reciente a la más antigua, sobre la que en [ahora] se puede responder cualquier cosa. Nula si no hay.
+ */
+fun llamadaPorResponder(
+    sinRespuesta: List<EventoLlamada>,
+    ahora: Instant,
+): EventoLlamada? = sinRespuesta.firstOrNull { evento ->
+    val pregunta = preguntaSobre(evento, respuesta = null, noSonPublicidad = emptySet(), ahora = ahora)
+    pregunta is Pregunta.QuienEra && pregunta.opciones.containsAll(Respuesta.entries)
 }

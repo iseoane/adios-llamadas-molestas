@@ -93,6 +93,22 @@ class ModeloAjustesTest {
     }
 
     @Test
+    fun olvidarUnFalloNoBorraElDelOtroNiImpideAnotarOtro() {
+        val modelo = modelo { error("no se puede guardar") }
+        instrumentacion.runOnMainSync {
+            modelo.avisarDeDesconocidos(true)
+            modelo.elegirModo(Modo400.RECHAZAR)
+        }
+        esperarHasta { modelo.sinGuardar.size == 2 }
+
+        instrumentacion.runOnMainSync { modelo.olvidarFallo(Ajuste.MODO_400) }
+        assertEquals(setOf(Ajuste.AVISAR_DESCONOCIDOS), modelo.sinGuardar)
+
+        instrumentacion.runOnMainSync { modelo.elegirModo(Modo400.RECHAZAR) }
+        esperarHasta { Ajuste.MODO_400 in modelo.sinGuardar }
+    }
+
+    @Test
     fun dejarDeSilenciarSacaDeLaListaSoloEseNumero() {
         silenciarLosDos()
         val modelo = modelo()
@@ -117,6 +133,9 @@ class ModeloAjustesTest {
         esperarHasta { NUMERO in modelo.sinDejarDeSilenciar }
 
         esperarLista(modelo) { NUMERO in it }
+
+        instrumentacion.runOnMainSync { modelo.olvidarFallosDeSilenciados() }
+        assertEquals(emptySet<String>(), modelo.sinDejarDeSilenciar)
     }
 
     private fun modelo(
