@@ -481,7 +481,7 @@ class PantallaAjustesTest {
 
     @Test
     fun conLaLetraAl200EnPantallaEstrechaElInterruptorDeDesconocidosNoPartePalabras() {
-        numeros(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
+        desconocidos(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp))
 
         val medidas = mutableListOf<TextLayoutResult>()
         compose.onNodeWithText("Avisarme si llaman", useUnmergedTree = true).performScrollTo()
