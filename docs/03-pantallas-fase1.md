@@ -136,40 +136,59 @@ Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder 
 
 ## 3. Detalle de llamada
 
-Objetivo: explicar por qué la app hizo lo que hizo y, desde la fase 2, dejar que el usuario diga quién era (ver `docs/04-fase2-especificacion.md`).
+Objetivo: decir qué número era y, desde la fase 2, dejar que el usuario diga quién era con un toque (ver `docs/04-fase2-especificacion.md`). Lo demás se abre al tocarlo.
 
 ```
 ┌──────────────────────────────────────┐
 │  [< Volver]                          │
-│  (📣) Publicidad                     │
-│  La app silenció esta llamada: tu    │
-│  móvil no sonó.                      │
-│  Número      400 123 456             │
-│  Cuándo      Hoy, 20 de diciembre,   │
-│              a las 10:14             │
-│  Por qué es publicidad               │
-│              Empieza por 400. …      │
-│  Este número ha llamado 3 veces      │
-│  Ayer, 17:02                No sonó  │
-│  Viernes, 10:20             No sonó  │
+│  612 345 678                         │
+│  Hoy a las 10:41. Hablaste 1 minuto. │
+│  ¿Quién era?                         │
+│  [📣 Publicidad                  >]  │
+│  [⚠ Estafa                       >]  │
+│  [👤 La conozco                  >]  │
+│  [? No lo sé                     >]  │
+│  Puedes responder hasta mañana a las │
+│  10:41.                              │
+│  [⚠ Por qué es sospechosa        >]  │
+│  [Más opciones                   >]  │
 └──────────────────────────────────────┘
 ```
 
-- Desde la fase 2, en las llamadas que no son 400 ni de un número oculto o sin ninguna cifra, la pantalla sigue a [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html): bajo el título, «612 345 678 te llamó hoy a las 10:41.», seguido de «Hablaste …» si se midió la duración o de «No contestaste.» si se vio terminar sin cogerla; si no se sabe, ninguna de las dos. Después, lo que hizo la app, la pregunta, el silencio, «Cuánto sonó» y las otras llamadas.
-    - La pregunta ofrece las opciones permitidas y dice «Puedes responder hasta mañana a las 10:41.». Con respuesta, sale su confirmación y, dentro del plazo, «Cambiar respuesta». Sin respuesta y pasado el plazo, «Ya no se puede responder».
-    - «Lo hemos silenciado…» solo sale si el número está silenciado. «Esto no está permitido» solo sale si llamó un móvil.
-    - Si el plazo acaba con la pantalla delante, no se guarda nada y la pantalla lo dice. Si no se puede guardar, dice «No se ha podido guardar el cambio.».
-- Los textos del lienzo no cubren cuatro casos. Si se habló menos de 5 segundos: «Solo puedes decir que era publicidad o una estafa si hablaste un poco más. Así los avisos son fiables.» Si no se pudo medir la llamada: «La app no ha podido medir si hablaste ni cuánto tiempo. Por eso solo puedes decir si era alguien que conoces.» Si el número está silenciado, «No lo sé» y «Ya no se puede responder» no prometen volver a preguntar: dicen que está silenciado y que el móvil no sonará cuando llame.
+```
+┌──────────────────────────────────────┐
+│  [< Volver]                          │
+│  (📣 Publicidad)                     │
+│  400 123 456                         │
+│  Hoy a las 10:14.                    │
+│  Tu móvil no sonó.                   │
+│  [Por qué es publicidad          >]  │
+│  [No era publicidad]                 │
+│  [Más opciones                   >]  │
+└──────────────────────────────────────┘
+```
+
+- Arriba van el número (o «Número oculto»), cuándo llamó y, si es una llamada sobre la que se pregunta y la app no la frenó, cuánto se habló («Hablaste …» o «No contestaste.»; si no se sabe, nada). Si la app hizo algo más que dejarla sonar, se dice: «Tu móvil no sonó.», «La app colgó: tu móvil no sonó.», «Tu móvil sonó, como elegiste.», «La app no pudo frenarla: tu móvil sonó.», «Silenciaste este número: tu móvil no sonó.» o «Lo marcaste como publicidad» o «como posible estafa». Una llamada de publicidad o de posible estafa lleva su etiqueta sobre el número.
+- «¿Quién era?» ofrece las opciones permitidas, en botones grandes con icono. Si faltan, una frase dice por qué: «Solo puedes marcar publicidad o estafa si contestaste.», «…si hablaste un poco más.» o «La app no pudo medir si hablaste: solo puedes decir si la conoces.». Debajo, «Puedes responder hasta mañana a las 10:41.». Sin respuesta y pasado el plazo, «Ya no se puede responder».
+- La confirmación ocupa el sitio de los botones y, dentro del plazo, lleva debajo «Cambiar respuesta»:
+    - Publicidad: «Gracias», «Ya no sonará cuando llame.» si el número quedó silenciado y, solo si llamó un móvil, que las empresas no pueden llamar con publicidad desde un móvil y que la app guarda la fecha y la hora.
+    - Estafa: «Gracias», «Ya no sonará cuando llame.» si quedó silenciado y el aviso del 017.
+    - La conozco: «Entendido», «No te avisaremos de este número. Puedes guardarlo en tus contactos.».
+    - No lo sé: «De acuerdo», «Si vuelve a llamar, te lo volveremos a preguntar.».
+- Si tras pulsar una respuesta, anotar la devolución o «No era publicidad» el título de la confirmación no está a la vista, la pantalla se mueve hasta él. Al abrir una llamada ya respondida o al girar el móvil no se mueve. TalkBack la lee una vez.
+- Si el número está silenciado, «No lo sé» y «Ya no se puede responder» no prometen volver a preguntar: dicen que está silenciado y que el móvil no sonará cuando llame.
+- Si el plazo acaba con la pantalla delante, no se guarda nada y la pantalla lo dice. Si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - Tras responder, cambiar la respuesta o cambiar el silencio, los botones se mueven: durante un segundo no se atiende otra pulsación, como en Ajustes.
-- Desde la fase 2, en un 400 está al final «¿No era publicidad? Avísanos». Después dice, según lo que se haga ahora con los 400, «Gracias. No volveremos a silenciar este número.», «…a colgar las llamadas de este número.» o «…a avisarte de publicidad de este número.».
-- Desde la fase 2, en una llamada con aviso, bajo lo que hizo la app salen el nivel (icono y texto) y «Por qué», con cada motivo guardado en una frase. El motivo del silencio no se repite ahí; si no hay otro, sale solo el nivel.
-- Lo que hizo la app con un número marcado dice por qué: «Lo marcaste como publicidad» o «como posible estafa».
-- Desde la fase 2, con cualquier número que no sea 400 (no los ocultos, internacionales ni sin identificar) hay un botón «Silenciar este número», sin plazo. Con el número silenciado sale en su lugar «Silenciado» con el botón «Dejar de silenciar», como en [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html). Vale para todas las llamadas del número; si no se puede guardar, dice «No se ha podido guardar el cambio.».
-- Desde la fase 2, en una llamada que sonó y lleva aviso, debajo de «¿Quién era?» hay un botón «Le devolví la llamada», salvo que el número esté marcado como publicidad, estafa o conocido. Abre «¿Qué pasó?» con cuatro respuestas de un toque y «Cerrar sin responder». Con respuesta salen «Le devolviste la llamada», lo que se dijo, si se tendrá en cuenta, «Cambiar lo que pasó» y «Quitar esta respuesta». Si no se puede guardar, dice «No se ha podido guardar el cambio.». Tras cada cambio, durante un segundo no se atiende otra pulsación.
+- «Por qué es sospechosa» («muy sospechosa» en rojo), con el icono del nivel, está plegado y dentro lleva cada motivo guardado en una frase. El motivo del silencio no se repite ahí; si no hay otro, sale solo el nivel, sin plegar.
+- «Por qué es publicidad» solo aparece en los 400, plegado, en una frase.
+- «No era publicidad», en un 400, dice después «Gracias» y, según lo que se haga ahora con los 400, «No volveremos a silenciar este número.», «…a colgar las llamadas de este número.» o «…a avisarte de publicidad de este número.».
+- «Más opciones» está plegado y lleva, en este orden: «Silenciar este número» (no en los 400, ocultos, internacionales ni sin identificar, y sin plazo), «Le devolví la llamada», «Cuánto sonó», en una llamada que la app solo dejó sonar «Este número no estaba en tus contactos. La app dejó sonar la llamada.», y las otras llamadas del número.
+- Un número silenciado sale sin abrir «Más opciones», con «Silenciado» y el botón «Dejar de silenciar», como en [`DetalleDesconocido.dc.html`](lienzo/DetalleDesconocido.dc.html). Al dejar de silenciarlo, «Silenciar este número» queda en ese mismo sitio mientras no se cierre la pantalla. Vale para todas las llamadas del número; si no se puede guardar, dice «No se ha podido guardar el cambio.».
+- «Le devolví la llamada» sale en una llamada que sonó y lleva aviso, salvo que el número esté marcado como publicidad, estafa o conocido. Abre «¿Qué pasó?» con cuatro respuestas de un toque y «Cerrar sin responder». Con respuesta salen «Le devolviste la llamada», lo que se dijo, si se tendrá en cuenta, «Cambiar lo que pasó» y «Quitar esta respuesta». Tras cada cambio, durante un segundo no se atiende otra pulsación.
 - «Cuánto sonó» solo aparece si el móvil sonó: «Unos 27 segundos» o, si `timbre_ms` es nulo, «No disponible».
 - `timbre_ms` es aproximado (en Android 17, a veces más de 2 s de más): no se presenta como exacto.
-- «Por qué es publicidad» solo aparece en los 400.
 - Las otras llamadas del número dicen «Hoy», «Ayer», el día de la semana (hasta seis días atrás) o la fecha, con la hora y el resultado. Si no hay otras: «No hay más llamadas de este número en la app.».
+- Lo que se abre y se cierra dice a TalkBack si está abierto o cerrado.
 - Si la llamada no existe, se vuelve al historial.
 - Lo que se dice se sostiene con lo guardado: la app no sabe qué llamadas hubo antes de instalarla ni si el número está ahora en la agenda.
 

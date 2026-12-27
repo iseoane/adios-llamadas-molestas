@@ -181,6 +181,19 @@ class DisposicionDetalleTest {
         pulsarDesdeArriba("No era publicidad", "Gracias")
     }
 
+    @Test
+    fun alCambiarLaRespuestaNoSeEnseniaLaAnteriorMientrasSeGuarda() {
+        val estado = estado(contestada(), respuesta = Respuesta.CONOCIDO)
+        mostrarEnMovil(1f) { PantallaDetalle(estado, FallosDetalle(), acciones) }
+        pulsar("Cambiar respuesta")
+        esperarPausa()
+
+        pulsar("No lo sé")
+
+        compose.onNodeWithText("¿Quién era?").assertExists()
+        compose.onNodeWithText("Entendido", useUnmergedTree = true).assertDoesNotExist()
+    }
+
     private fun desplazado(): Float = compose
         .onNode(hasScrollAction())
         .fetchSemanticsNode()

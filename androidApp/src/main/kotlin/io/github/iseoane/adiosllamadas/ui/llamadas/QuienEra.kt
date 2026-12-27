@@ -89,13 +89,15 @@ internal fun QuienEra(
 ) {
     val sePuede = pregunta.opciones.isNotEmpty()
     val respuesta = pregunta.respuesta
+    // Hasta que lo pulsado está guardado siguen las opciones: la respuesta anterior no se enseña ni se lee.
+    val guardando = vista.pendiente != null && vista.pendiente != respuesta && vista.fallo == null
     // Sigue en la pantalla al cambiar lo de dentro, y por eso TalkBack lee lo nuevo.
     Column(
         Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         when {
-            sePuede && (respuesta == null || vista.cambiando) ->
+            sePuede && (respuesta == null || vista.cambiando || guardando) ->
                 Opciones(calendario, pregunta, conversacion, acciones.responder)
 
             respuesta == null -> Caducada(vista.silenciado)
@@ -148,7 +150,7 @@ private fun Aclaracion(texto: String) {
     Text(texto, Modifier.padding(horizontal = 4.dp), color = Tema.colores.secundario, style = Letra.cuerpo)
 }
 
-/** Como se llama la respuesta en la pregunta y en el fichero que se exporta. */
+/** Como se escribe la respuesta en el fichero que se exporta. */
 @StringRes
 internal fun textoDeRespuesta(respuesta: Respuesta): Int = when (respuesta) {
     Respuesta.PUBLICIDAD -> R.string.respuesta_publicidad
