@@ -190,13 +190,13 @@ Duda para antes del brief de J004:
 
 ## J008
 
-- Status: in-progress
+- Status: completed
 - Size: M: reordena una pantalla con muchos estados.
 - Objective: En una llamada se ve primero el número y «¿Quién era?», se responde con un toque y la confirmación queda a la vista.
 - Depends on: J007
 - Brief: [brief-r1.md](jobs/J008/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker A001 y, con su candidato, preparar la revisión.
+- Next step: None.
 
 ### Acceptance
 
@@ -206,7 +206,8 @@ Duda para antes del brief de J004:
 
 ### Evidence
 
-- None.
+- Compilación completa en verde, 151 pruebas de pantalla en alm_api37 antes de la corrección, 62 del detalle en alm_api29 después y revisión V002 pass; merge risk: medium (V002)
+- merge risk: medium (V002)
 
 ## J009
 
