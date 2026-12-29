@@ -63,7 +63,7 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 | Ocultos, extranjeros, 800, 900 y tarificación especial | Nunca |
 
 - La agenda se comprueba **otra vez justo antes de enviar**. Sin permiso de contactos, o si la consulta falla, no se envía nada: tampoco los 400.
-- Las exclusiones miran el número, no solo esa llamada: si la persona dijo que lo conoce, o habló con él más de un minuto y no lo marcó, no sale ninguna de sus llamadas.
+- Las exclusiones miran el número, no solo esa llamada: si la persona dijo que lo conoce, o habló con él más de un minuto y no lo marcó, no sale ninguna de sus llamadas. Lo del minuto no vale para los 400, que no se pueden marcar: se comparten según la tabla.
 - Si una llamada ya enviada deja de cumplir la tabla, se pide borrarla. Eso se hace también sin permiso para compartir o sin poder mirar la agenda: es borrar, no enviar.
 - La selección vive en `shared` y es una función sin efectos, con una prueba por fila de la tabla.
 
@@ -328,6 +328,8 @@ Corregidos en `docs/01-diseno-general.md` el 29/12/2026.
 | El servidor comprueba el plazo de 24 horas para responder | Lo comprueba el móvil | El dato lo mandaría el propio móvil, así que no probaría nada |
 | Ktor Client en `shared` | Interfaz propia | Una dependencia menos |
 | Play Integrity en cada lote | Códigos de invitación | No sirve fuera de Google Play |
+| La reputación de un número se conserva 12 meses después de la última actividad | Se borra al quedarse sin llamadas: como mucho, a los 90 días de la última | Sin llamadas no hay nada que contar, y guardar el número solo diría que alguien lo compartió |
+| El servidor reutiliza `shared` compilado a JavaScript | TypeScript propio; los dos lados pasan los mismos casos de prueba | El servidor necesita muy poco de `shared`: ver `docs/notas-servidor.md` |
 
 ## Hitos
 
