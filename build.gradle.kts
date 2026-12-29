@@ -85,7 +85,7 @@ abstract class ComprobarCabeceras : DefaultTask() {
         val comentario =
             when {
                 esGuion(fichero) -> "#"
-                fichero.extension in setOf("sq", "sqm") -> "--"
+                fichero.extension in setOf("sq", "sqm", "sql") -> "--"
                 else -> "//"
             }
         return "$comentario SPDX-License-Identifier: GPL-3.0-or-later"
@@ -96,7 +96,7 @@ val ficherosDeCodigoConSeguimiento =
     providers
         .exec {
             workingDir = rootDir
-            commandLine("git", "ls-files", "-z", "--", "*.kt", "*.kts", "*.sq", "*.sqm", "*.sh", "*.py")
+            commandLine("git", "ls-files", "-z", "--", "*.kt", "*.kts", "*.sq", "*.sqm", "*.sh", "*.py", "*.ts", "*.sql", "*.jsonc")
         }.standardOutput
         .asText
         .map { salida -> salida.split('\u0000').filter { it.isNotEmpty() } }
@@ -104,7 +104,7 @@ val ficherosDeCodigoConSeguimiento =
 val comprobarCabeceras =
     tasks.register<ComprobarCabeceras>("comprobarCabeceras") {
         group = LifecycleBasePlugin.VERIFICATION_GROUP
-        description = "Comprueba la cabecera SPDX de los ficheros Kotlin, SQL y de los guiones con seguimiento en Git."
+        description = "Comprueba la cabecera SPDX de los ficheros Kotlin, SQL, TypeScript y de los guiones con seguimiento en Git."
         val directorio = layout.projectDirectory
         raiz.set(directorio)
         ficheros.from(ficherosDeCodigoConSeguimiento.map { rutas -> rutas.map { directorio.file(it) } })

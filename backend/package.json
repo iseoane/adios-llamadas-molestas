@@ -3,6 +3,11 @@
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",
+  "scripts": {
+    "tipos": "wrangler types",
+    "comprobar": "wrangler types && tsc && tsc -p pruebas && vitest run",
+    "local": "wrangler d1 migrations apply BASE --local && wrangler dev --local"
+  },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.2",
     "typescript": "7.1.2",

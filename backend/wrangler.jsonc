@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "adios-llamadas",
+  "main": "src/indice.ts",
+  "compatibility_date": "2026-12-01",
+  // Las vistas previas ejecutan el mismo código en otra dirección, fuera de las reglas de la principal.
+  "preview_urls": false,
+  // Sin registros automáticos: llevarían la dirección de cada petición.
+  "observability": { "enabled": false },
+  "d1_databases": [
+    {
+      "binding": "BASE",
+      "database_name": "adios-llamadas",
+      // Sin base real todavía. Al crearla hay que pedir la jurisdicción «eu»: no se puede cambiar después.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migraciones"
+    }
+  ]
+}
