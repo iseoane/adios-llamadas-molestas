@@ -94,7 +94,7 @@ El número de quien llama es un dato personal aunque sea de una empresa. Ningún
 ### Identificador de quien comparte
 
 - Al aceptar, el móvil genera un secreto aleatorio y lo da de alta. El servidor solo conserva su resumen criptográfico (SHA-256). Lo genera el móvil para que repetir un alta o una renovación cuya respuesta se perdió no deje a nadie fuera. No sale de ningún dato del móvil.
-- Se renueva cada 90 días. El servidor no guarda qué identificador sustituye a cuál.
+- Se renueva cada 90 días, y el servidor no lo admite antes de 85: si no, un solo móvil contaría como varias personas. No guarda qué identificador sustituye a cuál.
 - El móvil conserva los secretos anteriores mientras duren sus llamadas en el servidor, para poder borrarlas.
 - Para que nadie cuente dos veces tras una renovación, la app no vuelve a mandar la respuesta sobre un número que ya marcó en los últimos 90 días con otro identificador.
 

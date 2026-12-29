@@ -138,11 +138,11 @@ function esHoraAdmitida(hora: string, ahoraMs: number): boolean {
   return inicioMs >= ahoraMs - ANTIGUEDAD_MAXIMA_MS && inicioMs <= ahoraMs + MARGEN_RELOJ_MS;
 }
 
-function esObjeto(valor: unknown): valor is Campos {
+export function esObjeto(valor: unknown): valor is Campos {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
 
-function soloTiene(objeto: Campos, campos: readonly string[]): boolean {
+export function soloTiene(objeto: Campos, campos: readonly string[]): boolean {
   return Object.keys(objeto).every((campo) => campos.includes(campo));
 }
 

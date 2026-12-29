@@ -29,7 +29,7 @@ El secreto nuevo va en `Authorization`.
 { "codigo": "K7QM2XPA" }
 ```
 
-Responde `204`. Repetirla con el mismo código y el mismo secreto también; con otro secreto, `401`: el código ya se usó.
+El código son 8 letras mayúsculas o cifras. Responde `204`. Repetirla con el mismo código y el mismo secreto también; con otro secreto, `401`: el código ya se usó.
 
 ## `POST /v1/renovar`
 
@@ -39,7 +39,9 @@ El secreto en vigor va en `Authorization` y el que lo sustituye, en el cuerpo.
 { "nuevo": "<64 cifras hexadecimales>" }
 ```
 
-Responde `204` y retira el anterior. Repetirla también responde `204`. El servidor no guarda qué secreto sustituye a cuál, y de cada uno anota solo el día, no la hora, para que no se pueda deducir.
+Responde `204` y retira el anterior. Repetirla también responde `204`. **Antes de 85 días da `400`:** si no, un solo móvil podría renovarlo seguido y contar como varias personas. La app lo renueva a los 90.
+
+El servidor no guarda qué secreto sustituye a cuál, y de cada uno anota solo el día. Mientras comparta poca gente, dos fechas iguales aún podrían delatarlo.
 
 Un secreto retirado sirve para corregir, dar de baja y borrar lo que se envió con él, no para llamadas nuevas.
 
@@ -109,7 +111,7 @@ Límites por secreto y día, en UTC: 200 llamadas nuevas y 20 respuestas nuevas 
 
 ## `POST /v1/borrar`
 
-Sin cuerpo. Borra las llamadas del secreto y el propio secreto. Responde `204`, también si ya no quedaba nada.
+Sin cuerpo. Borra las llamadas del secreto y el propio secreto. Responde `204`, también si ya no quedaba nada. Para volver a compartir hace falta otro código de invitación.
 
 ## `GET /v1/lista?desde=<versión>`
 
