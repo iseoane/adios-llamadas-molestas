@@ -84,7 +84,7 @@
 ## Inputs and bases
 
 - Document-input checkpoint (full Git SHA): va en el encargo del despacho, porque un documento no puede contener el SHA de su propio commit.
-- Target codebase base (full Git SHA): la punta de `initiative/I0015` que nombra el encargo del despacho.
+- Target codebase base (full Git SHA): 1ae3b1ba97aa946bae7ad9d9d820bbb6e5d6cea4
 - Referenced input paths (relative paths resolve at the input checkpoint by default): `CLAUDE.md`, `docs/05-fase3-especificacion.md`, `contrato/README.md`, `docs/threat-model.md`.
 - Current plan path and revision, if applicable: `.isswf/initiatives/I0015/plan.md`.
 - Grounding or prior evidence: el borrador compila con las pruebas adaptadas (`:shared:compileAndroidHostTest`, 2026-12-29). No se ha ejecutado ninguna prueba sobre él.
