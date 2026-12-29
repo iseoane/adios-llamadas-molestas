@@ -18,6 +18,8 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-29: Inicio. El coordinador enseñó este plan y preguntó: "¿Doy por iniciada la I0015?" y "¿Te parece bien el gasto?", con unas 6 ejecuciones de agentes previstas y 18 como tope. El autor respondió: "Si. Abre iniciativa y atacala". Vale para los tres trabajos: se hacen seguidos y se integran en `fase-3` con la CI en verde, nunca en `main`.
 - 2026-12-29: J001 (coordinador). V001 aprueba lo integrado, con nueve hallazgos y ninguno que bloquee. F1 a F7 se corrigen en J001. F8 y F9 tocan `shared` y pasan a J002, para que dos trabajos no escriban los mismos ficheros. Sobre las preguntas del revisor: un 400 con conversación larga se comparte, como dice la tabla que aprobó el autor; quitar una respuesta no gasta el límite diario; y retirar una marca cuando ya no se puede enviar borra la llamada del servidor, porque la especificación permite borrar siempre. El autor puede cambiar las tres.
 - 2026-12-29: Orden (coordinador). J002 ya no espera a J001: lo que cambia el contrato se conoce y va en su encargo.
+- 2026-12-29: Memoria (coordinador). El equipo se quedó sin memoria con dos agentes a la vez y el sistema los paró; no se perdió trabajo. Desde entonces van de uno en uno, y A001 de J002 y la revisión V002 de J001 se lanzaron una segunda vez.
+- 2026-12-29: J001 (coordinador). V002 aprueba las correcciones. F10, tres frases antiguas de `docs/01-diseno-general.md`, pasa a J003.
 
 ## Before the start
 
@@ -35,7 +37,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Corregir F1 a F7 (A001).
+- Next step: Compilación completa e integración en initiative/I0015.
 
 ### Acceptance
 
@@ -80,3 +82,4 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - La versión publicable rechaza HTTP.
 - Las llamadas 400 de prueba siguen respondiéndose en menos de 500 ms.
 - `docs/notas-tiendas.md` recoge el resultado de `app-store-compliance`, y `docs/threat-model.md` está al día.
+- `docs/01-diseno-general.md` deja de contradecir la especificación: «Alguien que conozco» nunca se comparte, la fase 3 no lleva consultas durante la llamada ni Play Integrity, y los umbrales están en el repositorio (J001/V002, F10).
