@@ -586,7 +586,7 @@ Preguntas abiertas:
 
 ## Plan por fases
 
-Cada fase es útil por sí sola y solo se pasa a la siguiente cuando se cumple su criterio de salida. Excepción del autor del 25/12/2026: la fase 2 se construye ya en la rama `fase-2`, y el criterio de salida de la fase 1 es condición para pasarla a `main`. La fase 1 tiene en el repositorio su especificación detallada (`docs/02-fase1-especificacion.md`), sus pantallas (`docs/03-pantallas-fase1.md`) y las reglas para el agente de desarrollo (`CLAUDE.md`). La fase 2 tiene su especificación en `docs/04-fase2-especificacion.md`.
+Cada fase es útil por sí sola y solo se pasa a la siguiente cuando se cumple su criterio de salida. Excepción del autor del 25/12/2026: la fase 2 se construye ya en la rama `fase-2`, y el criterio de salida de la fase 1 era condición para pasarla a `main`. El 29/12/2026 el autor autorizó el paso sin completar las dos semanas. La fase 1 tiene en el repositorio su especificación detallada (`docs/02-fase1-especificacion.md`), sus pantallas (`docs/03-pantallas-fase1.md`) y las reglas para el agente de desarrollo (`CLAUDE.md`). La fase 2 tiene su especificación en `docs/04-fase2-especificacion.md`.
 
 1. **Fase 1 — Prototipo local (Android).** Proyecto KMP con el módulo compartido (normalización, regla del 400, base local con SQLDelight) y la app Android: filtrado de llamadas con los tres modos, estados de llamada y notificación con motivos.
    - Criterio de salida: dos semanas de uso propio sin fallos, con todos los 400 registrados.

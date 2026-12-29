@@ -6,17 +6,17 @@ Estado: **completa** (2026-12-24). Las decisiones de configuración están tomad
 
 - Seguimiento: `github`, repositorio `iseoane/adios-llamadas-molestas` (público), remoto `origin`.
 - Rama de integración de la fase 2: `fase-2`, desde el 2026-12-25 (clave local de Git `isswf.baseBranch`, que hay que poner en cada clon). El trabajo se hace en ramas o en `initiative/<id>` y llega a `fase-2` por pull request. Al crear uno se indica siempre `--base fase-2`: GitHub propone `main`.
-- `main` conserva la fase 1. La fase 2 no pasa a `main` hasta que el autor confirme dos semanas de uso de la fase 1 sin fallos y lo autorice.
+- `main` lleva la fase 2 desde el 2026-12-29: el autor autorizó el paso sin completar las dos semanas de uso de la fase 1 (I0013).
 - Directorio de estado: `.isswf/`. Está en Git y es público: aquí no se anotan credenciales, datos personales ni rutas privadas.
 
 Acciones remotas concedidas por el autor el 2026-12-24, para el trabajo que él inicie:
 
 - Subir ramas de trabajo y crear o actualizar pull requests: concedido.
-- Integrar en `main` una iniciativa iniciada por el autor, solo con la CI en verde: concedido para la fase 1. Para la fase 2 el autor lo cambió el 2026-12-25: se integra en `fase-2` con la CI en verde, «nunca en main».
+- Integrar en `main` una iniciativa iniciada por el autor, solo con la CI en verde: concedido para la fase 1. Para la fase 2 el autor lo cambió el 2026-12-25: se integra en `fase-2` con la CI en verde, «nunca en main». El 2026-12-29 autorizó pasar la fase 2 a `main`, una sola vez (I0013).
 - Leer, crear y editar incidencias y etiquetas: concedido.
 - Records-only direct push: granted
 
-Lo demás está denegado: publicar versiones, desplegar, auto-merge, integrar la fase 2 en `main` y cualquier otro push directo a `main` o a `fase-2`. Este registro no inicia ningún trabajo.
+Lo demás está denegado: publicar versiones, desplegar, auto-merge, integrar en `main` otra fase sin autorización del autor y cualquier otro push directo a `main` o a `fase-2`. Este registro no inicia ningún trabajo.
 
 ## Host, modelos y límites
 

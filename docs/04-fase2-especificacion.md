@@ -2,7 +2,7 @@
 
 Objetivo: que la app avise de los móviles y fijos desconocidos que probablemente pertenecen a la misma campaña que un 400 reciente, que el usuario pueda decir quién le llamó, y que pueda exportar sus llamadas para denunciarlas. Todo sigue ocurriendo en el móvil: **la app sigue sin el permiso `INTERNET`**.
 
-El autor autorizó empezar el 25/12/2026. Se construye en la rama `fase-2` y se prueba solo en emulador. Condición para pasar a `main`: la fase 1 cumple su criterio de salida (dos semanas de uso propio sin fallos). Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
+El autor autorizó empezar el 25/12/2026. Se construyó en la rama `fase-2` y pasó a `main` el 29/12/2026, cuando el autor lo autorizó sin completar las dos semanas de uso de la fase 1. Esta fase parte de las conclusiones de `docs/notas-estados-llamada.md`.
 
 Contexto completo: `docs/01-diseno-general.md` (secciones "Motor de puntuación local", "Llamadas salientes del usuario", "Respuesta del usuario", "Plazos y caducidad" y "Antiabuso"). Pantallas: `docs/03-pantallas-fase1.md`, que dice también [qué manda en los textos](03-pantallas-fase1.md#textos-qué-manda).
 

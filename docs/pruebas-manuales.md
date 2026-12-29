@@ -637,9 +637,9 @@ El volcado no dice cómo suena, ni los encabezados, ni los avisos que se leen so
 
 ## En tu móvil
 
-**Instala la fase 1 desde `main`, no desde `fase-2`.** La fase 2 se prueba solo en el emulador hasta que pase a `main`: cambia la base de datos, y volver después a la fase 1 obligaría a desinstalar la app y perder el historial.
+**Instala la app desde `main`**, que ya lleva la fase 2. Cambia la base de datos: volver después a la fase 1 obliga a desinstalar la app y perder el historial.
 
-Aquí pruebas la app con llamadas de verdad. Ninguna de estas órdenes borra datos ni necesita `root`. Las [comprobaciones de la fase 2](#comprobaciones-de-la-fase-2-en-el-móvil) esperan a que la fase 2 esté en `main`.
+Aquí pruebas la app con llamadas de verdad. Ninguna de estas órdenes borra datos ni necesita `root`. Después haz también las [comprobaciones de la fase 2](#comprobaciones-de-la-fase-2-en-el-móvil).
 
 ### Instalar la app
 
@@ -722,12 +722,12 @@ Lee los tiempos cuanto antes: el móvil borra las líneas antiguas a medida que 
 | Después de reiniciar | Reinicia el móvil, desbloquéalo una vez, no abras la app y haz que te llamen desde un número no guardado. Hasta ese primer desbloqueo, Android puede no arrancar la app: las llamadas sonarían, también las de los 400, y no se apuntarían | La llamada aparece igual en «Mis llamadas» |
 | TalkBack | Actívalo (Ajustes → Accesibilidad) y recorre la bienvenida, el historial, un detalle, Ajustes con sus apartados y «Acerca de la app» | Se llega a todos los botones; cada fila se lee como una frase; los títulos, como encabezados; la bienvenida dice «Paso 1 de 5» y, al cambiar de paso, empieza por el título; el interruptor dice si está activado |
 | TalkBack y un fallo al guardar | No se puede provocar. Si alguna vez ves «No se ha podido guardar el cambio.», fíjate en si TalkBack lo lee | Lo lee solo |
-| Ayuda según la marca | Solo cuando la fase 2 esté en `main` y en tu móvil: abre «Evitar que el móvil pare la app», en «Ajustes», «¿No te avisa?», y sigue los pasos | Los menús existen y se llaman así. Anota la marca, el modelo, la versión y lo que no coincida |
+| Ayuda según la marca | Abre «Evitar que el móvil pare la app», en «Ajustes», «¿No te avisa?», y sigue los pasos | Los menús existen y se llaman así. Anota la marca, el modelo, la versión y lo que no coincida |
 | Letra muy grande | Pon la letra del móvil al máximo y recorre las pantallas | Nada cortado y todos los botones se pueden pulsar |
 
 ### Comprobaciones de la fase 2 en el móvil
 
-Hazlas solo cuando la fase 2 esté en `main`. Instálala encima de la fase 1, desde el mismo ordenador: se conserva el historial. No se puede volver a la fase 1 sin desinstalar y perderlo.
+Si tienes la fase 1, instala la 2 encima, desde el mismo ordenador: se conserva el historial. No se puede volver a la fase 1 sin desinstalar y perderlo.
 
 Para las que necesitan una llamada, pide a alguien que te llame desde un número que no tengas guardado.
 

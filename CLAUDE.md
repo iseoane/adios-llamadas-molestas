@@ -7,15 +7,15 @@ App gratuita y de código abierto que detecta llamadas comerciales en España: e
 - `docs/01-diseno-general.md`: diseño completo (contexto legal, arquitectura, motor de puntuación, backend, privacidad, plan por fases).
 - `docs/02-fase1-especificacion.md`: la fase 1, ya construida, y sus criterios de aceptación.
 - `docs/03-pantallas-fase1.md`: pantallas, principios de accesibilidad, paleta de colores y qué manda en los textos.
-- `docs/04-fase2-especificacion.md`: **lo que hay que construir ahora** y sus criterios de aceptación.
+- `docs/04-fase2-especificacion.md`: la fase 2, ya construida, y sus criterios de aceptación.
 
 Si algo de la especificación es ambiguo o choca con el diseño general, pregunta antes de decidir.
 
-## Fase actual: 2 (correlación local), en la rama `fase-2`
+## Fase actual: 2 (correlación local), ya en `main`
 
 Solo lo que está en `docs/04-fase2-especificacion.md`, sobre lo que ya hace la fase 1. No implementes nada de fases posteriores (backend, compartir datos, iOS), aunque el diseño general lo describa. Usa los tokens de color de la paleta, nunca colores literales.
 
-La fase 2 se integra en `fase-2`, **nunca en `main`**, que conserva la fase 1. Pasará a `main` cuando el autor confirme dos semanas de uso de la fase 1 sin fallos y lo autorice.
+La fase 2 pasó de la rama `fase-2` a `main` el 29/12/2026, por decisión del autor. Falta su repaso en un móvil real: TalkBack, tema oscuro y si los avisos aciertan. La fase 3 no se programa hasta que el autor apruebe su especificación.
 
 ## Estructura
 
