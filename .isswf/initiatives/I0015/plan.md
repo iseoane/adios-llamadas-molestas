@@ -32,19 +32,24 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: cuatro pull requests ya integrados, casi todo servidor, con sus pruebas; se comprueba sin emulador.
 - Objective: Un agente que no lo escribió revisa lo integrado en los hitos 0 a 3 y se corrige lo que encuentre.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Compilación completa e integración en initiative/I0015.
+- Next step: None.
 
 ### Acceptance
 
 - La revisión cubre todos los cambios de `b34c6fb` a `10cd198`, frente a la especificación, el contrato y el modelo de amenazas.
 - Ningún fallo que bloquee queda abierto; los demás se corrigen o se anotan con su motivo.
 - Cada fallo corregido tiene una prueba que antes fallaba.
+
+### Evidence
+
+- V002 pass; isswf-verify --tier job en verde; 166 pruebas del servidor en verde en d47c39b
+- merge risk: medium (V002)
 
 ## J002
 
