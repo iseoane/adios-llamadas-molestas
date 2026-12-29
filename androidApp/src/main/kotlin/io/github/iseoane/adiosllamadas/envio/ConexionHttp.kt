@@ -83,7 +83,9 @@ class ConexionHttp(
         val estado = http.responseCode
         if (estado < 0) throw IOException("Respuesta sin código")
         // El cuerpo de un error no dice nada, y leerlo podría fallar y esconder el código.
-        val cuerpo = if (estado < HttpURLConnection.HTTP_MULT_CHOICE) leer(http) else ""
+        // Sin contenido no hay nada que descomprimir, aunque la cabecera diga que viene comprimido.
+        val conCuerpo = estado < HttpURLConnection.HTTP_MULT_CHOICE && estado != HttpURLConnection.HTTP_NO_CONTENT
+        val cuerpo = if (conCuerpo) leer(http) else ""
         return RespuestaHttp(estado, cuerpo, http.getHeaderField("Retry-After")?.trim()?.toLongOrNull())
     }
 

@@ -124,6 +124,13 @@ class ConexionHttpTest {
         }) { assertEquals(texto, it?.cuerpo) }
     }
 
+    // Así contesta el servidor local a quien admite gzip.
+    @Test
+    fun unSinContenidoMarcadoComoComprimidoEsUnaRespuesta() = pedir(
+        { _, salida -> salida.responder(204, cabeceras = arrayOf("Content-Encoding: gzip"), longitud = null) },
+        envio(),
+    ) { assertEquals(204, it?.estado) }
+
     @Test
     fun admiteUnaRespuestaEnElTope() {
         val enElTope = ByteArray(TOPE) { 'a'.code.toByte() }
