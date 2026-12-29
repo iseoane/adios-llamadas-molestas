@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.envio
 
+import io.github.iseoane.adiosllamadas.EstadoAgenda
 import io.github.iseoane.adiosllamadas.Motivos
 import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.Plazos
-import io.github.iseoane.adiosllamadas.Senal
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.EtiquetaUsuario
@@ -17,36 +17,29 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
-/** Si el número está en la agenda, mirado justo antes de enviar. */
-enum class Agenda {
-    ESTA,
-    NO_ESTA,
-
-    /** No hay permiso, o la consulta falló. */
-    SIN_COMPROBAR,
-}
-
 /**
  * Lo que hace falta saber de una llamada para decidir si se comparte.
  *
  * [respuesta] es la que se dio sobre esta llamada; [respuestaDelNumero], la última que dice algo de su número.
  * También son del número [silenciadoAMano], [huboConversacion] (alguna de más de un minuto) y
  * [yaMarcadoConOtroIdentificador]: en los últimos 90 días se envió una respuesta sobre él con un secreto
- * distinto del que lleva esta llamada. [senales] son las que se cumplieron al llegar, [enviada] es lo último
- * que el servidor tiene de la llamada e [idEnvio] su identificador aleatorio.
+ * distinto del que lleva esta llamada. [agenda] se mira justo antes de enviar. [enviada] es lo último que se
+ * mandó de la llamada, [confirmada] si el servidor contestó e [idEnvio] su identificador aleatorio.
+ * [marcaEnElServidor]: el servidor puede tener una respuesta sobre ella, aunque [enviada] no la lleve.
  */
 data class CandidataEnvio(
     val evento: EventoLlamada,
     val idEnvio: String,
     val orden: Int,
-    val agenda: Agenda,
-    val senales: Set<Senal> = emptySet(),
+    val agenda: EstadoAgenda,
     val respuesta: EtiquetaUsuario? = null,
     val respuestaDelNumero: Respuesta? = null,
     val silenciadoAMano: Boolean = false,
     val huboConversacion: Boolean = false,
     val yaMarcadoConOtroIdentificador: Boolean = false,
     val enviada: LlamadaCompartida? = null,
+    val confirmada: Boolean = true,
+    val marcaEnElServidor: Boolean = false,
 )
 
 /** Qué hacer con una llamada en este envío. */
@@ -69,23 +62,40 @@ class SelectorEnvio(
 ) {
     /**
      * [colaborarDesde] es cuándo se dio el permiso para compartir por última vez, nulo si no está dado. Sin
-     * permiso, o sin poder mirar la agenda, no sale ningún dato, pero sí las bajas.
+     * permiso, o sin poder mirar la agenda, no sale ningún dato, pero sí las bajas. Una marca retirada que no
+     * se puede corregir se borra con su llamada.
      */
     fun decidir(
         candidata: CandidataEnvio,
         colaborarDesde: Instant?,
         ahora: Instant,
     ): DecisionEnvio {
-        val puedeSalir = colaborarDesde != null && candidata.agenda == Agenda.NO_ESTA
+        val puedeSalir = colaborarDesde != null && candidata.agenda == EstadoAgenda.FUERA
         val enviada = candidata.enviada
         return when {
             !candidata.seComparte -> if (enviada == null) DecisionEnvio.Nada else DecisionEnvio.DarDeBaja
+
+            enviada != null && candidata.marcaRetirada -> {
+                // Confirmada, sin respuesta y con la marca aún puesta: el servidor no admitió la corrección.
+                val corregible = !candidata.confirmada || enviada.respuesta != null
+                val sale = puedeSalir && corregible && candidata.enPlazo(ahora) && candidata.puedeRepetirse(colaborarDesde)
+                if (sale) candidata.correccion(enviada) else DecisionEnvio.DarDeBaja
+            }
+
             !puedeSalir || !candidata.enPlazo(ahora) -> DecisionEnvio.Nada
-            enviada != null -> candidata.correccion(enviada)
+
+            enviada != null ->
+                if (candidata.puedeRepetirse(colaborarDesde)) candidata.correccion(enviada) else DecisionEnvio.Nada
+
             candidata.llegada > colaborarDesde -> DecisionEnvio.Enviar(candidata.aCompartir())
+
             else -> DecisionEnvio.Nada
         }
     }
+
+    // Sin respuesta del servidor puede que no la tenga, y mandarla sería como la primera vez: solo si es
+    // posterior al permiso.
+    private fun CandidataEnvio.puedeRepetirse(colaborarDesde: Instant) = confirmada || llegada > colaborarDesde
 
     // Una llamada marcada sale desde que se responde. Las demás esperan a que ya no se pueda decir «Alguien que
     // conozco». Cambiar la respuesta de una enviada, también para retirarla, es una corrección: no espera.
@@ -102,7 +112,7 @@ class SelectorEnvio(
     // El servidor solo admite que cambie la respuesta.
     private fun CandidataEnvio.correccion(enviada: LlamadaCompartida): DecisionEnvio {
         val corregida = enviada.copy(respuesta = respuestaACompartir)
-        return if (corregida == enviada) DecisionEnvio.Nada else DecisionEnvio.Enviar(corregida)
+        return if (corregida == enviada && confirmada) DecisionEnvio.Nada else DecisionEnvio.Enviar(corregida)
     }
 
     private fun CandidataEnvio.aCompartir(): LlamadaCompartida {
@@ -117,7 +127,7 @@ class SelectorEnvio(
             timbreSegundos = datos.timbreMs?.let { (it / MS_POR_SEGUNDO).roundToInt().coerceIn(0, TIMBRE_MAXIMO_S) },
             respuesta = respuestaACompartir,
             puntuacion = datos.puntuacion.takeUnless { cuentaLoQueNoSeComparte },
-            senales = senales intersect LlamadaCompartida.SENALES,
+            senales = datos.senales intersect LlamadaCompartida.SENALES,
         )
     }
 
@@ -146,7 +156,7 @@ private val CandidataEnvio.llegada get() = Instant.fromEpochMilliseconds(evento.
 private val CandidataEnvio.seComparte: Boolean
     get() {
         val loConoce = respuestaDelNumero == Respuesta.CONOCIDO || respuesta?.respuesta == Respuesta.CONOCIDO
-        val excluida = loConoce || silenciadoAMano || agenda == Agenda.ESTA
+        val excluida = loConoce || silenciadoAMano || agenda == EstadoAgenda.EN_AGENDA
         val valida = evento.esEntrante && evento.datos.numeroNacional != null
         return valida && !excluida && numeroCompartible
     }
@@ -171,13 +181,19 @@ private val CandidataEnvio.numeroCompartible: Boolean
         }
     }
 
+private val CandidataEnvio.marcaRetirada: Boolean
+    get() {
+        val puedeTenerla = marcaEnElServidor || enviada?.respuesta != null
+        return puedeTenerla && respuesta?.respuesta !in LlamadaCompartida.RESPUESTAS
+    }
+
 private val CandidataEnvio.respuestaACompartir: Respuesta?
     get() = respuesta?.respuesta?.takeIf { it in LlamadaCompartida.RESPUESTAS && !yaMarcadoConOtroIdentificador }
 
 // La puntuación suma por haber devuelto la llamada, resta por haber hablado y es la máxima si la persona ya
 // había marcado el número: enviarla lo contaría.
 private val CandidataEnvio.cuentaLoQueNoSeComparte: Boolean
-    get() = senales.any { it !in LlamadaCompartida.SENALES } || evento.datos.motivos.any { it in MOTIVOS_DE_MARCA }
+    get() = evento.datos.senales.any { it !in LlamadaCompartida.SENALES } || evento.datos.motivos.any { it in MOTIVOS_DE_MARCA }
 
 /**
  * El puesto de [evento] entre las llamadas recibidas en su misma hora, en UTC, empezando por 1. [recibidas] son

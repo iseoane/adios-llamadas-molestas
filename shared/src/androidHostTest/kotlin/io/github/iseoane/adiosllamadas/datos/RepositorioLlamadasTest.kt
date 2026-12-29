@@ -6,6 +6,7 @@ import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.EstadoFinal
 import io.github.iseoane.adiosllamadas.NivelAviso
 import io.github.iseoane.adiosllamadas.Seguimiento
+import io.github.iseoane.adiosllamadas.Senal
 import io.github.iseoane.adiosllamadas.Transicion
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +34,18 @@ class RepositorioLlamadasTest {
 
         assertEquals(EventoLlamada(id, datos), repositorio.porId(id).first())
         assertNull(repositorio.porId(id + 1).first())
+    }
+
+    @Test
+    fun lasSenalesSeGuardanAlEntrarYAlCompletar() = runBlocking {
+        val senales = setOf(Senal.CERCANIA_400, Senal.MISMA_FRANJA)
+        val entrada = datos("612345678").copy(senales = senales)
+        val id = repositorio.guardar(entrada)
+        assertEquals(senales, repositorio.porId(id).first()?.datos?.senales)
+
+        repositorio.completar(id, entrada.copy(senales = setOf(Senal.HORARIO_LABORAL)))
+
+        assertEquals(setOf(Senal.HORARIO_LABORAL), repositorio.porId(id).first()?.datos?.senales)
     }
 
     @Test

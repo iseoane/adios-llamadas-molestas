@@ -4,9 +4,14 @@ package io.github.iseoane.adiosllamadas.envio
 import io.github.iseoane.adiosllamadas.Senal
 import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
@@ -56,6 +61,26 @@ data class LlamadaCompartida(
 
         /** Las señales que se envían: todas menos las que cuentan que la persona habló o devolvió la llamada. */
         val SENALES = Senal.entries.toSet() - Senal.DEVOLUCION_SIN_EXITO - Senal.CONVERSACION_REAL
+
+        /** Lee lo que escribió [aJson]. */
+        fun deJson(texto: String): LlamadaCompartida {
+            val json = Json.parseToJsonElement(texto).jsonObject
+
+            fun texto(campo: String) = json.getValue(campo).jsonPrimitive.content
+
+            return LlamadaCompartida(
+                id = texto("id"),
+                numero = texto("numero"),
+                hora = texto("hora"),
+                orden = json.getValue("orden").jsonPrimitive.int,
+                resultado = ResultadoLlamada.valueOf(texto("resultado")),
+                conversacion = ConversacionCompartida.valueOf(texto("conversacion")),
+                timbreSegundos = json["timbre_s"]?.jsonPrimitive?.int,
+                respuesta = json["respuesta"]?.jsonPrimitive?.content?.let(Respuesta::valueOf),
+                puntuacion = json["puntuacion"]?.jsonPrimitive?.int,
+                senales = json.getValue("senales").jsonArray.map { Senal.valueOf(it.jsonPrimitive.content) }.toSet(),
+            )
+        }
     }
 }
 

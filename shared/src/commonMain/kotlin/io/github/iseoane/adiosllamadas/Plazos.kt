@@ -37,4 +37,13 @@ object Plazos {
 
     /** Lo que se intenta enviar una llamada compartida desde que se puede; después se descarta. */
     val ENVIO_REINTENTOS = 7.days
+
+    /** Lo que dura el identificador de quien comparte antes de cambiarlo por otro. */
+    val RENOVAR_IDENTIFICADOR = 90.days
+
+    /** Lo que el servidor conserva una llamada. */
+    val CONSERVA_EL_SERVIDOR = 90.days
+
+    /** Cada cuánto se envía y se baja la lista. */
+    val SINCRONIZAR = 12.hours
 }

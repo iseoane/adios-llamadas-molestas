@@ -42,12 +42,13 @@ class RepositorioLlamadas(
                 resultado_saliente = datos.resultadoSaliente,
                 notificacion_pregunta = datos.notificacionPregunta,
                 nivel_aviso = datos.nivel,
+                senales = datos.senales,
             )
             consultas.ultimoId().executeAsOne()
         }
     }
 
-    /** Cambia la puntuación, la categoría, los motivos y el nivel de la llamada [id] por los de [datos]. */
+    /** Cambia la puntuación, la categoría, los motivos, el nivel y las señales de la llamada [id] por los de [datos]. */
     suspend fun completar(
         id: Long,
         datos: DatosEvento,
@@ -58,6 +59,7 @@ class RepositorioLlamadas(
                 categoria = datos.categoria,
                 motivos = datos.motivos,
                 nivel_aviso = datos.nivel,
+                senales = datos.senales,
                 id = id,
             )
         }
@@ -138,6 +140,7 @@ class RepositorioLlamadas(
                 saliente,
                 pregunta,
                 nivel,
+                senales,
                 respuesta,
             ->
             val evento =
@@ -158,6 +161,7 @@ class RepositorioLlamadas(
                     saliente,
                     pregunta,
                     nivel,
+                    senales,
                 )
             fila(evento.datos, respuesta)
         }.executeAsList()
