@@ -18,6 +18,11 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-29: Inicio. El coordinador enseñó este plan y preguntó: "¿Doy por iniciada la I0015?" y "¿Te parece bien el gasto?", con unas 6 ejecuciones de agentes previstas y 18 como tope. El autor respondió: "Si. Abre iniciativa y atacala". Vale para los tres trabajos: se hacen seguidos y se integran en `fase-3` con la CI en verde, nunca en `main`.
 - 2026-12-29: J001 (coordinador). V001 aprueba lo integrado, con nueve hallazgos y ninguno que bloquee. F1 a F7 se corrigen en J001. F8 y F9 tocan `shared` y pasan a J002, para que dos trabajos no escriban los mismos ficheros. Sobre las preguntas del revisor: un 400 con conversación larga se comparte, como dice la tabla que aprobó el autor; quitar una respuesta no gasta el límite diario; y retirar una marca cuando ya no se puede enviar borra la llamada del servidor, porque la especificación permite borrar siempre. El autor puede cambiar las tres.
 - 2026-12-29: Orden (coordinador). J002 ya no espera a J001: lo que cambia el contrato se conoce y va en su encargo.
+- 2026-12-29: Memoria (coordinador). El equipo se quedó sin memoria con dos agentes a la vez y el sistema los paró; no se perdió trabajo. Desde entonces van de uno en uno, y A001 de J002 y la revisión V002 de J001 se lanzaron una segunda vez.
+- 2026-12-29: J001 (coordinador). V002 aprueba las correcciones. F10, tres frases antiguas de `docs/01-diseno-general.md`, pasa a J003.
+- 2026-12-29: J002 (coordinador). Respuestas a las tres dudas de A001. Con compartir apagado también se mira la agenda de lo ya enviado: la especificación pide borrarlo si pasa a contactos, y se corrige tras la revisión. Mirar la agenda al empezar cada pasada vale como «justo antes de enviar»: una pasada dura poco y la siguiente borra lo que haya cambiado. `contrato/README.md` dirá que un código fuera de su tabla cuenta como falta de respuesta.
+- 2026-12-29: J002 (coordinador). V001 no aprueba: compartir podía quedar encendido si se apagaba durante una pasada (F1). A002 corrige F1 a F5 y F7; F6 queda como `not-material`.
+- 2026-12-29: J002 (coordinador). V002 aprueba la corrección. J003 tiene que usar un solo `Sincronizador` en todo el proceso: sus cerrojos no protegen entre dos.
 
 ## Before the start
 
@@ -29,13 +34,13 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: cuatro pull requests ya integrados, casi todo servidor, con sus pruebas; se comprueba sin emulador.
 - Objective: Un agente que no lo escribió revisa lo integrado en los hitos 0 a 3 y se corrige lo que encuentre.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Corregir F1 a F7 (A001).
+- Next step: None.
 
 ### Acceptance
 
@@ -43,15 +48,20 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Ningún fallo que bloquee queda abierto; los demás se corrigen o se anotan con su motivo.
 - Cada fallo corregido tiene una prueba que antes fallaba.
 
+### Evidence
+
+- V002 pass; isswf-verify --tier job en verde; 166 pruebas del servidor en verde en d47c39b
+- merge risk: medium (V002)
+
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: migración, envío y lista en `shared`; se comprueba con pruebas, sin emulador.
 - Objective: `shared` guarda lo necesario y sabe enviar, corregir, borrar, renovar y bajar la lista, con la conexión simulada.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Lanzar al worker.
+- Next step: None.
 
 ### Acceptance
 
@@ -61,6 +71,11 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Borrar lo compartido sin conexión queda pendiente y se completa después.
 - Una lista con un dato no válido se descarta entera y se conserva la anterior.
 - El secreto no aparece en registros ni en mensajes de error.
+
+### Evidence
+
+- V002 pass; isswf-verify --tier job en verde; 352 pruebas de shared en verde en 31e2472
+- merge risk: medium (V002)
 
 ## J003
 
@@ -80,3 +95,4 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - La versión publicable rechaza HTTP.
 - Las llamadas 400 de prueba siguen respondiéndose en menos de 500 ms.
 - `docs/notas-tiendas.md` recoge el resultado de `app-store-compliance`, y `docs/threat-model.md` está al día.
+- `docs/01-diseno-general.md` deja de contradecir la especificación: «Alguien que conozco» nunca se comparte, la fase 3 no lleva consultas durante la llamada ni Play Integrity, y los umbrales están en el repositorio (J001/V002, F10).
