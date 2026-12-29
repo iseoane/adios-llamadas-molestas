@@ -16,6 +16,8 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-29: Reparto (coordinador). Una iniciativa por parte de la fase, y no una sola, porque el autor pidió iniciativas más pequeñas el 2026-12-24 (I0009, «División»).
 
 - 2026-12-29: Inicio. El coordinador enseñó este plan y preguntó: "¿Doy por iniciada la I0015?" y "¿Te parece bien el gasto?", con unas 6 ejecuciones de agentes previstas y 18 como tope. El autor respondió: "Si. Abre iniciativa y atacala". Vale para los tres trabajos: se hacen seguidos y se integran en `fase-3` con la CI en verde, nunca en `main`.
+- 2026-12-29: J001 (coordinador). V001 aprueba lo integrado, con nueve hallazgos y ninguno que bloquee. F1 a F7 se corrigen en J001. F8 y F9 tocan `shared` y pasan a J002, para que dos trabajos no escriban los mismos ficheros. Sobre las preguntas del revisor: un 400 con conversación larga se comparte, como dice la tabla que aprobó el autor; quitar una respuesta no gasta el límite diario; y retirar una marca cuando ya no se puede enviar borra la llamada del servidor, porque la especificación permite borrar siempre. El autor puede cambiar las tres.
+- 2026-12-29: Orden (coordinador). J002 ya no espera a J001: lo que cambia el contrato se conoce y va en su encargo.
 
 ## Before the start
 
@@ -33,7 +35,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Primera revisión, sobre 10cd198.
+- Next step: Corregir F1 a F7 (A001).
 
 ### Acceptance
 
@@ -43,13 +45,13 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: migración, envío y lista en `shared`; se comprueba con pruebas, sin emulador.
 - Objective: `shared` guarda lo necesario y sabe enviar, corregir, borrar, renovar y bajar la lista, con la conexión simulada.
-- Depends on: J001
+- Depends on: None
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el encargo al cerrar J001.
+- Next step: Lanzar al worker.
 
 ### Acceptance
 
