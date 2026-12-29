@@ -40,13 +40,13 @@ Iniciada el 2026-12-29, con la autorización del autor para integrar en `main`.
 
 ## J002
 
-- Status: pending
+- Status: completed
 - Size: M: integra toda la fase y repasa lo que el emulador no demuestra.
 - Objective: `main` contiene la fase 2, sin perder el historial de quien actualiza.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md) (pending until prepared)
 - Blocker: None.
-- Next step: Preparar el brief cuando J001 termine, I0005 a I0009 estén cerradas y el autor autorice integrar en `main`.
+- Next step: None.
 
 ### Acceptance
 
@@ -57,4 +57,6 @@ Iniciada el 2026-12-29, con la autorización del autor para integrar en `main`.
 
 ### Evidence
 
-- None.
+- Integrada en `main` con el PR #20 (6c15356) el 2026-12-29, con la CI y `./gradlew build` en verde y la autorización del autor (ver `Decisions`). Se hizo sin brief ni revisión aparte: el contenido ya se había revisado al llegar a `fase-2`, salvo los tres últimos commits.
+- Actualizar desde la fase 1 conserva historial y ajustes en Android 10 y 17: evidencia de I0009/J003.
+- No probado: llamadas reales, TalkBack y tema oscuro en un móvil. El autor decidió repasarlos después.
