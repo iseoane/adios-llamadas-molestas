@@ -43,3 +43,32 @@ Medido en el ordenador, con la base local:
 Con las que añade el recuento del hito 3 se queda cerca de las 8 por llamada que calculó el diseño general: unas 12.000 llamadas al día en el plan gratuito.
 
 **Pendiente para el hito 8:** el servidor no limita cuántas peticiones hace un mismo origen. Con 100.000 al día, cualquiera podría gastar las del plan gratuito y dejar el servicio parado hasta la medianoche UTC. Las apps seguirían funcionando y reintentarían después. Al publicar hay que poner un límite por origen en Cloudflare.
+
+## La lista (hito 3, 29/12/2026)
+
+Medido en el ordenador, con la base local:
+
+| Qué | Tiempo | Filas leídas | Filas escritas |
+| --- | --- | --- | --- |
+| Una pasada: 1.000 números con 50 llamadas cada uno | 81 ms | 117.000 | 3.000 |
+| Una pasada sin nada nuevo | 5 ms | 1.000 | 1 |
+| Preparar la lista completa con 50.000 números | 46 ms | 100.000 | 2 |
+| Bajarla: 600 KB sin comprimir | 11 ms | 1 | 0 |
+
+- **Una pasada cada media hora, con 1.000 números como mucho.** Da para 48.000 números al día.
+- **La completa se rehace una vez al día.** Cada media hora gastaría casi todas las lecturas gratuitas. Quien la baja pide después los cambios que falten.
+- **Tope:** D1 no admite textos de más de 2 MB, unos 160.000 números. Si se alcanza, la completa deja de actualizarse, pero los cambios siguen llegando.
+
+Se hace a mano en la base, con `wrangler d1 execute`; los números afectados se recuentan solos en la siguiente pasada:
+
+```sql
+-- Retirar un número tras una reclamación, y devolverlo.
+INSERT INTO numero_excluido (numero, dia) VALUES ('612345678', '2026-12-29');
+DELETE FROM numero_excluido WHERE numero = '612345678';
+
+-- Umbrales del entorno de prueba.
+UPDATE ajuste_servidor SET valor = 2 WHERE clave = 'personas_para_marcar';
+UPDATE ajuste_servidor SET valor = 3 WHERE clave = 'personas_para_silenciar';
+```
+
+En el ordenador, la tarea programada no se lanza sola: se pide en `http://localhost:8787/__scheduled` con el servidor arrancado por `npm run local`.

@@ -135,8 +135,9 @@ Todo bajo `/v1`, con JSON. El secreto va en `Authorization: Bearer`.
 | `dispositivo` | Resumen del secreto, día de alta, día de retirada y contadores del día | Al borrar sus datos, o 90 días después de retirarse |
 | `invitacion` | Resumen del código y si se ha usado | Al cerrar la prueba |
 | `llamada` | Los datos de arriba y su dispositivo | A los 90 días |
-| `reputacion_numero` | Personas que lo recibieron, que contestaron y que lo marcaron, última marca y estado | A los 12 meses sin actividad |
+| `reputacion_numero` | Personas que lo recibieron, que contestaron y que lo marcaron, última marca y estado | Al quedarse sin llamadas: como mucho, a los 90 días de la última |
 | `version_lista` | Altas y bajas de cada versión | A los 30 días; quien venga de antes recibe la lista completa |
+| `lista` | La lista completa, ya preparada, y la versión en vigor | Se sustituye una vez al día |
 | `numero_excluido` | Números retirados tras una reclamación | A los 24 meses |
 | `ajuste_servidor` | Los umbrales | No caduca |
 

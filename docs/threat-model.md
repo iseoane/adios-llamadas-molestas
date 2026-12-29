@@ -86,6 +86,10 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
   - I17 Del cuerpo no se leen más de 64 KiB. Enforced: `backend/src/peticion.ts` `leerJson`.
   - I18 Los valores llegan a la base como parámetros, nunca dentro del texto de la consulta. Enforced: `backend/src/llamadas.ts` `guardar`; `backend/src/dispositivos.ts`.
   - I19 Ningún error explica qué ha fallado, y no se escribe nada en los registros. Enforced: `backend/src/indice.ts` `fetch`.
+  - I20 Un número entra en la lista solo si lo marcaron suficientes dispositivos distintos, y solo un móvil puede quedar para silenciar. Un 400 no entra nunca. Enforced: `backend/src/reputacion.ts` `recontar`.
+  - I21 Un número excluido por una reclamación no está en la lista, lo marque quien lo marque. Enforced: `backend/src/reputacion.ts` `recontar`; `backend/migraciones/0003_lista.sql` `al_excluir`.
+  - I22 De un número sin llamadas no se guarda recuento, y ninguna llamada dura más de 90 días. Enforced: `backend/src/reputacion.ts` `caducar`, `recontar`.
+  - I23 La lista no dice cuántas personas marcaron un número, ni quiénes. Enforced: `backend/src/lista.ts` `darLista`.
   - I8 Las vistas previas y los registros automáticos están apagados. Enforced: `backend/wrangler.jsonc` `preview_urls`, `observability`.
 - sinks: consultas a D1; la lista que bajan todos los móviles.
 

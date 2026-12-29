@@ -8,6 +8,8 @@
   "preview_urls": false,
   // Sin registros automáticos: llevarían la dirección de cada petición.
   "observability": { "enabled": false },
+  // Cada media hora: recuenta los números que han cambiado y borra lo caducado.
+  "triggers": { "crons": ["*/30 * * * *"] },
   "d1_databases": [
     {
       "binding": "BASE",
