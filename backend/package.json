@@ -1,0 +1,12 @@
+{
+  "name": "adios-llamadas-servidor",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

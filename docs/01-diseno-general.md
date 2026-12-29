@@ -74,11 +74,11 @@ El móvil decide en el momento con sus propios datos; el backend agrega los even
 │            │                   │   │      │            │                       │
 │            ▼                   │   │      │            ▼                       │
 │ Aviso al usuario               │   └──────│ Listas publicadas                  │
-│  silenciar, rechazar o avisar  │ listas en│  deltas + consulta puntual 500 ms  │
+│  silenciar, rechazar o avisar  │ listas en│  deltas                            │
 └────────────────────────────────┘  deltas  └────────────────────────────────────┘
 ```
 
-El móvil envía eventos solo si el usuario lo activa, y recibe las listas en deltas. La consulta puntual al backend tiene un tiempo máximo de 500 ms para no retrasar la llamada.
+El móvil envía eventos solo si el usuario lo activa, y recibe las listas en deltas. Durante una llamada no se pregunta nada al backend: le diría quién llama a cada persona.
 
 ## Stack y estructura de módulos
 
@@ -98,7 +98,8 @@ backend/       Cloudflare Workers (TypeScript): API, agregación; reutiliza shar
 | Normalización, regla del 400, motor de puntuación | shared | shared | shared (recalcula y valida con las mismas reglas) |
 | Modelos y serialización (kotlinx.serialization) | shared | shared | shared |
 | Base de datos local (SQLDelight) | shared | shared | — |
-| Cliente HTTP y sincronización (Ktor Client) | shared | shared | — |
+| Sincronización | shared | shared | — |
+| Conexión, tras una interfaz de `shared` | `HttpURLConnection` | La de iOS | — |
 | Interceptar la llamada | `CallScreeningService` | Call Directory Extension en Swift puro | — |
 | Pantallas | Compose | SwiftUI, o Compose Multiplatform | — |
 
@@ -119,7 +120,7 @@ La app usa `CallScreeningService` (Android 10+, rol `ROLE_CALL_SCREENING`): reci
 1. Normalizar el número: quitar +34 / 0034, espacios y guiones. Si es nulo u oculto, dejarla pasar sin registrar.
 2. Si está en la agenda (`READ_CONTACTS`), dejarla pasar sin registrar. Si no se puede comprobar, tratar y registrar solo los 400.
 3. Calcular la puntuación local y, desde la fase 3, consultar la lista sincronizada del backend.
-4. Desde la fase 3, si no está en la lista local, consultar al backend con un tiempo máximo de 500 ms.
+4. Desde la fase 3, si la persona lo activó, silenciar los móviles de la lista que marcó mucha gente.
 5. Responder al sistema en menos de 1 segundo.
 6. Guardar el evento en la base local (SQLDelight), sin retrasar la respuesta, y mostrar la notificación con los motivos.
 7. Con un receptor `PHONE_STATE` del manifiesto (`READ_PHONE_STATE`, opcional), completar el tiempo de timbre y el resultado: contestada, perdida, silenciada o rechazada.
@@ -186,7 +187,6 @@ Nada queda pendiente para siempre: las notificaciones desaparecen solas y la pre
 | Notificación “¿Quién te ha llamado?” | 30 minutos | Desaparece; la pregunta sigue en el detalle |
 | Notificación “Llamada de publicidad silenciada” | 2 horas, agrupadas | Desaparece; la llamada sigue en el historial |
 | Responder o cambiar la respuesta | 24 horas desde la llamada | El detalle muestra “Ya no se puede responder” |
-| Consulta al servidor durante la llamada (fase 3) | 500 ms | Decide solo el móvil |
 | Envío de respuestas pendientes (fase 3) | 7 días de reintentos | Se descartan |
 
 Las notificaciones caducan con `setTimeoutAfter()`. Los plazos son constantes con nombre en el módulo compartido, y el servidor vuelve a comprobar el de 24 horas.
@@ -359,7 +359,7 @@ Los números son nodos y los pares que superan los umbrales son aristas, con su 
 ### Distribución al móvil
 
 - Lista de números marcados con nivel y campaña, enviada en deltas comprimidos.
-- Consulta puntual con un tiempo máximo de 500 ms para los números que no están en la lista local.
+- Sin consulta puntual durante la llamada (decisión de la fase 3, por privacidad).
 - Puntuación final en el móvil: el máximo entre la puntuación local y la del backend, con un extra si ambas coinciden.
 
 ### Silencio automático por lo que marcan otros usuarios (fase 3)
@@ -398,6 +398,8 @@ El móvil guarda el historial completo de llamadas sospechosas; el backend recib
 La especificación de la fase 1 detalla las columnas de `evento_llamada` y `ajustes`.
 
 ### Evento enviado al backend
+
+Los campos definitivos están en «Qué datos lleva cada llamada» de `docs/05-fase3-especificacion.md`, que quita varios de este ejemplo inicial: buzón, duración exacta, tiempo de respuesta, devolución y la respuesta «conocido».
 
 ```json
 {
@@ -454,7 +456,7 @@ Si la app decide qué es spam, alguien intentará marcar a un competidor o limpi
 
 | Riesgo | Defensa |
 | --- | --- |
-| Eventos falsos desde emuladores o scripts | Play Integrity API en cada lote |
+| Eventos falsos desde emuladores o scripts | Códigos de invitación en la prueba cerrada; Play Integrity API antes de abrir a cualquiera |
 | Un dispositivo que envía muchos reportes | Límite de eventos y respuestas por dispositivo y día |
 | Marcar un número sin haber hablado con él | Publicidad y estafa solo tras una llamada contestada de 5 s o más; el servidor descarta respuestas sin un evento de llamada contestada del mismo dispositivo |
 | Marcar números antiguos en masa | Plazo de 24 h entre la llamada y la respuesta, comprobado en el móvil y en el servidor |
@@ -557,7 +559,7 @@ Reglas:
 
 Publicación y código abierto:
 
-- F-Droid acepta la app si no lleva librerías propietarias. Play Integrity (fase 3) lo es: habrá que publicar en F-Droid una variante sin ella, con otra defensa antiabuso.
+- F-Droid acepta la app si no lleva librerías propietarias. Play Integrity (cuando se abra a cualquiera) lo es: habrá que publicar en F-Droid una variante sin ella, con otra defensa antiabuso.
 - El código del backend es público, pero los datos no: ni la lista de números ni los eventos.
 - Las reglas públicas se pueden estudiar para esquivarlas. Los umbrales y pesos concretos se guardan en la configuración del servidor, fuera del repositorio.
 

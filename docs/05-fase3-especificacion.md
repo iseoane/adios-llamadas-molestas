@@ -1,6 +1,6 @@
 # Fase 3 — Especificación: compartir entre usuarios
 
-**Estado: borrador del 29/12/2026, sin aprobar.** No se programa nada hasta que el autor lo apruebe. Lo que falta por decidir está en [Decisiones pendientes](#decisiones-pendientes); el resto está escrito con la opción recomendada en cada una.
+**Estado: aprobada por el autor el 29/12/2026.** Queda una decisión por tomar, en [Decisiones del autor](#decisiones-del-autor).
 
 Objetivo: que quien quiera comparta sus llamadas de números desconocidos y que todos reciban avisos de los números que otras personas marcaron como publicidad o estafa. La decisión sobre cada llamada se sigue tomando en el móvil, y la app funciona igual sin conexión.
 
@@ -8,16 +8,17 @@ Se construye en la rama `fase-3`. `main` conserva la fase 2, sin el permiso `INT
 
 Contexto: `docs/01-diseno-general.md`, secciones «Backend», «Privacidad y RGPD», «Antiabuso» e «Infraestructura». Donde este documento se aparta de él, manda este y lo dice en [Cambios sobre el diseño general](#cambios-sobre-el-diseño-general).
 
-## Decisiones pendientes
+## Decisiones del autor
 
-| # | Pregunta | Recomendación |
-| --- | --- | --- |
-| 1 | ¿Se comparten también llamadas sin marcar, o solo las que la persona marca? | También sin marcar, con los límites de [Qué llamadas se comparten](#qué-llamadas-se-comparten). Sin ellas, la fase 4 no tiene con qué relacionar los números |
-| 2 | ¿Recibe los avisos de otros también quien no comparte? | Sí, y puede apagarlo |
-| 3 | ¿Cómo instala la app el grupo de prueba? | Con un fichero de la app y un código de invitación, sin Google Play |
-| 4 | ¿Quién figura como responsable de los datos y con qué contacto? | Sin recomendación: lo decide el autor y será público. Hace falta antes de tener datos de personas reales, no para programar |
+Del 29/12/2026, sobre el borrador:
 
-La 1 condiciona el servidor, el envío y la pantalla de permiso: se contesta antes de empezar el hito 1.
+| # | Decisión |
+| --- | --- |
+| 1 | Se comparten también las llamadas sin marcar, con los límites de [Qué llamadas se comparten](#qué-llamadas-se-comparten) |
+| 2 | Recibe los avisos de otros también quien no comparte, y puede apagarlo |
+| 3 | El grupo de prueba instala un fichero de la app con un código de invitación, sin Google Play |
+| 4 | **Pendiente:** quién figura como responsable de los datos y con qué contacto, que será público. Hace falta antes de tener datos de personas reales, no para programar |
+| 5 | La seguridad se revisa con la skill de Cloudflare, la web se hace con técnicas modernas y se vigilan las normas de las tiendas. Ver [Seguridad](#seguridad), [Desarrollo moderno](#desarrollo-moderno) y [Normas de las tiendas](#normas-de-las-tiendas) |
 
 ## Alcance
 
@@ -254,9 +255,52 @@ La lista de la pantalla y los datos que se envían se comprueban juntos: una pru
 - Reclamar: un correo. Mientras se revisa, el número sale de la lista.
 - Hasta entonces solo se usan números inventados o los de ejemplo del proyecto.
 
+## Seguridad
+
+Se usa la skill `security-audit`, de Cloudflare.
+
+- **Modelo de amenazas:** `docs/threat-model.md`, con el formato que lee esa skill. Se escribe en el hito 1 y se corrige cuando cambia lo que protege. Dice quién puede atacar, qué se protege y qué tiene que cumplirse siempre.
+- **En cada pull request** que toque el servidor, la conexión, los datos que se envían o la web: revisión del cambio. No se integra con un fallo confirmado de gravedad alta o crítica; los demás se corrigen o se anotan con su motivo.
+- **Antes de la primera persona real:** auditoría completa del servidor y de la conexión de la app. Usa muchos agentes, así que se avisa al autor antes de lanzarla.
+
+Reglas del servidor:
+
+- Consultas a la base siempre con parámetros. Tamaño máximo del cuerpo y de cada campo, comprobado antes de procesarlo.
+- Solo existen las cinco peticiones; lo demás responde `404`. Sin permisos para otras webs (CORS).
+- Los errores no cuentan nada interno. Ni secretos ni números en los registros.
+- Direcciones de vista previa apagadas (`preview_urls = false`): ejecutan el mismo código fuera de las reglas de la principal.
+- Los secretos se guardan con `wrangler secret`, nunca en el repositorio. El entorno de prueba y el real no comparten base.
+- Dependencias con versión exacta y fichero de bloqueo, instaladas sin ejecutar sus guiones.
+
+Reglas de la app:
+
+- Lo que manda el servidor no es de fiar: se comprueban tamaño, formato y tipo de cada número. Una lista manipulada no puede silenciar a un contacto ni a alguien que la persona dijo que conoce.
+- El secreto vive en el almacenamiento privado de la app, fuera de las copias de seguridad, y nunca aparece en un registro ni en un aviso de error.
+
+## Desarrollo moderno
+
+- **Servidor:** TypeScript en modo estricto, módulos ES y lo que trae la plataforma (`fetch`, `URL`, `crypto.subtle`), sin librerías en ejecución. Las pruebas corren en el mismo motor que Cloudflare, no en una imitación.
+- **Web:** se consulta Modern Web Guidance, de Google, antes de cada página. HTML y CSS del navegador, sin librerías, sin seguimiento, sin cookies y sin pedir nada a terceros. JavaScript, solo si algo no se puede hacer sin él. Se usan funciones que ya admiten todos los navegadores actuales.
+- **Accesibilidad de la web:** WCAG 2.2 nivel AA, claro y oscuro, letra ampliable al 200 % y los mismos principios que la app.
+- **App:** sigue con Compose y Kotlin. No se rehace nada de la fase 2 por modernizarlo.
+
+## Normas de las tiendas
+
+La app se publica en la fase 5, pero lo que piden las tiendas condiciona ya la fase 3. El plugin `app-store-compliance` se pasa al cerrar los hitos 4, 5 y 7. `docs/notas-tiendas.md` lleva el resultado y separa lo real de los falsos positivos.
+
+| Norma | Qué hace la fase 3 |
+| --- | --- |
+| Avisar antes de recoger datos y pedir permiso expreso | El paso «¿Quieres ayudar a otras personas?» |
+| La ficha de seguridad de los datos coincide con lo que hace la app | Sale de la tabla de [Qué datos lleva cada llamada](#qué-datos-lleva-cada-llamada) |
+| Política de privacidad, también dentro de la app | Hito 7 |
+| Poder borrar los datos | «Borrar lo que compartí». En el hito 7 se comprueba si Google exige además una vía web, aunque la app no crea cuentas |
+| Justificar el permiso de contactos | Hito 7: se redacta la declaración. El selector de contactos de Android no sirve, porque hay que mirar la agenda con cada llamada |
+| Código optimizado con R8 | Hito 8, junto con la firma |
+| Verificación de desarrolladores de Android | Hito 8, ver [Hitos](#hitos) |
+
 ## Dependencias
 
-Para aprobar junto con este documento. Se usa la última versión estable al añadirlas y queda fijada.
+Aprobadas con este documento. Se usa la última versión estable al añadirlas y queda fijada.
 
 | Dependencia | Para qué | Licencia |
 | --- | --- | --- |
@@ -269,7 +313,7 @@ Para las conexiones se usa `HttpURLConnection`, que ya está en Android, en vez 
 
 ## Cambios sobre el diseño general
 
-Al aprobar este documento se corrige `docs/01-diseno-general.md`.
+Corregidos en `docs/01-diseno-general.md` el 29/12/2026.
 
 | Diseño general | Fase 3 | Por qué |
 | --- | --- | --- |
@@ -287,20 +331,21 @@ Cada uno se integra en `fase-3` con su pull request y la CI en verde.
 | Hito | Qué deja hecho |
 | --- | --- |
 | 0. Prueba corta | Si el servidor y su base funcionan en el ordenador sin cuenta de Cloudflare, y si compensa compilar `shared` a JavaScript. Resultado en `docs/notas-servidor.md` |
-| 1. Contrato | Selección de llamadas, datos y casos de prueba en JSON que pasan igual Kotlin y TypeScript |
+| 1. Contrato | Modelo de amenazas, selección de llamadas, datos y casos de prueba en JSON que pasan igual Kotlin y TypeScript |
 | 2. Servidor: recibir | Alta, renovación, llamadas y borrado |
 | 3. Servidor: lista | Reputación, umbrales, caducidades y lista por versiones |
 | 4. App: conexión | Migración, envío, borrado y lista, contra el servidor del ordenador |
 | 5. App: avisos y pantallas | Efecto de la lista, permiso y Ajustes. Capturas al autor |
 | 6. Silencio automático | Copia rápida, aviso previo y medida de tiempos |
-| 7. Web y privacidad | Páginas y borradores de la política y la EIPD |
-| 8. Puesta en marcha | Cuenta de Cloudflare, medidas reales y grupo de prueba. **Necesita al autor** |
+| 7. Web y privacidad | Páginas, borradores de la política y la EIPD, y declaraciones para Google |
+| 8. Puesta en marcha | Auditoría de seguridad completa, cuenta de Cloudflare, firma propia, R8, medidas reales y grupo de prueba. **Necesita al autor** |
 
 Tareas de preparación, dentro del primer hito que las necesite:
 
 - La guarda de paquetes de isSWF pide declarar `lockedInstalls` antes de instalar nada con `npm`.
 - `comprobarCabeceras` mira también los `.ts`, y la CI prueba `backend/`.
 - La app de otras personas no puede ir firmada con la clave de depuración de un ordenador. Hace falta una clave propia, fuera del repositorio. **Al cambiar de firma, Android obliga a desinstalar la app anterior y se pierde su historial**, también en el móvil del autor: se decide cómo hacerlo en el hito 8.
+- Google empieza en enero de 2027 a exigir que las apps sean de un desarrollador verificado, también fuera de su tienda y de forma gradual por países. Lo instalado por cable queda fuera. Para el grupo de prueba basta la [cuenta gratuita de distribución limitada](https://developer.android.com/developer-verification/guides/limited-distribution), hasta 50 móviles; la abre el autor en el hito 8.
 
 ## Pruebas
 
@@ -327,6 +372,9 @@ Tareas de preparación, dentro del primer hito que las necesite:
 - [ ] Sin conexión, o con el servidor caído, la app filtra y avisa como en la fase 2.
 - [ ] Actualizar desde la fase 2 conserva historial, respuestas, silenciados y ajustes.
 - [ ] Las pantallas nuevas se leen bien en oscuro, con la letra al 200 % y con TalkBack.
+- [ ] Ningún pull request se integró con un fallo de seguridad confirmado alto o crítico, y la auditoría completa está hecha antes de la primera persona real.
+- [ ] La web no carga nada de terceros ni guarda cookies, y cumple WCAG 2.2 AA.
+- [ ] `docs/notas-tiendas.md` no deja sin resolver ninguna norma que dependa de esta fase.
 - [ ] La política de privacidad, la EIPD y la forma de reclamar están terminadas antes de la primera persona real.
 
 Criterio de salida de la fase: un grupo cerrado de personas compartiendo sus llamadas.
