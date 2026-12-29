@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import com.android.build.api.artifact.SingleArtifact
 import org.w3c.dom.Element
+import java.net.URI
 import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Vacía, que es lo normal, la app no se conecta. Para probar con el servidor del ordenador:
+// -PdireccionServidor=http://127.0.0.1:8787 (con «adb reverse»).
+val direccionServidor = providers.gradleProperty("direccionServidor").orElse("")
 
 android {
     namespace = "io.github.iseoane.adiosllamadas"
@@ -24,6 +29,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        val literal = direccionServidor.get().replace("\\", "\\\\").replace("\"", "\\\"")
+        buildConfigField("String", "DIRECCION_SERVIDOR", "\"$literal\"")
     }
 
     buildTypes {
@@ -35,7 +42,15 @@ android {
     }
 
     buildFeatures {
+        buildConfig = true
         compose = true
+    }
+
+    // La conexión se prueba en el ordenador y en Android, que no traen el mismo HttpURLConnection.
+    sourceSets {
+        listOf("test", "androidTest").forEach {
+            getByName(it).kotlin.directories.add("src/test/conexion/kotlin")
+        }
     }
 
     compileOptions {
@@ -67,6 +82,24 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
+val comprobarDireccionPublicable =
+    tasks.register("comprobarDireccionPublicable") {
+        description = "La versión publicable solo admite una dirección del servidor con HTTPS, o ninguna."
+        val direccion = direccionServidor
+        inputs.property("direccion", direccion)
+        doLast {
+            val valor = direccion.get()
+            val conHttps = valor.startsWith("https://") && runCatching<String?> { URI(valor).host }.getOrNull() != null
+            if (valor.isNotEmpty() && !conHttps) {
+                throw GradleException("La versión publicable solo se compila con una direccionServidor https://.")
+            }
+        }
+    }
+
+tasks.configureEach {
+    if (name == "preReleaseBuild") dependsOn(comprobarDireccionPublicable)
+}
+
 abstract class ComprobarPermisos : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
@@ -87,25 +120,31 @@ abstract class ComprobarPermisos : DefaultTask() {
                 val nodos = documento.getElementsByTagName(etiqueta)
                 (0 until nodos.length).map { (nodos.item(it) as Element).getAttributeNS(ANDROID, "name") }
             }
-        val prohibidos = declarados.filter { it in PROHIBIDOS }.distinct()
+        val prohibidos = declarados.filterNot { it in PERMITIDOS }.distinct()
         if (prohibidos.isNotEmpty()) {
             throw GradleException(
                 prohibidos.joinToString("\n") {
-                    "${manifiesto.get().asFile}: la variante «${variante.get()}» declara $it, que la app no admite."
+                    "${manifiesto.get().asFile}: la variante «${variante.get()}» declara $it, que no está en la lista de permitidos."
                 },
             )
         }
-        informe.get().asFile.writeText("Sin permisos prohibidos.\n")
+        informe.get().asFile.writeText("Solo permisos de la lista.\n")
     }
 
     private companion object {
         const val ANDROID = "http://schemas.android.com/apk/res/android"
         val ETIQUETAS = listOf("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m")
-        val PROHIBIDOS =
+
+        // Todo lo que no esté aquí, también lo que traiga una biblioteca, hace fallar la comprobación.
+        val PERMITIDOS =
             setOf(
+                // Los de la app.
                 "android.permission.INTERNET",
-                "android.permission.READ_CALL_LOG",
-                "android.permission.SYSTEM_ALERT_WINDOW",
+                "android.permission.POST_NOTIFICATIONS",
+                "android.permission.READ_CONTACTS",
+                "android.permission.READ_PHONE_STATE",
+                // El que añade androidx.core para los receptores que la app no abre a otras.
+                "io.github.iseoane.adiosllamadas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             )
     }
 }

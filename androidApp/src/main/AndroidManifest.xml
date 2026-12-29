@@ -11,8 +11,11 @@
     <!-- Para contar qué se ha hecho con cada llamada; sin él, la app filtra y registra igual. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Para compartir con el servidor. Sin dirección al compilar, la app no se conecta. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!--
-        Nada sale del móvil: allowBackup desactiva la copia, y las reglas excluyen además los datos
+        Los datos no entran en las copias: allowBackup desactiva la copia, y las reglas excluyen además los datos
         de la transferencia entre dispositivos, que algunos fabricantes hacen aunque allowBackup sea falso.
     -->
     <application
@@ -22,9 +25,11 @@
         android:fullBackupContent="@xml/reglas_copia_completa"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/configuracion_red"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Tema.AdiosLlamadas">
+        android:theme="@style/Tema.AdiosLlamadas"
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".ActividadPrincipal"
