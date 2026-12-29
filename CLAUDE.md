@@ -23,12 +23,13 @@ La fase 2 pasó de la rama `fase-2` a `main` el 29/12/2026, por decisión del au
 ```
 shared/       Kotlin Multiplatform: normalización, reglas, modelos, SQLDelight
 androidApp/   Android: CallScreeningService, notificaciones, UI en Compose
+backend/      servidor de la fase 3: TypeScript sobre Cloudflare Workers y D1
 docs/         diseño y especificaciones
 herramientas/ guiones de comprobación, en el emulador y en los documentos
 recursos/     icono de la app ya generado (ver recursos/icono/README.md)
 ```
 
-`iosApp/` y `backend/` llegarán en fases posteriores. La lógica de negocio va siempre en `shared`, nunca en `androidApp`.
+`iosApp/` llegará en la fase 5. La lógica de negocio va siempre en `shared`, nunca en `androidApp`.
 
 ## Reglas del proyecto
 
@@ -64,13 +65,16 @@ El repositorio será público en GitHub:
 ./gradlew ktlintCheck detekt           # solo estilo y análisis estático
 ./gradlew ktlintFormat                 # corrige el estilo
 ./gradlew comprobarPermisos            # permisos prohibidos en el manifiesto combinado
-./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq, .sqm, .sh y .py con seguimiento en Git
+./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq, .sqm, .sh, .py, .ts, .sql y .jsonc con seguimiento en Git
 ./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador
 ./gradlew :androidApp:installRelease   # instala en un móvil, o en el emulador para probar llamadas: la de depuración responde más despacio
 herramientas/pruebas-de-pantalla.sh alm_api29    # pruebas de pantalla en un emulador que arranca y para él; admite una clase
 herramientas/buscar-textos-retirados.sh <versión>  # al cambiar strings.xml: textos de esa versión, ya retirados, que siguen en los documentos
 herramientas/probar-llamadas-400.sh    # 30 llamadas 400 en el emulador; falla si alguna suena o tarda 500 ms o más
+npm ci --prefix backend --ignore-scripts   # herramientas del servidor, desde el fichero de bloqueo
+npm run comprobar --prefix backend     # tipos y pruebas del servidor; no necesita cuenta de Cloudflare
+npm run local --prefix backend         # servidor y base en el ordenador, en http://localhost:8787
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```
 

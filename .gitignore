@@ -29,3 +29,6 @@ node_modules/
 .idea/
 *.iml
 .DS_Store
+
+# Lo genera «npm run tipos»
+backend/worker-configuration.d.ts

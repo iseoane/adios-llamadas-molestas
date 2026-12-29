@@ -53,7 +53,7 @@ Instalado el 2026-12-24 con permiso del autor, sin `sudo`: Java 21 (Temurin, con
 
 Aprobadas por el autor el 2026-12-24.
 
-- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 actual, con la huella de `.github/workflows/ci.yml` desde que la CI también cubre `fase-2` y `fase-3`: `199bab9ca94c5d80a57f715f7f5447442a802276ac7cb53e17286853ba56b5b6`.
+- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 actual, con la huella de `.github/workflows/ci.yml` desde que la CI también cubre `fase-3` y el servidor: `219379f9b17047de9ce2b348d52518d5ac589c0db720054305ce673e71d9d6e4`.
 - `.isswf/visual-surfaces.json`: los cambios de pantalla llevan capturas de antes y después, hechas en el emulador.
 - `.isswf/project-guards.json`: los cambios en la configuración de ktlint y detekt, y en los `build.gradle.kts`, se señalan en la revisión.
 - La comprobación de cierre de cada iniciativa se ejecuta en este equipo, además de la CI del pull request.

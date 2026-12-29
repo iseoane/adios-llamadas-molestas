@@ -1,0 +1,9 @@
+{
+  // Vitest trae los tipos de Node, que chocan con los de Cloudflare: aquí no se revisan los .d.ts.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "skipLibCheck": true,
+    "types": ["../worker-configuration.d.ts", "@cloudflare/vitest-plugin/types"]
+  },
+  "include": [".", "../vitest.config.ts", "../worker-configuration.d.ts"]
+}
