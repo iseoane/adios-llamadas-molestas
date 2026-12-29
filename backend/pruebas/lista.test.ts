@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { darLista } from "../src/lista";
 import { actualizarLista } from "../src/reputacion";
-import { alta, enviar, filas, id, llamada, marcada, pedir, secreto, vaciar } from "./ayudas";
+import { alta, conCambioTrasLeer, enviar, filas, id, llamada, marcada, pedir, peticion, secreto, vaciar } from "./ayudas";
 
 const AHORA = Date.parse("2026-12-20T10:20:00Z");
 const DIA = 24 * 60 * 60_000;
@@ -249,4 +250,14 @@ describe("la lista por versiones", () => {
   it.each(["", "-1", "1.5", "x", "1'", "9999999999999999"])("da 400 a la versión «%s»", async (desde) => {
     expect((await pedir(`/v1/lista?desde=${encodeURIComponent(desde)}`, { metodo: "GET" })).status).toBe(400);
   });
+});
+
+it("los cambios no pierden las versiones que se borran mientras se leen", async () => {
+  await personas(5);
+  await pasar();
+  vi.setSystemTime(AHORA + 31 * DIA);
+  const base = conCambioTrasLeer(pasar);
+  const respuesta = await darLista(peticion("/v1/lista?desde=0", { metodo: "GET" }), base);
+  expect(await respuesta.json()).toEqual({ version: 1, completa: false, ...VACIA, avisar: [MOVIL] });
+  expect(await filas("SELECT version FROM version_lista")).toEqual([]);
 });
