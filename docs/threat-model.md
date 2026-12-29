@@ -61,16 +61,21 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 
 ### S1 Qué sale del móvil
 
-- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`
-- reached by: P1, P7
-- input: el número y las horas de las llamadas, que elige quien llama; las respuestas de la persona.
+- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/datos/**`
+- reached by: P1, P6, P7
+- input: el número y las horas de las llamadas, que elige quien llama; las respuestas de la persona; las respuestas del servidor.
 - invariants:
   - I1 Sin permiso, sin poder mirar la agenda o con una llamada anterior al permiso, no se envía ninguna llamada. Las bajas sí salen. Enforced: `SelectorEnvio.kt` `SelectorEnvio.decidir`.
   - I2 De un número de la agenda, que la persona dice que conoce o que silenció a mano no se envía nada, y lo enviado antes se da de baja. Enforced: `SelectorEnvio.kt` `seComparte`.
   - I3 Una llamada sin respuesta espera 24 horas antes de salir. Enforced: `SelectorEnvio.kt` `enPlazo`.
   - I4 Solo salen los campos de `LlamadaCompartida`, y nunca una respuesta que no sea publicidad o estafa. Enforced: `LlamadaCompartida.kt` `aJson`; `SelectorEnvio.kt` `respuestaACompartir`.
   - I5 No se envía nada que cuente que la persona devolvió la llamada, habló antes con ese número o ya lo había marcado: ni en `senales` ni a través de `puntuacion`. Enforced: `SelectorEnvio.kt` `cuentaLoQueNoSeComparte`.
-- sinks: el cuerpo de la petición al servidor.
+  - I24 Una marca retirada que no se puede corregir se borra del servidor con su llamada. Enforced: `SelectorEnvio.kt` `retirarMarca`.
+  - I25 Sin un secreto en vigor solo salen bajas, y apagar compartir a mitad de un alta no lo deja encendido. Enforced: `Sincronizador.kt` `enviar`, `activar`.
+  - I26 El secreto no aparece en ningún texto ni excepción de la app, y solo va en la cabecera o en la renovación. Enforced: `datos/EstadoIdentificador.kt` `Secreto`; `ClienteServidor.kt` `PeticionHttp`.
+  - I27 Un secreto se guarda antes de mandarlo y cada envío antes de hacerlo: si se pierde la respuesta, nada queda en el servidor sin poder borrarse. Enforced: `datos/RepositorioIdentificadores.kt` `pendiente`; `datos/RepositorioEnvios.kt` `anotar`.
+  - I28 De la lista se comprueban el tamaño, el formato y el tipo de cada número; con algo inesperado se conserva la anterior. Enforced: `ListaRemota.kt` `ListaRemota.deJson`.
+- sinks: el cuerpo y la cabecera de las peticiones al servidor; la base de datos del móvil.
 
 ### S2 Lo que recibe el servidor
 

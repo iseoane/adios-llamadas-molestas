@@ -17,6 +17,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.TimeSource
 
@@ -40,6 +41,8 @@ class AvisoDeSospechaTest {
 
         assertEquals(listOf(RespuestaFiltrado.PERMITIR), respuestas)
         assertEquals(NivelAviso.AMARILLO, guardada.nivel)
+        // Se guardan las que contaron: es lo que luego se comparte.
+        assertTrue(Senal.CERCANIA_400 in guardada.senales)
         assertEquals("Recibiste una llamada 400 el mismo día, antes de esta llamada", avisos.single().motivo)
     }
 
