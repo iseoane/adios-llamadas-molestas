@@ -6,6 +6,7 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
 /** Lo que la persona ha decidido sobre compartir y recibir, y lo que hay que recordar entre conexiones. */
+@Suppress("TooManyFunctions") // Una por ajuste, para leerlo o guardarlo.
 class AjustesCompartir(
     baseDatos: () -> BaseDatos,
     private val despachador: CoroutineDispatcher,

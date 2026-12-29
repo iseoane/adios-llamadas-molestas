@@ -75,12 +75,8 @@ class SelectorEnvio(
         return when {
             !candidata.seComparte -> if (enviada == null) DecisionEnvio.Nada else DecisionEnvio.DarDeBaja
 
-            enviada != null && candidata.marcaRetirada -> {
-                // Confirmada, sin respuesta y con la marca aún puesta: el servidor no admitió la corrección.
-                val corregible = !candidata.confirmada || enviada.respuesta != null
-                val sale = puedeSalir && corregible && candidata.enPlazo(ahora) && candidata.puedeRepetirse(colaborarDesde)
-                if (sale) candidata.correccion(enviada) else DecisionEnvio.DarDeBaja
-            }
+            enviada != null && candidata.marcaRetirada ->
+                candidata.retirarMarca(enviada, colaborarDesde.takeIf { puedeSalir }, ahora)
 
             !puedeSalir || !candidata.enPlazo(ahora) -> DecisionEnvio.Nada
 
@@ -91,6 +87,18 @@ class SelectorEnvio(
 
             else -> DecisionEnvio.Nada
         }
+    }
+
+    // [colaborarDesde] es nulo si ahora no puede salir nada. La marca no se queda en el servidor por eso.
+    private fun CandidataEnvio.retirarMarca(
+        enviada: LlamadaCompartida,
+        colaborarDesde: Instant?,
+        ahora: Instant,
+    ): DecisionEnvio {
+        // Confirmada, sin respuesta y con la marca aún puesta: el servidor no admitió la corrección.
+        val corregible = !confirmada || enviada.respuesta != null
+        val sale = colaborarDesde != null && corregible && enPlazo(ahora) && puedeRepetirse(colaborarDesde)
+        return if (sale) correccion(enviada) else DecisionEnvio.DarDeBaja
     }
 
     // Sin respuesta del servidor puede que no la tenga, y mandarla sería como la primera vez: solo si es
@@ -193,7 +201,10 @@ private val CandidataEnvio.respuestaACompartir: Respuesta?
 // La puntuación suma por haber devuelto la llamada, resta por haber hablado y es la máxima si la persona ya
 // había marcado el número: enviarla lo contaría.
 private val CandidataEnvio.cuentaLoQueNoSeComparte: Boolean
-    get() = evento.datos.senales.any { it !in LlamadaCompartida.SENALES } || evento.datos.motivos.any { it in MOTIVOS_DE_MARCA }
+    get() {
+        val datos = evento.datos
+        return datos.senales.any { it !in LlamadaCompartida.SENALES } || datos.motivos.any { it in MOTIVOS_DE_MARCA }
+    }
 
 /**
  * El puesto de [evento] entre las llamadas recibidas en su misma hora, en UTC, empezando por 1. [recibidas] son

@@ -48,7 +48,7 @@ class RepositorioLlamadas(
         }
     }
 
-    /** Cambia la puntuación, la categoría, los motivos, el nivel y las señales de la llamada [id] por los de [datos]. */
+    /** Cambia la puntuación, la categoría, los motivos, el nivel y las señales de [id] por los de [datos]. */
     suspend fun completar(
         id: Long,
         datos: DatosEvento,

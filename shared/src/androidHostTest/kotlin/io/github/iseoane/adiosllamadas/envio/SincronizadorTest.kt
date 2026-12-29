@@ -461,8 +461,8 @@ class SincronizadorTest {
     fun losLotesCumplenLosLimites() = runBlocking {
         activar()
         val marcadas = (10 until 35).map { llega("6000000$it") to "6000000$it" }
-        (35 until 99).forEach { llega("6000000$it") }
-        (10 until 50).forEach { llega("7100000$it") }
+        for (n in 35 until 99) llega("6000000$n")
+        for (n in 10 until 50) llega("7100000$n")
         pasa(2.hours)
         marcadas.forEach { (evento, numero) -> responde(evento, Respuesta.PUBLICIDAD, numero) }
         pasa(23.hours)
@@ -498,7 +498,8 @@ class SincronizadorTest {
 
         assertEquals(2, guardadas().size)
         assertEquals(listOf("PUBLICIDAD"), respuestas())
-        assertEquals(2, guardadas().map { servidor.llamadas.getValue(it.getValue("id").jsonPrimitive.content).secreto }.toSet().size)
+        val usados = servidor.llamadas.values.map { it.secreto }.toSet()
+        assertEquals(2, usados.size)
     }
 
     @Test
@@ -551,9 +552,66 @@ class SincronizadorTest {
         assertEquals(emptyList(), guardadas())
     }
 
+    // Lo que no dice el servidor, y lo que la persona apaga a mitad.
+
+    @Test
+    fun loQueContestaAlgoPorElCaminoNoDescartaNada() = runBlocking {
+        activar()
+        llega()
+        pasa(25.hours)
+        for (estado in listOf(302, 403)) {
+            servidor.averiar(ENVIOS, Averia.Contesta(estado))
+            assertFalse(pasada(), "$estado")
+        }
+
+        assertTrue(pasada())
+
+        assertEquals(listOf(MOVIL), numeros())
+    }
+
+    @Test
+    fun sinSecretoEnVigorNoSeCorrigeConUnoRetiradoYLaMarcaRetiradaSeBorra() = runBlocking {
+        activar()
+        pasa(89.days)
+        val marcada = llega()
+        val retirada = llega(OTRO)
+        pasa(2.hours)
+        responde(retirada, Respuesta.PUBLICIDAD, OTRO)
+        pasada()
+        pasa(1.days)
+        pasada()
+        // El servidor deja de conocer el nuevo.
+        servidor.secretos.keys.remove(identificadores.enVigor()?.secreto?.valor)
+        llega(FIJO.replace('9', '6'))
+        pasa(25.hours)
+        pasada()
+        assertTrue(sincronizador.haDejadoDeValer())
+
+        responde(marcada, Respuesta.ESTAFA)
+        responde(retirada, Respuesta.NO_LO_SE, OTRO)
+        servidor.recibidas.clear()
+        pasada()
+
+        assertEquals(emptyList(), servidor.peticiones(ENVIOS).flatMap { it.llamadas })
+        assertEquals(listOf(MOVIL), numeros())
+        assertEquals(emptyList(), respuestas())
+    }
+
+    @Test
+    fun apagarAMitadDelAltaNoDejaCompartirEncendido() = runBlocking {
+        servidor.alRecibir = { if (it == "/v1/alta") sincronizador.desactivar() }
+
+        assertEquals(ResultadoActivar.REPETIR_MAS_TARDE, sincronizador.activar("AAAAAAAA"))
+
+        assertEquals(null, ajustes.permisoDesde())
+    }
+
     // Lista.
 
-    private fun numerosRemotos() = base.numeroRemotoQueries.todos().executeAsList().map { it.numero_nacional to it.silenciar }
+    private fun numerosRemotos(): List<Pair<String, Boolean>> {
+        val guardados = base.numeroRemotoQueries.todos().executeAsList()
+        return guardados.map { it.numero_nacional to it.silenciar }
+    }
 
     @Test
     fun laCompletaSustituyeLosCambiosSeSumanYTrasLaCompletaSePidenLosQueFalten() = runBlocking {

@@ -46,7 +46,8 @@ class RepositorioEnvios(
                 .associateBy { it.id }
         if (utilizables.isEmpty()) return@withContext emptyList()
         val enVigor = utilizables.values.firstOrNull { it.estado == EstadoIdentificador.EN_VIGOR }
-        val envios = base.envioQueries.todos().executeAsList().map { Enviada(it, LlamadaCompartida.deJson(it.contenido)) }
+        val guardados = base.envioQueries.todos().executeAsList()
+        val envios = guardados.map { Enviada(it, LlamadaCompartida.deJson(it.contenido)) }
         val porEvento = envios.associateBy { it.envio.evento_id }
         val numeros = mutableMapOf<String, LoDelNumero>()
 

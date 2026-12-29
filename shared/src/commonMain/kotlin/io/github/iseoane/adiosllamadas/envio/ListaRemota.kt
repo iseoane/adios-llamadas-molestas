@@ -5,6 +5,7 @@ import io.github.iseoane.adiosllamadas.NormalizadorTelefono
 import io.github.iseoane.adiosllamadas.TipoNumero
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -46,7 +47,11 @@ class ListaRemota(
             quitar = numeros("quitar"),
         )
 
-        private fun JsonObject.sinComillas(campo: String) = getValue(campo).jsonPrimitive.also { require(!it.isString) { "Tipo no válido" } }
+        private fun JsonObject.sinComillas(campo: String): JsonPrimitive {
+            val valor = getValue(campo).jsonPrimitive
+            require(!valor.isString) { "Tipo no válido" }
+            return valor
+        }
 
         private fun JsonObject.numeros(campo: String): Set<String> {
             val lista =

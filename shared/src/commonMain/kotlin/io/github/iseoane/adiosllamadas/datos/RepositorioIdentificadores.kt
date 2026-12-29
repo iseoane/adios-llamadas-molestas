@@ -7,6 +7,7 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
 /** Los secretos con los que se comparten llamadas. Nunca van a un registro ni a un aviso de error. */
+@Suppress("TooManyFunctions") // Una por cada cambio que puede sufrir un secreto.
 class RepositorioIdentificadores(
     baseDatos: () -> BaseDatos,
     private val despachador: CoroutineDispatcher,
@@ -34,7 +35,10 @@ class RepositorioIdentificadores(
         }
     }
 
-    private fun buscarPendiente() = consultas.todos().executeAsList().firstOrNull { it.estado == EstadoIdentificador.PENDIENTE }
+    private fun buscarPendiente(): Identificador? {
+        val guardados = consultas.todos().executeAsList()
+        return guardados.firstOrNull { it.estado == EstadoIdentificador.PENDIENTE }
+    }
 
     // Los cambios de estado miran el de ahora, no el que había al hacer la petición: mientras tanto la persona
     // ha podido pedir el borrado, que no se puede perder.

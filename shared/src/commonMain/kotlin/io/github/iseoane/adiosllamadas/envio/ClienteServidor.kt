@@ -106,7 +106,10 @@ class ClienteServidor(
         }
     }
 
-    suspend fun borrar(secreto: String): Resultado<Unit> = pedir(PeticionHttp(POST, "/v1/borrar", secreto), SIN_CUERPO) { }
+    suspend fun borrar(secreto: String): Resultado<Unit> {
+        val peticion = PeticionHttp(POST, "/v1/borrar", secreto)
+        return pedir(peticion, SIN_CUERPO) { }
+    }
 
     /** Los cambios desde la versión [desde], o la lista completa si es nula. */
     suspend fun lista(desde: Long?): Resultado<ListaRemota> {
@@ -136,13 +139,15 @@ class ClienteServidor(
                     Resultado.SinRespuesta
                 }
 
-            in EXITOS -> Resultado.SinRespuesta
-
             NO_VALE -> Resultado.NoVale
 
             DEMASIADAS, in DEL_SERVIDOR -> Resultado.Ocupado(respuesta.espera)
 
-            else -> Resultado.NoAdmitida
+            in NO_ADMITIDAS -> Resultado.NoAdmitida
+
+            // Lo demás no lo dice el servidor, sino algo por el camino, como el portal de una wifi: nada se
+            // descarta por ello.
+            else -> Resultado.SinRespuesta
         }
     }
 
@@ -153,8 +158,8 @@ class ClienteServidor(
         const val POST = "POST"
         const val CON_CUERPO = 200
         const val SIN_CUERPO = 204
-        val EXITOS = 200..299
         const val NO_VALE = 401
+        val NO_ADMITIDAS = setOf(400, 404, 413)
         const val DEMASIADAS = 429
         val DEL_SERVIDOR = 500..599
         val ESPERA_SIN_CABECERA = 1.hours

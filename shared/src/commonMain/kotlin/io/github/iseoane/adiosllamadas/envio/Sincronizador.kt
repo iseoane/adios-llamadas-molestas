@@ -32,6 +32,10 @@ private enum class Espera { BORRAR, RENOVAR, BAJAS, LLAMADAS, LISTA }
  * Habla con el servidor: envía, corrige y borra lo compartido, renueva el secreto y baja la lista. No sabe nada
  * de Android. [nuevoSecreto] da 64 cifras hexadecimales que nadie pueda adivinar.
  */
+@Suppress(
+    "LongParameterList", // Son sus dependencias, y las pruebas sustituyen cada una.
+    "TooManyFunctions", // Una por paso de la pasada y por cada cosa que puede pedir la persona.
+)
 class Sincronizador(
     conexion: Conexion,
     private val ajustes: AjustesCompartir,
@@ -47,6 +51,10 @@ class Sincronizador(
     // Dos a la vez mandarían lo mismo dos veces.
     private val cerrojo = Mutex()
 
+    // Apagar no espera a la pasada en marcha, pero un alta en camino no puede volver a encender lo apagado.
+    private val cerrojoPermiso = Mutex()
+    private var vecesApagado = 0
+
     // Si en esta pasada algo ha quedado para cuando diga el servidor.
     private var aplazado = false
 
@@ -58,12 +66,13 @@ class Sincronizador(
 
     /** Enciende compartir, desde ahora. [codigo] solo cuenta si [haceFaltaCodigo]. */
     suspend fun activar(codigo: String?): ResultadoActivar = cerrojo.withLock {
+        val antes = vecesApagado
         if (haceFaltaCodigo()) {
             if (codigo == null) return@withLock ResultadoActivar.HACE_FALTA_CODIGO
             val pendiente = identificadores.pendiente(reloj.now(), nuevoSecreto)
             when (cliente.darDeAlta(pendiente.secreto.valor, codigo)) {
                 is Resultado.Hecho ->
-                    // Mientras tanto ha pedido borrar lo compartido: no se enciende.
+                    // Falso si mientras tanto ha pedido borrar lo compartido.
                     if (!identificadores.ponerEnVigor(pendiente, reloj.now())) {
                         return@withLock ResultadoActivar.REPETIR_MAS_TARDE
                     }
@@ -73,24 +82,36 @@ class Sincronizador(
                 is Resultado.Ocupado, Resultado.SinRespuesta -> return@withLock ResultadoActivar.REPETIR_MAS_TARDE
             }
         }
-        ajustes.permitir(reloj.now())
-        ResultadoActivar.ACTIVADO
+        cerrojoPermiso.withLock {
+            if (vecesApagado != antes) {
+                ResultadoActivar.REPETIR_MAS_TARDE
+            } else {
+                ajustes.permitir(reloj.now())
+                ResultadoActivar.ACTIVADO
+            }
+        }
     }
 
     /** Deja de compartir al momento, aunque haya un envío en marcha: no sale ningún lote de llamadas más. */
-    suspend fun desactivar() = ajustes.retirarPermiso()
+    suspend fun desactivar() = apagar {}
 
     /**
      * Deja de compartir y pide borrar todo lo compartido. La petición queda anotada al momento, sin esperar a la
      * pasada en marcha; la manda [sincronizar].
      */
-    suspend fun borrarLoCompartido() {
+    suspend fun borrarLoCompartido() = apagar { identificadores.pedirBorrado() }
+
+    private suspend fun apagar(despues: suspend () -> Unit) = cerrojoPermiso.withLock {
+        vecesApagado++
         ajustes.retirarPermiso()
-        identificadores.pedirBorrado()
+        despues()
     }
 
     /** Si queda algo en el servidor que la persona pueda borrar, o que ya haya pedido borrar. */
-    suspend fun hayAlgoCompartido(): Boolean = identificadores.todos().any { it.estado != EstadoIdentificador.PENDIENTE }
+    suspend fun hayAlgoCompartido(): Boolean {
+        val secretos = identificadores.todos()
+        return secretos.any { it.estado != EstadoIdentificador.PENDIENTE }
+    }
 
     /** Deja de bajar la lista y olvida la que hay, o vuelve a bajarla en la siguiente conexión. */
     suspend fun recibirLista(recibir: Boolean) {
@@ -139,34 +160,39 @@ class Sincronizador(
     }
 
     private suspend fun renovar(): Boolean {
-        val actual = identificadores.enVigor()
-        val desde = actual?.let { Instant.fromEpochMilliseconds(it.desde_ms) }
-        val toca = desde != null && reloj.now() >= desde + Plazos.RENOVAR_IDENTIFICADOR
-        if (!toca || ajustes.permisoDesde() == null) return true
+        val actual = identificadores.enVigor() ?: return true
+        val toca = reloj.now() >= Instant.fromEpochMilliseconds(actual.desde_ms) + Plazos.RENOVAR_IDENTIFICADOR
+        return !toca || ajustes.permisoDesde() == null || cambiarSecreto(actual)
+    }
+
+    private suspend fun cambiarSecreto(actual: Identificador): Boolean {
         val nuevo = identificadores.pendiente(reloj.now(), nuevoSecreto)
-        when (conEspera(Espera.RENOVAR) { cliente.renovar(actual.secreto.valor, nuevo.secreto.valor) }) {
+        val resultado = conEspera(Espera.RENOVAR) { cliente.renovar(actual.secreto.valor, nuevo.secreto.valor) }
+        when (resultado) {
             is Resultado.Hecho -> identificadores.ponerEnVigor(nuevo, reloj.now())
 
             Resultado.NoVale -> identificadores.noVale(actual, reloj.now())
 
-            Resultado.SinRespuesta -> return false
-
             // Se repite en otra pasada: mientras tanto sirve el que hay.
-            is Resultado.Ocupado, Resultado.NoAdmitida -> Unit
+            is Resultado.Ocupado, Resultado.NoAdmitida, Resultado.SinRespuesta -> Unit
         }
-        return true
+        return resultado != Resultado.SinRespuesta
     }
 
     private suspend fun enviar(): Boolean {
         val ahora = reloj.now()
-        val permisoDesde = ajustes.permisoDesde()
+        val permiso = ajustes.permisoDesde()
+        // Sin un secreto en vigor se ha dejado de enviar, también las correcciones: solo quedan las bajas.
+        val permisoDesde = permiso.takeIf { identificadores.enVigor() != null }
         val cambios =
             envios.candidatas(ahora, mirarAgenda = permisoDesde != null).mapNotNull {
                 cambio(it, permisoDesde, ahora)?.let { cambio -> it.identificador to cambio }
             }
         // En lotes aparte, para que ni un límite ni un rechazo de las llamadas detengan las bajas.
         val (bajas, mandadas) = cambios.partition { it.second is CambioEnvio.Borrar }
-        return enviarEnLotes(bajas, Espera.BAJAS, permisoDesde) && enviarEnLotes(mandadas, Espera.LLAMADAS, permisoDesde)
+        // La persona ha podido apagarlo, o volver a encenderlo, mientras salía el lote anterior.
+        val puedenSalir = suspend { ajustes.permisoDesde() == permiso && identificadores.enVigor() != null }
+        return enviarEnLotes(bajas, Espera.BAJAS) { true } && enviarEnLotes(mandadas, Espera.LLAMADAS, puedenSalir)
     }
 
     private fun cambio(
@@ -185,22 +211,19 @@ class Sincronizador(
     private suspend fun enviarEnLotes(
         cambios: List<Pair<Identificador, CambioEnvio>>,
         espera: Espera,
-        permisoDesde: Instant?,
+        seguir: suspend () -> Boolean,
     ): Boolean {
-        for ((identificador, suyos) in cambios.groupBy({ it.first }, { it.second })) {
-            for (lote in enLotes(suyos)) {
-                // La persona ha podido apagarlo, o volver a encenderlo, mientras salía el lote anterior.
-                if (espera == Espera.LLAMADAS && ajustes.permisoDesde() != permisoDesde) return true
-                if (!identificadores.sirve(identificador.id)) break
-                when (enviarLote(lote, identificador, espera)) {
-                    is Resultado.Hecho, Resultado.NoAdmitida -> Unit
-                    Resultado.NoVale -> break
-                    is Resultado.Ocupado -> return true
-                    Resultado.SinRespuesta -> return false
-                }
-            }
+        val lotes =
+            cambios
+                .groupBy({ it.first }, { it.second })
+                .flatMap { (identificador, suyos) -> enLotes(suyos).map { identificador to it } }
+        var resultado: Resultado<*>? = null
+        for ((identificador, lote) in lotes) {
+            if (resultado is Resultado.Ocupado || resultado == Resultado.SinRespuesta || !seguir()) break
+            // Ha podido dejar de servir con un lote anterior, o porque la persona pidió borrar.
+            if (identificadores.sirve(identificador.id)) resultado = enviarLote(lote, identificador, espera)
         }
-        return true
+        return resultado != Resultado.SinRespuesta
     }
 
     private suspend fun enviarLote(
@@ -220,8 +243,8 @@ class Sincronizador(
         when (resultado) {
             is Resultado.Hecho -> {
                 val rechazadas = resultado.valor.mapNotNull { mandadas.getOrNull(it.posicion)?.eventoId }.toSet()
-                val sinEnviar =
-                    resultado.valor.filter { it.porSecretoRetirado }.mapNotNull { mandadas.getOrNull(it.posicion)?.eventoId }
+                val porRetirado = resultado.valor.filter { it.porSecretoRetirado }
+                val sinEnviar = porRetirado.mapNotNull { mandadas.getOrNull(it.posicion)?.eventoId }
                 envios.cerrar(
                     confirmadas = mandadas.map { it.eventoId } - sinEnviar.toSet(),
                     olvidadas = bajas.map { it.eventoId } + sinEnviar,
@@ -242,18 +265,12 @@ class Sincronizador(
     private suspend fun bajarLista(): Boolean {
         if (!ajustes.recibirLista()) return true
         // La completa puede ir por detrás: después se piden los cambios que le falten.
-        repeat(2) {
-            when (val resultado = conEspera(Espera.LISTA) { cliente.lista(lista.version()) }) {
-                is Resultado.Hecho -> {
-                    lista.aplicar(resultado.valor)
-                    if (!resultado.valor.completa) return true
-                }
-
-                Resultado.SinRespuesta -> return false
-
-                is Resultado.Ocupado, Resultado.NoAdmitida, Resultado.NoVale -> return true
-            }
-        }
-        return true
+        var intentos = 2
+        var resultado: Resultado<ListaRemota>
+        do {
+            resultado = conEspera(Espera.LISTA) { cliente.lista(lista.version()) }
+            if (resultado is Resultado.Hecho) lista.aplicar(resultado.valor)
+        } while (--intentos > 0 && resultado is Resultado.Hecho && resultado.valor.completa)
+        return resultado != Resultado.SinRespuesta
     }
 }
