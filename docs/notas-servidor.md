@@ -29,3 +29,17 @@ Se escribe en TypeScript, y las dos versiones pasan los mismos casos de prueba e
 - **Sin guiones de instalación.** `npm ci --ignore-scripts` basta: nada de lo que se usa los necesita.
 - **Licencias de las herramientas.** MIT, Apache 2.0, BSD, ISC, MPL 2.0, LGPL y CC0. Son de desarrollo: no van en el servidor ni en la app.
 - **`cf`, la herramienta que sustituirá a wrangler.** Wrangler ya la anuncia. No se cambia mientras wrangler tenga mantenimiento.
+
+## Recibir llamadas (hito 2, 29/12/2026)
+
+Medido en el ordenador, con la base local:
+
+| Qué | Filas escritas |
+| --- | --- |
+| Guardar una llamada | 6 |
+| Repetir un lote ya guardado | 0 |
+| Borrar una llamada | 1 |
+
+Con las que añade el recuento del hito 3 se queda cerca de las 8 por llamada que calculó el diseño general: unas 12.000 llamadas al día en el plan gratuito.
+
+**Pendiente para el hito 8:** el servidor no limita cuántas peticiones hace un mismo origen. Con 100.000 al día, cualquiera podría gastar las del plan gratuito y dejar el servicio parado hasta la medianoche UTC. Las apps seguirían funcionando y reintentarían después. Al publicar hay que poner un límite por origen en Cloudflare.

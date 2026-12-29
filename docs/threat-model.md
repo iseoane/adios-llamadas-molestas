@@ -79,6 +79,13 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 - invariants:
   - I6 Toda llamada recibida pasa por `leerLote` antes de usarse. Un campo de más, un valor desconocido o un número que no se comparte se rechaza. Enforced: `backend/src/contrato.ts` `leerLote`, `leerLlamada`.
   - I7 Un lote tiene como mucho 100 elementos y 20 respuestas, sin identificadores repetidos. Enforced: `backend/src/contrato.ts` `leerLote`.
+  - I13 Salvo la lista, toda petición exige un secreto de 64 cifras hexadecimales; del secreto y del código de invitación solo se guarda el SHA-256. Enforced: `backend/src/peticion.ts` `resumenDelSecreto`; `backend/src/dispositivos.ts` `autenticar`.
+  - I14 Un dispositivo solo cambia, da de baja o borra sus propias llamadas, y la respuesta no le dice si existe la de otro. Enforced: `backend/src/llamadas.ts` `esLaMisma`, `guardar`; `backend/src/dispositivos.ts` `borrar`.
+  - I15 Un código de invitación vale para un solo secreto, y un secreto no se renueva antes de 85 días. Enforced: `backend/src/dispositivos.ts` `darDeAlta`, `renovar`.
+  - I16 El límite diario se comprueba en la misma transacción que escribe. Enforced: `backend/src/llamadas.ts` `contar`.
+  - I17 Del cuerpo no se leen más de 64 KiB. Enforced: `backend/src/peticion.ts` `leerJson`.
+  - I18 Los valores llegan a la base como parámetros, nunca dentro del texto de la consulta. Enforced: `backend/src/llamadas.ts` `guardar`; `backend/src/dispositivos.ts`.
+  - I19 Ningún error explica qué ha fallado, y no se escribe nada en los registros. Enforced: `backend/src/indice.ts` `fetch`.
   - I8 Las vistas previas y los registros automáticos están apagados. Enforced: `backend/wrangler.jsonc` `preview_urls`, `observability`.
 - sinks: consultas a D1; la lista que bajan todos los móviles.
 

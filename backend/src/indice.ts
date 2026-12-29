@@ -1,8 +1,36 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { borrar, darDeAlta, renovar } from "./dispositivos";
+import { recibirLlamadas } from "./llamadas";
+import { Rechazo } from "./peticion";
 
-/** Las peticiones de la especificación se añaden en los hitos 2 y 3. Lo que no exista responde 404. */
+type Tratar = (peticion: Request, base: D1Database, ahoraMs: number) => Promise<Response>;
+
+const PETICIONES = new Map<string, Tratar>([
+  ["POST /v1/alta", darDeAlta],
+  ["POST /v1/renovar", renovar],
+  ["POST /v1/llamadas", recibirLlamadas],
+  ["POST /v1/borrar", borrar],
+]);
+
+const REINTENTAR_TRAS_UN_FALLO_S = 3600;
+
+/** Lo que no está en el contrato responde 404. Ningún error dice qué ha fallado. */
 export default {
-  fetch(): Response {
-    return new Response(null, { status: 404 });
+  async fetch(peticion, entorno): Promise<Response> {
+    const tratar = PETICIONES.get(`${peticion.method} ${new URL(peticion.url).pathname}`);
+    if (tratar === undefined) return new Response(null, { status: 404 });
+    try {
+      return await tratar(peticion, entorno.BASE, Date.now());
+    } catch (error) {
+      if (error instanceof Rechazo) return rechazar(error.estado, error.reintentarEnSegundos);
+      // Lo normal es que se haya agotado el límite diario de la base. No se registra: podría llevar datos.
+      return rechazar(503, REINTENTAR_TRAS_UN_FALLO_S);
+    }
   },
 } satisfies ExportedHandler<Env>;
+
+function rechazar(estado: number, reintentarEnSegundos?: number): Response {
+  const cabeceras = new Headers();
+  if (reintentarEnSegundos !== undefined) cabeceras.set("Retry-After", String(reintentarEnSegundos));
+  return new Response(null, { status: estado, headers: cabeceras });
+}
