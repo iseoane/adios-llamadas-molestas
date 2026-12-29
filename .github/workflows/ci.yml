@@ -4,9 +4,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main, fase-2]
+    branches: [main, fase-2, fase-3]
   push:
-    branches: [main, fase-2]
+    branches: [main, fase-2, fase-3]
     paths-ignore:
       - ".isswf/initiatives/**"
 

@@ -6,6 +6,7 @@ Estado: **completa** (2026-12-24). Las decisiones de configuración están tomad
 
 - Seguimiento: `github`, repositorio `iseoane/adios-llamadas-molestas` (público), remoto `origin`.
 - Rama de integración de la fase 2: `fase-2`, desde el 2026-12-25 (clave local de Git `isswf.baseBranch`, que hay que poner en cada clon). El trabajo se hace en ramas o en `initiative/<id>` y llega a `fase-2` por pull request. Al crear uno se indica siempre `--base fase-2`: GitHub propone `main`.
+- Rama de integración de la fase 3: `fase-3`, desde el 2026-12-29, con las mismas reglas que tuvo `fase-2`. No pasa a `main` sin otra autorización del autor.
 - `main` lleva la fase 2 desde el 2026-12-29: el autor autorizó el paso sin completar las dos semanas de uso de la fase 1 (I0013).
 - Directorio de estado: `.isswf/`. Está en Git y es público: aquí no se anotan credenciales, datos personales ni rutas privadas.
 
@@ -52,7 +53,7 @@ Instalado el 2026-12-24 con permiso del autor, sin `sudo`: Java 21 (Temurin, con
 
 Aprobadas por el autor el 2026-12-24.
 
-- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 actual, con la huella de `.github/workflows/ci.yml` desde que la CI también cubre `fase-2`: `cc771332dbdcffc67d418b8427f7daea22dca5ad9205507f46cffbf86265b790`.
+- `.isswf/verification.json`: `./gradlew build` antes de integrar cada trabajo. SHA-256 aprobado: `a11e918e0902c6cdde4b501766d2d343a25cad669e76118ae32d55fce7ef53da`. La aprobación cubre las huellas que añada I0001/J002 al crear la CI. SHA-256 actual, con la huella de `.github/workflows/ci.yml` desde que la CI también cubre `fase-2` y `fase-3`: `199bab9ca94c5d80a57f715f7f5447442a802276ac7cb53e17286853ba56b5b6`.
 - `.isswf/visual-surfaces.json`: los cambios de pantalla llevan capturas de antes y después, hechas en el emulador.
 - `.isswf/project-guards.json`: los cambios en la configuración de ktlint y detekt, y en los `build.gradle.kts`, se señalan en la revisión.
 - La comprobación de cierre de cada iniciativa se ejecuta en este equipo, además de la CI del pull request.
