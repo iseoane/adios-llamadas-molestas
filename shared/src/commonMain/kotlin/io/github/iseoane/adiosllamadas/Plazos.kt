@@ -6,7 +6,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** Los plazos de la fase 2, juntos para poder ajustarlos. */
+/** Los plazos de la app, juntos para poder ajustarlos. */
 object Plazos {
     /** Una llamada conectada al menos este tiempo cuenta como contestada. */
     val CONTESTADA_MINIMO = 5.seconds
@@ -34,4 +34,7 @@ object Plazos {
 
     /** Lo que se conserva el último fichero exportado, que otra app puede estar leyendo. */
     val CONSERVAR_EXPORTACION = 1.hours
+
+    /** Lo que se intenta enviar una llamada compartida desde que se puede; después se descarta. */
+    val ENVIO_REINTENTOS = 7.days
 }

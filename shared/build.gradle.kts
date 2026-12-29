@@ -51,6 +51,14 @@ tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask>().config
     exclude { elemento -> elemento.file.startsWith(generado) }
 }
 
+// Los ejemplos del contrato con el servidor, que las pruebas leen del disco. Como entrada de la tarea, para
+// que se repitan cuando cambien.
+tasks.withType<Test>().configureEach {
+    val casos = rootProject.layout.projectDirectory.dir("contrato/casos")
+    inputs.dir(casos).withPropertyName("casosContrato").withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("casosContrato", casos.asFile.path)
+}
+
 sqldelight {
     databases {
         create("BaseDatos") {

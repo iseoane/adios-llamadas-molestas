@@ -1,0 +1,15 @@
+{
+  "resultado": ["CONTESTADA", "PERDIDA", "SILENCIADA", "RECHAZADA", "DESCONOCIDO"],
+  "conversacion": ["NINGUNA", "CORTA", "LARGA"],
+  "respuesta": ["PUBLICIDAD", "ESTAFA"],
+  "senales": [
+    "CERCANIA_400",
+    "MISMA_FRANJA",
+    "HORARIO_LABORAL",
+    "MISMO_TIMBRE",
+    "EL_400_PARA",
+    "VARIOS_NUMEROS",
+    "INTERVALOS_REGULARES",
+    "NOCHE_O_FIN_DE_SEMANA"
+  ]
+}
