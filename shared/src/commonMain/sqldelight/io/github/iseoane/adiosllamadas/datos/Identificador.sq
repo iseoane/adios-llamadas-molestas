@@ -1,0 +1,45 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+import io.github.iseoane.adiosllamadas.datos.EstadoIdentificador;
+import io.github.iseoane.adiosllamadas.datos.Secreto;
+
+-- Los secretos con los que se comparten llamadas. Fuera de aquí solo van al servidor.
+CREATE TABLE identificador (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    secreto TEXT AS Secreto NOT NULL UNIQUE,
+    estado TEXT AS EstadoIdentificador NOT NULL,
+    desde_ms INTEGER NOT NULL,
+    -- Nulo si no tiene fecha para olvidarse.
+    conservar_hasta_ms INTEGER
+);
+
+insertar:
+INSERT INTO identificador (secreto, estado, desde_ms)
+VALUES (?, 'PENDIENTE', ?);
+
+todos:
+SELECT *
+FROM identificador
+ORDER BY id;
+
+ponerEnVigor:
+UPDATE identificador
+SET estado = 'EN_VIGOR', desde_ms = :desde_ms
+WHERE id = :id;
+
+apartar:
+UPDATE identificador
+SET estado = :estado, conservar_hasta_ms = :conservar_hasta_ms
+WHERE id = :id;
+
+pedirBorrado:
+UPDATE identificador
+SET estado = 'POR_BORRAR', conservar_hasta_ms = NULL;
+
+caducados:
+SELECT id
+FROM identificador
+WHERE conservar_hasta_ms < :ahora_ms;
+
+borrar:
+DELETE FROM identificador
+WHERE id = ?;

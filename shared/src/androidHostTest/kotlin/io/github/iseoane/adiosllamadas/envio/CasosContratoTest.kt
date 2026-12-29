@@ -2,9 +2,7 @@
 package io.github.iseoane.adiosllamadas.envio
 
 import io.github.iseoane.adiosllamadas.NormalizadorTelefono
-import io.github.iseoane.adiosllamadas.Senal
 import io.github.iseoane.adiosllamadas.TipoNumero
-import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -58,22 +56,9 @@ class CasosContratoTest {
         val casos = leer("llamadas.json").jsonObject.getValue("validas").jsonArray
         for (caso in casos) {
             val esperada = caso.jsonObject.getValue("llamada")
-            assertEquals(esperada, leerLlamada(esperada).aJson(), caso.texto("caso"))
+            assertEquals(esperada, LlamadaCompartida.deJson(esperada.toString()).aJson(), caso.texto("caso"))
         }
     }
-
-    private fun leerLlamada(json: JsonElement) = LlamadaCompartida(
-        id = checkNotNull(json.texto("id")),
-        numero = checkNotNull(json.texto("numero")),
-        hora = checkNotNull(json.texto("hora")),
-        orden = checkNotNull(json.texto("orden")).toInt(),
-        resultado = ResultadoLlamada.valueOf(checkNotNull(json.texto("resultado"))),
-        conversacion = ConversacionCompartida.valueOf(checkNotNull(json.texto("conversacion"))),
-        timbreSegundos = json.jsonObject["timbre_s"]?.jsonPrimitive?.content?.toInt(),
-        respuesta = json.jsonObject["respuesta"]?.jsonPrimitive?.content?.let(Respuesta::valueOf),
-        puntuacion = json.jsonObject["puntuacion"]?.jsonPrimitive?.content?.toInt(),
-        senales = json.jsonObject.getValue("senales").jsonArray.map { Senal.valueOf(it.jsonPrimitive.content) }.toSet(),
-    )
 
     @Test
     fun elLoteLlevaSiempreLasDosListas() {

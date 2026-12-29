@@ -1,0 +1,54 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+import kotlin.Boolean;
+
+-- Las llamadas que tiene, o puede tener, el servidor.
+CREATE TABLE envio (
+    evento_id INTEGER NOT NULL PRIMARY KEY REFERENCES evento_llamada (id),
+    id_envio TEXT NOT NULL UNIQUE,
+    identificador_id INTEGER NOT NULL REFERENCES identificador (id),
+    -- Falso si no llegó la respuesta a lo último que se mandó.
+    confirmado INTEGER AS Boolean NOT NULL,
+    enviado_ms INTEGER NOT NULL,
+    -- Lo último que se mandó de la llamada, en el JSON del contrato.
+    contenido TEXT NOT NULL,
+    -- El servidor puede tener una respuesta sobre esta llamada, aunque lo último mandado no la lleve.
+    quiza_marcada INTEGER AS Boolean NOT NULL
+);
+
+CREATE INDEX envio_identificador_id ON envio (identificador_id);
+
+todos:
+SELECT *
+FROM envio;
+
+guardar:
+INSERT OR REPLACE INTO envio (evento_id, id_envio, identificador_id, confirmado, enviado_ms, contenido, quiza_marcada)
+VALUES (?, ?, ?, 0, ?, ?, ?);
+
+confirmar:
+UPDATE envio
+SET confirmado = 1
+WHERE evento_id IN ?;
+
+quitarMarca:
+UPDATE envio
+SET quiza_marcada = 0
+WHERE evento_id IN ?;
+
+desconfirmar:
+UPDATE envio
+SET confirmado = 0
+WHERE evento_id IN ?;
+
+borrar:
+DELETE FROM envio
+WHERE evento_id IN ?;
+
+borrarDeIdentificador:
+DELETE FROM envio
+WHERE identificador_id = ?;
+
+-- El servidor ya las ha borrado por su cuenta.
+borrarAnterioresA:
+DELETE FROM envio
+WHERE evento_id IN (SELECT id FROM evento_llamada WHERE instante_ms < :instante_ms);

@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 import io.github.iseoane.adiosllamadas.Categoria;
 import io.github.iseoane.adiosllamadas.NivelAviso;
+import io.github.iseoane.adiosllamadas.Senal;
 import io.github.iseoane.adiosllamadas.TipoNumero;
 import io.github.iseoane.adiosllamadas.datos.Direccion;
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado;
@@ -27,7 +28,9 @@ CREATE TABLE evento_llamada (
     -- Lo que dice el usuario que pasó al devolver esta llamada; no se guardan las salientes.
     resultado_saliente TEXT AS ResultadoSaliente,
     notificacion_pregunta INTEGER AS Boolean NOT NULL DEFAULT 0,
-    nivel_aviso TEXT AS NivelAviso NOT NULL DEFAULT 'NINGUNO'
+    nivel_aviso TEXT AS NivelAviso NOT NULL DEFAULT 'NINGUNO',
+    -- Las que contaron en la puntuación; vacía también en las llamadas anteriores a la fase 3.
+    senales TEXT AS kotlin.collections.Set<Senal> NOT NULL DEFAULT '[]'
 );
 
 CREATE INDEX evento_llamada_instante_ms ON evento_llamada (instante_ms);
@@ -37,16 +40,17 @@ insertar:
 INSERT INTO evento_llamada (
     numero_original, numero_nacional, tipo_numero, direccion, instante_ms, timbre_ms,
     resultado, modo_aplicado, puntuacion, categoria, motivos, duracion_ms, resultado_saliente,
-    notificacion_pregunta, nivel_aviso
+    notificacion_pregunta, nivel_aviso, senales
 )
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 ultimoId:
 SELECT last_insert_rowid();
 
 completar:
 UPDATE evento_llamada
-SET puntuacion = :puntuacion, categoria = :categoria, motivos = :motivos, nivel_aviso = :nivel_aviso
+SET puntuacion = :puntuacion, categoria = :categoria, motivos = :motivos, nivel_aviso = :nivel_aviso,
+    senales = :senales
 WHERE id = :id;
 
 actualizarEstado:
@@ -120,6 +124,23 @@ FROM evento_llamada
 LEFT JOIN etiqueta_usuario ON etiqueta_usuario.evento_id = evento_llamada.id
 WHERE instante_ms >= :desde_ms
 ORDER BY instante_ms DESC, evento_llamada.id DESC;
+
+-- Las que se pueden compartir ahora y las que ya tiene el servidor.
+paraCompartir:
+SELECT *
+FROM evento_llamada
+WHERE numero_nacional IS NOT NULL AND (instante_ms >= :desde_ms OR id IN (SELECT evento_id FROM envio))
+ORDER BY instante_ms, id;
+
+porNumeroNacional:
+SELECT *
+FROM evento_llamada
+WHERE numero_nacional = :numero_nacional;
+
+entre:
+SELECT *
+FROM evento_llamada
+WHERE instante_ms >= :desde_ms AND instante_ms < :hasta_ms;
 
 contarPorModoDesde:
 SELECT modo_aplicado, count(*) AS total

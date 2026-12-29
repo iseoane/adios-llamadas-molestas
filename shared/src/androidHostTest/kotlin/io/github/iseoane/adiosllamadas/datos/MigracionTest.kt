@@ -43,10 +43,44 @@ class MigracionTest {
 
     @Test
     fun laBaseMigradaTieneElMismoEsquemaQueUnaNueva() {
-        BaseDatos.Schema.migrate(driver, 1, BaseDatos.Schema.version)
+        for (version in 1L..3L) {
+            File("src/commonMain/sqldelight/esquemas/$version.db").copyTo(fichero, overwrite = true)
+            val anterior = JdbcSqliteDriver("jdbc:sqlite:${fichero.path}")
 
-        assertEquals(esquema(driverEnMemoria()), esquema(driver))
+            BaseDatos.Schema.migrate(anterior, version, BaseDatos.Schema.version)
+
+            assertEquals(esquema(driverEnMemoria()), esquema(anterior), "desde la versión $version")
+            anterior.close()
+        }
     }
+
+    @Test
+    fun conservaElHistorialLasRespuestasLosSilenciadosYLosAjustesDeLaVersion3() = runBlocking {
+        File("src/commonMain/sqldelight/esquemas/3.db").copyTo(fichero, overwrite = true)
+        for (orden in datosDeLaVersion3) driver.execute(null, orden, 0)
+
+        BaseDatos.Schema.migrate(driver, 3, BaseDatos.Schema.version)
+
+        val base = crearBaseDatos(driver)
+        val llamada = RepositorioLlamadas(base, Dispatchers.Unconfined).recientes(10).first().single()
+        assertEquals(NivelAviso.AMARILLO, llamada.datos.nivel)
+        assertEquals(emptySet(), llamada.datos.senales)
+        assertEquals(Respuesta.PUBLICIDAD, base.etiquetaUsuarioQueries.porEvento(5).executeAsOne().respuesta)
+        assertEquals("612345678", base.numeroSilenciadoQueries.activos().executeAsOne().numero_nacional)
+        assertEquals("RECHAZAR", base.ajustesQueries.leer("modo_400").executeAsOne())
+    }
+
+    private val datosDeLaVersion3 =
+        listOf(
+            """
+            INSERT INTO evento_llamada VALUES
+                (5, '612345678', '612345678', 'MOVIL', 'ENTRANTE', 2000, 4000, 'CONTESTADA', 'NINGUNO', 45,
+                    'SOSPECHOSA', '[]', 20000, NULL, 1, 'AMARILLO')
+            """,
+            "INSERT INTO etiqueta_usuario VALUES (1, 5, '612345678', 'PUBLICIDAD', 2000, 3000, 0, 0)",
+            "INSERT INTO numero_silenciado VALUES ('612345678', 'MARCADO', 1, 3000, 1)",
+            "INSERT INTO ajustes VALUES ('modo_400', 'RECHAZAR')",
+        )
 
     @Test
     fun alAnadirElNivelLasLlamadasDeLaVersion2SeConservanSinNivel() = runBlocking {

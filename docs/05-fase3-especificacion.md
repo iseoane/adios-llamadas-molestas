@@ -70,7 +70,7 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 ### Cuándo se envía
 
 - Una llamada **sin marcar** espera a que pasen las 24 horas de `Plazos.RESPUESTA`. Así, quien contesta «Alguien que conozco» dentro del plazo no la ha compartido antes.
-- Una llamada **marcada** sale en el siguiente envío. Si la respuesta cambia, se manda la corrección con el mismo identificador; si pasa a «Alguien que conozco», se pide borrarla.
+- Una llamada **marcada** sale en el siguiente envío. Si la respuesta cambia, se manda la corrección con el mismo identificador; si pasa a «Alguien que conozco», se pide borrarla. Si se retira la marca y no se puede mandar la corrección, porque no hay permiso o no se puede mirar la agenda, se pide borrar la llamada: la marca no se queda en el servidor.
 - Los envíos se intentan cada 12 horas con conexión. Lo que no salga en 7 días desde que se podía enviar se descarta.
 
 ### Qué datos lleva cada llamada
@@ -169,7 +169,7 @@ Al empezar la fase 4 habrá, como mucho, los últimos 90 días de llamadas. Bast
 ### Envío y lista
 
 - `SelectorEnvio`: decide qué llamadas salen, cuándo y con qué datos.
-- `ClienteServidor`: interfaz con las cinco peticiones. La implementa cada plataforma.
+- `ClienteServidor`: las cinco peticiones y lo que significa cada respuesta. Cada plataforma implementa solo `Conexion`, que manda una petición, no lanza errores ni sigue redirecciones.
 - `Sincronizador`: envía, corrige, borra, renueva el identificador y baja la lista. No sabe nada de Android.
 - Los plazos nuevos van en `Plazos`: `ENVIO_REINTENTOS` (7 días), `RENOVAR_IDENTIFICADOR` (90 días) y `SINCRONIZAR` (12 horas).
 

@@ -3,6 +3,7 @@ package io.github.iseoane.adiosllamadas.datos
 
 import io.github.iseoane.adiosllamadas.Categoria
 import io.github.iseoane.adiosllamadas.NivelAviso
+import io.github.iseoane.adiosllamadas.Senal
 import io.github.iseoane.adiosllamadas.TipoNumero
 
 enum class Direccion {
@@ -46,7 +47,7 @@ enum class ModoAplicado {
  * nulo si no se pudo medir o no se contestó; [resultadoSaliente] es lo que pasó al devolver esta llamada,
  * nulo si el usuario no lo ha dicho;
  * [notificacionPregunta] dice si ya se mostró «¿Quién te ha llamado?»; [nivel] es el de aviso que tenía
- * la llamada al llegar.
+ * la llamada al llegar, y [senales], las que contaron en su puntuación.
  */
 data class DatosEvento(
     val numeroOriginal: String?,
@@ -64,6 +65,7 @@ data class DatosEvento(
     val resultadoSaliente: ResultadoSaliente? = null,
     val notificacionPregunta: Boolean = false,
     val nivel: NivelAviso = NivelAviso.NINGUNO,
+    val senales: Set<Senal> = emptySet(),
 )
 
 /** Llamada del historial, con el identificador que le dio la base. */

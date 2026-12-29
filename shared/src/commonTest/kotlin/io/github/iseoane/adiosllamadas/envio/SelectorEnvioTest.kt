@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.envio
 
 import io.github.iseoane.adiosllamadas.COMERCIAL
+import io.github.iseoane.adiosllamadas.EstadoAgenda
 import io.github.iseoane.adiosllamadas.FIJO
 import io.github.iseoane.adiosllamadas.MOVIL
 import io.github.iseoane.adiosllamadas.Motivos
@@ -35,10 +36,11 @@ class SelectorEnvioTest {
 
     private fun candidata(
         numero: String = MOVIL,
-        agenda: Agenda = Agenda.NO_ESTA,
+        agenda: EstadoAgenda = EstadoAgenda.FUERA,
         cambiar: DatosEvento.() -> DatosEvento = { this },
     ): CandidataEnvio {
-        val evento = evento(numero, LLEGADA)
+        // Contestada: sin conversación, el servidor no admite una respuesta.
+        val evento = evento(numero, LLEGADA, duracionMs = 20_000)
         return CandidataEnvio(evento.copy(datos = evento.datos.cambiar()), ID, orden = 1, agenda = agenda)
     }
 
@@ -125,7 +127,7 @@ class SelectorEnvioTest {
 
     @Test
     fun deLaAgendaOSinPoderMirarlaNoSaleNingunNumero() {
-        for (agenda in listOf(Agenda.ESTA, Agenda.SIN_COMPROBAR)) {
+        for (agenda in listOf(EstadoAgenda.EN_AGENDA, EstadoAgenda.SIN_COMPROBAR)) {
             assertEquals(false, sale(candidata(MOVIL, agenda).respondida(Respuesta.PUBLICIDAD)))
             assertEquals(false, sale(candidata(COMERCIAL, agenda)))
         }
@@ -188,6 +190,14 @@ class SelectorEnvioTest {
     // Correcciones y bajas.
 
     @Test
+    fun siNoLlegoLaRespuestaSeRepiteLoMismo() {
+        val sinConfirmar = candidata().let { it.copy(enviada = enviada(it), confirmada = false) }
+
+        assertEquals(sinConfirmar.enviada, enviada(sinConfirmar))
+        assertEquals(DecisionEnvio.Nada, decidir(sinConfirmar, llegada + 9.days))
+    }
+
+    @Test
     fun loYaEnviadoNoSeRepite() {
         val marcada = candidata().respondida(Respuesta.PUBLICIDAD)
         for (candidata in listOf(candidata(), marcada)) {
@@ -216,9 +226,9 @@ class SelectorEnvioTest {
             listOf(
                 marcada.respondida(Respuesta.CONOCIDO),
                 marcada.respondida(Respuesta.NO_LO_SE),
-                marcada.copy(agenda = Agenda.ESTA),
+                marcada.copy(agenda = EstadoAgenda.EN_AGENDA),
                 marcada.copy(silenciadoAMano = true),
-                marcada.copy(respuestaDelNumero = Respuesta.CONOCIDO, agenda = Agenda.SIN_COMPROBAR),
+                marcada.copy(respuestaDelNumero = Respuesta.CONOCIDO, agenda = EstadoAgenda.SIN_COMPROBAR),
             )
         for (candidata in yaNo) {
             val conEnvio = candidata.copy(enviada = enviada)
@@ -234,9 +244,27 @@ class SelectorEnvioTest {
         val pendiente = marcada.copy(enviada = enviada(candidata()))
 
         assertEquals(DecisionEnvio.Nada, decidir(pendiente, colaborarDesde = null))
-        assertEquals(DecisionEnvio.Nada, decidir(pendiente.copy(agenda = Agenda.SIN_COMPROBAR)))
+        assertEquals(DecisionEnvio.Nada, decidir(pendiente.copy(agenda = EstadoAgenda.SIN_COMPROBAR)))
         // Al volver a dar el permiso, lo enviado antes se sigue pudiendo corregir.
         assertEquals(true, decidir(pendiente, colaborarDesde = llegada + 1.hours) is DecisionEnvio.Enviar)
+    }
+
+    @Test
+    fun retirarUnaMarcaQueNoSePuedeCorregirBorraLaLlamada() {
+        val marcada = candidata().respondida(Respuesta.PUBLICIDAD)
+        val retirada = marcada.respondida(Respuesta.NO_LO_SE).copy(enviada = enviada(marcada))
+
+        assertNull(enviada(retirada).respuesta)
+        assertEquals(DecisionEnvio.DarDeBaja, decidir(retirada, colaborarDesde = null))
+        assertEquals(DecisionEnvio.DarDeBaja, decidir(retirada.copy(agenda = EstadoAgenda.SIN_COMPROBAR)))
+        assertEquals(DecisionEnvio.DarDeBaja, decidir(retirada, llegada + 9.days))
+    }
+
+    @Test
+    fun loQueNoSeSabeSiLlegoSoloSeRepiteSiEsPosteriorAlPermiso() {
+        val sinConfirmar = candidata().let { it.copy(enviada = enviada(it), confirmada = false) }
+
+        assertEquals(DecisionEnvio.Nada, decidir(sinConfirmar, colaborarDesde = llegada + 1.hours))
     }
 
     // Con qué datos.
@@ -283,12 +311,12 @@ class SelectorEnvioTest {
     @Test
     fun laPuntuacionSeOmiteSiCuentaAlgoQueNoSeComparte() {
         val normales = setOf(Senal.CERCANIA_400, Senal.MISMA_FRANJA)
-        val candidata = candidata { copy(puntuacion = 45) }.copy(senales = normales)
+        val candidata = candidata { copy(puntuacion = 45, senales = normales) }
         assertEquals(45, enviada(candidata).puntuacion)
         assertEquals(normales, enviada(candidata).senales)
 
         for (reservada in listOf(Senal.DEVOLUCION_SIN_EXITO, Senal.CONVERSACION_REAL)) {
-            val llamada = enviada(candidata.copy(senales = normales + reservada))
+            val llamada = enviada(candidata { copy(puntuacion = 45, senales = normales + reservada) })
             assertNull(llamada.puntuacion)
             assertEquals(normales, llamada.senales)
         }

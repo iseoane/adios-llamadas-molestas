@@ -1,0 +1,29 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+-- Versión 3 a 4: lo que necesita la fase 3. De las llamadas anteriores no se sabe qué señales se cumplieron.
+ALTER TABLE evento_llamada ADD COLUMN senales TEXT NOT NULL DEFAULT '[]';
+
+CREATE TABLE identificador (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    secreto TEXT NOT NULL UNIQUE,
+    estado TEXT NOT NULL,
+    desde_ms INTEGER NOT NULL,
+    conservar_hasta_ms INTEGER
+);
+
+CREATE TABLE envio (
+    evento_id INTEGER NOT NULL PRIMARY KEY REFERENCES evento_llamada (id),
+    id_envio TEXT NOT NULL UNIQUE,
+    identificador_id INTEGER NOT NULL REFERENCES identificador (id),
+    confirmado INTEGER NOT NULL,
+    enviado_ms INTEGER NOT NULL,
+    contenido TEXT NOT NULL,
+    quiza_marcada INTEGER NOT NULL
+);
+
+CREATE INDEX envio_identificador_id ON envio (identificador_id);
+
+CREATE TABLE numero_remoto (
+    numero_nacional TEXT NOT NULL PRIMARY KEY,
+    silenciar INTEGER NOT NULL,
+    version INTEGER NOT NULL
+);
