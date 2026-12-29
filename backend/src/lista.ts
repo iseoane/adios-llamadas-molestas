@@ -32,15 +32,19 @@ function leerDesde(parametros: URLSearchParams): number | null {
 }
 
 async function buscarCambios(base: D1Database, desde: number) {
-  const lista = await base.prepare("SELECT version, borrada_hasta FROM lista").first<{ version: number; borrada_hasta: number }>();
-  if (lista === null) throw new Error("Falta la lista.");
-  const { version, borrada_hasta } = lista;
+  // En una transacción: si no, la tarea programada puede borrar versiones entre una lectura y la otra.
+  const [lista, versiones] = await base.batch<{ version: number; borrada_hasta: number; cambios: string }>([
+    base.prepare("SELECT version, borrada_hasta FROM lista"),
+    base
+      .prepare("SELECT cambios FROM version_lista WHERE version > ?1 AND version <= ?1 + ?2 ORDER BY version")
+      .bind(desde, VERSIONES_MAXIMAS),
+  ]);
+  const fila = lista?.results[0];
+  if (fila === undefined || versiones === undefined) throw new Error("Falta la lista.");
+  const { version, borrada_hasta } = fila;
   if (desde > version || desde < borrada_hasta || version - desde > VERSIONES_MAXIMAS) return null;
+  const { results } = versiones;
 
-  const { results } = await base
-    .prepare("SELECT cambios FROM version_lista WHERE version > ? AND version <= ? ORDER BY version")
-    .bind(desde, version)
-    .all<{ cambios: string }>();
   // De un número que cambió varias veces vale lo último.
   const ultimo = new Map<string, keyof Cambios>();
   for (const { cambios } of results) {

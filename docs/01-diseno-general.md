@@ -82,7 +82,7 @@ El móvil envía eventos solo si el usuario lo activa, y recibe las listas en de
 
 ## Stack y estructura de módulos
 
-La lógica se escribe una vez en Kotlin Multiplatform (KMP) y la usan Android e iOS; el backend la reutiliza compilada a JavaScript, si la prueba de la fase 3 sale bien (ver «Alojamiento elegido»). Solo son nativas las piezas que cada sistema obliga: el filtrado de llamadas en Android y la extensión de identificación en iOS.
+La lógica se escribe una vez en Kotlin Multiplatform (KMP) y la usan Android e iOS; el backend está en TypeScript y pasa los mismos casos de prueba (ver «Alojamiento elegido»). Solo son nativas las piezas que cada sistema obliga: el filtrado de llamadas en Android y la extensión de identificación en iOS.
 
 ```
 shared/        Kotlin Multiplatform
@@ -90,13 +90,13 @@ shared/        Kotlin Multiplatform
                SQLDelight, cliente de la API, sincronización de listas
 androidApp/    Kotlin: CallScreeningService, receptor PHONE_STATE, notificaciones, UI
 iosApp/        Swift: app + Call Directory Extension (lee la lista de un App Group)
-backend/       Cloudflare Workers (TypeScript): API, agregación; reutiliza shared/ compilado a JavaScript
+backend/       Cloudflare Workers (TypeScript): API, agregación; no usa shared/: pasa los mismos casos de prueba
 ```
 
 | Pieza | Android | iOS | Backend |
 | --- | --- | --- | --- |
-| Normalización, regla del 400, motor de puntuación | shared | shared | shared (recalcula y valida con las mismas reglas) |
-| Modelos y serialización (kotlinx.serialization) | shared | shared | shared |
+| Normalización, regla del 400, motor de puntuación | shared | shared | TypeScript propio: valida con los mismos casos de prueba |
+| Modelos y serialización (kotlinx.serialization) | shared | shared | TypeScript propio, según `contrato/` |
 | Base de datos local (SQLDelight) | shared | shared | — |
 | Sincronización | shared | shared | — |
 | Conexión, tras una interfaz de `shared` | `HttpURLConnection` | La de iOS | — |
@@ -107,7 +107,7 @@ Motivos para elegir KMP frente a Flutter o React Native:
 
 - El filtrado de Android se ejecuta en segundo plano con pocos segundos de margen. Con KMP llama a la lógica compartida sin puentes; Flutter o React Native tendrían que arrancar su motor dentro del servicio.
 - Las extensiones de iOS tienen límites de memoria estrictos. La extensión en Swift puro solo lee la lista que la app principal deja en el App Group.
-- El backend puede reutilizar las reglas del módulo compartido compiladas a JavaScript (por comprobar en la fase 3).
+- El backend no reutiliza el módulo compartido: necesita muy poco, y los casos de `contrato/` evitan que las dos versiones se separen.
 
 Idioma: todo en castellano, porque la app es solo para el mercado español. Clases, funciones, tablas, columnas, comentarios, mensajes de commit, documentación y textos de interfaz van en castellano, sin tildes ni eñes en los identificadores (`numeroNacional`, `TipoNumero.MOVIL`). Solo quedan en inglés las palabras de Kotlin y las APIs de Android y de las librerías.
 
@@ -189,7 +189,7 @@ Nada queda pendiente para siempre: las notificaciones desaparecen solas y la pre
 | Responder o cambiar la respuesta | 24 horas desde la llamada | El detalle muestra “Ya no se puede responder” |
 | Envío de respuestas pendientes (fase 3) | 7 días de reintentos | Se descartan |
 
-Las notificaciones caducan con `setTimeoutAfter()`. Los plazos son constantes con nombre en el módulo compartido, y el servidor vuelve a comprobar el de 24 horas.
+Las notificaciones caducan con `setTimeoutAfter()`. Los plazos son constantes con nombre en el módulo compartido. El de 24 horas lo comprueba solo el móvil: el servidor no podría probarlo.
 
 ### Interfaz: accesibilidad y modo oscuro
 
@@ -424,7 +424,7 @@ No se envían nunca: la agenda, números que estén en ella, el número propio d
 | Tabla | Contenido | Conservación |
 | --- | --- | --- |
 | `eventos` | Eventos en bruto; un proceso diario borra los caducados por tandas | 90 días |
-| `reputacion_numero` | Número, destinatarios por día, % no contestadas, etiquetas, nivel | Mientras haya actividad, y 12 meses después |
+| `reputacion_numero` | Número, destinatarios por día, % no contestadas, etiquetas, nivel | Mientras queden llamadas suyas: como mucho, 90 días desde la última |
 | `par_numeros` | 400, móvil, soporte, confianza, lift, última vez visto | 12 meses |
 | `campana` | id, números, primera y última actividad | 12 meses |
 | `dispositivo` | id seudónimo, reputación como informante, límites | Rotación periódica del id |
@@ -443,7 +443,7 @@ El número del llamante es un dato personal, aunque sea de una empresa, porque d
 - Solo se envían las llamadas posteriores al consentimiento, nunca las que ya estaban en el historial (decisión del autor del 29/12/2026).
 - La decisión se toma en el móvil; la app funciona sin enviar nada.
 - Minimización: hora redondeada, sin agenda, sin número propio, identificador de dispositivo seudónimo y rotatorio.
-- Conservación: eventos en bruto 90 días, datos agregados 12 meses.
+- Conservación: eventos en bruto 90 días; la reputación de un número se borra al quedarse sin ellos; pares y campañas (fase 4), 12 meses.
 - Umbral mínimo: un número no se marca hasta que lo reportan al menos 5 usuarios distintos.
 - Procedimiento de reclamación para quien considere que su número está mal marcado (derechos de rectificación y oposición).
 - Evaluación de impacto (EIPD) antes de abrir el backend, porque se tratan datos de terceros a escala.
@@ -459,7 +459,7 @@ Si la app decide qué es spam, alguien intentará marcar a un competidor o limpi
 | Eventos falsos desde emuladores o scripts | Códigos de invitación en la prueba cerrada; Play Integrity API antes de abrir a cualquiera |
 | Un dispositivo que envía muchos reportes | Límite de eventos y respuestas por dispositivo y día |
 | Marcar un número sin haber hablado con él | Publicidad y estafa solo tras una llamada contestada de 5 s o más; el servidor descarta respuestas sin un evento de llamada contestada del mismo dispositivo |
-| Marcar números antiguos en masa | Plazo de 24 h entre la llamada y la respuesta, comprobado en el móvil y en el servidor |
+| Marcar números antiguos en masa | Plazo de 24 h entre la llamada y la respuesta, comprobado en el móvil |
 | App modificada que se salta las comprobaciones | Play Integrity y consenso: un número solo se marca cuando lo marcan al menos 5 usuarios distintos |
 | Campaña coordinada contra un número | Detección de picos de reportes sobre un número; revisión antes de marcarlo |
 | Informantes poco fiables | Reputación del dispositivo: pesa más quien coincide habitualmente con el consenso |
@@ -522,7 +522,7 @@ Reglas para construirlo:
 - **Límite de esa garantía.** Cubre dónde se guarda y funciona la base, no dónde se atiende cada petición: el programa se ejecuta en el centro de datos más cercano a la persona. La EIPD y la política de privacidad tienen que decirlo y nombrar a Cloudflare como encargado del tratamiento.
 - **Sin rastro de más.** Se apagan los [registros automáticos de peticiones](https://developers.cloudflare.com/workers/observability/logs/workers-logs/) y la dirección IP no se guarda.
 - **Cálculo por partes.** Cada envío marca los números que cambian; una tarea programada recalcula unos pocos cada vez. Nunca se cruzan todos los eventos de golpe.
-- **Lenguaje.** TypeScript para la API, porque Cloudflare lo admite de forma directa y no ejecuta Ktor. La primera tarea de la fase 3 prueba a compilar `shared` a JavaScript y a usar desde ahí la normalización y los plazos. Si no compensa, se reescriben en TypeScript y las dos versiones pasan los mismos casos de prueba.
+- **Lenguaje.** TypeScript para la API, porque Cloudflare lo admite de forma directa y no ejecuta Ktor. No se compila `shared` a JavaScript, porque no compensa (`docs/notas-servidor.md`): lo poco que hace falta está en TypeScript y las dos versiones pasan los mismos casos de prueba.
 - **Play Integrity.** Una comprobación por envío, no por evento: Google permite [10.000 al día](https://developer.android.com/google/play/integrity/setup) de partida.
 - **Salida.** El esquema usa SQL corriente y la API no depende de Cloudflare en su contrato, para poder pasar a otro servidor.
 
@@ -583,7 +583,7 @@ Preguntas abiertas:
 - [ ] ¿Reacciona el marcador de forma distinta si la llamada se rechaza o se deja sonar? Medirlo en el backend.
 - [ ] ¿Compensa un acuerdo con Tellows para tener cobertura inicial?
 - [ ] ¿Sigue disponible Should I Answer? en la App Store de España?
-- [ ] ¿Se puede usar `shared` compilado a JavaScript en Cloudflare Workers? Primera tarea de la fase 3.
+- [x] ¿Se usa `shared` compilado a JavaScript en Cloudflare Workers? No: no compensa (29/12/2026).
 - [ ] ¿Cuánto procesador gastan de verdad las peticiones y las consultas en una cuenta gratuita de Cloudflare?
 
 ## Plan por fases

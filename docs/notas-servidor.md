@@ -40,6 +40,8 @@ Medido en el ordenador, con la base local:
 | Repetir un lote ya guardado | 0 |
 | Borrar una llamada | 1 |
 
+Cada lote que suma al límite escribe además 1 fila, la del contador. En un lote de 100 llamadas se leen unas 9 filas por llamada. Se busca por `id`: por el índice del dispositivo, las lecturas crecerían con sus llamadas guardadas.
+
 Con las que añade el recuento del hito 3 se queda cerca de las 8 por llamada que calculó el diseño general: unas 12.000 llamadas al día en el plan gratuito.
 
 **Pendiente para el hito 8:** el servidor no limita cuántas peticiones hace un mismo origen. Con 100.000 al día, cualquiera podría gastar las del plan gratuito y dejar el servicio parado hasta la medianoche UTC. Las apps seguirían funcionando y reintentarían después. Al publicar hay que poner un límite por origen en Cloudflare.
@@ -57,7 +59,7 @@ Medido en el ordenador, con la base local:
 
 - **Una pasada cada media hora, con 1.000 números como mucho.** Da para 48.000 números al día.
 - **La completa se rehace una vez al día.** Cada media hora gastaría casi todas las lecturas gratuitas. Quien la baja pide después los cambios que falten.
-- **Tope:** D1 no admite textos de más de 2 MB, unos 160.000 números. Si se alcanza, la completa deja de actualizarse, pero los cambios siguen llegando.
+- **Tope:** D1 no admite textos de más de 2 MB, unos 160.000 números. Si se alcanza, la completa deja de actualizarse y, como se escribe en la misma transacción, tampoco se borran las versiones viejas. Los cambios siguen llegando; pero, pasadas 200 versiones, quien baje la completa volverá a recibirla entera cada vez.
 
 Se hace a mano en la base, con `wrangler d1 execute`; los números afectados se recuentan solos en la siguiente pasada:
 

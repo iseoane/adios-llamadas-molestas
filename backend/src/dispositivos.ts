@@ -9,20 +9,15 @@ import { DIA_MS, dia } from "./tiempo";
  */
 const DIAS_MINIMOS_PARA_RENOVAR = 85;
 
-export interface Dispositivo {
-  id: number;
-  retirado: boolean;
-}
-
 const INSERTAR = `
   INSERT INTO dispositivo (id, resumen_secreto, dia_alta, dia_contadores)
   SELECT ?1, ?2, ?3, ?3`;
 
 /** El dispositivo de ese secreto, también si está retirado. */
-export async function autenticar(peticion: Request, base: D1Database): Promise<Dispositivo> {
+export async function autenticar(peticion: Request, base: D1Database): Promise<number> {
   const fila = await buscar(base, await resumenDelSecreto(peticion));
   if (fila === null) throw new Rechazo(401);
-  return { id: fila.id, retirado: fila.dia_retirada !== null };
+  return fila.id;
 }
 
 export async function darDeAlta(peticion: Request, base: D1Database, ahoraMs: number): Promise<Response> {
@@ -46,7 +41,10 @@ export async function darDeAlta(peticion: Request, base: D1Database, ahoraMs: nu
       .bind(idAleatorio(), resumen, dia(ahoraMs), resumenCodigo),
     base.prepare("UPDATE invitacion SET usada = 1 WHERE resumen_codigo = ? AND usada = 0").bind(resumenCodigo),
   ]);
-  if (alta?.results.length !== 1) throw new Rechazo(401);
+  if (alta?.results.length === 1) return hecho();
+  // La misma alta, en curso a la vez, ha gastado el código.
+  const otra = await buscar(base, resumen);
+  if (otra === null || otra.dia_retirada !== null) throw new Rechazo(401);
   return hecho();
 }
 
@@ -60,11 +58,7 @@ export async function renovar(peticion: Request, base: D1Database, ahoraMs: numb
 
   const actual = await buscar(base, resumen);
   if (actual === null) throw new Rechazo(401);
-  if (actual.dia_retirada !== null) {
-    // Una renovación repetida: el nuevo ya está dado de alta.
-    if ((await buscar(base, resumenNuevo)) === null) throw new Rechazo(401);
-    return hecho();
-  }
+  if (actual.dia_retirada !== null) return repetida(base, resumenNuevo);
   if (actual.dia_alta > dia(ahoraMs - DIAS_MINIMOS_PARA_RENOVAR * DIA_MS)) throw new Rechazo(400);
 
   const id = idAleatorio();
@@ -80,7 +74,15 @@ export async function renovar(peticion: Request, base: D1Database, ahoraMs: numb
       .prepare("UPDATE dispositivo SET dia_retirada = ?1 WHERE id = ?2 AND EXISTS (SELECT 1 FROM dispositivo WHERE id = ?3)")
       .bind(dia(ahoraMs), actual.id, id),
   ]);
-  if (alta?.results.length !== 1) throw new Rechazo(400);
+  if (alta?.results.length === 1) return hecho();
+  // No ha entrado: o la ha hecho otra petición a la vez, o ese secreto no se puede usar.
+  if ((await buscar(base, resumen))?.dia_retirada == null) throw new Rechazo(400);
+  return repetida(base, resumenNuevo);
+}
+
+// Una renovación sobre un secreto ya retirado solo vale si el nuevo está dado de alta.
+async function repetida(base: D1Database, resumenNuevo: string): Promise<Response> {
+  if ((await buscar(base, resumenNuevo)) === null) throw new Rechazo(401);
   return hecho();
 }
 

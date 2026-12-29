@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { alta, crearInvitacion, enviar, filas, id, llamada, pedir, pendientes, secreto, vaciar } from "./ayudas";
+import { darDeAlta, renovar } from "../src/dispositivos";
+import { alta, conOtraEnMedio, crearInvitacion, enviar, filas, id, llamada, pedir, pendientes, peticion, secreto, vaciar } from "./ayudas";
 
 const DIA = 24 * 60 * 60_000;
 const AHORA = Date.parse("2026-12-20T10:20:00Z");
@@ -29,6 +30,14 @@ describe("el alta", () => {
     await crearInvitacion("ABCD1234");
     const estados = await Promise.all([1, 2, 3, 4].map((numero) => pedirAlta(numero, "ABCD1234")));
     expect(estados.sort()).toEqual([204, 401, 401, 401]);
+  });
+
+  it("repetida mientras la primera sigue en curso, tampoco falla", async () => {
+    await crearInvitacion("ABCD1234");
+    const laMisma = () => peticion("/v1/alta", { secreto: secreto(1), cuerpo: { codigo: "ABCD1234" } });
+    const base = conOtraEnMedio(() => darDeAlta(laMisma(), env.BASE, Date.now()));
+    expect((await darDeAlta(laMisma(), base, Date.now())).status).toBe(204);
+    expect(await filas("SELECT * FROM dispositivo")).toHaveLength(1);
   });
 
   it("no guarda el secreto ni el código, y del alta solo el día", async () => {
@@ -76,6 +85,15 @@ describe("la renovación", () => {
       { dia_alta: "2026-12-20", dia_retirada: "2027-03-20" },
       { dia_alta: "2027-03-20", dia_retirada: null },
     ]);
+  });
+
+  it("repetida mientras la primera sigue en curso, tampoco falla", async () => {
+    const viejo = await alta(1);
+    vi.setSystemTime(AHORA + 90 * DIA);
+    const laMisma = () => peticion("/v1/renovar", { secreto: viejo, cuerpo: { nuevo: secreto(2) } });
+    const base = conOtraEnMedio(() => renovar(laMisma(), env.BASE, Date.now()));
+    expect((await renovar(laMisma(), base, Date.now())).status).toBe(204);
+    expect(await filas("SELECT * FROM dispositivo WHERE dia_retirada IS NULL")).toHaveLength(1);
   });
 
   it("no deja hacerse pasar por varias personas renovando seguido", async () => {

@@ -107,7 +107,7 @@ Responde `200` con las llamadas que rechaza para siempre. Las demás están guar
 | `ID` | El `id` ya existe con otros datos o es de otro dispositivo |
 | `RETIRADO` | Es una llamada nueva con un secreto retirado |
 
-Límites por secreto y día, en UTC: 200 llamadas nuevas y 20 respuestas nuevas o cambiadas. Un lote que se pase da `429` entero. Repetir lo ya guardado y dar de baja no cuentan.
+Límites por secreto y día, en UTC: 200 llamadas nuevas y 20 respuestas nuevas o cambiadas por otra. Un lote que se pase da `429` entero. Repetir lo ya guardado, quitar una respuesta y dar de baja no cuentan.
 
 ## `POST /v1/borrar`
 

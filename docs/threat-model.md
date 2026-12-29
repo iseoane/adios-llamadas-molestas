@@ -81,14 +81,14 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
   - I6 Toda llamada recibida pasa por `leerLote` antes de usarse. Un campo de más, un valor desconocido o un número que no se comparte se rechaza. Enforced: `backend/src/contrato.ts` `leerLote`, `leerLlamada`.
   - I7 Un lote tiene como mucho 100 elementos y 20 respuestas, sin identificadores repetidos. Enforced: `backend/src/contrato.ts` `leerLote`.
   - I13 Salvo la lista, toda petición exige un secreto de 64 cifras hexadecimales; del secreto y del código de invitación solo se guarda el SHA-256. Enforced: `backend/src/peticion.ts` `resumenDelSecreto`; `backend/src/dispositivos.ts` `autenticar`.
-  - I14 Un dispositivo solo cambia, da de baja o borra sus propias llamadas, y la respuesta no le dice si existe la de otro. Enforced: `backend/src/llamadas.ts` `esLaMisma`, `guardar`; `backend/src/dispositivos.ts` `borrar`.
+  - I14 Un dispositivo solo cambia, da de baja o borra sus propias llamadas, y la respuesta a una baja no le dice si existe la de otro. Enviar una llamada con el `id` de otro sí se rechaza con `ID`: son 128 bits al azar y no se pueden adivinar. Enforced: `backend/src/llamadas.ts` `LA_MISMA`, `guardar`; `backend/src/dispositivos.ts` `borrar`.
   - I15 Un código de invitación vale para un solo secreto, y un secreto no se renueva antes de 85 días. Enforced: `backend/src/dispositivos.ts` `darDeAlta`, `renovar`.
-  - I16 El límite diario se comprueba en la misma transacción que escribe. Enforced: `backend/src/llamadas.ts` `contar`.
+  - I16 El límite diario, y qué llamada es nueva o corregida, se deciden en la misma transacción que escribe. Enforced: `backend/src/llamadas.ts` `guardar`, `contar`.
   - I17 Del cuerpo no se leen más de 64 KiB. Enforced: `backend/src/peticion.ts` `leerJson`.
   - I18 Los valores llegan a la base como parámetros, nunca dentro del texto de la consulta. Enforced: `backend/src/llamadas.ts` `guardar`; `backend/src/dispositivos.ts`.
   - I19 Ningún error explica qué ha fallado, y no se escribe nada en los registros. Enforced: `backend/src/indice.ts` `fetch`.
   - I20 Un número entra en la lista solo si lo marcaron suficientes dispositivos distintos, y solo un móvil puede quedar para silenciar. Un 400 no entra nunca. Enforced: `backend/src/reputacion.ts` `recontar`.
-  - I21 Un número excluido por una reclamación no está en la lista, lo marque quien lo marque. Enforced: `backend/src/reputacion.ts` `recontar`; `backend/migraciones/0003_lista.sql` `al_excluir`.
+  - I21 Un número excluido por una reclamación sale de la lista en la pasada que lo recuenta y no vuelve mientras siga excluido, lo marque quien lo marque. La lista completa puede llevarlo hasta que se rehace, una vez al día; los cambios que la app pide después lo quitan. Enforced: `backend/src/reputacion.ts` `recontar`; `backend/migraciones/0003_lista.sql` `al_excluir`.
   - I22 De un número sin llamadas no se guarda recuento, y ninguna llamada dura más de 90 días. Enforced: `backend/src/reputacion.ts` `caducar`, `recontar`.
   - I23 La lista no dice cuántas personas marcaron un número, ni quiénes. Enforced: `backend/src/lista.ts` `darLista`.
   - I8 Las vistas previas y los registros automáticos están apagados. Enforced: `backend/wrangler.jsonc` `preview_urls`, `observability`.
