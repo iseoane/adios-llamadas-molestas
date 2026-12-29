@@ -1,0 +1,80 @@
+# I0015: Fase 3: la app se conecta al servidor
+
+Type: enhancement
+
+Integration: initiative-branch
+
+Especificación: [fase 3](../../../docs/05-fase3-especificacion.md), hito 4, y [contrato](../../../contrato/README.md). La base es `fase-3`, nunca `main`.
+
+Resultado: la app envía, corrige y borra lo compartido y baja la lista contra el servidor del ordenador, y otro agente ha revisado lo que se integró sin revisión independiente.
+
+Las demás partes de la fase 3 van en iniciativas propias, cada una con su inicio: avisos y pantallas (hito 5), silencio automático (6), web y privacidad (7) y puesta en marcha (8).
+
+## Decisions
+
+- 2026-12-29: Origen (coordinador). Los hitos 0 a 3 se integraron en `fase-3` con los PR #22 a #25, fuera de iniciativa, y las revisiones de seguridad las hizo quien escribió el código. El autor escribió: "Me mosquea que hablas de hitos y no de jobs..". El coordinador propuso volver a los jobs y revisar lo integrado, y preguntó: "¿Abro I0015 así, o prefieres seguir con hitos?". El autor activó el coordinador y escribió: "te estas encargando tu verdad??". Vale para preparar este plan; el inicio está pendiente.
+- 2026-12-29: Reparto (coordinador). Una iniciativa por parte de la fase, y no una sola, porque el autor pidió iniciativas más pequeñas el 2026-12-24 (I0009, «División»).
+
+- 2026-12-29: Inicio. El coordinador enseñó este plan y preguntó: "¿Doy por iniciada la I0015?" y "¿Te parece bien el gasto?", con unas 6 ejecuciones de agentes previstas y 18 como tope. El autor respondió: "Si. Abre iniciativa y atacala". Vale para los tres trabajos: se hacen seguidos y se integran en `fase-3` con la CI en verde, nunca en `main`.
+
+## Before the start
+
+- 2026-12-29 asked: ¿Doy por iniciada la I0015, con los tres trabajos seguidos e integrados en `fase-3`? Answer: "Si. Abre iniciativa y atacala"
+- 2026-12-29 asked: ¿Te parece bien el gasto, unas 6 ejecuciones de agentes y 18 como tope? Answer: "Si. Abre iniciativa y atacala"
+- 2026-12-29 assumed: el borrador de la rama local `feat/fase3-h4-conexion` es el punto de partida de J002. Compila, pero no está probado ni revisado.
+- 2026-12-29 assumed: la revisión de J001 empieza por el servidor y los datos que se envían, y sus correcciones van en el mismo trabajo.
+- 2026-12-29 assumed: todo se prueba en el emulador, con el servidor en el ordenador y números de ejemplo. Nada en el móvil del autor ni en Cloudflare.
+
+## J001
+
+- Status: in-progress
+- Size: M: cuatro pull requests ya integrados, casi todo servidor, con sus pruebas; se comprueba sin emulador.
+- Objective: Un agente que no lo escribió revisa lo integrado en los hitos 0 a 3 y se corrige lo que encuentre.
+- Depends on: None
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: None.
+- Next step: Primera revisión, sobre 10cd198.
+
+### Acceptance
+
+- La revisión cubre todos los cambios de `b34c6fb` a `10cd198`, frente a la especificación, el contrato y el modelo de amenazas.
+- Ningún fallo que bloquee queda abierto; los demás se corrigen o se anotan con su motivo.
+- Cada fallo corregido tiene una prueba que antes fallaba.
+
+## J002
+
+- Status: pending
+- Size: M: migración, envío y lista en `shared`; se comprueba con pruebas, sin emulador.
+- Objective: `shared` guarda lo necesario y sabe enviar, corregir, borrar, renovar y bajar la lista, con la conexión simulada.
+- Depends on: J001
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
+- Blocker: None.
+- Next step: Preparar el encargo al cerrar J001.
+
+### Acceptance
+
+- Las bases de las versiones 1, 2 y 3 se actualizan sin perder historial, respuestas, silenciados ni ajustes.
+- Sin permiso no se envía ninguna llamada, y sin poder comprobar la agenda tampoco; las bajas sí salen.
+- Repetir un envío cuya respuesta se perdió no crea llamadas nuevas ni cambia ningún recuento.
+- Borrar lo compartido sin conexión queda pendiente y se completa después.
+- Una lista con un dato no válido se descarta entera y se conserva la anterior.
+- El secreto no aparece en registros ni en mensajes de error.
+
+## J003
+
+- Status: pending
+- Size: M: conexión, tarea en segundo plano y permisos de Android; necesita emulador y servidor local.
+- Objective: La app se conecta de verdad al servidor del ordenador, en segundo plano, y solo por HTTPS fuera de la versión de depuración.
+- Depends on: J002
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
+- Blocker: None.
+- Next step: Preparar el encargo al cerrar J002.
+
+### Acceptance
+
+- En el emulador, contra el servidor local: compartir, corregir, bajar la lista, quedarse sin conexión y borrar.
+- Sin dirección del servidor al compilar, la app no se conecta.
+- Entra `INTERNET`; `comprobarPermisos` sigue prohibiendo los demás, y los que añade WorkManager quedan anotados.
+- La versión publicable rechaza HTTP.
+- Las llamadas 400 de prueba siguen respondiéndose en menos de 500 ms.
+- `docs/notas-tiendas.md` recoge el resultado de `app-store-compliance`, y `docs/threat-model.md` está al día.
