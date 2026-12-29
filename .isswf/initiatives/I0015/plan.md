@@ -20,6 +20,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-29: Orden (coordinador). J002 ya no espera a J001: lo que cambia el contrato se conoce y va en su encargo.
 - 2026-12-29: Memoria (coordinador). El equipo se quedó sin memoria con dos agentes a la vez y el sistema los paró; no se perdió trabajo. Desde entonces van de uno en uno, y A001 de J002 y la revisión V002 de J001 se lanzaron una segunda vez.
 - 2026-12-29: J001 (coordinador). V002 aprueba las correcciones. F10, tres frases antiguas de `docs/01-diseno-general.md`, pasa a J003.
+- 2026-12-29: J002 (coordinador). Respuestas a las tres dudas de A001. Con compartir apagado también se mira la agenda de lo ya enviado: la especificación pide borrarlo si pasa a contactos, y se corrige tras la revisión. Mirar la agenda al empezar cada pasada vale como «justo antes de enviar»: una pasada dura poco y la siguiente borra lo que haya cambiado. `contrato/README.md` dirá que un código fuera de su tabla cuenta como falta de respuesta.
 
 ## Before the start
 
@@ -53,7 +54,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Lanzar al worker.
+- Next step: Compilación completa y primera revisión de 9e4b443.
 
 ### Acceptance
 
