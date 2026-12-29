@@ -48,6 +48,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 - N3 Que no se compruebe que quien envía es la app oficial. Reason: en esta fase solo se entra con código de invitación. Source: `docs/05-fase3-especificacion.md`, «Contra el abuso».
 - N4 Que varias personas con código de invitación se pongan de acuerdo para marcar un número. Reason: se trata en la fase 4. Source: `docs/05-fase3-especificacion.md`, «Contra el abuso».
 - N5 Que `orden` deje ver que hubo otra llamada en la misma hora, o que `SILENCIADA` deje ver que la persona había silenciado ese número. Reason: riesgo aceptado (assumed). Source: `contrato/README.md`.
+- N6 Que alguien con una app modificada marque un número antes y después de renovar su secreto, y cuente como dos personas. Reason: evitarlo obligaría a guardar qué secreto sustituye a cuál; la app oficial no lo hace (assumed). Source: `docs/05-fase3-especificacion.md`, «Identificador de quien comparte».
 
 ## Validation
 
