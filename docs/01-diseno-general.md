@@ -438,6 +438,7 @@ El número del llamante es un dato personal, aunque sea de una empresa, porque d
     - Dejar que los 400 lleguen a la app, en lugar de bloquearlos en el móvil, en la operadora o con otra app, ayuda a proteger a otros usuarios.
     - Solo se comparte con el permiso de la persona.
     - Qué datos se envían. La lista de la pantalla tiene que coincidir con lo que se envíe de verdad: el evento de «Modelo de datos» lleva hoy más datos que los tres que dibuja el lienzo («Bienvenida: ayudar»), y habrá que igualarlos.
+- Solo se envían las llamadas posteriores al consentimiento, nunca las que ya estaban en el historial (decisión del autor del 29/12/2026).
 - La decisión se toma en el móvil; la app funciona sin enviar nada.
 - Minimización: hora redondeada, sin agenda, sin número propio, identificador de dispositivo seudónimo y rotatorio.
 - Conservación: eventos en bruto 90 días, datos agregados 12 meses.
@@ -464,7 +465,9 @@ Si la app decide qué es spam, alguien intentará marcar a un competidor o limpi
 
 ## Infraestructura, dominio y web
 
-Las fases 1 y 2 no necesitan nada: la app se instala en el propio móvil por ADB. Desde la fase 3 hacen falta una cuenta gratuita de Cloudflare, un dominio y una web sencilla; para publicar, las cuentas de desarrollador.
+Las fases 1 y 2 no necesitan nada: la app se instala en el propio móvil por ADB. Desde la fase 3 hacen falta una cuenta gratuita de Cloudflare y una web sencilla; antes de abrir la fase 3 al público, un dominio; para publicar, las cuentas de desarrollador.
+
+El grupo cerrado de prueba funciona sin dominio (decisión del autor del 29/12/2026): el backend en una dirección `workers.dev`, la web en `iseoane.github.io` y un correo solo para la app. El dominio se compra antes de abrirla a más gente, porque la dirección del backend va dentro de la app: con dominio propio se puede cambiar de proveedor sin dejar atrás a quien no actualice.
 
 ### Qué hace falta y cuándo
 
@@ -472,12 +475,12 @@ Las fases 1 y 2 no necesitan nada: la app se instala en el propio móvil por ADB
 | --- | --- | --- | --- |
 | Cloudflare Workers y D1 | Backend y base de datos, guardada en la UE | Fase 3 | Gratis; 5 USD/mes si se supera el plan gratuito |
 | Copias de seguridad | D1 permite volver a cualquier minuto de los últimos 7 días; además, una exportación periódica cifrada fuera de Cloudflare | Fase 3 | Gratis |
-| Dominio (.es o .app) | `api.` para el backend, `www.` para la web, correo de contacto | Fase 3 | 10–15 €/año |
+| Dominio (.es o .app) | `api.` para el backend, `www.` para la web, correo de contacto | Fase 3, antes de abrirla al público | 10–15 €/año |
 | Web estática | Requisitos de las tiendas y del RGPD (abajo) | Fase 3 | Gratis (GitHub Pages o Cloudflare Pages) |
 | Cuenta de Google Play | Publicar en Android | Fase 5, o antes para pruebas cerradas | 25 USD, pago único |
 | Cuenta de Apple Developer | Publicar en iOS | Fase 5 | 99 USD/año |
 
-Coste de arranque: el dominio. Los precios son aproximados y conviene comprobarlos con cada proveedor.
+Coste de arranque: 0 € para el grupo cerrado de prueba; el dominio, antes de abrirla al público. Los precios son aproximados y conviene comprobarlos con cada proveedor.
 
 ### Camino de coste mínimo
 
@@ -589,7 +592,7 @@ Cada fase es útil por sí sola y solo se pasa a la siguiente cuando se cumple s
    - Criterio de salida: dos semanas de uso propio sin fallos, con todos los 400 registrados.
 2. **Fase 2 — Correlación local.** Motor de puntuación 400 → móvil o fijo, ayuda según la marca del móvil, explicación de los bloqueos ajenos a la app, llamadas salientes, respuesta del usuario (“¿Quién era?”) con sus plazos, modo oscuro y exportación para denunciar (CSV o PDF con fechas, horas y números).
    - Criterio de salida: los avisos sobre las propias llamadas del usuario se revisan a mano y la mayoría acierta.
-3. **Fase 3 — Backend mínimo.** Cloudflare Workers y D1 con los datos en la UE, dominio y web con la política de privacidad. API de eventos y consultas, reputación por número, lista en deltas, consentimiento, Play Integrity y EIPD.
+3. **Fase 3 — Backend mínimo.** Cloudflare Workers y D1 con los datos en la UE, web con la política de privacidad y, antes de abrirla al público, dominio. API de eventos y consultas, reputación por número, lista en deltas, consentimiento, Play Integrity y EIPD. El backend guarda desde el primer día los datos que necesita la fase 4 (decisión del autor del 29/12/2026).
    - Criterio de salida: un grupo cerrado de usuarios de prueba enviando eventos.
 4. **Fase 4 — Campañas y calibración.** Reglas de asociación, grafo de campañas, reputación de informantes y recalibración de pesos.
    - Criterio de salida: campañas detectadas con soporte de 5 usuarios o más.
