@@ -55,13 +55,13 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: migración, envío y lista en `shared`; se comprueba con pruebas, sin emulador.
 - Objective: `shared` guarda lo necesario y sabe enviar, corregir, borrar, renovar y bajar la lista, con la conexión simulada.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Integración en initiative/I0015.
+- Next step: None.
 
 ### Acceptance
 
@@ -71,6 +71,11 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Borrar lo compartido sin conexión queda pendiente y se completa después.
 - Una lista con un dato no válido se descarta entera y se conserva la anterior.
 - El secreto no aparece en registros ni en mensajes de error.
+
+### Evidence
+
+- V002 pass; isswf-verify --tier job en verde; 352 pruebas de shared en verde en 31e2472
+- merge risk: medium (V002)
 
 ## J003
 
