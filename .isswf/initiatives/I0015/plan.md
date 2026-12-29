@@ -24,6 +24,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-29: J002 (coordinador). V001 no aprueba: compartir podía quedar encendido si se apagaba durante una pasada (F1). A002 corrige F1 a F5 y F7; F6 queda como `not-material`.
 - 2026-12-29: J002 (coordinador). V002 aprueba la corrección. J003 tiene que usar un solo `Sincronizador` en todo el proceso: sus cerrojos no protegen entre dos.
 - 2026-12-29: Para la iniciativa de pantallas (coordinador). Falta poder saber si queda un borrado pendiente, que la especificación pide decir. Y `activar` puede contestar que hace falta código si se pidió borrar mientras esperaba: la pantalla no debe pedirlo entonces.
+- 2026-12-29: Memoria (coordinador). El sistema paró también la primera ejecución de A001 de J003, con otra sesión del autor trabajando en el mismo equipo. No se perdió trabajo. Se retoma sin procesos residentes de Gradle.
 
 ## Before the start
 
