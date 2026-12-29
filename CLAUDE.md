@@ -8,7 +8,7 @@ App gratuita y de código abierto que detecta llamadas comerciales en España: e
 - `docs/02-fase1-especificacion.md`: la fase 1, ya construida, y sus criterios de aceptación.
 - `docs/03-pantallas-fase1.md`: pantallas, principios de accesibilidad, paleta de colores y qué manda en los textos.
 - `docs/04-fase2-especificacion.md`: la fase 2, ya construida, y sus criterios de aceptación.
-- `docs/05-fase3-especificacion.md`: la fase 3, **en borrador y sin aprobar**. No se programa hasta que el autor la apruebe.
+- `docs/05-fase3-especificacion.md`: la fase 3, aprobada: **lo que hay que construir ahora**, solo en la rama `fase-3`.
 
 Si algo de la especificación es ambiguo o choca con el diseño general, pregunta antes de decidir.
 
@@ -16,7 +16,7 @@ Si algo de la especificación es ambiguo o choca con el diseño general, pregunt
 
 Solo lo que está en `docs/04-fase2-especificacion.md`, sobre lo que ya hace la fase 1. No implementes nada de fases posteriores (backend, compartir datos, iOS), aunque el diseño general lo describa. Usa los tokens de color de la paleta, nunca colores literales.
 
-La fase 2 pasó de la rama `fase-2` a `main` el 29/12/2026, por decisión del autor. Falta su repaso en un móvil real: TalkBack, tema oscuro y si los avisos aciertan. La fase 3 se prepara en la rama `fase-3` y se integra allí, nunca en `main` sin su autorización.
+La fase 2 pasó de la rama `fase-2` a `main` el 29/12/2026, por decisión del autor. Falta su repaso en un móvil real: TalkBack, tema oscuro y si los avisos aciertan. La fase 3 se construye en la rama `fase-3` y se integra allí por pull request, nunca en `main` sin su autorización. Solo lo que está en `docs/05-fase3-especificacion.md`; prevalece sobre las reglas de abajo que hablan de las fases 1 y 2 (`INTERNET`, silencio por lo que marcan otros). Los cambios en el servidor, la conexión o la web pasan antes por la revisión de seguridad que pide esa especificación.
 
 ## Estructura
 

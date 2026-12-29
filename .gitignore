@@ -19,6 +19,12 @@ build/
 *.aab
 *.hprof
 
+# Servidor
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+
 # Editores
 .idea/
 *.iml

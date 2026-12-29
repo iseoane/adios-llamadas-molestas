@@ -1,4 +1,8 @@
 {
   "schemaVersion": 1,
+  "lockedInstalls": [
+    "npm install --prefix backend --package-lock-only --ignore-scripts",
+    "npm ci --prefix backend --ignore-scripts"
+  ],
   "qualityPaths": [".editorconfig", "config/detekt/**", "config/ktlint/**", "**/build.gradle.kts"]
 }
