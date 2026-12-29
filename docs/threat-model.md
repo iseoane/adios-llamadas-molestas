@@ -1,0 +1,107 @@
+# Threat model: Adiós Llamadas Molestas
+<!-- threat-model-format: 1 -->
+
+> **Borrador: falta que lo lea el autor.** Lo que lleva `(assumed)` es una suposición por confirmar.
+>
+> Dice quién podría atacar el sistema, qué se protege y qué tiene que cumplirse siempre. Lo lee la herramienta que revisa la seguridad de cada cambio: por eso el nombre del fichero, los títulos y algunas marcas están en inglés. Cada hito añade aquí las reglas de lo que construye; lo que aún no existe no figura como protegido.
+
+## System
+
+App de Android, gratuita y de código abierto, que detecta llamadas comerciales. La decisión sobre cada llamada se toma en el móvil. En la fase 3, quien quiere comparte sus llamadas de números desconocidos con un servidor en Cloudflare Workers y D1, y todos bajan una lista de números marcados.
+
+El autor mantiene la app y el servidor. El servidor es público, sin cuentas de usuario ni panel de administración, y todavía no está publicado. No se distribuyen `herramientas/`, `docs/`, `.isswf/`, `contrato/casos/` ni las pruebas.
+
+## Principals
+
+- P1 Quien llama: cualquiera, también un operador de publicidad o un estafador. Controls: el número que se muestra, que puede ser falso, y cuándo y cuántas veces llama. Trusted for: nada.
+- P2 Cualquiera en internet: Controls: todas las peticiones al servidor. Conoce el código y el contrato, que son públicos. Trusted for: nada.
+- P3 Quien comparte con mala intención: tiene un secreto válido y una app modificada. Controls: todo lo que envía con su secreto. Trusted for: corregir y borrar lo que envió él.
+- P4 Otra app instalada en el mismo móvil. Controls: lo que Android le deja mandar a esta. Trusted for: nada.
+- P5 Quien abre un pull request. Controls: su código, que la CI ejecuta. Trusted for: nada.
+- P6 El servidor visto desde el móvil: puede estar equivocado o en manos de otro. Controls: la lista y las respuestas. Trusted for: avisar de números, no para decidir por la persona.
+- P7 La persona que usa la app. Trusted for: todo lo suyo.
+- P8 El autor, con su cuenta de Cloudflare y de GitHub. Trusted for: todo.
+
+## Assets
+
+- A1 Las llamadas de quien usa la app: dicen quién le llama, cuándo y si habla. Suelen ser personas mayores.
+- A2 La agenda y a quién conoce la persona: no salen nunca del móvil.
+- A3 Que suene lo que tiene que sonar: perder la llamada de un médico o de un familiar hace más daño que oír un anuncio.
+- A4 La fama de quien llama: marcar a un inocente le perjudica ante todos los usuarios.
+- A5 Los secretos de los dispositivos: con uno se borran o se cambian las llamadas de otra persona.
+- A6 El servicio gratuito: sus límites diarios se agotan si alguien abusa.
+
+## Wanted
+
+- W1 Que salga del móvil algo de un contacto, de alguien que la persona dijo que conoce o de un número que silenció a mano. Where: S1. Why: es la promesa principal de la pantalla de permiso.
+- W2 Que salga algo sin permiso, o un dato que la pantalla de permiso no cuenta. Where: S1. Why: lo mismo.
+- W3 Que alguien sin el secreto de un dispositivo lea, cambie o borre sus llamadas, o que se pueda saber de quién son. Where: S2. Why: A1 y A5.
+- W4 Que un solo dispositivo cuente como varias personas, o que se salte los límites. Where: S2. Why: A4.
+- W5 Que un contacto, o un número que la persona dejó sonar, no suene por algo que diga el servidor o quien llama. Where: S2, S3. Why: A3.
+- W6 Que una petición barata sin secreto agote el servicio (assumed). Where: S2. Why: A6.
+- W7 Secretos o números de teléfono en un registro, en un error o en el repositorio. Where: S1, S2, S4. Why: A1 y A5.
+
+## Not wanted
+
+- N1 Que la lista de números marcados la pueda bajar cualquiera. Reason: riesgo aceptado, se analiza en la evaluación de impacto. Source: `docs/05-fase3-especificacion.md`, «Privacidad».
+- N2 Que Cloudflare vea la dirección IP de cada petición. Reason: riesgo aceptado; el servidor no la guarda. Source: `docs/05-fase3-especificacion.md`, «Privacidad».
+- N3 Que no se compruebe que quien envía es la app oficial. Reason: en esta fase solo se entra con código de invitación. Source: `docs/05-fase3-especificacion.md`, «Contra el abuso».
+- N4 Que varias personas con código de invitación se pongan de acuerdo para marcar un número. Reason: se trata en la fase 4. Source: `docs/05-fase3-especificacion.md`, «Contra el abuso».
+- N5 Que `orden` deje ver que hubo otra llamada en la misma hora, o que `SILENCIADA` deje ver que la persona había silenciado ese número. Reason: riesgo aceptado (assumed). Source: `contrato/README.md`.
+
+## Validation
+
+- V1 Un fallo dice quién lo provoca, qué manda y por qué camino del código llega al daño.
+- V2 Un fallo de privacidad nombra el dato exacto que sale y la llamada de ejemplo que lo provoca.
+- V3 Un abuso del servicio dice cuántas peticiones hacen falta y si exigen un secreto.
+- V4 Las pruebas del servidor son `npm run comprobar --prefix backend`; las de la app, `./gradlew :shared:allTests`. Solo se usan números de ejemplo (`400123456`, `612345678`).
+
+## Surfaces
+
+### S1 Qué sale del móvil
+
+- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`
+- reached by: P1, P7
+- input: el número y las horas de las llamadas, que elige quien llama; las respuestas de la persona.
+- invariants:
+  - I1 Sin permiso, sin poder mirar la agenda o con una llamada anterior al permiso, no se envía ninguna llamada. Las bajas sí salen. Enforced: `SelectorEnvio.kt` `SelectorEnvio.decidir`.
+  - I2 De un número de la agenda, que la persona dice que conoce o que silenció a mano no se envía nada, y lo enviado antes se da de baja. Enforced: `SelectorEnvio.kt` `seComparte`.
+  - I3 Una llamada sin respuesta espera 24 horas antes de salir. Enforced: `SelectorEnvio.kt` `enPlazo`.
+  - I4 Solo salen los campos de `LlamadaCompartida`, y nunca una respuesta que no sea publicidad o estafa. Enforced: `LlamadaCompartida.kt` `aJson`; `SelectorEnvio.kt` `respuestaACompartir`.
+  - I5 No se envía nada que cuente que la persona devolvió la llamada, habló antes con ese número o ya lo había marcado: ni en `senales` ni a través de `puntuacion`. Enforced: `SelectorEnvio.kt` `cuentaLoQueNoSeComparte`.
+- sinks: el cuerpo de la petición al servidor.
+
+### S2 Lo que recibe el servidor
+
+- paths: `backend/src/**`, `backend/migraciones/**`, `backend/wrangler.jsonc`, `contrato/README.md`
+- reached by: P2, P3
+- input: dirección, cabeceras y cuerpo de cada petición.
+- invariants:
+  - I6 Toda llamada recibida pasa por `leerLote` antes de usarse. Un campo de más, un valor desconocido o un número que no se comparte se rechaza. Enforced: `backend/src/contrato.ts` `leerLote`, `leerLlamada`.
+  - I7 Un lote tiene como mucho 100 elementos y 20 respuestas, sin identificadores repetidos. Enforced: `backend/src/contrato.ts` `leerLote`.
+  - I8 Las vistas previas y los registros automáticos están apagados. Enforced: `backend/wrangler.jsonc` `preview_urls`, `observability`.
+- sinks: consultas a D1; la lista que bajan todos los móviles.
+
+### S3 La llamada que entra
+
+- paths: `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/filtrado/**`, `androidApp/src/main/AndroidManifest.xml`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/FiltroLlamadas.kt`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/NormalizadorTelefono.kt`
+- reached by: P1, P4
+- input: el número que se muestra; los avisos que otra app pueda mandar a los componentes abiertos.
+- invariants:
+  - I9 Solo el sistema puede usar el servicio de filtrado. Enforced: `androidApp/src/main/AndroidManifest.xml` `BIND_SCREENING_SERVICE`.
+  - I10 Los datos de la app no entran en las copias de seguridad ni en el paso a otro móvil. Enforced: `androidApp/src/main/AndroidManifest.xml` `allowBackup`, `dataExtractionRules`.
+- sinks: silenciar o rechazar la llamada; el historial; los avisos.
+
+### S4 El repositorio y la CI
+
+- paths: `.github/**`, `backend/package.json`, `backend/package-lock.json`, `gradle/**`, `build.gradle.kts`
+- reached by: P5
+- input: el código de un pull request y los paquetes que instala.
+- invariants:
+  - I11 La CI corre con permiso de solo lectura y sin secretos. Enforced: `.github/workflows/ci.yml` `permissions`.
+  - I12 Las acciones se fijan por su huella y los paquetes de npm se instalan desde el fichero de bloqueo, sin ejecutar sus guiones. Enforced: `.github/workflows/ci.yml` `npm ci --ignore-scripts`.
+- sinks: lo que se publica a partir de `main`.
+
+## Global invariants
+
+- G1 Ni claves, ni secretos, ni números reales en el repositorio. Enforced: `.gitignore`.

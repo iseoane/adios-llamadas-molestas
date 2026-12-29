@@ -9,6 +9,8 @@ App gratuita y de código abierto que detecta llamadas comerciales en España: e
 - `docs/03-pantallas-fase1.md`: pantallas, principios de accesibilidad, paleta de colores y qué manda en los textos.
 - `docs/04-fase2-especificacion.md`: la fase 2, ya construida, y sus criterios de aceptación.
 - `docs/05-fase3-especificacion.md`: la fase 3, aprobada: **lo que hay que construir ahora**, solo en la rama `fase-3`.
+- `contrato/README.md`: qué se dicen la app y el servidor. Sus casos los prueban Kotlin y TypeScript.
+- `docs/threat-model.md`: quién puede atacar, qué se protege y qué tiene que cumplirse. Se corrige con cada cambio que lo altere.
 
 Si algo de la especificación es ambiguo o choca con el diseño general, pregunta antes de decidir.
 
@@ -24,6 +26,7 @@ La fase 2 pasó de la rama `fase-2` a `main` el 29/12/2026, por decisión del au
 shared/       Kotlin Multiplatform: normalización, reglas, modelos, SQLDelight
 androidApp/   Android: CallScreeningService, notificaciones, UI en Compose
 backend/      servidor de la fase 3: TypeScript sobre Cloudflare Workers y D1
+contrato/     lo que se dicen la app y el servidor, con ejemplos que prueban los dos lados
 docs/         diseño y especificaciones
 herramientas/ guiones de comprobación, en el emulador y en los documentos
 recursos/     icono de la app ya generado (ver recursos/icono/README.md)

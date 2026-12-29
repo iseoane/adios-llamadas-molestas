@@ -6,6 +6,8 @@ Objetivo: que quien quiera comparta sus llamadas de números desconocidos y que 
 
 Se construye en la rama `fase-3`. `main` conserva la fase 2, sin el permiso `INTERNET`, hasta que el autor autorice la integración. Casi todo se desarrolla con el servidor en el ordenador y datos inventados.
 
+La forma exacta de lo que se dicen la app y el servidor está en `contrato/README.md`.
+
 Contexto: `docs/01-diseno-general.md`, secciones «Backend», «Privacidad y RGPD», «Antiabuso» e «Infraestructura». Donde este documento se aparta de él, manda este y lo dice en [Cambios sobre el diseño general](#cambios-sobre-el-diseño-general).
 
 ## Decisiones del autor
@@ -52,7 +54,8 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 | Un 400 | Sí, salvo que la persona dijera «No era publicidad» |
 | Un móvil marcado como publicidad o estafa | Sí |
 | Un móvil sin marcar | Sí, salvo que hablaran más de un minuto |
-| Un fijo marcado, o con aviso de sospechoso | Sí |
+| Un fijo marcado | Sí |
+| Un fijo sin marcar, con aviso de sospechoso | Sí, salvo que hablaran más de un minuto |
 | Otro fijo | No: muchos son de médicos, colegios o administraciones |
 | Alguien que la persona dijo que conoce | Nunca |
 | Un número de la agenda, o que no se pudo comprobar | Nunca |
@@ -60,7 +63,8 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 | Ocultos, extranjeros, 800, 900 y tarificación especial | Nunca |
 
 - La agenda se comprueba **otra vez justo antes de enviar**. Sin permiso de contactos, o si la consulta falla, no se envía nada: tampoco los 400.
-- Las exclusiones miran el número, no solo esa llamada: si la persona dijo que lo conoce, no sale ninguna de sus llamadas.
+- Las exclusiones miran el número, no solo esa llamada: si la persona dijo que lo conoce, o habló con él más de un minuto y no lo marcó, no sale ninguna de sus llamadas.
+- Si una llamada ya enviada deja de cumplir la tabla, se pide borrarla. Eso se hace también sin permiso para compartir o sin poder mirar la agenda: es borrar, no enviar.
 - La selección vive en `shared` y es una función sin efectos, con una prueba por fila de la tabla.
 
 ### Cuándo se envía
@@ -81,7 +85,7 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 | `conversacion` | `CORTA` | `NINGUNA` (menos de 5 s), `CORTA` (hasta 60 s) o `LARGA`. No se envía la duración | 3 |
 | `timbre_s` | `12` | Reconocer el mismo marcador automático | 4 |
 | `respuesta` | `PUBLICIDAD` | `PUBLICIDAD`, `ESTAFA` o nada | 3 |
-| `puntuacion` y `senales` | `45`, `MISMA_FRANJA` | Medir qué señales aciertan. Sin `DEVOLUCION_SIN_EXITO`, que cuenta algo que hizo la persona | 4 |
+| `puntuacion` y `senales` | `45`, `MISMA_FRANJA` | Medir qué señales aciertan. Sin `DEVOLUCION_SIN_EXITO` ni `CONVERSACION_REAL`, que cuentan algo que hizo la persona; si alguna sumó o restó, o si ya había marcado el número, tampoco va la puntuación | 4 |
 
 Nunca se envían: el número o el nombre de la persona, su agenda, el modelo del móvil, la ubicación, la duración exacta ni lo que dijo sobre devolver una llamada.
 
@@ -89,7 +93,7 @@ El número de quien llama es un dato personal aunque sea de una empresa. Ningún
 
 ### Identificador de quien comparte
 
-- Al aceptar, el servidor da un secreto aleatorio. El móvil lo guarda y el servidor solo conserva su resumen criptográfico (SHA-256). No sale de ningún dato del móvil.
+- Al aceptar, el móvil genera un secreto aleatorio y lo da de alta. El servidor solo conserva su resumen criptográfico (SHA-256). Lo genera el móvil para que repetir un alta o una renovación cuya respuesta se perdió no deje a nadie fuera. No sale de ningún dato del móvil.
 - Se renueva cada 90 días. El servidor no guarda qué identificador sustituye a cuál.
 - El móvil conserva los secretos anteriores mientras duren sus llamadas en el servidor, para poder borrarlas.
 - Para que nadie cuente dos veces tras una renovación, la app no vuelve a mandar la respuesta sobre un número que ya marcó en los últimos 90 días con otro identificador.
@@ -111,8 +115,8 @@ Todo bajo `/v1`, con JSON. El secreto va en `Authorization: Bearer`.
 
 | Petición | Qué hace |
 | --- | --- |
-| `POST /v1/alta` | Con un código de invitación, da un secreto. Cada código vale una vez |
-| `POST /v1/renovar` | Con un secreto en vigor, da otro nuevo y retira el anterior |
+| `POST /v1/alta` | Con un código de invitación, da de alta un secreto. Cada código vale una vez |
+| `POST /v1/renovar` | Con un secreto en vigor, da de alta otro y retira el anterior |
 | `POST /v1/llamadas` | Recibe hasta 100 llamadas, correcciones o bajas |
 | `POST /v1/borrar` | Borra todo lo de ese secreto y el propio secreto |
 | `GET /v1/lista?desde=<versión>` | Da los cambios desde esa versión, o la lista completa. Sin secreto |
@@ -120,7 +124,7 @@ Todo bajo `/v1`, con JSON. El secreto va en `Authorization: Bearer`.
 - **Reintentos.** Repetir un lote no duplica nada: manda el `id` de cada llamada. Un `id` de otro dispositivo se rechaza.
 - **Respuesta a un lote.** Dice qué llamadas acepta y cuáles rechaza para siempre, con el motivo. La app no reintenta las rechazadas.
 - **Errores.** `400`: el lote está mal y se descarta. `401`: el secreto no vale; la app deja de enviar y lo dice en Ajustes. `429` y `503`, también cuando se agota el límite diario de D1: se reintenta respetando `Retry-After`.
-- **Comprobaciones.** Número español válido y de un tipo admitido, hora de los últimos 9 días y no futura, valores conocidos y respuesta solo con `conversacion` `CORTA` o `LARGA`. Un campo de más se rechaza.
+- **Comprobaciones.** Número español válido y de un tipo admitido, hora de los últimos 9 días y no futura (con 5 minutos de margen), valores conocidos y respuesta solo con `conversacion` `CORTA` o `LARGA`. Un campo de más se rechaza.
 - **Límites por identificador.** 200 llamadas y 20 respuestas al día.
 - **Compatibilidad.** Un cambio que rompa el contrato va en `/v2`.
 
@@ -128,7 +132,7 @@ Todo bajo `/v1`, con JSON. El secreto va en `Authorization: Bearer`.
 
 | Tabla | Contenido | Se borra |
 | --- | --- | --- |
-| `dispositivo` | Resumen del secreto, alta, retirada y contadores del día | Al borrar sus datos, o 90 días después de retirarse |
+| `dispositivo` | Resumen del secreto, día de alta, día de retirada y contadores del día | Al borrar sus datos, o 90 días después de retirarse |
 | `invitacion` | Resumen del código y si se ha usado | Al cerrar la prueba |
 | `llamada` | Los datos de arriba y su dispositivo | A los 90 días |
 | `reputacion_numero` | Personas que lo recibieron, que contestaron y que lo marcaron, última marca y estado | A los 12 meses sin actividad |
