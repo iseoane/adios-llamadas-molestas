@@ -3,7 +3,7 @@
 La pantalla «Evitar que el móvil pare la app» enseña los pasos de la marca del móvil (ver «Ayuda según la marca del móvil» en `docs/04-fase2-especificacion.md`). Aquí está la fuente de cada uno.
 
 - **Fecha de consulta de todas las fuentes:** 26/12/2026.
-- **Ninguna marca se ha probado en un móvil real.** El emulador se identifica como Google, así que solo se han probado las pantallas de la app, no los menús que nombran.
+- **Solo vivo se ha probado en un móvil real.** El emulador se identifica como Google, así que de las demás solo se han probado las pantallas de la app, no los menús que nombran.
 - **Los menús cambian** con la versión del sistema y con el modelo. La pantalla lo dice: «Si no ves uno igual, busca uno parecido».
 - Los textos de los pasos están en `strings.xml` (`ayuda_pasos_…`). La marca se elige en `shared`, en `MarcaMovil.kt`.
 
@@ -65,6 +65,15 @@ Comparten los pasos porque las tres ayudas nombran lo mismo: un apartado de inic
 - **Menús:** «Gestor», «Inicio de aplicaciones», «Gestionar automáticamente», «Ejecutar en segundo plano», «Continuar», «Optimización de batería», «Todas las aplicaciones», «No permitir».
 - Estas fuentes no nombran ningún «inicio automático». «Inicio de aplicaciones» gestiona, según ellas, si la app se cierra en segundo plano.
 - No probado en un móvil real.
+
+## vivo e iQOO
+
+- **Fuentes:**
+    - Los pasos 1 a 3, **un móvil real**: vivo X300 Pro con OriginOS 7 (Android 17), en español, el 29/12/2026. La ficha de la app lleva a «Ver todos los permisos», y ahí está «Inicio automático» («Activado en segundo plano»), que viene desactivado. «Uso de la batería», en esa misma ficha, solo enseña el consumo: no hay nada que elegir.
+    - El paso 4, para otras versiones: [manual de usuario de vivo en español](https://eu-exstatic-vivofs.vivo.com/8Xa6evfY85lu15Pb/1665478750607/346855d61ac0d10aa628ff7c62d3fe59.pdf) (vivo Europa, consultado el 29/12/2026), «Batería», «Gestión del consumo de energía en segundo plano». En el móvil probado ese menú se llama «Control de energía en segundo plano».
+- **Versión:** OriginOS 7. El manual no la indica en ese apartado.
+- Android no puede decir si «Inicio automático» está activado: al volver de los ajustes, la ayuda dice que no se puede comprobar.
+- En este móvil, el sistema congela a los pocos segundos el proceso de una app sin nada en pantalla, también si está excluida del ahorro de batería de Android. Se vio al pasar en él las pruebas de pantalla (ver `docs/pruebas-manuales.md`).
 
 ## Las demás marcas: pasos generales
 

@@ -75,8 +75,11 @@ Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en 
 │                                      │
 │                (👤)                  │
 │          Que suene tu gente          │
-│   Con tus contactos, la app sabe     │
-│          a quién no frenar.          │
+│   La app solo mira si quien llama    │
+│   está en tu agenda. Así no guarda   │
+│   las llamadas de tu gente y puede   │
+│   avisarte de las sospechosas.       │
+│   No copia tus contactos.            │
 │                                      │
 │  [        Permitir contactos      ]  │
 │  [             Ahora no           ]  │
@@ -86,7 +89,7 @@ Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en 
 | Paso | Título | Frase | Botón |
 | --- | --- | --- | --- |
 | 1 | Adiós a las llamadas de publicidad | La app las silencia por ti. No envía nada por su cuenta. | Activar |
-| 2 | Que suene tu gente | Con tus contactos, la app sabe a quién no frenar. | Permitir contactos |
+| 2 | Que suene tu gente | La app solo mira si quien llama está en tu agenda. Así no guarda las llamadas de tu gente y puede avisarte de las sospechosas. No copia tus contactos. | Permitir contactos |
 | 3 | Entérate de lo que frena | Te avisa sin que suene la llamada. | Permitir avisos |
 | 4 | Saber si contestaste | La app nunca llama por ti. | Permitir llamadas |
 | 5 | Revisa otros bloqueos | El texto de «Si otro bloquea la publicidad» | Empezar |
@@ -254,7 +257,7 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 
 ### Ayuda según la marca (fase 2)
 
-De arriba abajo: el título «Evitar que el móvil pare la app», una frase que dice para qué sirve, los pasos numerados de la marca, cada uno en su tarjeta y leído con su número, el aviso de que los nombres cambian de un móvil a otro, el botón «Abrir esta app en los ajustes del móvil» y la salida. Tras la bienvenida la salida es «Ahora no», al final; desde Ajustes, «Volver», arriba. «Atrás» vale en las dos. La fuente de cada paso está en `docs/notas-marcas.md`.
+De arriba abajo: el título «Evitar que el móvil pare la app», una frase que dice para qué sirve, los pasos numerados de la marca, cada uno en su tarjeta y leído con su número, el aviso de que los nombres cambian de un móvil a otro, el botón «Abrir esta app en los ajustes del móvil» y la salida. Al volver de los ajustes sale, encima del botón, cómo ha quedado: una tarjeta verde con «Listo: la batería ya no limita esta app» si Android lo confirma (sin «Listo» y con «Comprueba también «Inicio automático».» en las marcas que tienen ese ajuste), o una frase que dice que no se puede comprobar. Tras la bienvenida la salida es «Ahora no», al final, y desde que se vuelve de los ajustes, «Continuar», que pasa a ser el botón relleno; desde Ajustes, «Volver», arriba. «Atrás» vale en las dos. La fuente de cada paso está en `docs/notas-marcas.md`.
 
 ### Acerca de la app
 

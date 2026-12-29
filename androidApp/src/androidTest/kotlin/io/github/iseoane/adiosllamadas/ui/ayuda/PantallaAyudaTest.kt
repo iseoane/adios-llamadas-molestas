@@ -33,7 +33,7 @@ class PantallaAyudaTest {
     private fun mostrar(
         marca: MarcaMovil = MarcaMovil.OTRA,
         enBienvenida: Boolean = true,
-        sinAjustes: Boolean = false,
+        estado: EstadoAyuda = EstadoAyuda(),
         escalaLetra: Float = 1f,
     ) = compose.setContent {
         val aparato =
@@ -41,7 +41,7 @@ class PantallaAyudaTest {
                 DeviceConfigurationOverride.FontScale(escalaLetra)
         DeviceConfigurationOverride(aparato) {
             TemaAdiosLlamadas {
-                PantallaAyuda(marca, sinAjustes, { aperturas++ }, enBienvenida) { salidas++ }
+                PantallaAyuda(marca, estado, { aperturas++ }, enBienvenida) { salidas++ }
             }
         }
     }
@@ -79,6 +79,9 @@ class PantallaAyudaTest {
 
     @Test
     fun honorLlevaSusPasos() = pasosDe(MarcaMovil.HONOR, "Inicio de aplicaciones")
+
+    @Test
+    fun vivoLlevaSusPasos() = pasosDe(MarcaMovil.VIVO, "Ver todos los permisos")
 
     @Test
     fun otraMarcaLlevaLosGenerales() = pasosDe(MarcaMovil.OTRA, "Uso de batería de la aplicación")
@@ -144,9 +147,82 @@ class PantallaAyudaTest {
 
     @Test
     fun siNoSePuedenAbrirLosAjustesSeDice() {
-        mostrar(sinAjustes = true)
+        mostrar(estado = EstadoAyuda(sinAjustes = true))
 
         ver("No se han podido abrir los ajustes desde aquí")
+    }
+
+    @Test
+    fun antesDeVerLosAjustesNoDiceComoHanQuedado() {
+        mostrar()
+
+        noSale(LISTO)
+        noSale(SIN_CONFIRMAR)
+        noSale("Continuar")
+    }
+
+    @Test
+    fun alVolverSinQueAndroidLoConfirmeLoDiceYDejaContinuar() {
+        mostrar(estado = EstadoAyuda(haVuelto = true))
+
+        // Sin desplazarse: la pantalla se mueve sola hasta el mensaje.
+        compose.onNodeWithText(SIN_CONFIRMAR, substring = true).assertIsDisplayed()
+        noSale(LISTO)
+        noSale("Ahora no")
+        ver("Abrir esta app en los ajustes del móvil").performClick()
+        ver("Continuar").performClick()
+
+        assertEquals(1, aperturas)
+        assertEquals(1, salidas)
+    }
+
+    @Test
+    fun alVolverConLaBateriaSinLimiteDiceListo() {
+        mostrar(estado = EstadoAyuda(haVuelto = true, sinLimite = true))
+
+        compose.onNodeWithText(LISTO, substring = true).assertIsDisplayed()
+        noSale(SIN_CONFIRMAR)
+        noSale("Ahora no")
+        ver("Continuar").performClick()
+
+        assertEquals(1, salidas)
+    }
+
+    @Test
+    fun dondeHayInicioAutomaticoNoDiceListoYPideComprobarlo() {
+        mostrar(MarcaMovil.VIVO, estado = EstadoAyuda(haVuelto = true, sinLimite = true))
+
+        compose.onNodeWithText("La batería ya no limita esta app").assertIsDisplayed()
+        ver("Comprueba también «Inicio automático».")
+        noSale("Listo")
+        ver("Continuar")
+    }
+
+    @Test
+    fun siYaEstabaSinLimiteLoDiceSinMoverLaPantalla() {
+        mostrar(estado = EstadoAyuda(sinLimite = true))
+
+        compose.onNodeWithText("Evitar que el móvil pare la app").assertIsDisplayed()
+        ver(LISTO)
+        ver("Continuar")
+    }
+
+    @Test
+    fun desdeAjustesTambienDiceComoHaQuedadoYSeSaleConVolver() {
+        mostrar(enBienvenida = false, estado = EstadoAyuda(haVuelto = true, sinLimite = true))
+
+        ver(LISTO)
+        noSale("Continuar")
+        ver("Volver")
+    }
+
+    @Test
+    fun conLaLetraAlDobleSeLeeElResultadoYSePuedeContinuar() {
+        mostrar(estado = EstadoAyuda(haVuelto = true, sinLimite = true), escalaLetra = 2f)
+
+        ver(LISTO)
+        ver("Continuar")
+        compose.onNodeWithText("Continuar").assertHeightIsAtLeast(56.dp)
     }
 
     @Test
@@ -158,5 +234,10 @@ class PantallaAyudaTest {
         compose.onNodeWithText("Abrir esta app en los ajustes del móvil").assertHeightIsAtLeast(56.dp)
         ver("Ahora no")
         compose.onNodeWithText("Ahora no").assertHeightIsAtLeast(56.dp)
+    }
+
+    private companion object {
+        const val LISTO = "Listo: la batería ya no limita esta app"
+        const val SIN_CONFIRMAR = "No podemos comprobarlo en todos los móviles"
     }
 }

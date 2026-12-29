@@ -52,7 +52,7 @@
     <string name="bienvenida_filtrar_titulo">Adiós a las llamadas de publicidad</string>
     <string name="bienvenida_filtrar_frase">La app las silencia por ti. No envía nada por su cuenta.</string>
     <string name="bienvenida_contactos_titulo">Que suene tu gente</string>
-    <string name="bienvenida_contactos_frase">Con tus contactos, la app sabe a quién no frenar.</string>
+    <string name="bienvenida_contactos_frase">La app solo mira si quien llama está en tu agenda. Así no guarda las llamadas de tu gente y puede avisarte de las sospechosas. No copia tus contactos.</string>
     <string name="bienvenida_contactos_boton">Permitir contactos</string>
     <string name="bienvenida_avisos_titulo">Entérate de lo que frena</string>
     <string name="bienvenida_avisos_frase">Te avisa sin que suene la llamada.</string>
@@ -333,6 +333,11 @@
     <string name="ayuda_marca_nombres">Los nombres cambian de un móvil a otro. Si no ves uno igual, busca uno parecido.</string>
     <string name="ayuda_marca_abrir">Abrir esta app en los ajustes del móvil</string>
     <string name="ayuda_marca_sin_ajustes">No se han podido abrir los ajustes desde aquí. Abre los Ajustes del móvil, entra en «Aplicaciones» y busca «Adiós Llamadas Molestas».</string>
+    <string name="ayuda_marca_sin_limite">Listo: la batería ya no limita esta app</string>
+    <string name="ayuda_marca_sin_limite_e_inicio">La batería ya no limita esta app</string>
+    <string name="ayuda_marca_comprueba_inicio">Comprueba también «Inicio automático».</string>
+    <string name="ayuda_marca_sin_confirmar">No podemos comprobarlo en todos los móviles. Si ya has seguido los pasos, no tienes que hacer nada más.</string>
+    <string name="continuar">Continuar</string>
     <string name="ahora_no">Ahora no</string>
     <string-array name="ayuda_pasos_samsung">
         <item>Abre los Ajustes del móvil y entra en «Cuidado del dispositivo». En algunos móviles se llama «Mantenimiento y batería».</item>
@@ -364,6 +369,12 @@
         <item>Activa «Ejecutar en segundo plano» y pulsa «Continuar».</item>
         <item>En los Ajustes del móvil, busca «Optimización de batería», pulsa la flecha y elige «Todas las aplicaciones». Después elige «Adiós Llamadas Molestas» y marca «No permitir».</item>
         <item>Si no ves esos menús, pulsa el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
+    </string-array>
+    <string-array name="ayuda_pasos_vivo">
+        <item>Pulsa el botón de abajo para ver esta app en los ajustes del móvil.</item>
+        <item>Entra en «Ver todos los permisos».</item>
+        <item>Activa «Inicio automático».</item>
+        <item>Si no ves «Inicio automático», abre los Ajustes del móvil, entra en «Batería» y después en «Control de energía en segundo plano» o «Gestión del consumo de energía en segundo plano». Permite que «Adiós Llamadas Molestas» siga funcionando en segundo plano.</item>
     </string-array>
     <string-array name="ayuda_pasos_generales">
         <item>Pulsa el botón de abajo para ver esta app en los ajustes del móvil.</item>

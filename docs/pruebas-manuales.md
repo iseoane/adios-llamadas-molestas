@@ -106,6 +106,15 @@ Al final dice cómo ha ido y sale con uno de estos códigos:
 
 La salida completa de las pruebas y el registro del emulador quedan en `build/pruebas-de-pantalla/`. Si el emulador se cierra o no termina de arrancar, el guion lo intenta hasta tres veces. Las pruebas tienen un límite de 1800 segundos; para cambiarlo, usa `PANTALLA_LIMITE_S`.
 
+#### En un móvil real
+
+El guion no toca los móviles. El 29/12/2026 se pasaron a mano las 187 pruebas en un vivo X300 Pro con OriginOS 7 (Android 17). Para repetirlo sin perder los datos de la app instalada:
+
+- Compila la versión de depuración con otro identificador (`applicationIdSuffix`), instálala aparte y desinstálala al acabar. No le des el rol: se lo quitaría a la app de uso diario, y las pruebas no lo necesitan.
+- OriginOS congela la app a los pocos segundos si no tiene nada en pantalla y no la deja abrir pantallas desde segundo plano. Activa «Ventanas emergentes en segundo plano» en «Ver todos los permisos» de la copia y ábrela justo después de lanzar las pruebas.
+- Lanza `am instrument` dentro del móvil con `nohup`: si el cable falla, las pruebas siguen.
+- La primera prueba de pantalla puede chocar con la bienvenida de la copia. Repite sola la que falle antes de darla por mala.
+
 ### Bienvenida
 
 Desde una instalación limpia (`adb uninstall io.github.iseoane.adiosllamadas` y `./gradlew :androidApp:installDebug`), en las dos versiones.
@@ -139,7 +148,8 @@ El emulador se identifica como Google, así que enseña los pasos generales. Los
 | Perder el rol | Como en «Bienvenida», conceder el rol y «Empezar» | «Mis llamadas», sin la ayuda |
 | Actualizar | Instalar encima de una versión sin la ayuda, con la bienvenida ya terminada | No sale sola |
 | Desde Ajustes | «¿No te avisa?» y «Evitar que el móvil pare la app» | La misma ayuda, con «Volver» y sin «Ahora no» |
-| Botón | «Abrir esta app en los ajustes del móvil» y «Atrás» | Los ajustes de la app en el sistema; al volver, la ayuda sigue ahí |
+| Botón | «Abrir esta app en los ajustes del móvil» y «Atrás», sin cambiar nada | Los ajustes de la app en el sistema; al volver, «No podemos comprobarlo en todos los móviles» y, tras la bienvenida, «Continuar» en vez de «Ahora no» |
+| Sin restricciones | Lo mismo, pero marcando «Sin restricciones» en «Batería» antes de volver | «Listo: la batería ya no limita esta app». Si se quita el ajuste y se vuelve, deja de salir |
 
 ### Preparación de las llamadas
 
