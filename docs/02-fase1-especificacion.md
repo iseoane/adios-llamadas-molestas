@@ -194,12 +194,12 @@ Objetivo: completar `timbre_ms` y `resultado`.
 | 400 silenciada | Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó |
 | 400 colgada | Llamada de publicidad colgada | 400 123 456 · La app colgó por ti |
 | 400 que suena: «Solo avisarme», o la app no pudo frenarla | Llamada de publicidad | 400 123 456 · Puedes no cogerla |
-| Número que no está en la agenda, con «Avisarme también de ellos» | Número desconocido | 612 345 678 · No está en tus contactos |
+| Número que no está en la agenda, con «Avisarme si llaman» | Número desconocido | 612 345 678 · No está en tus contactos |
 
 - El aviso dice lo que de verdad hizo la app: sale de la respuesta dada a Android, no del modo elegido.
 - Sale justo después de responder, sin retrasar la respuesta ni esperar a que se guarde la llamada.
 - El número español se muestra en grupos de tres; uno internacional, corto o no reconocido, completo.
-- «Avisarme también de ellos» (`avisar_desconocidos`) está apagado por defecto. La llamada suena con normalidad. Sin `READ_CONTACTS`, o si el ajuste o la agenda no se pueden comprobar a tiempo, no hay aviso de desconocidos.
+- «Avisarme si llaman» (en la fase 1, «Avisarme también de ellos»; desde la fase 2, en «Ajustes», «Desconocidos»; `avisar_desconocidos`) está apagado por defecto. La llamada suena con normalidad. Sin `READ_CONTACTS`, o si el ajuste o la agenda no se pueden comprobar a tiempo, no hay aviso de desconocidos.
 - Los contactos y los números ocultos no tienen aviso.
 - Cada llamada tiene su aviso. En la pantalla de bloqueo se respeta la preferencia de la persona.
 - Al tocar el aviso o el botón se abre la app con el identificador de la llamada, y el aviso se retira. Qué pantalla sale está en [Notificación](03-pantallas-fase1.md#notificación).

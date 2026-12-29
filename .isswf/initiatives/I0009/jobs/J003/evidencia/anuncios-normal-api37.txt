@@ -1,0 +1,55 @@
+Anuncios en una pantalla de 360 × 640 dp, con `guiones/normal.sh`, el APK `release` y la sonda activa.
+APK de `ef0e318`. La letra 1.0 y la 2.0 son de dos arranques: la primera medición a 2.0 no valió, porque una lectura de pantalla fallida dejó el guion fuera de Ajustes. En la repetición, el guion no encontró el número del control del detalle; los cinco mensajes medidos no dependen de él.
+
+arrancado alm_api37 sdk=37 carga=7.03
+Physical size: 1080x2400
+Override size: 720x1280
+Physical density: 420
+Override density: 320
+600000009 telecom=START_RINGER  app=Respuesta PERMITIR en 130
+== control del criterio 9: un desconocido sin 400 previo, con «Avisarme también de ellos» encendido
+600000008 telecom=START_RINGER  app=Respuesta PERMITIR en 20
+ * Avisos de llamadas | None | PT2H llamadas_comerciales
+ * Número desconocido | 600 000 008 · No está en tus contactos | PT2H llamadas_comerciales
+            timeout=PT2H
+            timeout=PT2H
+            timeout=PT72H
+== letra 1.0, control: silenciar en el detalle
+      5 ANUNCIADO tipo 1: Silenciado / Dejar de silenciar /
+== letra 1.0, fallo al guardar con el botón abajo del todo
+   pulso «Dejar de silenciar el 600 000 002» en 250,1132
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
+   el mensaje está a la vista
+== letra 1.0, 4 silenciados: pulso «Dejar de silenciar el 600 000 000» en 250,662
+      1 ANUNCIADO tipo 1: El 600 000 000 volverá a sonar cuando llame. /
+   el mensaje está a la vista
+== letra 1.0, 3 silenciados: pulso «Dejar de silenciar el 600 000 001» en 250,354
+      1 ANUNCIADO tipo 1: El 600 000 001 volverá a sonar cuando llame. /
+   el mensaje está a la vista
+== letra 1.0, 2 silenciados: pulso «Dejar de silenciar el 600 000 002» en 250,402
+      1 ANUNCIADO tipo 1: El 600 000 002 volverá a sonar cuando llame. /
+   el mensaje está a la vista
+== letra 1.0, 1 silenciados: pulso «Dejar de silenciar el 612 345 678» en 250,109
+      1 ANUNCIADO tipo 1: El 612 345 678 volverá a sonar cuando llame. /
+   el mensaje está a la vista
+== letra 2.0, control: silenciar en el detalle
+NO ESTÁ: Número desconocido, 687 654 321
+NO ESTÁ: Silenciar este número
+   SIN ANUNCIO
+NO ESTÁ: Dejar de silenciar
+== letra 2.0, fallo al guardar con el botón abajo del todo
+   pulso «Dejar de silenciar el 612 345 678» en 342,1083
+      1 ANUNCIADO tipo 1: No se ha podido guardar el cambio. /
+   el mensaje está a la vista
+== letra 2.0, 4 silenciados: pulso «Dejar de silenciar el 600 000 000» en 342,513
+      1 ANUNCIADO tipo 1: El 600 000 000 volverá a sonar cuando llame. /
+   el mensaje está a la vista
+== letra 2.0, 3 silenciados: pulso «Dejar de silenciar el 600 000 001» en 342,403
+      1 ANUNCIADO tipo 1: El 600 000 001 volverá a sonar cuando llame. /
+   el mensaje está a la vista
+== letra 2.0, 2 silenciados: pulso «Dejar de silenciar el 600 000 002» en 342,299
+      1 ANUNCIADO tipo 1: El 600 000 002 volverá a sonar cuando llame. /
+   el mensaje está a la vista
+== letra 2.0, 1 silenciados: pulso «Dejar de silenciar el 612 345 678» en 342,303
+      1 ANUNCIADO tipo 1: El 612 345 678 volverá a sonar cuando llame. /
+   el mensaje está a la vista

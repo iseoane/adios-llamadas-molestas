@@ -20,8 +20,13 @@ data class EstadoBienvenida(
     val contactos: EstadoPaso,
     val avisos: EstadoPaso,
     val llamadas: EstadoPaso,
+    /** El aviso de un número desconocido se ve; puede verse aunque a [avisos] le falte algo. */
+    val seAvisaDeDesconocidos: Boolean = avisos == EstadoPaso.HECHO,
 ) {
     val puedeContinuar get() = filtrar == EstadoPaso.HECHO
+
+    /** Si están concedidos el rol y todos los permisos. */
+    val completa get() = Paso.entries.all { this[it] == EstadoPaso.HECHO }
 
     operator fun get(paso: Paso) = when (paso) {
         Paso.FILTRAR -> filtrar
@@ -29,6 +34,25 @@ data class EstadoBienvenida(
         Paso.AVISOS -> avisos
         Paso.LLAMADAS -> llamadas
     }
+}
+
+/** El índice del paso que cierra la bienvenida, el de los bloqueos ajenos, detrás de los permisos. */
+val PASO_FINAL = Paso.entries.size
+
+/**
+ * El paso que se ve: el primero sin conceder desde [posicion], o [PASO_FINAL] si no queda ninguno. Sin el
+ * rol se ve siempre el primero, que es obligatorio.
+ */
+fun EstadoBienvenida.pasoEnPantalla(posicion: Int) = if (!puedeContinuar) {
+    Paso.FILTRAR.ordinal
+} else {
+    (posicion until PASO_FINAL).firstOrNull { this[Paso.entries[it]] != EstadoPaso.HECHO } ?: PASO_FINAL
+}
+
+/** El paso al que lleva «Atrás» desde [indice]: el anterior sin conceder, o nulo si no hay ninguno. */
+fun EstadoBienvenida.pasoAnterior(indice: Int): Int? {
+    val anteriores = indice - 1 downTo 0
+    return anteriores.firstOrNull { this[Paso.entries[it]] != EstadoPaso.HECHO }
 }
 
 // Android no dice si volverá a mostrar un diálogo. Tras dos negativas seguidas se va a los ajustes: con el

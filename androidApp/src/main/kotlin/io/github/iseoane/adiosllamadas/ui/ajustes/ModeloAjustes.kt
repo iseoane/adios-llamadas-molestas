@@ -8,8 +8,10 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.iseoane.adiosllamadas.ETIQUETA_REGISTRO
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
+import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
 import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.llamadas.enPantalla
@@ -28,25 +30,42 @@ data class Ajustes(
     val avisarDesconocidos: Boolean,
 )
 
+/**
+ * Los números silenciados que se enseñan. [lista] es nula mientras no se ha leído; [sinGuardar] son los
+ * números que no se han podido dejar de silenciar.
+ */
+data class EstadoSilenciados(
+    val lista: Lectura<Map<String, MarcaNumero>>?,
+    val sinGuardar: Set<String> = emptySet(),
+)
+
 /** Cada cosa que se puede cambiar. */
 enum class Ajuste { MODO_400, AVISAR_DESCONOCIDOS }
 
-/** Lo que se puede hacer desde la pantalla de ajustes. */
+/** Lo que se puede hacer en la lista de apartados. */
 class AccionesAjustes(
-    val elegirModo: (Modo400) -> Unit,
-    val avisarDeDesconocidos: (Boolean) -> Unit,
     val pedirPermiso: (Paso) -> Unit,
+    val abrir: (Apartado) -> Unit,
     val volver: () -> Unit,
-    val verAcerca: () -> Unit,
 )
 
 class ModeloAjustes(
     private val repositorio: () -> RepositorioAjustes,
+    private val silenciados: () -> RepositorioSilenciados,
 ) : ViewModel() {
     /** Nulo mientras no se ha leído. */
     val ajustes: StateFlow<Lectura<Ajustes>?> =
         leer { repositorio().let { combine(it.modo400, it.avisarDesconocidos, ::Ajustes) } }
             .enPantalla(viewModelScope)
+
+    /** Los números silenciados, del más reciente al más antiguo. Nulo mientras no se han leído. */
+    val numerosSilenciados: StateFlow<Lectura<Map<String, MarcaNumero>>?> =
+        leer { silenciados().activos }
+            .enPantalla(viewModelScope)
+
+    /** Los números cuyo último intento de dejar de silenciarlos no se pudo guardar. */
+    var sinDejarDeSilenciar by mutableStateOf(emptySet<String>())
+        private set
 
     /** Los ajustes cuyo último cambio no se pudo guardar. */
     var sinGuardar by mutableStateOf(emptySet<Ajuste>())
@@ -61,19 +80,46 @@ class ModeloAjustes(
         guardar(Ajuste.AVISAR_DESCONOCIDOS) { guardarAvisarDesconocidos(avisar) }
     }
 
+    fun dejarDeSilenciar(numeroNacional: String) {
+        guardarPorTurno(
+            cambio = { silenciados().dejarDeSilenciar(numeroNacional) },
+            alTerminar = { guardado ->
+                sinDejarDeSilenciar =
+                    if (guardado) sinDejarDeSilenciar - numeroNacional else sinDejarDeSilenciar + numeroNacional
+            },
+        )
+    }
+
+    /** El fallo de [ajuste] ya se ha visto: no vuelve a salir al entrar otra vez. */
+    fun olvidarFallo(ajuste: Ajuste) {
+        sinGuardar -= ajuste
+    }
+
+    /** Como [olvidarFallo], con los números que no se pudieron dejar de silenciar. */
+    fun olvidarFallosDeSilenciados() {
+        sinDejarDeSilenciar = emptySet()
+    }
+
     private fun guardar(
         ajuste: Ajuste,
         cambio: suspend RepositorioAjustes.() -> Unit,
     ) {
+        guardarPorTurno(
+            cambio = { repositorio().cambio() },
+            alTerminar = { guardado -> if (guardado) sinGuardar -= ajuste else sinGuardar += ajuste },
+        )
+    }
+
+    private fun guardarPorTurno(
+        cambio: suspend () -> Unit,
+        alTerminar: (Boolean) -> Unit,
+    ) {
         viewModelScope.launch {
             turno.withLock {
-                runCatching { withContext(Dispatchers.IO) { repositorio().cambio() } }
-                    .onSuccess { sinGuardar -= ajuste }
-                    .onFailure {
-                        // Solo el tipo del error.
-                        Log.w(ETIQUETA_REGISTRO, "Fallo al guardar un ajuste: ${it.javaClass.name}")
-                        sinGuardar += ajuste
-                    }
+                val resultado = runCatching { withContext(Dispatchers.IO) { cambio() } }
+                // Solo el tipo del error.
+                resultado.onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al guardar un ajuste: ${it.javaClass.name}") }
+                alTerminar(resultado.isSuccess)
             }
         }
     }

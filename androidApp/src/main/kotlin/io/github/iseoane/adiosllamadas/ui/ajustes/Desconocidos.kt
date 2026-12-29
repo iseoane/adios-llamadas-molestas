@@ -25,13 +25,27 @@ import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
+import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.llamadas.letraMuyGrande
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-/** El interruptor de los avisos de desconocidos. */
+/** Si se avisa de los números que no están en los contactos. */
 @Composable
-internal fun Desconocidos(
+fun PantallaDesconocidos(
+    ajustes: Lectura<Ajustes>?,
+    permisos: EstadoBienvenida,
+    sinGuardar: Boolean,
+    alCambiar: (Boolean) -> Unit,
+    alVolver: () -> Unit,
+) {
+    ApartadoDeAjuste(stringResource(R.string.apartado_desconocidos), ajustes, sinGuardar, alVolver) {
+        Desconocidos(it.avisarDesconocidos, permisos, alCambiar)
+    }
+}
+
+@Composable
+private fun Desconocidos(
     avisar: Boolean,
     permisos: EstadoBienvenida,
     alCambiar: (Boolean) -> Unit,
@@ -70,12 +84,7 @@ private fun Explicacion(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.ajustes_desconocidos_titulo), style = Letra.tituloTarjeta)
-        Text(
-            stringResource(R.string.ajustes_desconocidos_interruptor),
-            color = Tema.colores.secundario,
-            style = Letra.cuerpo,
-        )
+        Text(stringResource(R.string.ajustes_desconocidos_interruptor), style = Letra.tituloTarjeta)
         falta?.let { Text(stringResource(it), style = Letra.cuerpo) }
     }
 }
@@ -83,7 +92,7 @@ private fun Explicacion(
 @StringRes
 private fun faltaParaAvisarDeDesconocidos(permisos: EstadoBienvenida): Int? {
     val contactos = permisos.contactos != EstadoPaso.HECHO
-    val avisos = permisos.avisos != EstadoPaso.HECHO
+    val avisos = !permisos.seAvisaDeDesconocidos
     return when {
         contactos && avisos -> R.string.desconocidos_sin_nada
         contactos -> R.string.desconocidos_sin_contactos

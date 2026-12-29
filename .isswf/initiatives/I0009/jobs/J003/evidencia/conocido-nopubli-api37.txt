@@ -1,0 +1,46 @@
+== C9 conocido: sin avisos, tampoco el de desconocido, ni pregunta
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 43
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 18
+-- antes
+ * None | None | PT0S numeros_sospechosos
+ * Sospechosa | 612 345 678 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+No te avisaremos de este número. Puedes guardarlo en tus contactos.
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 28
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 7
+687654322 telecom=START_RINGER  app=Respuesta PERMITIR en 5
+-- después
+ * 1 llamada de publicidad silenciada | None | PT2H llamadas_comerciales
+ * Sospechosa | 687 654 322 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+3|400123456|SILENCIADA|SILENCIAR|COMERCIAL|NINGUNO|100||["Prefijo 400: llamada comercial"]
+4|612345678|PERDIDA|NINGUNO|NINGUNA|NINGUNO|0||[]
+5|687654322|PERDIDA|NINGUNO|SOSPECHOSA|AMARILLO|55||["Recibiste una llamada 400 el mismo día, antes de esta llamada","Esta llamada llegó a una hora parecida a la de una llamada 400","Llamó un día de diario, en horario de trabajo"]
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 5
+-- contestada
+ * 1 llamada de publicidad silenciada | None | PT2H llamadas_comerciales
+ * Sospechosa | 687 654 322 · Recibiste una llamada 400 el mismo día, antes de esta llamada | PT2H numeros_sospechosos
+ * Llamada de publicidad silenciada | 400 123 456 · Tu móvil no sonó | PT2H llamadas_comerciales
+612345678|CONOCIDO
+== C13 no era publicidad
+400123456 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 31
+Gracias. No volveremos a silenciar este número.
+400123456 telecom=START_RINGER  app=Respuesta PERMITIR en 7
+400000000 telecom=SKIP_RINGING  app=Respuesta SILENCIAR en 7
+ * 1 llamada de publicidad silenciada | None | PT2H llamadas_comerciales
+ * Llamada de publicidad silenciada | 400 000 000 · Tu móvil no sonó | PT2H llamadas_comerciales
+1|400123456|SILENCIADA|SILENCIAR|COMERCIAL|NINGUNO|100||["Prefijo 400: llamada comercial"]
+2|400123456|PERDIDA|NINGUNO|NINGUNA|NINGUNO|0||[]
+3|400000000|SILENCIADA|SILENCIAR|COMERCIAL|NINGUNO|100||["Prefijo 400: llamada comercial"]
+400123456|CONOCIDO|1
+== C6 «Publicidad» desde la notificación, con la app muerta
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 29
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | PT30M preguntas_llamadas
+pid=
+~/.cache/j003-trabajo/emu.sh: line 59: ${=xy}: bad substitution
+NO ESTÁ: PUBLICIDAD
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | PT30M preguntas_llamadas
+delante: com.android.launcher3/.uioverrides.QuickstepLauncher
+-- a los 6 s
+ * ¿Quién te ha llamado? | 612 345 678 · hablaste 7 segundos | PT30M preguntas_llamadas
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 9

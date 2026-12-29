@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- El icono grande de un aviso: trae su fondo para verse con cualquier tema de la cortina. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path
+        android:fillColor="@color/publicidadFondo"
+        android:pathData="M20,0a20,20 0,1 1,0 40a20,20 0,1 1,0 -40z" />
+    <group
+        android:translateX="8"
+        android:translateY="8">
+        <path
+            android:pathData="M7.86,2h8.28L22,7.86v8.28L16.14,22H7.86L2,16.14V7.86L7.86,2zM12,8v4M12,16h0.01"
+            android:strokeColor="@color/publicidadTinta"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="2" />
+    </group>
+</vector>

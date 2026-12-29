@@ -1,6 +1,8 @@
 # Lienzo de pantallas
 
-Copia del lienzo de diseño «Adiós Llamadas Molestas — Pantallas» del autor, en su versión del 23/12/2026. **Sus textos prevalecen** sobre los bocetos de `docs/03-pantallas-fase1.md`.
+**Es histórico: no manda.** Copia del lienzo de diseño «Adiós Llamadas Molestas — Pantallas» del autor, en su versión del 23/12/2026. Lo que vale hoy está en `docs/03-pantallas-fase1.md`, [«Textos: qué manda»](../03-pantallas-fase1.md#textos-qué-manda), y en las especificaciones.
+
+El diseño de `BienvenidaColaborar.dc.html`, y lo que `Ajustes.dc.html` dibuja de «Ayudar a otras personas», siguen siendo el punto de partida de la fase 3, no una norma.
 
 Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, textos y estados. Dependen de un visor que no está en el repositorio, así que no se ven completos al abrirlos en el navegador; se leen como referencia. Los colores que aparecen como `{{t.…}}` corresponden a los tokens de la paleta de `docs/03-pantallas-fase1.md`.
 
@@ -8,14 +10,14 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | --- | --- | --- |
 | `Bienvenida.dc.html` | Bienvenida y permisos | 1 |
 | `Main.dc.html` | Historial («Mis llamadas») | 1 |
-| `Detalle.dc.html` | Detalle de una llamada 400 | 1; el botón «¿No era publicidad? Avísanos» es de la 2 |
+| `Detalle.dc.html` | Detalle de una llamada 400 | 1; el botón «¿No era publicidad? Avísanos» es de la 2 (hoy, «No era publicidad») |
 | `Ajustes.dc.html` | Ajustes | 1; «Ayudar a otras personas» es de la 3 |
 | `Notificacion.dc.html` | Notificación de llamada silenciada | 1 |
 | `DetalleDesconocido.dc.html` | Detalle de un desconocido, «¿Quién era?» | 2 |
 | `NotificacionPregunta.dc.html` | Notificación «¿Quién te ha llamado?» | 2 |
 | `BienvenidaColaborar.dc.html` | Bienvenida, último paso: ayudar | 3 |
 
-## Textos de la fase 1
+## Textos de la fase 1, como eran
 
 **Bienvenida.** Título: «Te protegemos de las llamadas de publicidad». Entrada: «Esta app reconoce las llamadas de publicidad y las silencia por ti.» Pie: «Nada sale de tu móvil.» Botón final: «Continuar».
 
@@ -26,7 +28,7 @@ Los ficheros `.dc.html` son la fuente del lienzo: contienen medidas, colores, te
 | 3 | Avisos | Para contarte lo que ha frenado. | Permitir | Hecho |
 | 4 | Llamadas contestadas | Para saber si contestaste. La app nunca llama por ti. | Permitir | Hecho |
 
-El paso 4 no está en el lienzo. Bajo los pasos: «Solo el primer paso es obligatorio.» y el aviso «No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.». Un permiso que Android ya no deja preguntar: «Permítelo en los ajustes del móvil.», con el botón «Abrir ajustes». Un móvil sin filtrado de llamadas: «Tu móvil no permite filtrar llamadas.».
+El paso 4 no está en el lienzo. Bajo los pasos: «Solo el primer paso es obligatorio.» y, desde la fase 2, la explicación de los bloqueos ajenos (paso «Revisa otros bloqueos»; ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»), que sustituye al aviso de la fase 1. Un permiso que Android ya no deja preguntar: «Permítelo en los ajustes del móvil.», con el botón «Abrir ajustes». Un móvil sin filtrado de llamadas: «Tu móvil no permite filtrar llamadas.».
 
 **Mis llamadas.** Botón: «Ajustes». Resumen: «Esta semana», «5 llamadas de publicidad frenadas», «No ha sonado ninguna.» Grupos: «Hoy», «Ayer». Filas: «Publicidad» con «400 123 456 · No sonó»; «Número desconocido» con «612 345 678 · Contestaste». Pie: «Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.» Historial vacío: «Aún no hay llamadas de números desconocidos.» Sin poder leer la base: «No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.»
 
@@ -41,7 +43,7 @@ Resumen según los 400 de la semana:
 
 Resultado de cada fila: «No sonó», «La app colgó», «Contestaste», «No contestaste» o «Sonó» (sin dato).
 
-**Detalle.** Botón: «Volver». Título: «Publicidad». Texto: «La app silenció esta llamada: tu móvil no sonó.» Apartados: «Número»; «Cuándo», con «Hoy, 20 de diciembre, a las 10:14»; «Por qué es publicidad», con «Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.»; y «Este número ha llamado 3 veces», con filas como «Ayer, 17:02 · No sonó».
+**Detalle.** Botón: «Volver». Título: «Publicidad». Texto: «La app silenció esta llamada: tu móvil no sonó.» Apartados: «Número»; «Cuándo», con «Hoy, 20 de diciembre, a las 10:14»; «Por qué es publicidad», con «Empieza por 400. Desde el 17 de octubre de 2026, las grandes empresas y las de servicios como luz, teléfono o bancos tienen que usar números 400 para llamar con publicidad.» (texto aprobado por el autor el 26/12/2026; sustituye al que conserva `Detalle.dc.html`); y «Este número ha llamado 3 veces», con filas como «Ayer, 17:02 · No sonó».
 
 | Qué pasó | Texto del detalle |
 | --- | --- |
@@ -66,7 +68,7 @@ Después: «Números desconocidos», con el interruptor «Avisarme también de e
 | Caso | Texto en Ajustes |
 | --- | --- |
 | Sin el rol | «Protección desactivada», «La app no puede frenar llamadas.», botón «Activar» |
-| Falta un permiso | «Falta algún permiso», con «Contactos»: «Solo se guardan las llamadas 400.»; «Avisos»: «No verás lo que frena la app.»; «Llamadas contestadas»: «No sabrás si contestaste.» |
+| Falta un permiso | «Falta algún permiso», con «Contactos»: «Solo se guardan las llamadas 400.»; «Avisos»: «No verás todos los avisos de la app.»; «Llamadas contestadas»: «No sabrás si contestaste.» |
 | Permiso que Android ya no deja preguntar | «Permítelo en los ajustes del móvil.», botón «Abrir ajustes» |
 | Avisos de desconocidos imposibles | «No te avisará: falta el permiso de contactos.», «No te avisará: faltan los avisos.» o «No te avisará: faltan los avisos y el permiso de contactos.» |
 | No se pueden leer los ajustes | «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» |
@@ -79,6 +81,5 @@ Después: «Números desconocidos», con el interruptor «Avisarme también de e
 ## Diferencias con el lienzo y huecos
 
 - La fila «Número oculto» de «Mis llamadas» no se implementa: esas llamadas suenan y no se registran (ver `docs/02-fase1-especificacion.md`).
-- El lienzo solo dibuja la notificación del modo «Silenciarlas». Las de «Colgarlas», «Solo avisarme» y «Avisarme también de ellos», con el mismo botón «Ver llamada», están en `docs/02-fase1-especificacion.md`, «Notificaciones».
-- La forma de la notificación (colores del fondo, esquinas y botón) la pone Android: la app solo da el icono, el color `acento`, los textos y la acción.
+- El lienzo solo dibuja la notificación del modo «Silenciarlas». Las de «Colgarlas», «Solo avisarme» y «Avisarme también de ellos» (desde la fase 2, «Avisarme si llaman»), con el mismo botón «Ver llamada», están en `docs/02-fase1-especificacion.md`, «Notificaciones».
 - El lienzo no tiene: el cuarto paso de la bienvenida ni sus permisos denegados, el estado de un permiso denegado en Ajustes (incluida la explicación sin permiso de contactos), el historial vacío ni «Acerca de la app».

@@ -5,7 +5,7 @@
     <!-- Solo para saber si quien llama está en la agenda: no se lee ni se guarda nada más. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
-    <!-- Opcional: solo para saber cuánto sonó cada llamada y si se contestó. -->
+    <!-- Opcional: para saber cuánto sonó cada llamada, si se contestó y cuánto duró la conversación. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 
     <!-- Para contar qué se ha hecho con cada llamada; sin él, la app filtra y registra igual. -->
@@ -54,5 +54,20 @@
                 <action android:name="android.intent.action.PHONE_STATE" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".notificaciones.ReceptorAvisos"
+            android:exported="false" />
+
+        <!-- Para compartir el fichero de llamadas: cada app solo lee el que se le da, con un permiso temporal. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.exportaciones"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/rutas_exportaciones" />
+        </provider>
     </application>
 </manifest>

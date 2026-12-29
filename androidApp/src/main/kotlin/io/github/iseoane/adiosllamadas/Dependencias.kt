@@ -3,20 +3,32 @@ package io.github.iseoane.adiosllamadas
 
 import android.content.Context
 import android.util.Log
+import io.github.iseoane.adiosllamadas.datos.ContextoHistorial
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
+import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
+import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
+import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
+import io.github.iseoane.adiosllamadas.datos.Respuesta
+import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
+import io.github.iseoane.adiosllamadas.exportacion.Exportador
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
+import io.github.iseoane.adiosllamadas.notificaciones.NotificacionPregunta
 import io.github.iseoane.adiosllamadas.notificaciones.Notificaciones
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
 import java.io.File
+import kotlin.time.Clock
 
 const val ETIQUETA_REGISTRO = "AdiosLlamadas"
 
@@ -33,8 +45,24 @@ class Dependencias(
         val copia = CopiaModo400EnFichero(File(contexto.filesDir, "modo_400"))
         RepositorioAjustes({ baseDatos }, Dispatchers.IO, copia, ::anotarFalloCopia)
     }
+    val repositorioSilenciados by lazy {
+        val copia = CopiaSilenciadosEnFichero(File(contexto.filesDir, "numeros_silenciados"))
+        RepositorioSilenciados({ baseDatos }, Dispatchers.IO, copia, ::anotarFalloCopia)
+    }
+    val repositorioRespuestas by lazy {
+        RepositorioRespuestas(repositorioSilenciados, { baseDatos }, Clock.System, Dispatchers.IO)
+    }
     val repositorioLlamadas by lazy { RepositorioLlamadas(baseDatos, Dispatchers.IO) }
+    val exportador = Exportador(contexto, { repositorioLlamadas }, Dispatchers.IO)
     private val repositorioSeguimiento by lazy { RepositorioSeguimiento(baseDatos, Dispatchers.IO) }
+
+    private val notificaciones = Notificaciones(contexto)
+    val notificacionPregunta = NotificacionPregunta(contexto)
+
+    private val motorSospecha by lazy {
+        val zona = { TimeZone.currentSystemDefault() }
+        MotorReglas(listOf(ReglaRespuestaUsuario, ReglaCorrelacion400(zona), ReglaGeneral(zona)))
+    }
 
     val preferenciasBienvenida by lazy { PreferenciasBienvenida(contexto) }
 
@@ -51,6 +79,13 @@ class Dependencias(
             leer = { repositorioSeguimiento.leer() },
             guardar = { repositorioSeguimiento.guardar(it) },
             alFallar = alFallar,
+            alMedirDuracion = { id ->
+                repositorioRespuestas.marcarPregunta(id)?.let {
+                    // Con la pregunta, el aviso de la misma llamada ya no aporta nada.
+                    notificaciones.retirar(it.instanteMs)
+                    notificacionPregunta.preguntar(it)
+                }
+            },
         )
 
     val filtroLlamadas =
@@ -60,19 +95,73 @@ class Dependencias(
             estaEnAgenda = Agenda(contexto)::estaEnAgenda,
             leerCopiaModo = { repositorioAjustes.leerCopiaModo400() },
             leerModo = { repositorioAjustes.leerModo400() },
+            leerCopiaMarcas = { repositorioSilenciados.leerCopia() },
+            leerMarcas = { repositorioSilenciados.leer() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
+            esConocido = { repositorioRespuestas.esConocido(it) },
+            puntuar = { motorSospecha.evaluar(it, ContextoHistorial(baseDatos, Clock.System)) },
             guardar = { repositorioLlamadas.guardar(it) },
-            avisador = Notificaciones(contexto),
+            completar = { id, datos -> repositorioLlamadas.completar(id, datos) },
+            avisador = notificaciones,
             seguimiento = seguimientoLlamadas,
             alFallar = alFallar,
         )
 
-    /** Deja lista la copia del modo de los 400 antes de la primera llamada. No bloquea. */
-    fun prepararCopiaModo() {
+    /**
+     * Guarda la respuesta dada en el aviso sobre la llamada [idLlamada] y cuenta en él lo que ha pasado. No
+     * bloquea.
+     */
+    fun responderDesdeAviso(
+        idLlamada: Long,
+        respuesta: Respuesta,
+    ): Job = ambito.launch {
+        val resultado =
+            runCatching { repositorioRespuestas.responder(idLlamada, respuesta, desdeAviso = true) }
+                .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al guardar la respuesta: ${it.javaClass.name}") }
+        notificacionPregunta.respondida(idLlamada, resultado.getOrNull())
+        // La pregunta no se retira: en su sitio están las gracias.
+        if (resultado.getOrNull() is ResultadoRespuesta.Guardada) {
+            val datos = runCatching { repositorioLlamadas.porId(idLlamada).first()?.datos }.getOrNull()
+            val numero = datos?.let { formatearNumero(it.numeroOriginal, it.numeroNacional) }
+            numero?.let { retirarSospechas(it, respuesta) }
+        }
+    }
+
+    /** Quita los avisos de [numero], ya formateado, que sobran tras guardar [respuesta]. */
+    fun retirarAvisos(
+        numero: String,
+        respuesta: Respuesta,
+    ) {
+        notificacionPregunta.retirarDe(numero)
+        retirarSospechas(numero, respuesta)
+    }
+
+    private fun retirarSospechas(
+        numero: String,
+        respuesta: Respuesta,
+    ) {
+        if (respuesta == Respuesta.CONOCIDO) notificaciones.retirarSospechasDe(numero)
+    }
+
+    /**
+     * Deja las copias del modo de los 400 y de las marcas de los números como la base, antes de la
+     * siguiente llamada. No bloquea.
+     */
+    fun prepararCopias() {
         ambito.launch { runCatching { repositorioAjustes.igualarCopia() }.onFailure(::anotarFalloCopia) }
+        ambito.launch { runCatching { repositorioSilenciados.igualarCopia() }.onFailure(::anotarFalloCopia) }
+    }
+
+    /** Borra los ficheros de llamadas ya compartidos. No bloquea. */
+    fun limpiarExportaciones() {
+        ambito.launch {
+            // Solo el tipo del error.
+            runCatching { exportador.limpiar() }
+                .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al borrar exportaciones: ${it.javaClass.name}") }
+        }
     }
 
     private fun anotarFalloCopia(error: Throwable) {
-        Log.w(ETIQUETA_REGISTRO, "Fallo con la copia del modo: ${error.javaClass.name}")
+        Log.w(ETIQUETA_REGISTRO, "Fallo con una copia de la base: ${error.javaClass.name}")
     }
 }

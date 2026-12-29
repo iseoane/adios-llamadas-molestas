@@ -84,11 +84,11 @@ fun BotonVolver(
     modifier: Modifier = Modifier,
 ) = BotonContorno(stringResource(R.string.volver), R.drawable.ic_volver, alPulsar, modifier)
 
-/** Botón con contorno, con un icono delante de la palabra que dice lo que hace. */
+/** Botón con contorno, con la palabra que dice lo que hace y, delante, un [icono] si lo tiene. */
 @Composable
 fun BotonContorno(
     texto: String,
-    @DrawableRes icono: Int,
+    @DrawableRes icono: Int?,
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -102,10 +102,18 @@ fun BotonContorno(
             containerColor = Tema.colores.superficie,
             contentColor = Tema.colores.tinta,
         ),
-        contentPadding = PaddingValues(start = 14.dp, end = 20.dp),
+        contentPadding =
+        PaddingValues(
+            start = if (icono == null) 20.dp else 14.dp,
+            top = 8.dp,
+            end = 20.dp,
+            bottom = 8.dp,
+        ),
     ) {
-        Icon(painterResource(icono), contentDescription = null, Modifier.size(24.dp))
-        Spacer(Modifier.width(8.dp))
+        if (icono != null) {
+            Icon(painterResource(icono), contentDescription = null, Modifier.size(24.dp))
+            Spacer(Modifier.width(8.dp))
+        }
         Text(texto, style = Letra.boton)
     }
 }

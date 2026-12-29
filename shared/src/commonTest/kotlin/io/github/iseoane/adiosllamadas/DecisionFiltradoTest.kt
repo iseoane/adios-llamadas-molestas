@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas
 
+import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.ModoAplicado
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
@@ -9,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
+@Suppress("TooManyFunctions") // Una función por caso.
 class DecisionFiltradoTest {
     private val decision = DecisionFiltrado()
 
@@ -77,14 +79,116 @@ class DecisionFiltradoTest {
         }
     }
 
+    @Test
+    fun unNumeroSilenciadoNoSuenaYSeRegistraConSuMotivoSinSerPublicidad() {
+        val decidida = decidir("612345678", EstadoAgenda.FUERA, Modo400.RECHAZAR, MarcaNumero.SILENCIADO_A_MANO)
+        val evento = assertNotNull(decidida.evento)
+
+        assertEquals(RespuestaFiltrado.SILENCIAR, decidida.respuesta)
+        assertEquals(ModoAplicado.SILENCIAR, evento.modoAplicado)
+        assertEquals(ResultadoLlamada.SILENCIADA, evento.resultado)
+        assertEquals(Categoria.NINGUNA, evento.categoria)
+        assertEquals(listOf(Motivos.SILENCIADO_A_MANO), evento.motivos)
+    }
+
+    @Test
+    fun unNumeroMarcadoNoSuenaYDiceComoLoMarcoSinCambiarDeCategoria() {
+        val motivos =
+            mapOf(
+                MarcaNumero.PUBLICIDAD to "Lo marcaste como publicidad",
+                MarcaNumero.ESTAFA to "Lo marcaste como posible estafa",
+            )
+        for ((marca, motivo) in motivos) {
+            val decidida = decidir("612345678", EstadoAgenda.FUERA, Modo400.AVISAR, marca)
+            val evento = assertNotNull(decidida.evento)
+
+            assertEquals(RespuestaFiltrado.SILENCIAR, decidida.respuesta)
+            assertEquals(listOf(motivo), evento.motivos)
+            assertEquals(Categoria.NINGUNA, evento.categoria)
+        }
+    }
+
+    @Test
+    fun un400QueNoEraPublicidadSuenaConCualquierModoSinContarComoPublicidad() {
+        for (modo in Modo400.entries) {
+            val decidida = decidir("400123456", EstadoAgenda.FUERA, modo, MarcaNumero.NO_ES_PUBLICIDAD)
+            val evento = assertNotNull(decidida.evento)
+
+            assertEquals(RespuestaFiltrado.PERMITIR, decidida.respuesta, "$modo")
+            assertEquals(ModoAplicado.NINGUNO, evento.modoAplicado, "$modo")
+            assertEquals(Categoria.NINGUNA, evento.categoria, "$modo")
+            assertEquals(0, evento.puntuacion, "$modo")
+            assertEquals(emptyList(), evento.motivos, "$modo")
+        }
+    }
+
+    @Test
+    fun sinComprobarLaAgendaUn400QueNoEraPublicidadNoSeRegistra() {
+        val decidida =
+            decidir("400123456", EstadoAgenda.SIN_COMPROBAR, Modo400.SILENCIAR, MarcaNumero.NO_ES_PUBLICIDAD)
+
+        assertEquals(Decision.SUENA_SIN_REGISTRO, decidida)
+    }
+
+    @Test
+    fun unSilenciadoQueEstaEnLaAgendaSuenaSinRegistro() {
+        val decidida = decidir("612345678", EstadoAgenda.EN_AGENDA, Modo400.SILENCIAR, MarcaNumero.SILENCIADO_A_MANO)
+
+        assertEquals(Decision.SUENA_SIN_REGISTRO, decidida)
+    }
+
+    @Test
+    fun sinComprobarLaAgendaUnSilenciadoNoSuenaNiSeRegistra() {
+        val marca = MarcaNumero.SILENCIADO_A_MANO
+        val decidida = decidir("612345678", EstadoAgenda.SIN_COMPROBAR, Modo400.SILENCIAR, marca)
+
+        assertEquals(Decision(RespuestaFiltrado.SILENCIAR, null), decidida)
+    }
+
+    @Test
+    fun un400SigueSuModoAunqueEsteEnLaLista() {
+        val decidida = decidir("400123456", EstadoAgenda.FUERA, Modo400.AVISAR, MarcaNumero.SILENCIADO_A_MANO)
+        val evento = assertNotNull(decidida.evento)
+
+        assertEquals(RespuestaFiltrado.PERMITIR, decidida.respuesta)
+        assertEquals(listOf(Motivos.PREFIJO_COMERCIAL), evento.motivos)
+    }
+
+    @Test
+    fun ningunaPuntuacionSilenciaUnNumero() {
+        val sospecha =
+            object : Regla {
+                override val id = "sospecha"
+
+                override fun evaluar(
+                    llamada: LlamadaEntrante,
+                    contexto: ContextoRegla,
+                ) = ResultadoRegla(MotorReglas.PUNTUACION_MAXIMA, listOf("Sospechosa"), Categoria.SOSPECHOSA)
+            }
+        val conSospecha = DecisionFiltrado(MotorReglas(listOf(sospecha)))
+        val numero = NormalizadorTelefono.normalizar("612345678")
+
+        val decidida =
+            conSospecha.decidir(
+                LlamadaEntrante("612345678", numero, INSTANTE),
+                EstadoAgenda.FUERA,
+                Modo400.RECHAZAR,
+            )
+
+        assertEquals(RespuestaFiltrado.PERMITIR, decidida.respuesta)
+        assertEquals(ModoAplicado.NINGUNO, assertNotNull(decidida.evento).modoAplicado)
+    }
+
     private fun decidir(
         numero: String?,
         agenda: EstadoAgenda,
         modo: Modo400?,
+        marca: MarcaNumero? = null,
     ) = decision.decidir(
         LlamadaEntrante(numero, NormalizadorTelefono.normalizar(numero), INSTANTE),
         agenda,
         modo,
+        marca,
     )
 
     private data class Caso(

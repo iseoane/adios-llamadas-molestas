@@ -15,6 +15,7 @@ class RepositorioAjustesTest {
     @Test
     fun sinNadaGuardadoValenLosValoresPorDefecto() = runBlocking {
         comprobar(Modo400.SILENCIAR, avisar = false)
+        assertEquals(false, repositorio.leerColaborar())
     }
 
     @Test
@@ -52,7 +53,7 @@ class RepositorioAjustesTest {
 private object SinCopia : CopiaModo400 {
     override fun leer(): Modo400? = null
 
-    override fun guardar(modo: Modo400) = Unit
+    override fun guardar(valor: Modo400) = Unit
 
     override fun borrar() = Unit
 }

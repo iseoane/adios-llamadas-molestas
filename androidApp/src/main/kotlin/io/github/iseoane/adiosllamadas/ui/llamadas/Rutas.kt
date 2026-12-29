@@ -9,10 +9,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
+import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
+import io.github.iseoane.adiosllamadas.ui.bienvenida.recordarEstadoPermisos
 
 /** Une el historial con la base y el reloj del móvil. */
 @Composable
 fun RutaHistorial(
+    preferencias: PreferenciasBienvenida,
     alAbrir: (Long) -> Unit,
     alAjustes: () -> Unit,
 ) {
@@ -26,7 +29,8 @@ fun RutaHistorial(
             )
         }
     val historial by modelo.historial.collectAsStateWithLifecycle()
-    PantallaHistorial(historial, alAbrir, alLlegarAlFinal = modelo::cargarMas, alAjustes = alAjustes)
+    val permisos by recordarEstadoPermisos(preferencias)
+    PantallaHistorial(historial, permisos, alAbrir, alLlegarAlFinal = modelo::cargarMas, alAjustes = alAjustes)
 }
 
 /** Une el detalle de la llamada [id] con la base. [alVolver] se llama también si la llamada no existe. */
@@ -39,13 +43,30 @@ fun RutaDetalle(
     val modelo =
         viewModel {
             ModeloDetalle(
-                repositorio = { aplicacion.dependencias.repositorioLlamadas },
+                FuentesDetalle(
+                    llamadas = { aplicacion.dependencias.repositorioLlamadas },
+                    silenciados = { aplicacion.dependencias.repositorioSilenciados },
+                    respuestas = { aplicacion.dependencias.repositorioRespuestas },
+                    ajustes = { aplicacion.dependencias.repositorioAjustes },
+                ),
                 calendario = calendarioDelMovil(aplicacion),
                 id = id,
+                alResponder = aplicacion.dependencias::retirarAvisos,
             )
         }
     val estado by modelo.estado.collectAsStateWithLifecycle()
-    PantallaDetalle(estado, alVolver)
+    PantallaDetalle(
+        estado = estado,
+        fallos = FallosDetalle(modelo.sinGuardar, modelo.falloRespuesta, modelo.sinGuardarDevolucion),
+        acciones =
+        AccionesDetalle(
+            volver = alVolver,
+            cambiarSilencio = modelo::cambiarSilencio,
+            responder = { modelo.responder(it) },
+            noEraPublicidad = { modelo.noEraPublicidad() },
+            anotarDevolucion = { modelo.anotarDevolucion(it) },
+        ),
+    )
     LaunchedEffect(estado) {
         if (estado == EstadoDetalle.NoExiste) alVolver()
     }

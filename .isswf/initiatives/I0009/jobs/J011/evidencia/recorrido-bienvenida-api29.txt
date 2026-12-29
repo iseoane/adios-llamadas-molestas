@@ -1,0 +1,7 @@
+bienvenida1-oscuro-200 1 | Paso 1 de 5 / Adiós a las llamadas de publicidad / La app las silencia por ti. No envía nada por su cuenta. / Activar
+bienvenida2-oscuro-200 1 | Paso 2 de 5 / Que suene tu gente / Con tus contactos, la app sabe a quién no frenar. / Permitir contactos / Ahora no
+bienvenida4-oscuro-200 1 | Paso 4 de 5 / Saber si contestaste / La app nunca llama por ti. / Permitir llamadas / Ahora no
+bienvenida5-oscuro-200 3 | Paso 5 de 5 / Revisa otros bloqueos / Si tu móvil, tu operadora u otra app bloquean antes los 400, esta app no los ve. No saldrán en «Mis ll
+ayuda-bienvenida-oscuro-200 6 | Evitar que el móvil pare la app / Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funci
+portada-vacia-oscuro-200 2 | Mis llamadas / Ajustes / Falta algún permiso / Ninguna llamada de publicidad frenada esta semana / Toca para revisarlo / Aún no hay llamadas
+pulsables vistos 11 sin nombre [] menores de 56 dp []

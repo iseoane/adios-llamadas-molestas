@@ -46,7 +46,7 @@ fun leerEstado(
     actividad: Activity,
     preferencias: PreferenciasBienvenida,
 ): EstadoBienvenida {
-    val avisosActivados = Notificaciones(actividad).seVen
+    val notificaciones = Notificaciones(actividad)
 
     fun concedido(permiso: String) = actividad.checkSelfPermission(permiso) == PackageManager.PERMISSION_GRANTED
 
@@ -71,7 +71,7 @@ fun leerEstado(
         if (permiso != null && !concedido(permiso)) return estado(Paso.AVISOS)
         // Con el permiso concedido, los avisos pueden seguir desactivados en los ajustes.
         preferencias.recordarNegativas(Paso.AVISOS, 0)
-        return estadoSoloEnAjustes(avisosActivados)
+        return estadoSoloEnAjustes(notificaciones.seVen)
     }
 
     return EstadoBienvenida(
@@ -79,7 +79,14 @@ fun leerEstado(
         contactos = estado(Paso.CONTACTOS),
         avisos = estadoAvisos(),
         llamadas = estado(Paso.LLAMADAS),
+        seAvisaDeDesconocidos = notificaciones.seVeElDeDesconocidos,
     )
+}
+
+/** La pantalla de esta app en los ajustes del sistema. */
+fun ajustesDeLaApp(contexto: Context): Intent {
+    val app = Uri.fromParts("package", contexto.packageName, null)
+    return Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)
 }
 
 /** Abre los ajustes del sistema donde se concede lo que pide [paso]. */
@@ -87,8 +94,7 @@ fun abrirAjustes(
     contexto: Context,
     paso: Paso,
 ) {
-    val app = Uri.fromParts("package", contexto.packageName, null)
-    val deLaApp = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)
+    val deLaApp = ajustesDeLaApp(contexto)
     val intent =
         when (paso) {
             Paso.FILTRAR -> Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)

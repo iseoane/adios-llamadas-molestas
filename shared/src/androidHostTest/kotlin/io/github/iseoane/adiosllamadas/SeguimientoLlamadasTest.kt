@@ -33,6 +33,36 @@ class SeguimientoLlamadasTest {
         proceso().cambio(EstadoTelefono.DESCOLGADO, 66_100).join()
 
         comprobar(ResultadoLlamada.CONTESTADA, 65_000)
+
+        proceso().cambio(EstadoTelefono.EN_REPOSO, 78_100).join()
+
+        comprobar(ResultadoLlamada.CONTESTADA, 65_000, duracionMs = 12_000)
+    }
+
+    @Test
+    fun laDuracionSobreviveAlProcesoAntesDeGuardarseElEvento() = runBlocking {
+        val evento = datos("612345678", instanteMs = 1_000).copy(resultado = ResultadoLlamada.DESCONOCIDO)
+        val primero = proceso()
+        primero.llegada(evento).join()
+        primero.cambio(EstadoTelefono.SONANDO, 1_100).join()
+        primero.cambio(EstadoTelefono.DESCOLGADO, 6_100).join()
+        primero.cambio(EstadoTelefono.EN_REPOSO, 9_100).join()
+
+        proceso().guardada(evento.instanteMs, llamadas.guardar(evento)).join()
+
+        comprobar(ResultadoLlamada.CONTESTADA, 5_000, duracionMs = 3_000)
+    }
+
+    @Test
+    fun loPendienteDeLaFase1SeEntiende() = runBlocking {
+        val evento = datos("612345678", instanteMs = 1_000).copy(resultado = ResultadoLlamada.DESCONOCIDO)
+        val id = llamadas.guardar(evento)
+        baseDatos.ajustesQueries.guardar("seguimiento_llamada", "SONANDO;1000;false;$id;1100;;")
+
+        proceso().cambio(EstadoTelefono.DESCOLGADO, 6_100).join()
+        proceso().cambio(EstadoTelefono.EN_REPOSO, 13_100).join()
+
+        comprobar(ResultadoLlamada.CONTESTADA, 5_000, duracionMs = 7_000)
     }
 
     @Test
@@ -80,9 +110,11 @@ class SeguimientoLlamadasTest {
     private suspend fun comprobar(
         resultado: ResultadoLlamada,
         timbreMs: Long?,
+        duracionMs: Long? = null,
     ) {
         val guardado = llamadas.recientes(1).first().single().datos
         assertEquals(resultado, guardado.resultado)
         assertEquals(timbreMs, guardado.timbreMs)
+        assertEquals(duracionMs, guardado.duracionMs)
     }
 }

@@ -2,6 +2,7 @@
 package io.github.iseoane.adiosllamadas.historial
 
 import io.github.iseoane.adiosllamadas.Categoria
+import io.github.iseoane.adiosllamadas.Motivos
 import io.github.iseoane.adiosllamadas.TipoNumero
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.Direccion
@@ -31,6 +32,23 @@ class LoOcurridoTest {
     )
 
     @Test
+    fun soloSePuedeSilenciarUnNumeroNacionalQueNoSea400() {
+        val llamada = evento(ResultadoLlamada.PERDIDA, ModoAplicado.NINGUNO, Categoria.NINGUNA)
+
+        fun de(
+            tipo: TipoNumero,
+            nacional: String?,
+        ) = llamada.copy(tipoNumero = tipo, numeroNacional = nacional).numeroSilenciable
+
+        assertEquals("612345678", de(TipoNumero.MOVIL, "612345678"))
+        assertEquals("912345678", de(TipoNumero.GEOGRAFICO, "912345678"))
+        assertEquals(null, de(TipoNumero.COMERCIAL_400, "400123456"))
+        assertEquals(null, de(TipoNumero.OCULTO, null))
+        assertEquals(null, de(TipoNumero.INTERNACIONAL, null))
+        assertEquals(null, de(TipoNumero.DESCONOCIDO, null))
+    }
+
+    @Test
     fun elDesenlaceSaleDelResultado() {
         val desenlaces = ResultadoLlamada.entries.associateWith { evento(it, ModoAplicado.SILENCIAR).desenlace }
 
@@ -47,6 +65,33 @@ class LoOcurridoTest {
     }
 
     @Test
+    fun unSilencioDeUnNumeroMarcadoDicePorQue() {
+        fun de(motivo: String) = evento(ResultadoLlamada.SILENCIADA, ModoAplicado.SILENCIAR, Categoria.NINGUNA)
+            .copy(motivos = listOf(motivo))
+            .actuacion
+
+        assertEquals(Actuacion.SILENCIO_MARCADO_PUBLICIDAD, de(Motivos.SILENCIADO_PUBLICIDAD))
+        assertEquals(Actuacion.SILENCIO_MARCADO_ESTAFA, de(Motivos.SILENCIADO_ESTAFA))
+        assertEquals(Actuacion.SILENCIO_POR_TI, de(Motivos.SILENCIADO_A_MANO))
+    }
+
+    @Test
+    fun soloSeAfirmaSiHabloCuandoSeSabe() {
+        fun de(
+            resultado: ResultadoLlamada,
+            timbreMs: Long? = null,
+            duracionMs: Long? = null,
+        ) = evento(resultado, ModoAplicado.NINGUNO, timbreMs = timbreMs).copy(duracionMs = duracionMs).conversacion
+
+        assertEquals(Conversacion.Hablada(61), de(ResultadoLlamada.CONTESTADA, duracionMs = 61_200))
+        assertEquals(Conversacion.SinSaber, de(ResultadoLlamada.CONTESTADA))
+        assertEquals(Conversacion.SinContestar, de(ResultadoLlamada.PERDIDA))
+        assertEquals(Conversacion.SinContestar, de(ResultadoLlamada.SILENCIADA, timbreMs = 9_000))
+        assertEquals(Conversacion.SinSaber, de(ResultadoLlamada.SILENCIADA))
+        assertEquals(Conversacion.SinSaber, de(ResultadoLlamada.DESCONOCIDO))
+    }
+
+    @Test
     fun laActuacionSaleDelModoAplicadoYLaCategoria() {
         fun de(
             modo: ModoAplicado,
@@ -54,6 +99,7 @@ class LoOcurridoTest {
         ) = evento(ResultadoLlamada.DESCONOCIDO, modo, categoria).actuacion
 
         assertEquals(Actuacion.SILENCIO, de(ModoAplicado.SILENCIAR))
+        assertEquals(Actuacion.SILENCIO_POR_TI, de(ModoAplicado.SILENCIAR, Categoria.NINGUNA))
         assertEquals(Actuacion.COLGO, de(ModoAplicado.RECHAZAR))
         assertEquals(Actuacion.AVISO, de(ModoAplicado.AVISAR))
         assertEquals(Actuacion.NO_PUDO_FRENAR, de(ModoAplicado.NINGUNO))

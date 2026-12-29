@@ -15,8 +15,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
 class ConsultasPantallasTest {
-    private val repositorio =
-        RepositorioLlamadas(crearBaseDatos(driverEnMemoria()), Dispatchers.Unconfined)
+    private val base = crearBaseDatos(driverEnMemoria())
+    private val repositorio = RepositorioLlamadas(base, Dispatchers.Unconfined)
     private val calendario = Calendario(LocalDate(2026, 12, 24), TimeZone.UTC)
 
     @Test

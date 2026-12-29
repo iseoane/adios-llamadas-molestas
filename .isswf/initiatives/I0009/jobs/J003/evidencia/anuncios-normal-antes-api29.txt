@@ -1,0 +1,33 @@
+Anuncios en una pantalla de 360 × 640 dp, con `guiones/normal.sh`, el APK `release` y la sonda activa.
+Antes del arreglo (F1 de V001), APK de `0f17edca75d29c687ef001a0e646e7b620759339`.
+
+arrancado alm_api29 sdk=29 carga=8.94
+Physical size: 1080x2400
+Override size: 720x1280
+Physical density: 420
+Override density: 320
+== letra 1.0, 4 silenciados: pulso «Dejar de silenciar el 600 000 000» en 251,536
+   SIN ANUNCIO
+   el mensaje NO está a la vista
+== letra 1.0, 3 silenciados: pulso «Dejar de silenciar el 600 000 001» en 251,351
+   SIN ANUNCIO
+   el mensaje NO está a la vista
+== letra 1.0, 2 silenciados: pulso «Dejar de silenciar el 600 000 002» en 251,391
+   SIN ANUNCIO
+   el mensaje NO está a la vista
+== letra 1.0, 1 silenciados: pulso «Dejar de silenciar el 612 345 678» en 251,93
+   SIN ANUNCIO
+   el mensaje NO está a la vista
+== letra 2.0, 4 silenciados: pulso «Dejar de silenciar el 600 000 000» en 342,986
+   SIN ANUNCIO
+   el mensaje NO está a la vista
+== letra 2.0, 3 silenciados: pulso «Dejar de silenciar el 600 000 001» en 342,820
+   SIN ANUNCIO
+   el mensaje NO está a la vista
+== letra 2.0, 2 silenciados: pulso «Dejar de silenciar el 600 000 002» en 342,372
+   SIN ANUNCIO
+   el mensaje NO está a la vista
+== letra 2.0, 1 silenciados: pulso «Dejar de silenciar el 612 345 678» en 342,304
+   SIN ANUNCIO
+   el mensaje NO está a la vista
+parado

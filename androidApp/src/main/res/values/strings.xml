@@ -13,48 +13,87 @@
     <string name="aviso_publicidad_texto">%1$s · Puedes no cogerla</string>
     <string name="aviso_desconocido_titulo">Número desconocido</string>
     <string name="aviso_desconocido_texto">%1$s · No está en tus contactos</string>
+    <string name="canal_sospechosas">Avisos de llamadas</string>
+    <!-- Cortos a propósito: con el icono del nivel al lado, a 360 dp no cabe más. -->
+    <string name="aviso_sospechosa_titulo">Sospechosa</string>
+    <string name="aviso_muy_sospechosa_titulo">Muy sospechosa</string>
+    <string name="aviso_sospechosa_texto">%1$s · %2$s</string>
+    <string name="aviso_silenciada_por_ti_titulo">Llamada silenciada</string>
+    <string name="aviso_silenciada_por_ti_texto">%1$s · Silenciaste este número</string>
+    <string name="aviso_marcada_publicidad_texto">%1$s · Lo marcaste como publicidad</string>
+    <string name="aviso_marcada_estafa_texto">%1$s · Lo marcaste como posible estafa</string>
     <string name="aviso_ver_llamada">Ver llamada</string>
-    <string name="bienvenida_titulo">Te protegemos de las llamadas de publicidad</string>
-    <string name="bienvenida_entrada">Esta app reconoce las llamadas de publicidad y las silencia por ti.</string>
+
+    <plurals name="resumen_silenciadas">
+        <item quantity="one">%1$d llamada de publicidad silenciada</item>
+        <item quantity="other">%1$d llamadas de publicidad silenciadas</item>
+    </plurals>
+    <!-- Cuando ninguna de las agrupadas es de publicidad. -->
+    <string name="resumen_silenciadas_sin_publicidad">Llamadas silenciadas</string>
+    <!-- Cuando ninguna es de publicidad silenciada y alguna sonó o se colgó. -->
+    <string name="resumen_avisos">Avisos de llamadas</string>
+
+    <string name="canal_preguntas">Preguntas sobre llamadas</string>
+    <string name="pregunta_titulo">¿Quién te ha llamado?</string>
+    <string name="pregunta_texto">%1$s · %2$s</string>
+    <plurals name="pregunta_segundos">
+        <item quantity="one">hablaste %1$d segundo</item>
+        <item quantity="other">hablaste %1$d segundos</item>
+    </plurals>
+    <string name="pregunta_minutos">hablaste %1$d min</string>
+    <!-- Cortos a propósito: los tres botones comparten una fila. -->
+    <string name="pregunta_conocido">Conocido</string>
+    <string name="pregunta_otro">Otro</string>
+    <!-- El único botón cuando, con la letra muy grande, las respuestas no se leerían enteras. -->
+    <string name="pregunta_responder">Responder</string>
+    <string name="pregunta_gracias_silenciado">Gracias. Lo hemos silenciado.</string>
+
+    <string name="bienvenida_progreso">Paso %1$d de %2$d</string>
+    <string name="bienvenida_filtrar_titulo">Adiós a las llamadas de publicidad</string>
+    <string name="bienvenida_filtrar_frase">La app las silencia por ti. No envía nada por su cuenta.</string>
+    <string name="bienvenida_contactos_titulo">Que suene tu gente</string>
+    <string name="bienvenida_contactos_frase">La app solo mira si quien llama está en tu agenda. Así no guarda las llamadas de tu gente y puede avisarte de las sospechosas. No copia tus contactos.</string>
+    <string name="bienvenida_contactos_boton">Permitir contactos</string>
+    <string name="bienvenida_avisos_titulo">Entérate de lo que frena</string>
+    <string name="bienvenida_avisos_frase">Te avisa sin que suene la llamada.</string>
+    <string name="bienvenida_avisos_boton">Permitir avisos</string>
+    <string name="bienvenida_llamadas_titulo">Saber si contestaste</string>
+    <string name="bienvenida_llamadas_frase">La app nunca llama por ti.</string>
+    <string name="bienvenida_llamadas_boton">Permitir llamadas</string>
+    <string name="bienvenida_bloqueos_titulo">Revisa otros bloqueos</string>
     <string name="paso_filtrar_titulo">Filtrar llamadas</string>
-    <string name="paso_filtrar_explicacion">Para revisar cada llamada.</string>
     <string name="paso_contactos_titulo">Contactos</string>
-    <string name="paso_contactos_explicacion">Para reconocer a tus contactos.</string>
     <string name="paso_avisos_titulo">Avisos</string>
-    <string name="paso_avisos_explicacion">Para contarte lo que ha frenado.</string>
     <string name="paso_llamadas_titulo">Llamadas contestadas</string>
-    <string name="paso_llamadas_explicacion">Para saber si contestaste. La app nunca llama por ti.</string>
     <string name="activar">Activar</string>
     <string name="permitir">Permitir</string>
+    <string name="empezar">Empezar</string>
     <string name="abrir_ajustes">Abrir ajustes</string>
-    <string name="hecho">Hecho</string>
-    <string name="pendiente">Pendiente</string>
     <string name="no_disponible">No disponible</string>
     <string name="bienvenida_en_ajustes">Permítelo en los ajustes del móvil.</string>
     <string name="bienvenida_sin_filtrado">Tu móvil no permite filtrar llamadas.</string>
-    <string name="bienvenida_obligatorio">Solo el primer paso es obligatorio.</string>
-    <string name="bienvenida_aviso_bloqueo">No bloquees los números 400 en tu móvil ni con tu operadora: la app no podría verlos.</string>
-    <string name="continuar">Continuar</string>
-    <string name="nada_sale_del_movil">Nada sale de tu móvil.</string>
+    <string name="no_envia_nada">La app no envía nada por su cuenta.</string>
     <string name="volver">Volver</string>
     <string name="historial_titulo">Mis llamadas</string>
     <string name="historial_vacio">Aún no hay llamadas de números desconocidos.</string>
     <string name="fallo_al_leer">No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.</string>
-    <string name="historial_pie">Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.</string>
-    <string name="resumen_titulo">Esta semana</string>
-    <string name="resumen_sin_publicidad">Ninguna llamada de publicidad</string>
-    <string name="resumen_ninguna_frenada">Ninguna llamada de publicidad frenada</string>
+    <!-- Sale con la lista vacía. -->
+    <string name="historial_contactos">Las llamadas de tus contactos suenan y no aparecen aquí. La única excepción puede ser un número 400.</string>
+    <string name="toca_activar">Toca para activarla</string>
+    <string name="toca_revisar">Toca para revisarlo</string>
+    <string name="numero_oculto">Número oculto</string>
+    <string name="resumen_ninguna_frenada">Ninguna llamada de publicidad frenada esta semana</string>
     <plurals name="resumen_frenadas">
-        <item quantity="one">%1$d llamada de publicidad frenada</item>
-        <item quantity="other">%1$d llamadas de publicidad frenadas</item>
+        <item quantity="one">%1$d llamada frenada esta semana</item>
+        <item quantity="other">%1$d llamadas frenadas esta semana</item>
     </plurals>
-    <string name="resumen_no_sono_ninguna">No ha sonado ninguna.</string>
     <plurals name="resumen_sonaron">
-        <item quantity="one">%1$d sonó.</item>
-        <item quantity="other">%1$d sonaron.</item>
+        <item quantity="one">%1$d llamada de publicidad sonó.</item>
+        <item quantity="other">%1$d llamadas de publicidad sonaron.</item>
     </plurals>
 
     <string name="categoria_publicidad">Publicidad</string>
+    <string name="categoria_estafa">Posible estafa</string>
     <string name="categoria_desconocido">Número desconocido</string>
     <string name="desenlace_no_sono">No sonó</string>
     <string name="desenlace_colgada">La app colgó</string>
@@ -65,6 +104,18 @@
     <!-- Lo que lee TalkBack de una fila: categoría, número, resultado y hora. -->
     <string name="fila_frase">%1$s, %2$s, %3$s, %4$s.</string>
 
+    <!-- El nivel de aviso, en el historial y en el detalle. -->
+    <string name="nivel_amarillo">Llamada sospechosa</string>
+    <string name="nivel_rojo">Llamada muy sospechosa</string>
+    <string name="fila_frase_con_nivel">%1$s, %2$s, %3$s, %4$s. %5$s.</string>
+    <string name="por_que_sospechosa">Por qué es sospechosa</string>
+    <string name="por_que_muy_sospechosa">Por qué es muy sospechosa</string>
+    <string name="mas_opciones">Más opciones</string>
+    <!-- Lo que TalkBack dice de un apartado que se abre y se cierra. -->
+    <string name="desplegado">Abierto</string>
+    <string name="plegado">Cerrado</string>
+    <string name="detalle_motivo">%1$s.</string>
+
     <string name="dia_hoy">Hoy</string>
     <string name="dia_ayer">Ayer</string>
     <string name="formato_hora">H:mm</string>
@@ -74,52 +125,190 @@
     <string name="formato_dia_con_semana">EEEE, d \'de\' MMMM</string>
     <string name="formato_dia_con_semana_de_otro_anio">EEEE, d \'de\' MMMM \'de\' yyyy</string>
     <string name="dia_y_hora">%1$s, %2$s</string>
-    <string name="cuando_a_las">%1$s, a las %2$s</string>
-    <string name="cuando_a_la">%1$s, a la %2$s</string>
 
-    <string name="detalle_silencio"><![CDATA[La app silenció esta llamada: <b>tu móvil no sonó</b>.]]></string>
-    <string name="detalle_colgo"><![CDATA[La app colgó esta llamada: <b>tu móvil no sonó</b>.]]></string>
-    <string name="detalle_aviso">La app dejó sonar esta llamada, como elegiste.</string>
-    <string name="detalle_no_pudo_frenar"><![CDATA[La app no pudo frenar esta llamada: <b>tu móvil sonó</b>.]]></string>
+    <string name="detalle_silencio"><![CDATA[<b>Tu móvil no sonó.</b>]]></string>
+    <string name="detalle_silencio_por_ti"><![CDATA[Silenciaste este número: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_silencio_marcado_publicidad"><![CDATA[Lo marcaste como publicidad: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_silencio_marcado_estafa"><![CDATA[Lo marcaste como posible estafa: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_colgo"><![CDATA[La app colgó: <b>tu móvil no sonó</b>.]]></string>
+    <string name="detalle_aviso"><![CDATA[<b>Tu móvil sonó</b>, como elegiste.]]></string>
+    <string name="detalle_no_pudo_frenar"><![CDATA[La app no pudo frenarla: <b>tu móvil sonó</b>.]]></string>
     <string name="detalle_dejo_sonar">Este número no estaba en tus contactos. La app dejó sonar la llamada.</string>
-    <string name="detalle_numero">Número</string>
-    <string name="detalle_cuando">Cuándo</string>
     <string name="detalle_cuanto_sono">Cuánto sonó</string>
     <plurals name="detalle_segundos">
         <item quantity="one">Alrededor de %1$d segundo</item>
         <item quantity="other">Unos %1$d segundos</item>
     </plurals>
     <string name="detalle_por_que">Por qué es publicidad</string>
-    <string name="detalle_por_que_400">Empieza por 400. Desde el 17 de octubre de 2026, las empresas solo pueden llamar con publicidad desde números 400.</string>
+    <string name="detalle_por_que_400">Empieza por 400, el prefijo de las llamadas comerciales: desde el 17 de octubre de 2026 tienen que usarlo las grandes empresas y las de servicios como luz, teléfono o bancos.</string>
+    <string name="silenciar_numero">Silenciar este número</string>
+    <string name="silenciado">Silenciado</string>
+    <string name="dejar_de_silenciar">Dejar de silenciar</string>
+    <string name="devolvi_la_llamada">Le devolví la llamada</string>
+    <string name="devolucion_que_paso">¿Qué pasó?</string>
+    <string name="devolucion_conversacion">Hablamos más de un minuto</string>
+    <string name="devolucion_poco">Hablamos poco</string>
+    <string name="devolucion_sin_respuesta">Nadie contestó</string>
+    <string name="devolucion_sin_tono">No dio tono o se cortó</string>
+    <string name="devolucion_cerrar">Cerrar sin responder</string>
+    <string name="devolucion_cerrar_sin_cambiar">Cerrar sin cambiar</string>
+    <string name="devolucion_anotada">Le devolviste la llamada</string>
+    <string name="devolucion_dijiste">Dijiste: %1$s.</string>
+    <string name="devolucion_en_cuenta">Lo tendremos en cuenta si vuelve a llamar.</string>
+    <string name="devolucion_sin_efecto">Esto no cambia los avisos de este número.</string>
+    <string name="devolucion_cambiar">Cambiar lo que pasó</string>
+    <string name="devolucion_quitar">Quitar esta respuesta</string>
     <string name="detalle_sin_otras">No hay más llamadas de este número en la app.</string>
     <plurals name="detalle_veces">
         <item quantity="one">Este número ha llamado %1$d vez</item>
         <item quantity="other">Este número ha llamado %1$d veces</item>
     </plurals>
 
+    <!-- Va debajo del número, con la primera letra en mayúscula: «Hoy a las 10:41.» -->
+    <string name="detalle_cuando_llamo">%1$s.</string>
+    <string name="frase_hoy">hoy</string>
+    <string name="frase_ayer">ayer</string>
+    <string name="frase_manana">mañana</string>
+    <string name="frase_el_dia">el %1$s</string>
+    <string name="frase_a_las">%1$s a las %2$s</string>
+    <string name="frase_a_la">%1$s a la %2$s</string>
+    <plurals name="hablaste_segundos">
+        <item quantity="one">Hablaste %1$d segundo.</item>
+        <item quantity="other">Hablaste %1$d segundos.</item>
+    </plurals>
+    <plurals name="hablaste_minutos">
+        <item quantity="one">Hablaste %1$d minuto.</item>
+        <item quantity="other">Hablaste %1$d minutos.</item>
+    </plurals>
+    <string name="no_contestaste">No contestaste.</string>
+
+    <string name="quien_era">¿Quién era?</string>
+    <string name="quien_era_sin_contestar">Solo puedes marcar publicidad o estafa si contestaste.</string>
+    <string name="quien_era_muy_corta">Solo puedes marcar publicidad o estafa si hablaste un poco más.</string>
+    <string name="quien_era_sin_saber">La app no pudo medir si hablaste: solo puedes decir si la conoces.</string>
+    <string name="respuesta_publicidad">Publicidad</string>
+    <string name="respuesta_estafa">Intento de estafa</string>
+    <string name="respuesta_conocido">Alguien que conozco</string>
+    <string name="respuesta_no_lo_se">No lo sé</string>
+    <!-- En los botones de la pregunta, más cortos que en el fichero que se exporta. -->
+    <string name="boton_estafa">Estafa</string>
+    <string name="boton_conocido">La conozco</string>
+    <string name="puedes_responder">Puedes responder hasta %1$s.</string>
+    <string name="caducada_titulo">Ya no se puede responder</string>
+    <string name="caducada_texto">Solo se puede decir quién era durante el día siguiente a la llamada. Si vuelve a llamar, te lo preguntaremos otra vez.</string>
+    <string name="caducada_texto_silenciado">Solo se puede decir quién era durante el día siguiente a la llamada. El número está silenciado: tu móvil no sonará cuando llame.</string>
+    <string name="gracias">Gracias</string>
+    <string name="entendido">Entendido</string>
+    <string name="de_acuerdo">De acuerdo</string>
+    <string name="ya_no_sonara">Ya no sonará cuando llame.</string>
+    <string name="conocido_texto">No te avisaremos de este número. Puedes guardarlo en tus contactos.</string>
+    <string name="no_lo_se_texto">Si vuelve a llamar, te lo volveremos a preguntar.</string>
+    <string name="sigue_silenciado">Está silenciado: tu móvil no sonará cuando llame.</string>
+    <string name="no_permitido_texto">Las empresas no pueden llamar con publicidad desde un móvil; la app guarda la fecha y la hora por si quieres denunciarlo.</string>
+    <string name="estafa_texto"><![CDATA[No des ninguna información y cuelga; si dudas, llama gratis al <b>017</b>.]]></string>
+    <string name="cambiar_respuesta">Cambiar respuesta</string>
+    <string name="respuesta_fuera_de_plazo">Se ha acabado el plazo y tu respuesta no se ha guardado.</string>
+    <string name="no_era_publicidad">No era publicidad</string>
+    <string name="avisado_al_silenciar">No volveremos a silenciar este número.</string>
+    <string name="avisado_al_colgar">No volveremos a colgar las llamadas de este número.</string>
+    <string name="avisado_al_avisar">No volveremos a avisarte de publicidad de este número.</string>
+
+    <!-- Bienvenida y «¿No te avisa?». Condicional: la app no puede saber si algo está bloqueando. -->
+    <string name="bloqueo_que_pasa">Si tu móvil, tu operadora u otra app bloquean antes los 400, esta app no los ve. No saldrán en «Mis llamadas» ni servirán para avisarte de las llamadas que vengan después.</string>
+    <string name="bloqueo_revisar"><![CDATA[<b>Dónde mirarlo:</b> en la app Teléfono (números bloqueados y filtro de spam), en la app o la atención al cliente de tu operadora y en otras apps que bloqueen llamadas.]]></string>
+    <string name="bloqueo_desactivar"><![CDATA[<b>Si quitas ese bloqueo,</b> pueden volver a sonar otras llamadas que esta app no frena.]]></string>
+
     <string name="ajustes">Ajustes</string>
-    <string name="ajustes_pregunta">¿Qué hago con las llamadas de publicidad?</string>
+    <string name="apartado_publicidad">Publicidad</string>
+    <string name="apartado_desconocidos">Desconocidos</string>
+    <string name="apartado_silenciados">Silenciados</string>
+    <string name="apartado_no_te_avisa">¿No te avisa?</string>
+    <string name="apartado_mas">Más</string>
+    <!-- Lo elegido, debajo del nombre de cada apartado. -->
+    <string name="valor_silenciarla">Silenciarla</string>
+    <string name="valor_colgarla">Colgarla</string>
+    <string name="valor_avisarme">Avisarme</string>
+    <string name="valor_no_avisarme">No avisarme</string>
+    <string name="valor_ningun_numero">Ninguno</string>
+    <plurals name="valor_numeros">
+        <item quantity="one">%1$d número</item>
+        <item quantity="other">%1$d números</item>
+    </plurals>
+    <string name="ajustes_pregunta">¿Qué hago con la publicidad?</string>
     <string name="modo_silenciar_titulo">Silenciarlas</string>
     <string name="modo_silenciar_explicacion">Recomendado. El móvil no suena.</string>
     <string name="modo_rechazar_titulo">Colgarlas</string>
     <string name="modo_rechazar_explicacion">Se cortan al momento.</string>
     <string name="modo_avisar_titulo">Solo avisarme</string>
     <string name="modo_avisar_explicacion">Suenan con un aviso.</string>
-    <string name="ajustes_desconocidos_titulo">Números desconocidos</string>
-    <string name="ajustes_desconocidos_interruptor">Avisarme también de ellos</string>
+    <string name="ajustes_desconocidos_interruptor">Avisarme si llaman</string>
     <string name="desconocidos_sin_contactos">No te avisará: falta el permiso de contactos.</string>
     <string name="desconocidos_sin_avisos">No te avisará: faltan los avisos.</string>
     <string name="desconocidos_sin_nada">No te avisará: faltan los avisos y el permiso de contactos.</string>
     <string name="ajustes_fallo_al_leer">No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.</string>
-    <string name="ajustes_fallo_al_guardar">No se ha podido guardar el cambio.</string>
+    <string name="fallo_al_guardar">No se ha podido guardar el cambio.</string>
+    <string name="silenciados_ninguno">No silencias ningún número. Para silenciar uno, abre su llamada en «Mis llamadas» y pulsa «Silenciar este número».</string>
+    <string name="silenciado_a_mano">Silenciaste este número.</string>
+    <string name="silenciado_publicidad">Lo marcaste como publicidad.</string>
+    <string name="silenciado_estafa">Lo marcaste como posible estafa.</string>
+    <string name="dejar_de_silenciar_numero">Dejar de silenciar el %1$s</string>
+    <string name="volvera_a_sonar">El %1$s volverá a sonar cuando llame.</string>
+    <string name="silenciados_fallo_al_leer">No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.</string>
     <string name="proteccion_activada">Protección activada</string>
-    <string name="proteccion_activada_explicacion">Todos los permisos están bien.</string>
     <string name="proteccion_desactivada">Protección desactivada</string>
     <string name="proteccion_desactivada_explicacion">La app no puede frenar llamadas.</string>
     <string name="falta_permiso">Falta algún permiso</string>
     <string name="sin_contactos_efecto">Solo se guardan las llamadas 400.</string>
-    <string name="sin_avisos_efecto">No verás lo que frena la app.</string>
+    <string name="sin_avisos_efecto">No verás todos los avisos de la app.</string>
     <string name="sin_llamadas_efecto">No sabrás si contestaste.</string>
+
+    <string name="exportar_titulo">Guardar o compartir mis llamadas</string>
+    <string name="exportar_periodo">¿De qué días?</string>
+    <string name="exportar_siete_dias">Últimos 7 días</string>
+    <string name="exportar_treinta_dias">Últimos 30 días</string>
+    <string name="exportar_todas">Todas</string>
+    <string name="exportar_formato">¿Para qué lo quieres?</string>
+    <string name="exportar_pdf">Para leer o imprimir (PDF)</string>
+    <string name="exportar_csv">Para una hoja de cálculo (CSV)</string>
+    <string name="exportar_contenido">El fichero lleva, de cada llamada, la fecha, la hora, el número, el tipo, qué pasó, qué hizo la app y lo que respondiste. No lleva las llamadas de quien estaba en tus contactos cuando llamó; la única excepción puede ser un número 400.</string>
+    <string name="exportar_aviso">La app no envía nada por su cuenta. Cuando eliges una app para compartirlo, le das el fichero y puede salir de tu móvil.</string>
+    <string name="exportar_compartir">Compartir</string>
+    <string name="exportar_preparando">Preparando el fichero…</string>
+    <string name="exportar_sin_llamadas">No hay llamadas que guardar en esos días. No se ha creado ningún fichero.</string>
+    <string name="exportar_fallo">No se ha podido crear el fichero. Puedes intentarlo otra vez.</string>
+    <string name="exportar_elegir_app">Compartir mis llamadas</string>
+
+    <!-- Lo que va escrito dentro del fichero. -->
+    <string name="fichero_titulo">Mis llamadas</string>
+    <string name="fichero_periodo">Periodo: %1$s</string>
+    <string name="fichero_periodo_desde">%1$s, desde el %2$s</string>
+    <string name="fichero_periodo_todas">Todas las llamadas guardadas en la app</string>
+    <string name="fichero_creado">Creado el %1$s</string>
+    <string name="fichero_pagina">Página %1$d</string>
+    <string name="fichero_nota">Esta lista puede tener llamadas que no son publicidad. Que una llamada esté aquí no significa que incumpla la norma.</string>
+    <string name="fichero_reclamar_titulo">Dónde reclamar</string>
+    <string name="fichero_reclamar_numeracion">Si crees que una llamada de publicidad debía usar un número 400: Oficina de Atención al Usuario de Telecomunicaciones o CNMC.</string>
+    <string name="fichero_reclamar_datos">Si usaron tus datos sin permiso o te llamaron con publicidad sin tu consentimiento: AEPD, en su sede electrónica.</string>
+    <string name="columna_fecha">Fecha</string>
+    <string name="columna_hora">Hora</string>
+    <string name="columna_numero">Número</string>
+    <string name="columna_tipo">Tipo</string>
+    <string name="columna_resultado">Qué pasó</string>
+    <string name="columna_modo">Qué hizo la app</string>
+    <string name="columna_respuesta">Tu respuesta</string>
+    <string name="tipo_comercial">Número 400</string>
+    <string name="tipo_movil">Móvil</string>
+    <string name="tipo_fijo">Fijo</string>
+    <string name="tipo_gratuito">Gratuito (800 o 900)</string>
+    <string name="tipo_tarifa_especial">Tarifa especial</string>
+    <string name="tipo_extranjero">Extranjero</string>
+    <string name="tipo_oculto">Oculto</string>
+    <string name="tipo_sin_identificar">Sin identificar</string>
+    <string name="modo_aplicado_silenciar">La silenció</string>
+    <string name="modo_aplicado_rechazar">La colgó</string>
+    <string name="modo_aplicado_avisar">Solo avisó</string>
+    <string name="modo_aplicado_ninguno">La dejó sonar</string>
+    <string name="respuesta_no_era_publicidad">Dijiste que no era publicidad</string>
 
     <string name="acerca_titulo">Acerca de la app</string>
     <string name="acerca_version">Versión %1$s</string>
@@ -130,11 +319,67 @@
     <string name="acerca_icono_titulo">Dibujos del icono</string>
     <string name="acerca_icono">El icono usa Fluent Emoji, de Microsoft, con licencia MIT. Este es su aviso, en inglés:</string>
     <string name="acerca_botones_titulo">Dibujos de los botones</string>
-    <string name="acerca_botones">El engranaje de Ajustes y el teléfono del historial parten de Feather, de Cole Bemis, con licencia MIT. Este es su aviso, en inglés:</string>
+    <string name="acerca_botones">El engranaje de Ajustes, el teléfono del historial, las señales de las llamadas sospechosas y el altavoz de «Silenciar este número» parten de Feather, de Cole Bemis, con licencia MIT. Este es su aviso, en inglés:</string>
     <string name="acerca_threeten_titulo">Cálculo de fechas</string>
     <string name="acerca_threeten">Kotlin y kotlinx-datetime incluyen partes de ThreeTen backport, con licencia BSD. Este es su aviso, en inglés:</string>
     <string name="acerca_gpl_titulo">Licencia de esta app</string>
     <string name="acerca_gpl">Este es el texto oficial de la GPLv3, en inglés:</string>
     <string name="acerca_bibliotecas_titulo">Programas de otros autores</string>
     <string name="acerca_bibliotecas">La app incluye AndroidX y Jetpack Compose (The Android Open Source Project), Kotlin y sus bibliotecas (JetBrains), SQLDelight (Square), Guava (Google), JSpecify y las anotaciones de JetBrains. Tienen la licencia Apache 2.0. Estos son sus avisos y su texto, en inglés:</string>
+
+    <!-- La ayuda para que el móvil no pare la app. La fuente de cada paso está en docs/notas-marcas.md. -->
+    <string name="ayuda_marca_titulo">Evitar que el móvil pare la app</string>
+    <string name="ayuda_marca_para_que">Algunos móviles paran las apps para ahorrar batería. Estos pasos opcionales ayudan a que la app siga funcionando cuando no la estás usando.</string>
+    <string name="ayuda_marca_nombres">Los nombres cambian de un móvil a otro. Si no ves uno igual, busca uno parecido.</string>
+    <string name="ayuda_marca_abrir">Abrir esta app en los ajustes del móvil</string>
+    <string name="ayuda_marca_sin_ajustes">No se han podido abrir los ajustes desde aquí. Abre los Ajustes del móvil, entra en «Aplicaciones» y busca «Adiós Llamadas Molestas».</string>
+    <string name="ayuda_marca_sin_limite">Listo: la batería ya no limita esta app</string>
+    <string name="ayuda_marca_sin_limite_e_inicio">La batería ya no limita esta app</string>
+    <string name="ayuda_marca_comprueba_inicio">Comprueba también «Inicio automático».</string>
+    <string name="ayuda_marca_sin_confirmar">No podemos comprobarlo en todos los móviles. Si ya has seguido los pasos, no tienes que hacer nada más.</string>
+    <string name="continuar">Continuar</string>
+    <string name="ahora_no">Ahora no</string>
+    <string-array name="ayuda_pasos_samsung">
+        <item>Abre los Ajustes del móvil y entra en «Cuidado del dispositivo». En algunos móviles se llama «Mantenimiento y batería».</item>
+        <item>Entra en «Batería» y después en «Límites de uso en segundo plano».</item>
+        <item>Entra en «Aplicaciones que nunca entran en reposo» o «Aplicaciones sin autosuspensión».</item>
+        <item>Pulsa «+», marca «Adiós Llamadas Molestas» y pulsa «Añadir».</item>
+        <item>Si no ves esos menús, pulsa el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
+    </string-array>
+    <string-array name="ayuda_pasos_xiaomi">
+        <item>Abre los Ajustes del móvil, entra en «Aplicaciones» y después en «Permisos».</item>
+        <item>Entra en «Inicio automático» y activa «Adiós Llamadas Molestas».</item>
+        <item>Pulsa el botón de abajo y entra en «Uso de batería de la aplicación» o «Batería». Si te deja elegir, marca «Sin restricciones».</item>
+    </string-array>
+    <string-array name="ayuda_pasos_oppo">
+        <item>Abre los Ajustes del móvil, entra en «Aplicaciones» y después en «Inicio automático». Activa «Adiós Llamadas Molestas». Si no ves «Inicio automático», sigue con el paso 2.</item>
+        <item>En los Ajustes del móvil, entra en «Batería», después en «Ajustes de ahorro de energía» o «Más ajustes», y en «Administración de batería de aplicaciones».</item>
+        <item>Elige «Adiós Llamadas Molestas» y activa «Permitir actividad en segundo plano».</item>
+        <item>Si no encuentras esos menús, pulsa el botón de abajo, entra en «Uso de batería» y activa «Permitir actividad en segundo plano».</item>
+    </string-array>
+    <string-array name="ayuda_pasos_motorola">
+        <item>Abre los Ajustes del móvil, entra en «Batería» y después en «Gestionar aplicaciones en segundo plano».</item>
+        <item>Entra en «Uso en segundo plano» y después en «Uso inteligente».</item>
+        <item>Elige «Adiós Llamadas Molestas» y marca «Permitir siempre».</item>
+        <item>Si no ves esos menús, pulsa el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
+    </string-array>
+    <string-array name="ayuda_pasos_honor">
+        <item>Abre la app «Gestor» u «Optimizador» y entra en «Inicio de aplicaciones».</item>
+        <item>Busca «Adiós Llamadas Molestas» y desactiva «Gestionar automáticamente».</item>
+        <item>Activa «Ejecutar en segundo plano» y pulsa «Continuar».</item>
+        <item>En los Ajustes del móvil, busca «Optimización de batería», pulsa la flecha y elige «Todas las aplicaciones». Después elige «Adiós Llamadas Molestas» y marca «No permitir».</item>
+        <item>Si no ves esos menús, pulsa el botón de abajo, entra en «Batería» y marca «Sin restricciones».</item>
+    </string-array>
+    <string-array name="ayuda_pasos_vivo">
+        <item>Pulsa el botón de abajo para ver esta app en los ajustes del móvil.</item>
+        <item>Entra en «Ver todos los permisos».</item>
+        <item>Activa «Inicio automático».</item>
+        <item>Si no ves «Inicio automático», abre los Ajustes del móvil, entra en «Batería» y después en «Control de energía en segundo plano» o «Gestión del consumo de energía en segundo plano». Permite que «Adiós Llamadas Molestas» siga funcionando en segundo plano.</item>
+    </string-array>
+    <string-array name="ayuda_pasos_generales">
+        <item>Pulsa el botón de abajo para ver esta app en los ajustes del móvil.</item>
+        <item>Entra en «Uso de batería de la aplicación» o «Batería».</item>
+        <item>Activa «Permitir en segundo plano». Si te deja elegir, marca «Sin restricciones».</item>
+        <item>Si tu móvil tiene un ajuste llamado «Inicio automático», actívalo también para «Adiós Llamadas Molestas».</item>
+    </string-array>
 </resources>

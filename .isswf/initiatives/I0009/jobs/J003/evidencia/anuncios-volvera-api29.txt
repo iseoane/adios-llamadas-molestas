@@ -1,0 +1,15 @@
+600000000 telecom=START_RINGER  app=Respuesta PERMITIR en 35
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 6
+== control: silenciar en el detalle
+      1 ANUNCIADO tipo 0: ¿Quién era? / Solo puedes decir que era publicidad o una estafa si contestaste la llamada. Así los avisos son fiables. / Alguien que conozco / Puedes responder hasta mañana a las 19:34. /
+      5 ANUNCIADO tipo 1: Silenciado / Dejar de silenciar /
+      2 cambio fuera de una región, tipo 1
+== volverá a sonar, primera vez
+      1 ANUNCIADO tipo 1: El 600 000 000 volverá a sonar cuando llame. /
+      1 cambio fuera de una región, tipo 0
+      3 cambio fuera de una región, tipo 1
+El 600 000 000 volverá a sonar cuando llame.
+== volverá a sonar, segunda vez
+      1 ANUNCIADO tipo 0: El 612 345 678 volverá a sonar cuando llame. /
+      2 cambio fuera de una región, tipo 1
+El 612 345 678 volverá a sonar cuando llame.

@@ -21,6 +21,7 @@ class RepositorioLlamadas(
     private val despachador: CoroutineDispatcher,
 ) {
     private val consultas = baseDatos.eventoLlamadaQueries
+    private val respuestas = baseDatos.etiquetaUsuarioQueries
 
     /** Devuelve el identificador de la llamada guardada. De un número oculto no se guarda texto. */
     suspend fun guardar(datos: DatosEvento): Long = withContext(despachador) {
@@ -37,13 +38,56 @@ class RepositorioLlamadas(
                 puntuacion = datos.puntuacion.toLong(),
                 categoria = datos.categoria,
                 motivos = datos.motivos,
+                duracion_ms = datos.duracionMs,
+                resultado_saliente = datos.resultadoSaliente,
+                notificacion_pregunta = datos.notificacionPregunta,
+                nivel_aviso = datos.nivel,
             )
             consultas.ultimoId().executeAsOne()
         }
     }
 
+    /** Cambia la puntuación, la categoría, los motivos y el nivel de la llamada [id] por los de [datos]. */
+    suspend fun completar(
+        id: Long,
+        datos: DatosEvento,
+    ) {
+        withContext(despachador) {
+            consultas.completar(
+                puntuacion = datos.puntuacion.toLong(),
+                categoria = datos.categoria,
+                motivos = datos.motivos,
+                nivel_aviso = datos.nivel,
+                id = id,
+            )
+        }
+    }
+
+    /** Guarda qué pasó al devolver la llamada [id]; con [resultado] nulo, lo quita. */
+    suspend fun anotarDevolucion(
+        id: Long,
+        resultado: ResultadoSaliente?,
+    ) {
+        withContext(despachador) { consultas.anotarDevolucion(resultado, id) }
+    }
+
+    /** La respuesta más reciente sobre [numeroNacional] que diga algo, nula si no hay. */
+    fun marcaDe(numeroNacional: String): Flow<Respuesta?> {
+        val consulta = respuestas.masRecientePorNumero(numeroNacional)
+        return consulta.asFlow().mapToOneOrNull(despachador).map { it?.respuesta }
+    }
+
     fun recientes(limite: Int): Flow<List<EventoLlamada>> {
         val consulta = consultas.recientes(limite.toLong(), ::aEvento)
+        return consulta.asFlow().mapToList(despachador)
+    }
+
+    /**
+     * Las llamadas desde [desdeMs], incluido, por las que falta decir quién era: ni ellas ni su número tienen
+     * una respuesta que cuente, y no hay un «No lo sé» sobre otra posterior del mismo número.
+     */
+    fun sinRespuestaDesde(desdeMs: Long): Flow<List<EventoLlamada>> {
+        val consulta = consultas.sinRespuestaDesde(desdeMs, ::aEvento)
         return consulta.asFlow().mapToList(despachador)
     }
 
@@ -69,42 +113,63 @@ class RepositorioLlamadas(
         return consulta.asFlow().mapToList(despachador)
     }
 
-    /** Cuántas llamadas de números 400 hay desde [desdeMs], incluido, con cada modo aplicado. */
+    /**
+     * Las llamadas desde [desdeMs], incluido, de la más reciente a la más antigua, cada una convertida con
+     * [fila], que recibe además la respuesta del usuario sobre ella.
+     */
+    suspend fun <T : Any> paraExportar(
+        desdeMs: Long,
+        fila: (DatosEvento, Respuesta?) -> T,
+    ): List<T> = withContext(despachador) {
+        consultas.paraExportar(desdeMs) {
+                id,
+                original,
+                nacional,
+                tipo,
+                direccion,
+                instante,
+                timbre,
+                resultado,
+                modo,
+                puntuacion,
+                categoria,
+                motivos,
+                duracion,
+                saliente,
+                pregunta,
+                nivel,
+                respuesta,
+            ->
+            val evento =
+                aEvento(
+                    id,
+                    original,
+                    nacional,
+                    tipo,
+                    direccion,
+                    instante,
+                    timbre,
+                    resultado,
+                    modo,
+                    puntuacion,
+                    categoria,
+                    motivos,
+                    duracion,
+                    saliente,
+                    pregunta,
+                    nivel,
+                )
+            fila(evento.datos, respuesta)
+        }.executeAsList()
+    }
+
+    /**
+     * Cuántas llamadas de publicidad hay desde [desdeMs], incluido, con cada modo aplicado. Las de un 400
+     * que el usuario dijo que no era publicidad no cuentan desde que lo dijo.
+     */
     fun comercialesPorModoDesde(desdeMs: Long): Flow<Map<ModoAplicado, Int>> = consultas
-        .contarPorModoDesde(TipoNumero.COMERCIAL_400, desdeMs)
+        .contarPorModoDesde(Categoria.COMERCIAL, desdeMs)
         .asFlow()
         .mapToList(despachador)
         .map { filas -> filas.associate { it.modo_aplicado to it.total.toInt() } }
-
-    @Suppress("LongParameterList") // Una columna por parámetro, como las entrega la consulta.
-    private fun aEvento(
-        id: Long,
-        numeroOriginal: String?,
-        numeroNacional: String?,
-        tipoNumero: TipoNumero,
-        direccion: Direccion,
-        instanteMs: Long,
-        timbreMs: Long?,
-        resultado: ResultadoLlamada,
-        modoAplicado: ModoAplicado,
-        puntuacion: Long,
-        categoria: Categoria,
-        motivos: List<String>,
-    ) = EventoLlamada(
-        id = id,
-        datos =
-        DatosEvento(
-            numeroOriginal = numeroOriginal,
-            numeroNacional = numeroNacional,
-            tipoNumero = tipoNumero,
-            direccion = direccion,
-            instanteMs = instanteMs,
-            timbreMs = timbreMs,
-            resultado = resultado,
-            modoAplicado = modoAplicado,
-            puntuacion = puntuacion.toInt(),
-            categoria = categoria,
-            motivos = motivos,
-        ),
-    )
 }

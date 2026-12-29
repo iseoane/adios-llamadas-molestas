@@ -3,6 +3,7 @@ package io.github.iseoane.adiosllamadas
 
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
 import io.github.iseoane.adiosllamadas.datos.ResultadoLlamada
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -17,11 +18,13 @@ enum class EstadoTelefono {
 data class EstadoFinal(
     val resultado: ResultadoLlamada,
     val timbreMs: Long?,
+    val duracionMs: Long? = null,
 )
 
 /**
  * La llamada cuyo resultado se espera. [instanteMs] la identifica; [id] es nulo hasta que el evento
  * está guardado, y [final] guarda lo que se sabe de ella cuando los estados llegan antes.
+ * [conversacionDesdeMs] no es nulo mientras se habla en ella y su duración todavía se puede medir.
  */
 data class LlamadaPendiente(
     val instanteMs: Long,
@@ -29,6 +32,7 @@ data class LlamadaPendiente(
     val id: Long? = null,
     val timbreDesdeMs: Long? = null,
     val final: EstadoFinal? = null,
+    val conversacionDesdeMs: Long? = null,
 )
 
 /** Como máximo hay una llamada pendiente. [telefono] es el último estado conocido. */
@@ -54,10 +58,13 @@ private val MARGEN_RINGING = 10.seconds.inWholeMilliseconds
 // Más que lo que una operadora deja sonar: un estado posterior es de otra llamada.
 private val TIMBRE_MAXIMO = 3.minutes.inWholeMilliseconds
 
+// Más que cualquier conversación: un fin posterior es de otra llamada o el reloj ha saltado.
+private val CONVERSACION_MAXIMA = 12.hours.inWholeMilliseconds
+
 /**
- * Una llamada nueva descarta lo pendiente. Solo queda pendiente la que se registra con [evento] y
- * puede sonar, y solo si el teléfono está en reposo: con otra llamada sonando o en curso, los estados de
- * las dos se confundirían.
+ * Una llamada nueva descarta lo pendiente, también la duración de la que está en curso. Solo queda
+ * pendiente la que se registra con [evento] y puede sonar, y solo si el teléfono está en reposo: con
+ * otra llamada sonando o en curso, los estados de las dos se confundirían.
  */
 fun Seguimiento.alLlegar(evento: DatosEvento?): Seguimiento {
     val enReposo = telefono == EstadoTelefono.EN_REPOSO
@@ -87,12 +94,14 @@ fun Seguimiento.alCambiar(
 ): Transicion {
     val nuevo = copy(telefono = estado)
     val llamada = pendiente
-    // Con el resultado ya conocido, los estados que siguen no la cambian.
-    if (llamada == null || llamada.final != null) return Transicion(nuevo)
-    return when (estado) {
-        EstadoTelefono.SONANDO -> Transicion(nuevo.copy(pendiente = llamada.alSonar(ahoraMs)))
-        EstadoTelefono.DESCOLGADO -> nuevo.resolver(llamada.alContestar(ahoraMs))
-        EstadoTelefono.EN_REPOSO -> nuevo.resolver(llamada.alTerminar(ahoraMs))
+    // Con el resultado ya conocido y sin conversación que medir, los estados que siguen no la cambian.
+    val cerrada = llamada?.final != null && llamada.conversacionDesdeMs == null
+    return when {
+        llamada == null || cerrada -> Transicion(nuevo)
+        llamada.final != null -> nuevo.resolver(llamada.alDejarDeHablar(estado, ahoraMs))
+        estado == EstadoTelefono.SONANDO -> Transicion(nuevo.copy(pendiente = llamada.alSonar(ahoraMs)))
+        estado == EstadoTelefono.DESCOLGADO -> nuevo.resolver(llamada.alContestar(ahoraMs))
+        else -> nuevo.resolver(llamada.alTerminar(ahoraMs))
     }
 }
 
@@ -105,7 +114,23 @@ private fun LlamadaPendiente.alSonar(ahoraMs: Long): LlamadaPendiente? {
 private fun LlamadaPendiente.alContestar(ahoraMs: Long): LlamadaPendiente? {
     if (ahoraMs - (timbreDesdeMs ?: instanteMs) !in 0..TIMBRE_MAXIMO) return null
     val timbre = timbreDesdeMs?.let { ahoraMs - it }
-    return copy(final = EstadoFinal(ResultadoLlamada.CONTESTADA, timbre))
+    // La duración solo se mide en la llamada a la que se ha visto sonar.
+    return copy(
+        final = EstadoFinal(ResultadoLlamada.CONTESTADA, timbre),
+        conversacionDesdeMs = ahoraMs.takeIf { timbreDesdeMs != null },
+    )
+}
+
+// Solo el reposo cierra la conversación. Otro estado es de otra llamada, y la duración queda nula.
+private fun LlamadaPendiente.alDejarDeHablar(
+    estado: EstadoTelefono,
+    ahoraMs: Long,
+): LlamadaPendiente {
+    val duracion =
+        conversacionDesdeMs
+            ?.let { ahoraMs - it }
+            ?.takeIf { estado == EstadoTelefono.EN_REPOSO && it in 0..CONVERSACION_MAXIMA }
+    return copy(final = final?.copy(duracionMs = duracion), conversacionDesdeMs = null)
 }
 
 // Sin RINGING no se sabe si el fin es de esta llamada: se queda con el resultado que tenía.
@@ -115,10 +140,12 @@ private fun LlamadaPendiente.alTerminar(ahoraMs: Long): LlamadaPendiente? {
     return copy(final = EstadoFinal(resultado, timbre))
 }
 
-// Se actualiza cuando están el identificador y el resultado, lleguen en el orden que lleguen.
+// Se actualiza cuando están el identificador y el resultado, lleguen en el orden que lleguen. Mientras
+// se habla sigue pendiente, para completar la duración al terminar.
 private fun Seguimiento.resolver(llamada: LlamadaPendiente?): Transicion {
     val id = llamada?.id
     val final = llamada?.final
     if (id == null || final == null) return Transicion(copy(pendiente = llamada))
-    return Transicion(copy(pendiente = null), Actualizacion(id, final))
+    val hablando = llamada.takeIf { it.conversacionDesdeMs != null }
+    return Transicion(copy(pendiente = hablando), Actualizacion(id, final))
 }

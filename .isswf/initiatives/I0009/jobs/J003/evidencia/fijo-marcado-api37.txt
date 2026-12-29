@@ -1,0 +1,18 @@
+Extracto de las salidas que A001 vio en la orden y no guardó aparte.
+Sale de stream.ndjson del despacho 90dad070-c374-486c-91b5-7ede5016de7c; L<n> es su línea. Cada salida va cortada a 1500 caracteres.
+
+=== L1404
+$ N=$HOME/.cache/j003-trabajo; source $N/capturar.sh; i=$(q "select id from evento_llamada where numero_nacional='912345678'"); ficha $i; busca Publicidad; toca Publicidad 2; : > $S/b; for k in 1 2 3 4; do textos >> $S/b; baja; done; echo "-- fijo marcado como publicidad:"; awk '!v[$0]++' $S/b | grep -E 'Gracias|silenciado|permitido|norma|empresas|Silenciado'
+echo "-- pregunta al 200 %"; limpia; sh_ settings put system font_scale 2.0; probar 612345678 c 7; sh_ cmd statusbar expand-notifications; sleep 3; desplegar '¿Quién te ha llamado?'; textos | sed -n '/Quién/,+5p'; foto $CAP/a37-pregunta-grande.png; sh_ cmd statusbar collapse; sh_ settings put system font_scale 1.0
+> -- fijo marcado como publicidad:
+Gracias
+Lo hemos silenciado: tu móvil no sonará cuando llame.
+Silenciado
+-- pregunta al 200 %
+612345678 telecom=START_RINGER  app=Respuesta PERMITIR en 29
+¿Quién te ha llamado?
+612 345 678 · hablaste 7 segundos
+RESPONDER [desc: Responder]
+Phone
+•
+12 minutes ago

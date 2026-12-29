@@ -4,4 +4,8 @@
     <!-- Tokens de la paleta de docs/03-pantallas-fase1.md que usan los recursos. -->
     <color name="acento">#0B4F96</color>
     <color name="fondo">#F4F5F7</color>
+    <color name="tinta">#15181D</color>
+    <color name="neutro">#E6E9EE</color>
+    <color name="publicidadFondo">#FFE9D6</color>
+    <color name="publicidadTinta">#8A3F00</color>
 </resources>

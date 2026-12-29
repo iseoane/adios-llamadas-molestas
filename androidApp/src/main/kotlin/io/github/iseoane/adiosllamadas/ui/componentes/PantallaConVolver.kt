@@ -19,11 +19,11 @@ import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-/** Una pantalla que se desplaza, con «Volver» y su título. */
+/** Una pantalla que se desplaza, con su título y, si hay a dónde, «Volver». */
 @Composable
 fun PantallaConVolver(
     titulo: String,
-    alVolver: () -> Unit,
+    alVolver: (() -> Unit)?,
     contenido: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
@@ -35,7 +35,7 @@ fun PantallaConVolver(
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            BotonVolver(alVolver)
+            if (alVolver != null) BotonVolver(alVolver)
             Text(titulo, Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = Letra.tituloHistorial)
             contenido()
         }

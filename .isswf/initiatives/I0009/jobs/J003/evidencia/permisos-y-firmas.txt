@@ -1,0 +1,32 @@
+Extracto de las salidas que A001 vio en la orden y no guardó aparte.
+Sale de stream.ndjson del despacho 90dad070-c374-486c-91b5-7ede5016de7c; L<n> es su línea. Cada salida va cortada a 1500 caracteres.
+
+=== L125
+$ S=/tmp/claude-1000/j003; mise exec -- ./gradlew --stop >/dev/null; mkdir -p $S/apk
+cp androidApp/build/outputs/apk/release/androidApp-release.apk $S/apk/f2-release.apk
+cp androidApp/build/outputs/apk/debug/androidApp-debug.apk $S/apk/f2-debug.apk
+cp androidApp/build/outputs/apk/androidTest/debug/*.apk $S/apk/f2-test.apk
+cp ../../adios-llamadas-molestas-fase-1/androidApp/build/outputs/apk/release/androidApp-release.apk $S/apk/f1-release.apk
+BT=$ANDROID_HOME/build-tools/37.0.0
+for a in f1-release f2-release; do echo == $a; mise exec -- $BT/apksigner verify --print-certs $S/apk/$a.apk | grep SHA-256; $BT/aapt2 dump permissions $S/apk/$a.apk; sha256sum $S/apk/$a.apk; done
+python3 - <<'EOF'
+impor
+> == f1-release
+V2 Signer: certificate SHA-256 digest: 21874f71d662a1f775e76d73611c2cd812bb58d675ed7e724c0a4e95b367c404
+package: io.github.iseoane.adiosllamadas
+uses-permission: name='android.permission.READ_CONTACTS'
+uses-permission: name='android.permission.READ_PHONE_STATE'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+permission: io.github.iseoane.adiosllamadas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='io.github.iseoane.adiosllamadas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+88a3584129756202f1a56c82fe153657b6e19d1b13789fe412e00fa131924272  /tmp/claude-1000/j003/apk/f1-release.apk
+== f2-release
+V2 Signer: certificate SHA-256 digest: 21874f71d662a1f775e76d73611c2cd812bb58d675ed7e724c0a4e95b367c404
+package: io.github.iseoane.adiosllamadas
+uses-permission: name='android.permission.READ_CONTACTS'
+uses-permission: name='android.permission.READ_PHONE_STATE'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+permission: io.github.iseoane.adiosllamadas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='io.github.iseoane.adiosllamadas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+9fc65154bf391f3690f72830d65dc8d14371ada056a27e5d74d4944a2088514d  /tmp/claude-1000/j003/apk/f2-release.apk
+263 0 0
