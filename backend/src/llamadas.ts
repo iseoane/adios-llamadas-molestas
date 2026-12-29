@@ -15,7 +15,7 @@ interface Rechazada {
 // Trozos de SQL que comparten las órdenes de `guardar`: ?1 es el dispositivo y ?2, las llamadas del lote.
 const DEL_LOTE = "json_each(?2) AS lote LEFT JOIN llamada ON llamada.id = lote.value ->> 'id'";
 // Una corrección solo puede cambiar la respuesta.
-// El + impide buscar por el índice del dispositivo: el \`UPDATE\` recorrería todas sus llamadas por cada una del lote.
+// El + impide buscar por el índice del dispositivo: el `UPDATE` recorrería todas sus llamadas por cada una del lote.
 const LA_MISMA = `(+llamada.dispositivo_id = ?1
   AND llamada.numero = lote.value ->> 'numero'
   AND llamada.hora = lote.value ->> 'hora'
