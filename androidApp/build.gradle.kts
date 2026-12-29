@@ -74,11 +74,14 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.work.runtime)
     testImplementation(libs.kotlin.test.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.work.testing)
+    androidTestImplementation(libs.sqldelight.android)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
@@ -143,6 +146,13 @@ abstract class ComprobarPermisos : DefaultTask() {
                 "android.permission.POST_NOTIFICATIONS",
                 "android.permission.READ_CONTACTS",
                 "android.permission.READ_PHONE_STATE",
+                // Los que añade WorkManager, y no se le piden a la persona.
+                // Para esperar a que haya red antes de enviar.
+                "android.permission.ACCESS_NETWORK_STATE",
+                // Para volver a programar las tareas tras reiniciar el móvil.
+                "android.permission.RECEIVE_BOOT_COMPLETED",
+                // Para que el móvil no se duerma a mitad de un envío.
+                "android.permission.WAKE_LOCK",
                 // El que añade androidx.core para los receptores que la app no abre a otras.
                 "io.github.iseoane.adiosllamadas.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
             )
