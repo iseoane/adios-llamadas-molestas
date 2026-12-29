@@ -6,7 +6,7 @@
   "scripts": {
     "tipos": "wrangler types",
     "comprobar": "wrangler types && tsc && tsc -p pruebas && vitest run",
-    "local": "wrangler d1 migrations apply BASE --local && wrangler dev --local"
+    "local": "wrangler d1 migrations apply BASE --local && wrangler dev --local --test-scheduled"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "1.13.2",

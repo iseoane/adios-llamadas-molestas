@@ -31,8 +31,13 @@ export function pedir(ruta: string, opciones: { secreto?: string; cuerpo?: unkno
 
 /** Deja la base como recién creada, sin tocar los umbrales. */
 export async function vaciar(): Promise<void> {
-  const tablas = ["llamada", "dispositivo", "invitacion", "reputacion_numero"];
-  await env.BASE.batch(tablas.map((tabla) => env.BASE.prepare(`DELETE FROM ${tabla}`)));
+  const tablas = ["llamada", "dispositivo", "invitacion", "numero_excluido", "reputacion_numero", "version_lista"];
+  await env.BASE.batch([
+    ...tablas.map((tabla) => env.BASE.prepare(`DELETE FROM ${tabla}`)),
+    env.BASE.prepare(
+      `UPDATE lista SET version = 0, borrada_hasta = 0, version_completa = 0, dia_completa = '', completa = '{"avisar":[],"silenciar":[]}'`,
+    ),
+  ]);
 }
 
 export async function crearInvitacion(codigo: string): Promise<void> {

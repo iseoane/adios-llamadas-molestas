@@ -115,7 +115,7 @@ Sin cuerpo. Borra las llamadas del secreto y el propio secreto. Responde `204`, 
 
 ## `GET /v1/lista?desde=<versión>`
 
-Sin secreto. Sin `desde`, o si esa versión ya no se conserva, la lista llega completa.
+Sin secreto. Sin `desde`, la lista llega completa. También si esa versión ya no se conserva, no existe o queda a más de 200 de la actual.
 
 ```json
 {
@@ -129,4 +129,5 @@ Sin secreto. Sin `desde`, o si esa versión ya no se conserva, la lista llega co
 
 - `avisar`: números de los que se avisa. `silenciar`: móviles de los que se avisa y que, además, se silencian si la persona lo activó. Un número está solo en una de las tres listas.
 - Con `completa`, la lista sustituye a la que hubiera y `quitar` va vacía. Sin ella, son los cambios desde `desde`.
+- La completa se rehace una vez al día y puede ir por detrás: después de recibirla, la app pide los cambios desde su `version`.
 - Solo hay móviles y fijos.
