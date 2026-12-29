@@ -23,6 +23,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-29: J002 (coordinador). Respuestas a las tres dudas de A001. Con compartir apagado también se mira la agenda de lo ya enviado: la especificación pide borrarlo si pasa a contactos, y se corrige tras la revisión. Mirar la agenda al empezar cada pasada vale como «justo antes de enviar»: una pasada dura poco y la siguiente borra lo que haya cambiado. `contrato/README.md` dirá que un código fuera de su tabla cuenta como falta de respuesta.
 - 2026-12-29: J002 (coordinador). V001 no aprueba: compartir podía quedar encendido si se apagaba durante una pasada (F1). A002 corrige F1 a F5 y F7; F6 queda como `not-material`.
 - 2026-12-29: J002 (coordinador). V002 aprueba la corrección. J003 tiene que usar un solo `Sincronizador` en todo el proceso: sus cerrojos no protegen entre dos.
+- 2026-12-29: Para la iniciativa de pantallas (coordinador). Falta poder saber si queda un borrado pendiente, que la especificación pide decir. Y `activar` puede contestar que hace falta código si se pidió borrar mientras esperaba: la pantalla no debe pedirlo entonces.
 
 ## Before the start
 
@@ -79,13 +80,13 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: M: conexión, tarea en segundo plano y permisos de Android; necesita emulador y servidor local.
 - Objective: La app se conecta de verdad al servidor del ordenador, en segundo plano, y solo por HTTPS fuera de la versión de depuración.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el encargo al cerrar J002.
+- Next step: Lanzar al worker.
 
 ### Acceptance
 
