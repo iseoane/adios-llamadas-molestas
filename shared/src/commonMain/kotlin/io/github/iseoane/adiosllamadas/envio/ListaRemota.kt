@@ -24,6 +24,9 @@ class ListaRemota(
         /** Muy por encima de lo que cabe en el servidor. */
         private const val MAXIMO_DE_NUMEROS = 200_000
 
+        /** El servidor no admite después, en `desde`, una versión de más de 15 cifras. */
+        private const val MAXIMA_VERSION = 999_999_999_999_999
+
         private val AVISABLES = setOf(TipoNumero.MOVIL, TipoNumero.GEOGRAFICO)
         private val SILENCIABLES = setOf(TipoNumero.MOVIL)
 
@@ -67,7 +70,7 @@ class ListaRemota(
             get() {
                 val cuantos = avisar.size + silenciar.size + quitar.size
                 val sinRepetir = (avisar + silenciar + quitar).size == cuantos
-                return version >= 0 &&
+                return version in 0..MAXIMA_VERSION &&
                     cuantos <= MAXIMO_DE_NUMEROS &&
                     sinRepetir &&
                     !(completa && quitar.isNotEmpty()) &&

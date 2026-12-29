@@ -31,12 +31,12 @@ class RepositorioEnvios(
     private val base by lazy(baseDatos)
 
     /**
-     * Sin un secreto con el que enviar no hay ninguna. Con [mirarAgenda] falso, la agenda no se consulta y
-     * queda sin comprobar.
+     * Sin un secreto con el que enviar no hay ninguna. La agenda de los números ya enviados se consulta
+     * siempre; la de los demás, solo con [mirarTodas], y si no queda sin comprobar.
      */
     suspend fun candidatas(
         ahora: Instant,
-        mirarAgenda: Boolean,
+        mirarTodas: Boolean,
     ): List<CandidataConSecreto> = withContext(despachador) {
         val utilizables =
             base.identificadorQueries
@@ -58,7 +58,7 @@ class RepositorioEnvios(
             val identificador = if (enviada == null) enVigor else utilizables[enviada.envio.identificador_id]
             identificador?.let { secreto ->
                 val numero = checkNotNull(it.datos.numeroNacional)
-                val delNumero = numeros.getOrPut(numero) { leerNumero(numero, envios, mirarAgenda) }
+                val delNumero = numeros.getOrPut(numero) { leerNumero(numero, envios, mirarTodas) }
                 CandidataConSecreto(candidata(it, enviada, delNumero, secreto), secreto)
             }
         }
@@ -81,7 +81,7 @@ class RepositorioEnvios(
     private fun leerNumero(
         numero: String,
         envios: List<Enviada>,
-        mirarAgenda: Boolean,
+        mirarTodas: Boolean,
     ) = LoDelNumero(
         respuesta = base.respuestaMasReciente(numero, numeroOriginal = null)?.respuesta,
         silenciadoAMano =
@@ -90,7 +90,12 @@ class RepositorioEnvios(
         },
         huboConversacion =
         base.eventoLlamadaQueries.porNumeroNacional(numero, ::aEvento).executeAsList().any { it.conConversacion },
-        agenda = if (mirarAgenda) comprobarAgenda(numero) else EstadoAgenda.SIN_COMPROBAR,
+        agenda =
+        if (mirarTodas || envios.any { it.llamada.numero == numero }) {
+            comprobarAgenda(numero)
+        } else {
+            EstadoAgenda.SIN_COMPROBAR
+        },
         marcadoCon =
         envios
             .filter { it.llamada.numero == numero && it.envio.quiza_marcada }

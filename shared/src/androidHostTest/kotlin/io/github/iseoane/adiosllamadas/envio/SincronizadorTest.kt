@@ -12,12 +12,20 @@ import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.datos
 import io.github.iseoane.adiosllamadas.datos.driverEnMemoria
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration
@@ -44,7 +52,8 @@ class SincronizadorTest {
     private var hayAgenda = true
     private val consultasAgenda = mutableListOf<String>()
 
-    private val base = crearBaseDatos(driverEnMemoria())
+    private val driver = driverEnMemoria()
+    private val base = crearBaseDatos(driver)
     private val historial = RepositorioLlamadas(base, Dispatchers.Unconfined)
     private val ajustes = AjustesCompartir({ base }, Dispatchers.Unconfined)
     private val identificadores = RepositorioIdentificadores({ base }, Dispatchers.Unconfined)
@@ -106,6 +115,25 @@ class SincronizadorTest {
     private fun respuestas() = guardadas().mapNotNull { it["respuesta"]?.jsonPrimitive?.content }
 
     private suspend fun estados() = identificadores.todos().map { it.estado }
+
+    /** Empieza una pasada y la deja esperando la respuesta de la lista, con el cerrojo cogido. */
+    private suspend fun CoroutineScope.pasadaRetenida(): PasadaRetenida {
+        val llego = CompletableDeferred<Unit>()
+        val soltar = CompletableDeferred<Unit>()
+        servidor.alRecibir = {
+            if (it == "/v1/lista" && llego.complete(Unit)) soltar.await()
+        }
+        val pasada = launch(start = CoroutineStart.UNDISPATCHED) { pasada() }
+        llego.await()
+        return PasadaRetenida {
+            soltar.complete(Unit)
+            pasada.join()
+        }
+    }
+
+    private fun interface PasadaRetenida {
+        suspend fun soltar()
+    }
 
     // Permiso y agenda.
 
@@ -186,6 +214,53 @@ class SincronizadorTest {
         assertEquals(emptyList(), numeros())
     }
 
+    @Test
+    fun loEnviadoDeUnNumeroQueEntraEnContactosSeBorraAunqueNoSeComparta() = runBlocking {
+        activar()
+        llega(MOVIL)
+        llega(OTRO)
+        pasa(25.hours)
+        pasada()
+        sincronizador.desactivar()
+        llega(COMERCIAL)
+        contactos += "+34$MOVIL"
+
+        hayAgenda = false
+        pasada()
+        assertEquals(listOf(OTRO, MOVIL), numeros())
+
+        hayAgenda = true
+        consultasAgenda.clear()
+        pasada()
+
+        assertEquals(listOf(OTRO), numeros())
+        // La del 400 no se ha enviado: sin permiso no se mira.
+        assertEquals(setOf(MOVIL, "+34$MOVIL", OTRO, "+34$OTRO"), consultasAgenda.toSet())
+    }
+
+    @Test
+    fun sinSecretoEnVigorLoQueEntraEnContactosSeBorraConElRetirado() = runBlocking {
+        activar()
+        pasa(88.days)
+        llega(MOVIL)
+        pasa(25.hours)
+        pasada()
+        pasa(2.days)
+        pasada()
+        // El servidor deja de conocer el nuevo.
+        servidor.secretos.keys.remove(identificadores.enVigor()?.secreto?.valor)
+        llega(OTRO)
+        pasa(25.hours)
+        pasada()
+        assertTrue(sincronizador.haDejadoDeValer())
+        assertEquals(listOf(MOVIL), numeros())
+
+        contactos += MOVIL
+        pasada()
+
+        assertEquals(emptyList(), numeros())
+    }
+
     // Respuestas que se pierden.
 
     @Test
@@ -223,19 +298,26 @@ class SincronizadorTest {
     @Test
     fun siSePierdeUnaBajaSeRepite() = runBlocking {
         activar()
-        val evento = llega()
-        pasa(2.hours)
-        responde(evento, Respuesta.PUBLICIDAD)
-        pasada()
-        responde(evento, Respuesta.CONOCIDO)
-        servidor.averiar(ENVIOS, Averia.Antes)
+        for (averia in listOf(Averia.Antes, Averia.Despues)) {
+            val evento = llega()
+            pasa(2.hours)
+            responde(evento, Respuesta.PUBLICIDAD)
+            pasada()
+            responde(evento, Respuesta.CONOCIDO)
+            servidor.recibidas.clear()
+            servidor.averiar(ENVIOS, averia)
 
-        assertFalse(pasada())
-        assertEquals(1, guardadas().size)
-        assertTrue(pasada())
+            assertFalse(pasada())
+            assertEquals(if (averia == Averia.Antes) 1 else 0, guardadas().size)
+            assertTrue(pasada())
 
-        assertEquals(emptyList(), guardadas())
-        assertEquals(emptyList(), base.envioQueries.todos().executeAsList())
+            assertEquals(2, servidor.peticiones(ENVIOS).count { it.bajas.size == 1 })
+            assertEquals(emptyList(), guardadas())
+            assertEquals(emptyList(), base.envioQueries.todos().executeAsList())
+            // Para que el número deje de ser conocido en la siguiente vuelta.
+            responde(evento, Respuesta.NO_LO_SE)
+            pasa(31.days)
+        }
     }
 
     @Test
@@ -606,6 +688,94 @@ class SincronizadorTest {
         assertEquals(null, ajustes.permisoDesde())
     }
 
+    @Test
+    fun apagarOPedirElBorradoMientrasSeEsperaParaEncenderNoLoDejaEncendido() = runBlocking {
+        activar()
+        for (apagar in listOf(sincronizador::desactivar, sincronizador::borrarLoCompartido)) {
+            val retenida = pasadaRetenida()
+            val encendido = async(start = CoroutineStart.UNDISPATCHED) { sincronizador.activar(null) }
+            apagar()
+            retenida.soltar()
+
+            // Tras el borrado contesta que hace falta un código, que también es verdad.
+            assertNotEquals(ResultadoActivar.ACTIVADO, encendido.await())
+            assertEquals(null, ajustes.permisoDesde())
+        }
+    }
+
+    @Test
+    fun pedirElBorradoMientrasSeEsperaParaEncenderNoDaDeAltaOtroSecreto() = runBlocking {
+        for (apagar in listOf(sincronizador::desactivar, sincronizador::borrarLoCompartido)) {
+            val retenida = pasadaRetenida()
+            val encendido = async(start = CoroutineStart.UNDISPATCHED) { sincronizador.activar("AAAAAAAA") }
+            apagar()
+            retenida.soltar()
+
+            assertEquals(ResultadoActivar.REPETIR_MAS_TARDE, encendido.await())
+            assertEquals(null, ajustes.permisoDesde())
+            assertEquals(emptyList(), servidor.peticiones("/v1/alta"))
+            assertEquals(emptyList(), estados())
+        }
+    }
+
+    // Cortes al apagar.
+
+    @Test
+    fun elBorradoSePideEnteroONoSePide() = runBlocking {
+        activar()
+        // El corte, en cada una de las dos cosas que se guardan.
+        for (cambio in listOf("UPDATE ON identificador", "INSERT ON ajustes")) {
+            driver.execute(null, "CREATE TRIGGER corte BEFORE $cambio BEGIN SELECT RAISE(ABORT, 'corte'); END", 0)
+
+            assertFails(cambio) { sincronizador.borrarLoCompartido() }
+
+            driver.execute(null, "DROP TRIGGER corte", 0)
+            assertTrue(ajustes.permisoDesde() != null, cambio)
+            assertEquals(listOf(EstadoIdentificador.EN_VIGOR), estados(), cambio)
+        }
+    }
+
+    @Test
+    fun siSeCortaAlApagarLaListaLaPasadaSiguienteLaVacia() = runBlocking {
+        servidor.listas += lista(version = 3, avisar = listOf(FIJO))
+        pasada()
+        val retenida = pasadaRetenida()
+        val apagado = launch(start = CoroutineStart.UNDISPATCHED) { sincronizador.recibirLista(false) }
+        // Como si el proceso muriese esperando a que acabe la pasada.
+        apagado.cancelAndJoin()
+        retenida.soltar()
+
+        pasada()
+
+        assertEquals(emptyList(), numerosRemotos())
+        assertEquals(null, lista.version())
+    }
+
+    @Test
+    fun apagarYVolverAEncenderLaListaDuranteUnaPasadaLaConserva() = runBlocking {
+        servidor.listas += lista(version = 3, avisar = listOf(FIJO))
+        pasada()
+        val retenida = pasadaRetenida()
+        val apagado = launch(start = CoroutineStart.UNDISPATCHED) { sincronizador.recibirLista(false) }
+        sincronizador.recibirLista(true)
+        retenida.soltar()
+        apagado.join()
+
+        assertEquals(listOf(FIJO to false), numerosRemotos())
+    }
+
+    @Test
+    fun apagadaAMitadNoSePideLoQueFaltaba() = runBlocking {
+        servidor.listas += lista(version = 3, avisar = listOf(FIJO))
+        val retenida = pasadaRetenida()
+        val apagado = launch(start = CoroutineStart.UNDISPATCHED) { sincronizador.recibirLista(false) }
+        retenida.soltar()
+        apagado.join()
+
+        assertEquals(1, servidor.peticiones("/v1/lista").size)
+        assertEquals(emptyList(), numerosRemotos())
+    }
+
     // Lista.
 
     private fun numerosRemotos(): List<Pair<String, Boolean>> {
@@ -626,6 +796,21 @@ class SincronizadorTest {
         servidor.listas += lista(version = 9, avisar = listOf(OTRO))
         pasada()
         assertEquals(listOf(OTRO to false), numerosRemotos())
+    }
+
+    @Test
+    fun siSePierdeLaSegundaPeticionSeConservaLaCompletaYSePidenLosCambios() = runBlocking {
+        servidor.listas += lista(version = 3, avisar = listOf(FIJO))
+        servidor.alRecibir = {
+            if (servidor.peticiones("/v1/lista").size == 1) servidor.averiar("/v1/lista", Averia.Antes)
+        }
+
+        assertFalse(pasada())
+        assertEquals(listOf(FIJO to false), numerosRemotos())
+        servidor.recibidas.clear()
+        assertTrue(pasada())
+
+        assertEquals(listOf(3L), servidor.peticiones("/v1/lista").map { it.desde })
     }
 
     @Test
@@ -686,7 +871,7 @@ class SincronizadorTest {
             listOf(
                 identificadores.todos().toString(),
                 identificadores.todos().single().secreto.toString(),
-                envios.candidatas(ahora, mirarAgenda = true).map { it.identificador }.toString(),
+                envios.candidatas(ahora, mirarTodas = true).map { it.identificador }.toString(),
                 PeticionHttp("POST", "/v1/borrar", secreto).toString(),
             )
 

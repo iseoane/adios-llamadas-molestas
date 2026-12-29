@@ -11,7 +11,8 @@ class AjustesCompartir(
     baseDatos: () -> BaseDatos,
     private val despachador: CoroutineDispatcher,
 ) {
-    private val consultas by lazy { baseDatos().ajustesQueries }
+    private val base by lazy(baseDatos)
+    private val consultas get() = base.ajustesQueries
 
     /** Cuándo se dio el permiso para compartir por última vez; nulo si no está dado. */
     suspend fun permisoDesde(): Instant? = withContext(despachador) {
@@ -28,6 +29,14 @@ class AjustesCompartir(
 
     suspend fun retirarPermiso() {
         withContext(despachador) { consultas.guardar(CLAVE_COLABORAR, NO) }
+    }
+
+    /** Además, los secretos quedan a la espera de que el servidor borre lo suyo. Las dos cosas o ninguna. */
+    suspend fun retirarPermisoYPedirBorrado() = withContext(despachador) {
+        consultas.transaction {
+            consultas.guardar(CLAVE_COLABORAR, NO)
+            base.identificadorQueries.pedirBorrado()
+        }
     }
 
     /** Si se baja la lista de números marcados. Sí, salvo que la persona lo apague. */

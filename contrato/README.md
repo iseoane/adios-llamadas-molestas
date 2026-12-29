@@ -21,6 +21,8 @@ Qué se dicen la app y el servidor de la fase 3. Por qué se comparte cada cosa 
 | `413` | El cuerpo es demasiado grande | La descarta |
 | `429` y `503` | Límite del día, o servidor ocupado. No se ha guardado nada | Repite cuando diga `Retry-After` |
 
+Cualquier código que no esté en la tabla cuenta como falta de respuesta: se repite más tarde y no se descarta nada. Con los demás `5xx` la app, además, espera como con `503`.
+
 ## `POST /v1/alta`
 
 El secreto nuevo va en `Authorization`.

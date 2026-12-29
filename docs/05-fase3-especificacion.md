@@ -169,7 +169,7 @@ Al empezar la fase 4 habrá, como mucho, los últimos 90 días de llamadas. Bast
 ### Envío y lista
 
 - `SelectorEnvio`: decide qué llamadas salen, cuándo y con qué datos.
-- `ClienteServidor`: interfaz con las cinco peticiones. La implementa cada plataforma.
+- `ClienteServidor`: las cinco peticiones y lo que significa cada respuesta. Cada plataforma implementa solo `Conexion`, que manda una petición, no lanza errores ni sigue redirecciones.
 - `Sincronizador`: envía, corrige, borra, renueva el identificador y baja la lista. No sabe nada de Android.
 - Los plazos nuevos van en `Plazos`: `ENVIO_REINTENTOS` (7 días), `RENOVAR_IDENTIFICADOR` (90 días) y `SINCRONIZAR` (12 horas).
 

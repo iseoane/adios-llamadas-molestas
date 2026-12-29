@@ -93,11 +93,6 @@ class RepositorioIdentificadores(
         consultas.apartar(estado, (ahora + Plazos.CONSERVA_EL_SERVIDOR).toEpochMilliseconds(), identificador.id)
     }
 
-    /** Deja todos a la espera de que el servidor borre lo que se envió con ellos. */
-    suspend fun pedirBorrado() {
-        withContext(despachador) { consultas.pedirBorrado() }
-    }
-
     /** Olvida [identificador] y lo que se envió con él. */
     suspend fun borrar(identificador: Identificador) = withContext(despachador) {
         base.transaction { borrar(identificador.id) }

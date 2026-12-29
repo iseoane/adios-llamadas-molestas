@@ -15,6 +15,12 @@ class ListaRemotaTest {
     }
 
     @Test
+    fun laVersionMasAltaEsLaQueElServidorAdmiteDespues() {
+        assertNotNull(ListaRemota.deJson(valida.replace(":12,", ":999999999999999,")))
+        assertNull(ListaRemota.deJson(valida.replace(":12,", ":1000000000000000,")))
+    }
+
+    @Test
     fun conAlgoQueNoDeberiaEstarSeDescartaEntera() {
         val cambios =
             mapOf(
