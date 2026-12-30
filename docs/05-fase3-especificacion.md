@@ -65,6 +65,7 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 - La agenda se comprueba **otra vez justo antes de enviar**. Sin permiso de contactos, o si la consulta falla, no se envía nada: tampoco los 400.
 - Las exclusiones miran el número, no solo esa llamada: si la persona dijo que lo conoce, o habló con él más de un minuto y no lo marcó, no sale ninguna de sus llamadas. Lo del minuto no vale para los 400, que no se pueden marcar: se comparten según la tabla.
 - Si una llamada ya enviada deja de cumplir la tabla, se pide borrarla. Eso se hace también sin permiso para compartir o sin poder mirar la agenda: es borrar, no enviar.
+- Al servidor no vuelve lo que vino de él: una llamada avisada por la lista de números marcados va sin `puntuacion`, y ese aviso no basta para compartir un fijo sin marcar.
 - La selección vive en `shared` y es una función sin efectos, con una prueba por fila de la tabla.
 
 ### Cuándo se envía
@@ -215,7 +216,7 @@ Migración `3.sqm`, que conserva el historial, las respuestas y los números sil
 | `numero_remoto` | Número, si es para silenciar y versión |
 | `identificador` | Secreto, desde cuándo, si está retirado y hasta cuándo se conserva |
 
-Ajustes nuevos: `colaborar_desde_ms`, `recibir_lista` (verdadero), `silencio_colectivo` (falso) y `version_lista`. `colaborar` ya existe. `etiqueta_usuario.enviada` queda sin uso: el estado está en `envio`.
+Ajustes nuevos: `colaborar_desde_ms`, `recibir_lista` (verdadero), `silencio_colectivo` (falso), `version_lista` y `lista_bajada_ms`, cuándo se bajó bien la lista por última vez. `colaborar` ya existe. `etiqueta_usuario.enviada` queda sin uso: el estado está en `envio`.
 
 ## App Android
 
