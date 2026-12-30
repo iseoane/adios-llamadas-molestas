@@ -2,6 +2,9 @@
 package io.github.iseoane.adiosllamadas.ui.bienvenida
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -61,13 +64,19 @@ class PantallaBienvenidaTest {
     private fun mostrar(
         inicial: EstadoBienvenida,
         escalaLetra: Float = 1f,
+        avisar: (@Composable (PasoDeBienvenida) -> Unit)? = null,
     ) {
         estado = inicial
         recreacion.setContent {
             val pantalla = DeviceConfigurationOverride.ForcedSize(DpSize(360.dp, 640.dp))
             DeviceConfigurationOverride(pantalla then DeviceConfigurationOverride.FontScale(escalaLetra)) {
                 TemaAdiosLlamadas {
-                    PantallaBienvenida(estado, alPulsar = { pulsados += it }, alContinuar = { terminadas++ })
+                    PantallaBienvenida(
+                        estado,
+                        alPulsar = { pulsados += it },
+                        alContinuar = { terminadas++ },
+                        avisar = avisar,
+                    )
                 }
             }
         }
@@ -99,7 +108,7 @@ class PantallaBienvenidaTest {
 
         enElPaso(0)
         compose.onNodeWithText("Ahora no").assertDoesNotExist()
-        compose.onNodeWithText("No envía nada por su cuenta.", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("La app las silencia por ti.", substring = true).assertIsDisplayed()
         pulsar("Activar")
 
         assertEquals(listOf(Paso.FILTRAR), pulsados)
@@ -251,6 +260,24 @@ class PantallaBienvenidaTest {
         mostrar(todos(EstadoPaso.HECHO))
 
         compose.comprobarOrden(PARRAFOS_DE_BLOQUEOS + "Empezar")
+    }
+
+    @Test
+    fun siSePreguntaEsElSextoPasoDetrasDeLosBloqueos() {
+        mostrar(todos(EstadoPaso.HECHO), avisar = { paso ->
+            paso.progreso()
+            BackHandler(onBack = paso.alAtras)
+            Text("Aquí se pregunta")
+        })
+        compose.onNode(hasContentDescription("Paso 5 de 6")).assertExists()
+        compose.onNodeWithText("Empezar").assertDoesNotExist()
+
+        pulsar("Seguir")
+
+        compose.onNodeWithText("Aquí se pregunta").assertIsDisplayed()
+        compose.onNode(hasContentDescription("Paso 6 de 6")).assertExists()
+        atras()
+        compose.onNode(hasContentDescription("Paso 5 de 6")).assertExists()
     }
 
     @Test

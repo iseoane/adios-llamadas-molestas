@@ -26,7 +26,7 @@ Incluido:
 
 Excluido (fases siguientes):
 
-- Cualquier envío al servidor, el interruptor "Ayudar a otras personas" y el paso de la bienvenida que lo explica (fase 3; diseño en el lienzo, "Bienvenida: ayudar"). Colaborar viene siempre desactivado y solo se activa con "Sí, quiero ayudar" o con el interruptor. Lo que tiene que explicar ese paso está anotado en `docs/01-diseno-general.md`, "Privacidad y RGPD". En esta fase solo se crea el ajuste `colaborar` (falso) y la columna `enviada`, para no migrar después.
+- Cualquier envío al servidor, el interruptor "Ayudar a otras personas" y el paso de la bienvenida que lo explica (fase 3, con otros textos: `docs/03-pantallas-fase1.md`, «Avisar a otros usuarios»). Colaborar viene siempre desactivado y solo se activa con el sí de la persona o con el interruptor. Lo que tiene que explicar ese paso está anotado en `docs/01-diseno-general.md`, "Privacidad y RGPD". En esta fase solo se crea el ajuste `colaborar` (falso) y la columna `enviada`, para no migrar después.
 - Bloquear o silenciar automáticamente números que no sean 400. **La app nunca silencia ni rechaza un móvil ni un fijo por su puntuación: solo avisa.** La única excepción la provoca el usuario: los números que marcó como publicidad o estafa, o que silenció con el botón (ver "Silenciar un número"). Los desconocidos suenan por defecto.
 - La señal del buzón, a favor y en contra (señal 6 y «Deja mensaje en el buzón» del diseño general): Android no da a la app ese dato. Decisión del autor del 25/12/2026.
 - iOS (fase 5).

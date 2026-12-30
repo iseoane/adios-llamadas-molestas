@@ -343,7 +343,7 @@ class PantallaAjustesTest {
 
         compose.onNodeWithText("Guardar o compartir mis llamadas").assertHeightIsAtLeast(56.dp).performClick()
         compose.onNodeWithText("Acerca de la app").assertHeightIsAtLeast(56.dp).performClick()
-        ver("La app no envía nada por su cuenta.")
+        ver("La app solo comparte llamadas si tú quieres.")
 
         assertEquals(1, exportaciones)
         assertEquals(1, acercas)

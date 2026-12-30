@@ -61,7 +61,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 
 ### S1 Qué sale del móvil
 
-- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/datos/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/Dependencias.kt`, `androidApp/src/*/res/xml/configuracion_red.xml`, `androidApp/build.gradle.kts`
+- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/datos/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/ui/avisar/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/Dependencias.kt`, `androidApp/src/*/res/xml/configuracion_red.xml`, `androidApp/build.gradle.kts`
 - reached by: P1, P6, P7
 - input: el número y las horas de las llamadas, que elige quien llama; las respuestas de la persona; las respuestas del servidor.
 - invariants:
@@ -80,6 +80,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
   - I31 De un fallo al conectar o al enviar solo se registra su tipo: ni la dirección, ni el cuerpo, ni el secreto, ni un número. Enforced: `Dependencias.kt` `anotarFalloConexion`; `envio/TareasEnvio.kt` `TrabajoSincronizar`.
   - I32 El secreto son 32 bytes de `SecureRandom` y está en la base privada de la app, fuera de las copias (I10). Enforced: `Dependencias.kt` `compartir`.
   - I33 Sin dirección al compilar no hay peticiones ni tareas programadas, tampoco las que dejara una versión anterior. Enforced: `Dependencias.kt` `prepararEnvios`; `envio/TareasEnvio.kt` `sincronizarLaApp`.
+  - I37 Compartir solo se pide con «Sí, avisar». «Ahora no» lo deja apagado siempre; «Atrás» o salir de la pantalla, si se esperaba respuesta. Con un borrado pedido entretanto no se pide otro código. El código de invitación no va a ningún registro. Enforced: `ui/avisar/ModeloAvisar.kt`.
 - sinks: el cuerpo y la cabecera de las peticiones al servidor; la base de datos del móvil.
 
 ### S2 Lo que recibe el servidor

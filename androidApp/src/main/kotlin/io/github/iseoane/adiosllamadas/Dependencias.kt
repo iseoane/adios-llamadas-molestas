@@ -51,6 +51,9 @@ class Dependencias(
     // Dura lo que el proceso: nadie lo cancela.
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    // Para lo que se pide desde una pantalla y sigue aunque se cierre. En el hilo principal, el de su estado.
+    val ambitoDePantallas = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     // La base se abre al usarla por primera vez, siempre desde una corrutina de entrada y salida.
     private val baseDatos by lazy { crearBaseDatos(crearDriver(contexto)) }
     val repositorioAjustes by lazy {
@@ -144,6 +147,16 @@ class Dependencias(
                 )
             Compartir(sincronizador, programadorEnvios::enviarPronto)
         }
+    }
+
+    /** Deja de compartir, o no llega a empezar si se está pidiendo. No bloquea. */
+    fun dejarDeCompartir(): Job = ambitoDePantallas.launch {
+        runCatching { compartir?.desactivar() }.onFailure(::anotarFalloCompartir)
+    }
+
+    fun anotarFalloCompartir(error: Throwable) {
+        // Solo el tipo del error: su mensaje puede llevar el código o un número.
+        Log.w(ETIQUETA_REGISTRO, "Fallo al cambiar lo que se comparte: ${error.javaClass.name}")
     }
 
     /** Deja programados los envíos, o ninguna tarea si no hay servidor. No bloquea. */

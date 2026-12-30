@@ -98,4 +98,13 @@ class EstadoBienvenidaTest {
         assertEquals(1, estado.pasoAnterior(3))
         assertNull(estado.pasoAnterior(1))
     }
+
+    @Test
+    fun desdeLaPreguntaDeAvisarSeVuelveALosBloqueosConOSinPermisosPorConceder() {
+        val hecho = EstadoPaso.HECHO
+        listOf(hecho, EstadoPaso.PENDIENTE).forEach { avisos ->
+            val estado = EstadoBienvenida(filtrar = hecho, contactos = hecho, avisos = avisos, llamadas = hecho)
+            assertEquals(PASO_FINAL, estado.pasoAnterior(PASO_AVISAR))
+        }
+    }
 }

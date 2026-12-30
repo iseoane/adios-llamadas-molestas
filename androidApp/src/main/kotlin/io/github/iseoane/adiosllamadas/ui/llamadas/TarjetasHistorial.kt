@@ -32,6 +32,8 @@ import io.github.iseoane.adiosllamadas.datos.EventoLlamada
 import io.github.iseoane.adiosllamadas.historial.ResumenSemanal
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
+import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
+import io.github.iseoane.adiosllamadas.ui.componentes.BotonPrincipal
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
@@ -142,6 +144,43 @@ private fun Recuento(
     if (resumen.sonaron > 0) {
         val sonaron = pluralStringResource(R.plurals.resumen_sonaron, resumen.sonaron, resumen.sonaron)
         Text(sonaron, color = tinta, style = Letra.cuerpo)
+    }
+}
+
+/** Lo que se puede hacer en «Mis llamadas». */
+class AccionesHistorial(
+    val abrir: (Long) -> Unit,
+    val llegarAlFinal: () -> Unit,
+    val ajustes: () -> Unit,
+)
+
+/** Lo que se puede hacer con la tarjeta que ofrece avisar a otros usuarios. */
+class OfertaDeAvisar(
+    val alVer: () -> Unit,
+    val alDejarlo: () -> Unit,
+)
+
+@Composable
+internal fun TarjetaAvisar(oferta: OfertaDeAvisar) {
+    val colores = Tema.colores
+    Column(
+        Modifier.marcoDeFila(colores.superficie, alPulsar = null, BorderStroke(2.5.dp, colores.acento)),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        DisposicionDeFila(
+            Modifier.fillMaxWidth(),
+            icono = { IconoEnCirculo(R.drawable.ic_personas, colores.bienFondo, colores.bienTinta, DIAMETRO_DE_ICONO) },
+        ) { modifier -> Text(stringResource(R.string.avisar_pregunta), modifier, style = Letra.tituloTarjeta) }
+        // Con la letra muy grande, uno debajo de otro, para que no se partan las palabras.
+        if (letraMuyGrande()) {
+            BotonPrincipal(stringResource(R.string.ver), oferta.alVer)
+            BotonContorno(stringResource(R.string.ahora_no), icono = null, oferta.alDejarlo, Modifier.fillMaxWidth())
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                BotonPrincipal(stringResource(R.string.ver), oferta.alVer, Modifier.weight(1f))
+                BotonContorno(stringResource(R.string.ahora_no), icono = null, oferta.alDejarlo, Modifier.weight(1f))
+            }
+        }
     }
 }
 

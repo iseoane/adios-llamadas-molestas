@@ -16,6 +16,12 @@ class PreferenciasBienvenida(
     val ayudaPendiente: Boolean
         get() = preferencias.getBoolean(AYUDA_PENDIENTE, false)
 
+    /** Si la persona ya ha dicho sí o no a avisar a otros usuarios. */
+    val avisarDecidido: Boolean
+        get() = preferencias.getBoolean(AVISAR_DECIDIDO, false)
+
+    fun decidirAvisar() = preferencias.edit().putBoolean(AVISAR_DECIDIDO, true).apply()
+
     /**
      * Solo la primera vez deja la ayuda pendiente: quien ya había terminado la bienvenida, también en una
      * versión sin ayuda, la tiene en Ajustes. Las dos cosas se guardan a la vez.
@@ -40,5 +46,6 @@ class PreferenciasBienvenida(
     private companion object {
         const val TERMINADA = "terminada"
         const val AYUDA_PENDIENTE = "ayuda_pendiente"
+        const val AVISAR_DECIDIDO = "avisar_decidido"
     }
 }

@@ -91,16 +91,20 @@ fun BotonContorno(
     @DrawableRes icono: Int?,
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier,
+    activado: Boolean = true,
 ) {
     OutlinedButton(
         onClick = alPulsar,
         modifier = modifier.heightIn(min = ALTURA_TACTIL),
+        enabled = activado,
         shape = CircleShape,
         border = BorderStroke(1.5.dp, Tema.colores.borde),
         colors =
         ButtonDefaults.outlinedButtonColors(
             containerColor = Tema.colores.superficie,
             contentColor = Tema.colores.tinta,
+            disabledContainerColor = Tema.colores.neutro,
+            disabledContentColor = Tema.colores.secundario,
         ),
         contentPadding =
         PaddingValues(
