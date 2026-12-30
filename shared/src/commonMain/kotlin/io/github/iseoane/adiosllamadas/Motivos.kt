@@ -13,6 +13,9 @@ object Motivos {
     const val MARCASTE_PUBLICIDAD = "Marcaste este número como publicidad"
     const val MARCASTE_ESTAFA = "Marcaste este número como posible estafa"
 
+    /** El número está en la lista del servidor. No dice cuántas personas. */
+    const val VARIAS_PERSONAS = "Varias personas marcaron este número como publicidad o estafa"
+
     // Los del motor se leen días después, así que hablan respecto a la llamada. Cuentan lo que ha pasado
     // sin decir qué quería quien llamaba: también se muestran de los fijos.
     const val HORA_PARECIDA = "Esta llamada llegó a una hora parecida a la de una llamada 400"

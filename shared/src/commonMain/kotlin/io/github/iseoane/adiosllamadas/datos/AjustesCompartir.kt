@@ -5,6 +5,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
+internal const val CLAVE_RECIBIR_LISTA = "recibir_lista"
+
 /** Lo que la persona ha decidido sobre compartir y recibir, y lo que hay que recordar entre conexiones. */
 @Suppress("TooManyFunctions") // Una por ajuste, para leerlo o guardarlo.
 class AjustesCompartir(
@@ -74,6 +76,5 @@ class AjustesCompartir(
         const val NO = "false"
         const val CLAVE_COLABORAR = "colaborar"
         const val CLAVE_COLABORAR_DESDE = "colaborar_desde_ms"
-        const val CLAVE_RECIBIR_LISTA = "recibir_lista"
     }
 }

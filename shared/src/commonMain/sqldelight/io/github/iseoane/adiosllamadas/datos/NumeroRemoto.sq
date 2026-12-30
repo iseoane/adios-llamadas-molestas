@@ -20,6 +20,11 @@ WHERE numero_nacional = ?;
 borrarTodos:
 DELETE FROM numero_remoto;
 
+porNumero:
+SELECT *
+FROM numero_remoto
+WHERE numero_nacional = ?;
+
 todos:
 SELECT *
 FROM numero_remoto

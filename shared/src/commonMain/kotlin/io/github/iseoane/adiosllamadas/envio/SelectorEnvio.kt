@@ -134,7 +134,7 @@ class SelectorEnvio(
             conversacion = conversacion(datos),
             timbreSegundos = datos.timbreMs?.let { (it / MS_POR_SEGUNDO).roundToInt().coerceIn(0, TIMBRE_MAXIMO_S) },
             respuesta = respuestaACompartir,
-            puntuacion = datos.puntuacion.takeUnless { cuentaLoQueNoSeComparte },
+            puntuacion = datos.puntuacion.takeUnless { cuentaLoQueNoSeComparte || contoLaLista },
             senales = datos.senales intersect LlamadaCompartida.SENALES,
         )
     }
@@ -177,8 +177,9 @@ private val CandidataEnvio.numeroCompartible: Boolean
 
             TipoNumero.MOVIL -> marcado || !huboConversacion
 
-            // Muchos fijos son de médicos, colegios o administraciones.
-            TipoNumero.GEOGRAFICO -> marcado || (evento.datos.nivel != NivelAviso.NINGUNO && !huboConversacion)
+            // Muchos fijos son de médicos, colegios o administraciones. El aviso por la lista no abre la
+            // puerta: al servidor no vuelve lo que vino de él.
+            TipoNumero.GEOGRAFICO -> marcado || (avisoPropio && !huboConversacion)
 
             TipoNumero.GRATUITO,
             TipoNumero.TARIFA_ESPECIAL,
@@ -188,6 +189,10 @@ private val CandidataEnvio.numeroCompartible: Boolean
             -> false
         }
     }
+
+private val CandidataEnvio.contoLaLista get() = Motivos.VARIAS_PERSONAS in evento.datos.motivos
+
+private val CandidataEnvio.avisoPropio get() = evento.datos.nivel != NivelAviso.NINGUNO && !contoLaLista
 
 private val CandidataEnvio.marcaRetirada: Boolean
     get() {
