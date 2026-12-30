@@ -121,11 +121,11 @@ class SincronizadorTest {
     private suspend fun estados() = identificadores.todos().map { it.estado }
 
     /** Empieza una pasada y la deja esperando la respuesta de la lista, con el cerrojo cogido. */
-    private suspend fun CoroutineScope.pasadaRetenida(): PasadaRetenida {
+    private suspend fun CoroutineScope.pasadaRetenida(ruta: String = "/v1/lista"): PasadaRetenida {
         val llego = CompletableDeferred<Unit>()
         val soltar = CompletableDeferred<Unit>()
         servidor.alRecibir = {
-            if (it == "/v1/lista" && llego.complete(Unit)) soltar.await()
+            if (it == ruta && llego.complete(Unit)) soltar.await()
         }
         val pasada = launch(start = CoroutineStart.UNDISPATCHED) { pasada() }
         llego.await()
@@ -256,7 +256,7 @@ class SincronizadorTest {
         llega(OTRO)
         pasa(25.hours)
         pasada()
-        assertTrue(sincronizador.haDejadoDeValer())
+        assertTrue(sincronizador.comparte().codigoNoVale)
         assertEquals(listOf(MOVIL), numeros())
 
         contactos += MOVIL
@@ -421,12 +421,12 @@ class SincronizadorTest {
         pasada()
 
         assertEquals(1, servidor.peticiones(ENVIOS).size)
-        assertTrue(sincronizador.haDejadoDeValer())
+        assertTrue(sincronizador.comparte().codigoNoVale)
         pasa(100.days)
         pasada()
-        assertTrue(sincronizador.haDejadoDeValer())
+        assertTrue(sincronizador.comparte().codigoNoVale)
         assertEquals(ResultadoActivar.ACTIVADO, sincronizador.activar("BBBBBBBB"))
-        assertFalse(sincronizador.haDejadoDeValer())
+        assertFalse(sincronizador.comparte().codigoNoVale)
     }
 
     @Test
@@ -671,7 +671,7 @@ class SincronizadorTest {
         llega(FIJO.replace('9', '6'))
         pasa(25.hours)
         pasada()
-        assertTrue(sincronizador.haDejadoDeValer())
+        assertTrue(sincronizador.comparte().codigoNoVale)
 
         responde(marcada, Respuesta.ESTAFA)
         responde(retirada, Respuesta.NO_LO_SE, OTRO)
@@ -948,6 +948,49 @@ class SincronizadorTest {
         compartir.dejarDeMirar()
         encendido.join()
 
+        assertEquals(EstadoCompartir(), visto())
+    }
+
+    @Test
+    fun salirDelApartadoMientrasEsperaNoPierdeLoPedido() = runBlocking {
+        conCodigoYApagado()
+        val retenida = pasadaRetenida()
+        val encendido = pedirEncender()
+
+        compartir.dejarDeMirar()
+        assertEquals(EstadoCompartir(pidiendo = true), visto())
+
+        retenida.soltar()
+        encendido.join()
+        assertEquals(EstadoCompartir(compartiendo = true), visto())
+    }
+
+    @Test
+    fun siHaceFaltaCodigoSeDiceSinEsperarALaPasada() = runBlocking {
+        val retenida = pasadaRetenida()
+        val encendido = pedirEncender()
+
+        assertEquals(EstadoCompartir(faltaCodigo = true), visto())
+
+        retenida.soltar()
+        encendido.join()
+    }
+
+    @Test
+    fun siElCodigoDejaDeValerTrasSalirNoSeAbreSuPantalla() = runBlocking {
+        activar()
+        llega()
+        pasa(25.hours)
+        servidor.secretos.clear()
+        val retenida = pasadaRetenida(ENVIOS)
+        compartir.desactivar()
+        val encendido = pedirEncender()
+        compartir.dejarDeMirar()
+
+        retenida.soltar()
+        encendido.join()
+
+        assertTrue(sincronizador.haceFaltaCodigo())
         assertEquals(EstadoCompartir(), visto())
     }
 

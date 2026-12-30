@@ -80,7 +80,7 @@ class Compartir(
             val falta = resultado.getOrNull() == ResultadoActivar.HACE_FALTA_CODIGO
             it.copy(pidiendo = false, faltaCodigo = falta && it.mirando, fallo = fallo)
         }
-        resultado.getOrThrow()
+        resultado.exceptionOrNull()?.let { throw it }
     }
 
     suspend fun activar(codigo: String?): ResultadoActivar {

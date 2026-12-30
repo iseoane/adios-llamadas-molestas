@@ -69,9 +69,6 @@ class Sincronizador(
     /** Si para compartir hace falta un código de invitación. */
     suspend fun haceFaltaCodigo(): Boolean = identificadores.enVigor() == null
 
-    /** Si la persona quiere compartir y el servidor ha dejado de admitir su secreto: no se envía nada. */
-    suspend fun haDejadoDeValer(): Boolean = ajustes.permisoDesde() != null && haceFaltaCodigo()
-
     /** Avisa al suscribirse y cada vez que ha podido cambiar [comparte]. */
     val cambiosAlCompartir: Flow<Unit> get() = merge(ajustes.cambios, identificadores.cambios)
 
