@@ -16,6 +16,7 @@ Iniciada el 2026-12-29, con la autorización del autor para integrar en `main`.
 - 2026-12-25: Pendiente de móvil real (coordinador). La fase 2 se prueba solo en emulador, por decisión del autor. Las imágenes usadas no traen TalkBack: lo que no se haya podido probar se reúne en J002.
 - 2026-12-25: Empieza el uso real. El autor escribió: "la fase 1 ya esta instalada dese hace 1 horas aprox..". Las dos semanas se cumplen el 2027-01-08. El autor sabe que la condición es de prudencia, no técnica, y que puede cambiarla.
 - 2026-12-29: Paso a `main`. El autor escribió: "vale pues haz merge de la fase 2 con main, autorizado!". Lo decidió sin completar las dos semanas y sabiendo que siguen pendientes TalkBack, el tema oscuro y las llamadas reales en su móvil; se repasan después.
+- Coordinator 2026-12-30: retrospective skipped at close (no answer). No consta que se propusiera al cerrar; era solo el paso a `main` de la fase 2, que ya tiene la suya.
 
 ## J001
 
