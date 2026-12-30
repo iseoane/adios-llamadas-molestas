@@ -16,7 +16,8 @@ enum class FalloCompartir { MAS_TARDE, SIN_GUARDAR }
 /**
  * Lo que se enseña sobre compartir. [pidiendo]: se ha pedido encender y aún no se sabe. [faltaCodigo]: para
  * encender hay que abrir la pantalla del código. [hayQueBorrar] y [porBorrar] son los de [Comparte];
- * [borrado]: el borrado se ha visto pendiente sin dejar el apartado y ya ha terminado.
+ * [borrado]: el borrado se ha visto pendiente sin dejar el apartado, ya ha terminado y no se ha vuelto a
+ * compartir.
  */
 data class EstadoCompartir(
     val compartiendo: Boolean = false,
@@ -76,7 +77,7 @@ class Compartir(
                         fallo = pedido.fallo,
                         hayQueBorrar = comparte.hayQueBorrar,
                         porBorrar = comparte.porBorrar,
-                        borrado = visto && !comparte.porBorrar,
+                        borrado = visto && !comparte.porBorrar && !comparte.hayQueBorrar,
                     )
                 }.distinctUntilChanged()
 

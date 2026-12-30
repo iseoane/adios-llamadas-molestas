@@ -18,6 +18,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.recordarPeticionPermisos
+import io.github.iseoane.adiosllamadas.ui.componentes.conPausa
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -104,19 +105,23 @@ fun RutaBorrarCompartido(alVolver: () -> Unit) {
 }
 
 /**
- * «Sí, borrar» solo cuenta con la pantalla ya abierta y sin irse: ocupa el sitio de la línea que la abre, y la
- * segunda de dos pulsaciones seguidas sobre ella cae en él.
+ * «Sí, borrar» solo cuenta un segundo después de abrir la pantalla y sin irse de ella: ocupa el sitio de la
+ * línea que la abre, y la segunda de dos pulsaciones seguidas cae en él. Que esté abierta no basta: sin
+ * animaciones lo está al momento.
  */
 @Composable
 internal fun ConfirmacionDeBorrado(
     borrar: () -> Unit,
     alVolver: () -> Unit,
 ) {
+    val pausa = conPausa(Unit, alLlegar = true)
     PantallaBorrarCompartido(
         alBorrar =
         dropUnlessResumed {
-            borrar()
-            alVolver()
+            pausa {
+                borrar()
+                alVolver()
+            }
         },
         alNoBorrar = alVolver,
     )

@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -290,17 +292,27 @@ class PantallaAjustesTest {
     }
 
     @Test
-    fun siBorrarSoloCuentaConLaConfirmacionYaAbierta() {
+    fun siBorrarSoloCuentaUnSegundoDespuesDeAbrirseYSinIrse() {
         val duenio = Duenio()
         var borrados = 0
         var vueltas = 0
+        var vez by mutableIntStateOf(0)
         montar {
             CompositionLocalProvider(LocalLifecycleOwner provides duenio) {
-                ConfirmacionDeBorrado({ borrados++ }, { vueltas++ })
+                key(vez) { ConfirmacionDeBorrado({ borrados++ }, { vueltas++ }) }
             }
         }
 
-        // Abriéndose o yéndose, como al pulsar dos veces seguidas.
+        // Recién abierta y sin animaciones: la segunda de dos pulsaciones seguidas.
+        compose.runOnUiThread {
+            duenio.estado(Lifecycle.State.RESUMED)
+            vez++
+        }
+        fila("Sí, borrar").performClick()
+        assertEquals(0, borrados)
+        Thread.sleep(1_100)
+
+        // Yéndose.
         compose.runOnUiThread { duenio.estado(Lifecycle.State.STARTED) }
         fila("Sí, borrar").performClick()
         assertEquals(0, borrados)

@@ -161,7 +161,7 @@ Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder 
 
 - La primera tarjeta dice el estado de la protección y los 400 de hoy y los seis días anteriores: «Frenadas» son las silenciadas y las colgadas. Sin ninguna, dice «Ninguna llamada de publicidad frenada esta semana». Si alguna sonó, lo dice en otra línea.
 - «Protección activada» solo sale con el rol y todos los permisos, y con las llamadas leídas. Si falta algún permiso dice «Falta algún permiso»; sin el rol, «Protección desactivada». En los dos casos la tarjeta lleva a «Ajustes».
-- Debajo de la primera tarjeta, a quien terminó la bienvenida sin que se le preguntara si avisar: «¿Compartes con otros usuarios?», «Ver» y «Ahora no», hasta que decide.
+- Debajo de la primera tarjeta, a quien terminó la bienvenida sin que se le preguntara si compartir: «¿Compartes con otros usuarios?», «Ver» y «Ahora no», hasta que decide.
 - «¿Quién era?» sale para la llamada contestada más reciente que admite todas las respuestas, no tiene ninguna y sigue en plazo. No sale si ya se sabe quién es ese número por otra llamada; tras un «No lo sé», solo si vuelve a llamar. Abre su detalle. Desaparece al responder o al vencer el plazo, también con la pantalla delante.
 - Lista agrupada por día en la zona horaria del móvil, la más reciente arriba: «Hoy», «Ayer» y, para el resto, «Viernes, 18 de diciembre» (con el año si no es el actual). «Hoy» cambia al pasar la medianoche.
 - Cada fila: el número en grande («Número oculto» si lo es) y, debajo, la hora y el nivel («Sospechosa» o «Muy sospechosa») si lo tiene, «Publicidad · No sonó» (o lo que pasara) en los 400 y el resultado en el resto. El resultado es «No sonó», «La app colgó», «Contestaste», «No contestaste» o, si no se sabe más, «Sonó». El nivel se distingue también por el icono. TalkBack la lee como una sola frase: categoría, número, resultado, hora y nivel.
@@ -275,20 +275,19 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
   - Mientras espera sale encendido, con «Un momento…»; otra pulsación lo apaga, y salir del apartado no cancela lo pedido. Si no se puede, «Ahora no se puede. Inténtalo más tarde.».
   - Si hace falta código, se abre su pantalla. Con el sí vuelve al apartado, sin las gracias; «Ahora no» y «Atrás» vuelven con él apagado.
   - Si el servidor ya no admite el código, sale apagado, con «Tu código ya no vale. Enciende para poner otro.».
-
-### Borrar lo compartido
-
-- «Borrar lo que compartí», enlace subrayado al pie del apartado, sale si queda algo que borrar y no se ha pedido ya, se comparta o no.
-- Abre «¿Borrar lo que compartiste?»: «Volver», «Ya no servirá para avisar a otros. Si vuelves, te pediremos otro código.», «No borrar» (relleno) y «Sí, borrar» (contorno). Solo «Sí, borrar» borra, y vuelve al apartado con «Compartir» apagado, sin esperar a la red.
-- Mientras quede algo por borrar, una tarjeta neutra dice «Has pedido borrar lo que compartiste. Se borrará cuando tengas internet.». Si termina sin haber dejado el apartado, dice «Borrado.» hasta que se sale.
-- Si no se puede guardar la petición, «No se ha podido guardar el cambio.».
-
 - «Silenciarlas» funciona igual en todas las versiones, también en Android 10.
 - «Silenciados» lleva los números del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.», «Lo marcaste como publicidad.» o «Lo marcaste como posible estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y en su sitio, siempre a la vista, se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
 - La explicación de «¿No te avisa?» es la misma que la de la bienvenida, sin plegar (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»).
 - «Guardar o compartir mis llamadas» abre la pantalla de exportar (ver `docs/04-fase2-especificacion.md`, «Exportación para denunciar»). Mientras se prepara el fichero, el botón «Compartir» dice «Preparando el fichero…» y no se puede pulsar; «no hay llamadas» y los fallos salen encima de él.
 - Exportar y «Acerca de la app» vuelven a «Más»; la ayuda según la marca, a «¿No te avisa?».
 - Diferencias con la propuesta, por las reglas de la especificación: cada número silenciado dice por qué; el botón de exportar conserva su texto («Guardar o compartir mis llamadas») y la explicación de los bloqueos es la ya decidida para la bienvenida.
+
+### Borrar lo compartido
+
+- «Borrar lo que compartí», enlace subrayado al pie del apartado, sale si queda algo que borrar y no se ha pedido ya, se comparta o no.
+- Abre «¿Borrar lo que compartiste?»: «Volver», «Ya no servirá para avisar a otros. Si vuelves, te pediremos otro código.», «No borrar» (relleno) y «Sí, borrar» (contorno). Solo «Sí, borrar» borra, no antes de un segundo desde que se abre, y vuelve al apartado con «Compartir» apagado, sin esperar a la red.
+- Mientras quede algo por borrar, una tarjeta neutra dice «Has pedido borrar lo que compartiste. Se borrará cuando tengas internet.». Si termina sin haber dejado el apartado, dice «Borrado.» hasta que se sale.
+- Si no se puede guardar la petición, «No se ha podido guardar el cambio.».
 
 ### Ayuda según la marca (fase 2)
 

@@ -851,7 +851,7 @@ class SincronizadorTest {
         assertTrue(avisaPorLaLista())
     }
 
-    // El interruptor de «Avisar a otros».
+    // El interruptor «Compartir».
 
     private val compartir = Compartir(sincronizador) {}
 
@@ -1097,7 +1097,7 @@ class SincronizadorTest {
         assertEquals(porBorrar.copy(compartiendo = true, hayQueBorrar = true), completo())
         pasada()
         pasada()
-        assertEquals(EstadoCompartir(compartiendo = true, hayQueBorrar = true), completo().copy(borrado = false))
+        assertEquals(EstadoCompartir(compartiendo = true, hayQueBorrar = true), completo())
         assertEquals(1, servidor.secretos.size)
     }
 

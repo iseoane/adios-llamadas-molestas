@@ -17,7 +17,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-/** En qué ha quedado encender «Avisar a otros». */
+/** En qué ha quedado encender «Compartir». */
 enum class ResultadoActivar {
     ACTIVADO,
     HACE_FALTA_CODIGO,
