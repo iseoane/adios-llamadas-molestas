@@ -9,7 +9,6 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -150,7 +149,9 @@ class PantallaAvisarTest {
 
         recreacion.emulateSavedInstanceStateRestore()
 
-        compose.onNode(hasSetTextAction()).assertTextContains("k7qm 2xpa")
+        // Mientras espera, el campo no se puede cambiar.
+        compose.onNode(hasSetTextAction()).assertDoesNotExist()
+        compose.onNodeWithText("k7qm 2xpa").assertIsDisplayed()
         compose.onNodeWithText("Un momento…").assertIsNotEnabled()
         compose.runOnIdle { assertEquals(listOf(null, "K7QM2XPA"), pedidos) }
 

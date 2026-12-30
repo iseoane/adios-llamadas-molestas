@@ -75,7 +75,7 @@ fun PantallaBienvenida(
             val paso = Paso.entries.getOrNull(indice)
             when {
                 avisar != null && indice == PASO_AVISAR ->
-                    avisar(PasoDeBienvenida(progreso, atender) { posicion = PASO_FINAL })
+                    avisar(PasoDeBienvenida(progreso, atender) { posicion = checkNotNull(anterior) })
 
                 paso == null ->
                     Pagina(progreso, botones = {

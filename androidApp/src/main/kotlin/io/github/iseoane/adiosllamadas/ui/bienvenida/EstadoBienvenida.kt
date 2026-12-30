@@ -52,8 +52,12 @@ fun EstadoBienvenida.pasoEnPantalla(posicion: Int) = if (!puedeContinuar) {
     (posicion until PASO_FINAL).firstOrNull { this[Paso.entries[it]] != EstadoPaso.HECHO } ?: PASO_FINAL
 }
 
-/** El paso al que lleva «Atrás» desde [indice]: el anterior sin conceder, o nulo si no hay ninguno. */
+/**
+ * El paso al que lleva «Atrás» desde [indice]: el anterior sin conceder, o nulo si no hay ninguno. Desde
+ * [PASO_AVISAR], siempre [PASO_FINAL].
+ */
 fun EstadoBienvenida.pasoAnterior(indice: Int): Int? {
+    if (indice == PASO_AVISAR) return PASO_FINAL
     val anteriores = indice - 1 downTo 0
     return anteriores.firstOrNull { this[Paso.entries[it]] != EstadoPaso.HECHO }
 }

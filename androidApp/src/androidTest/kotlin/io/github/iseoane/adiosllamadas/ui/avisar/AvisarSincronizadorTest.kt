@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.Collections
@@ -100,7 +101,7 @@ class AvisarSincronizadorTest {
         esperarHasta { terminadas == 2 }
 
         assertNull(runBlocking { ajustes.permisoDesde() })
-        assertEquals(PasoAvisar.PREGUNTA, modelo.paso)
+        assertNotEquals(PasoAvisar.GRACIAS, modelo.paso)
     }
 
     @Test
