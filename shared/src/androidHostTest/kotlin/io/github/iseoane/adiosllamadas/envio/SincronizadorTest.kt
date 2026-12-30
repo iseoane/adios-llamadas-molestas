@@ -364,7 +364,7 @@ class SincronizadorTest {
         pasa(200.days)
         assertFalse(pasada())
         assertEquals(List(2) { EstadoIdentificador.POR_BORRAR }, estados())
-        assertTrue(sincronizador.hayAlgoCompartido())
+        assertTrue(sincronizador.comparte().porBorrar)
         assertTrue(pasada())
 
         assertEquals(emptyList(), estados())
@@ -855,18 +855,24 @@ class SincronizadorTest {
 
     private val compartir = Compartir(sincronizador) {}
 
-    private suspend fun visto() = compartir.estado.first()
+    private suspend fun completo() = compartir.estado.first()
 
-    private suspend fun conCodigoYApagado() {
-        activar()
+    // De si hay algo que borrar hablan las pruebas que miran [completo].
+    private suspend fun visto() = completo().copy(hayQueBorrar = false)
+
+    private suspend fun conCodigoYApagado(codigo: String = "AAAAAAAA") {
+        assertEquals(ResultadoActivar.ACTIVADO, sincronizador.activar(codigo))
         compartir.desactivar()
     }
 
     /** Ejecuta [hacer] sin pasadas, con una esperando un reintento y con una en marcha. */
     private fun conCadaPasada(hacer: suspend CoroutineScope.(suelta: suspend () -> Unit) -> Unit) {
-        for (caso in listOf("ninguna", "reintento", "en marcha")) {
+        for ((vuelta, caso) in listOf("ninguna", "reintento", "en marcha").withIndex()) {
             runBlocking {
-                conCodigoYApagado()
+                // Tras un borrado, cada caso necesita otro código.
+                val codigo = "CODIGO0$vuelta"
+                servidor.codigos += codigo
+                conCodigoYApagado(codigo)
                 if (caso == "reintento") {
                     servidor.averiar("/v1/lista", Averia.Antes)
                     assertFalse(pasada())
@@ -933,7 +939,8 @@ class SincronizadorTest {
         servidor.secretos.clear()
         val visto = async(start = CoroutineStart.UNDISPATCHED) { compartir.estado.first { it.codigoNoVale } }
         pasada()
-        assertEquals(EstadoCompartir(codigoNoVale = true), withTimeout(5.seconds) { visto.await() })
+        val esperado = EstadoCompartir(codigoNoVale = true, hayQueBorrar = true)
+        assertEquals(esperado, withTimeout(5.seconds) { visto.await() })
 
         compartir.encender()
         assertEquals(EstadoCompartir(codigoNoVale = true, faltaCodigo = true), visto())
@@ -1008,6 +1015,102 @@ class SincronizadorTest {
         assertFails { compartir.desactivar() }
 
         assertEquals(EstadoCompartir(compartiendo = true, fallo = FalloCompartir.SIN_GUARDAR), visto())
+    }
+
+    // Borrar lo compartido.
+
+    private val porBorrar = EstadoCompartir(porBorrar = true)
+
+    @Test
+    fun pedirElBorradoApagaYQuedaPendienteHastaQueSeCompleta() = conCadaPasada { suelta ->
+        compartir.mirar()
+        // Lanzado: con una pasada en marcha espera a que acabe.
+        val encendido = pedirEncender()
+        assertTrue(completo().hayQueBorrar)
+
+        compartir.borrarLoCompartido()
+
+        assertEquals(porBorrar, completo())
+        assertEquals(null, ajustes.permisoDesde())
+        suelta()
+        encendido.join()
+        pasada()
+        assertEquals(EstadoCompartir(borrado = true), completo())
+        compartir.dejarDeMirar()
+        assertEquals(EstadoCompartir(), completo())
+    }
+
+    @Test
+    fun sinConexionSigueElBorradoPendienteTambienAlVolverAAbrirLaApp() = runBlocking {
+        conCodigoYApagado()
+        servidor.averiar("/v1/borrar", Averia.Antes, Averia.Antes)
+        compartir.borrarLoCompartido()
+        assertFalse(pasada())
+
+        val otro = Compartir(sincronizador) {}
+        assertEquals(porBorrar, otro.estado.first())
+        otro.mirar()
+        assertEquals(porBorrar, otro.estado.first())
+        assertFalse(pasada())
+        assertEquals(porBorrar, otro.estado.first())
+
+        assertTrue(pasada())
+        assertEquals(EstadoCompartir(borrado = true), otro.estado.first())
+    }
+
+    @Test
+    fun siElBorradoTerminaSinElApartadoALaVistaNoSeDice() = runBlocking {
+        conCodigoYApagado()
+        compartir.mirar()
+        compartir.borrarLoCompartido()
+        compartir.dejarDeMirar()
+        assertEquals(porBorrar, completo())
+
+        pasada()
+        compartir.mirar()
+
+        assertEquals(EstadoCompartir(), completo())
+    }
+
+    @Test
+    fun encenderConUnBorradoPendientePideOtroCodigoYNoLoPierde() = runBlocking {
+        conCodigoYApagado()
+        servidor.averiar("/v1/borrar", Averia.Antes)
+        compartir.borrarLoCompartido()
+
+        compartir.encender()
+        assertEquals(porBorrar.copy(faltaCodigo = true), completo())
+        assertEquals(ResultadoActivar.ACTIVADO, compartir.activar("BBBBBBBB"))
+        compartir.codigoPedido()
+
+        assertEquals(porBorrar.copy(compartiendo = true, hayQueBorrar = true), completo())
+        pasada()
+        pasada()
+        assertEquals(EstadoCompartir(compartiendo = true, hayQueBorrar = true), completo().copy(borrado = false))
+        assertEquals(1, servidor.secretos.size)
+    }
+
+    @Test
+    fun apagarNoBorraNiPideBorrar() = runBlocking {
+        activar()
+
+        compartir.desactivar()
+        pasada()
+
+        assertEquals(EstadoCompartir(hayQueBorrar = true), completo())
+        assertEquals(emptyList(), servidor.peticiones("/v1/borrar"))
+    }
+
+    @Test
+    fun siNoSePuedeGuardarElBorradoSeDiceYNoSeDaPorBorrado() = runBlocking {
+        activar()
+        compartir.mirar()
+        driver.execute(null, "CREATE TRIGGER corte BEFORE UPDATE ON identificador BEGIN SELECT RAISE(ABORT, 'x'); END", 0)
+
+        assertFails { compartir.borrarLoCompartido() }
+
+        val esperado = EstadoCompartir(compartiendo = true, hayQueBorrar = true, fallo = FalloCompartir.SIN_GUARDAR)
+        assertEquals(esperado, completo())
     }
 
     // El secreto.

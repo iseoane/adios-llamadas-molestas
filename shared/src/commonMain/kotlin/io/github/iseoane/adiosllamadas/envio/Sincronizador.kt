@@ -27,10 +27,15 @@ enum class ResultadoActivar {
     REPETIR_MAS_TARDE,
 }
 
-/** Si ahora se comparte, y si se quiere pero el servidor ha dejado de admitir el código. */
+/**
+ * Si ahora se comparte, y si se quiere pero el servidor ha dejado de admitir el código. [hayQueBorrar]: queda
+ * algo en el servidor cuyo borrado no se ha pedido. [porBorrar]: se ha pedido y el servidor no lo ha confirmado.
+ */
 data class Comparte(
     val compartiendo: Boolean,
     val codigoNoVale: Boolean,
+    val hayQueBorrar: Boolean,
+    val porBorrar: Boolean,
 )
 
 // Cada una espera lo suyo cuando el servidor pide esperar. Las bajas, aparte: no gastan el límite del día.
@@ -74,8 +79,16 @@ class Sincronizador(
 
     suspend fun comparte(): Comparte {
         val quiere = ajustes.permisoDesde() != null
-        val admitido = !haceFaltaCodigo()
-        return Comparte(compartiendo = quiere && admitido, codigoNoVale = quiere && !admitido)
+        val estados = identificadores.todos().map { it.estado }
+        val admitido = EstadoIdentificador.EN_VIGOR in estados
+        // Uno pendiente no se ha llegado a usar para enviar nada.
+        val sinPedir = estados.any { it != EstadoIdentificador.PENDIENTE && it != EstadoIdentificador.POR_BORRAR }
+        return Comparte(
+            compartiendo = quiere && admitido,
+            codigoNoVale = quiere && !admitido,
+            hayQueBorrar = sinPedir,
+            porBorrar = EstadoIdentificador.POR_BORRAR in estados,
+        )
     }
 
     /** Enciende compartir, desde ahora. [codigo] solo cuenta si [haceFaltaCodigo]. */
@@ -125,12 +138,6 @@ class Sincronizador(
     private suspend fun apagar(guardar: suspend () -> Unit) = cerrojoPermiso.withLock {
         vecesApagado++
         guardar()
-    }
-
-    /** Si queda algo en el servidor que la persona pueda borrar, o que ya haya pedido borrar. */
-    suspend fun hayAlgoCompartido(): Boolean {
-        val secretos = identificadores.todos()
-        return secretos.any { it.estado != EstadoIdentificador.PENDIENTE }
     }
 
     /** Devuelve falso si algo se ha quedado sin hacer y conviene repetirlo pronto. */

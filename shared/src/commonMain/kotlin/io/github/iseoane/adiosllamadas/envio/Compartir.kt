@@ -15,7 +15,8 @@ enum class FalloCompartir { MAS_TARDE, SIN_GUARDAR }
 
 /**
  * Lo que se enseña sobre compartir. [pidiendo]: se ha pedido encender y aún no se sabe. [faltaCodigo]: para
- * encender hay que abrir la pantalla del código.
+ * encender hay que abrir la pantalla del código. [hayQueBorrar] y [porBorrar] son los de [Comparte];
+ * [borrado]: el borrado se ha visto pendiente sin dejar el apartado y ya ha terminado.
  */
 data class EstadoCompartir(
     val compartiendo: Boolean = false,
@@ -23,6 +24,9 @@ data class EstadoCompartir(
     val codigoNoVale: Boolean = false,
     val faltaCodigo: Boolean = false,
     val fallo: FalloCompartir? = null,
+    val hayQueBorrar: Boolean = false,
+    val porBorrar: Boolean = false,
+    val borrado: Boolean = false,
 )
 
 // [vez] cuenta lo que ha pedido la persona: lo que conteste una petición anterior a la última no cuenta.
@@ -45,6 +49,10 @@ class Compartir(
 ) {
     private val peticion = MutableStateFlow(Peticion())
 
+    // Si el borrado pendiente se ha visto, o se acaba de pedir, sin dejar después el apartado.
+    @Volatile
+    private var borradoALaVista = false
+
     /** Cuántas veces se ha pedido borrar. Quien espera a [activar] sabe así que su respuesta ya no cuenta. */
     @Volatile
     var borrados = 0
@@ -56,13 +64,19 @@ class Compartir(
             combine(peticion, sincronizador.cambiosAlCompartir) { pedido, _ -> pedido }
                 // La base se lee después de saber lo pedido: así nunca va por detrás.
                 .map { pedido ->
+                    // Antes que la base: si ya estaba, la petición se había guardado al leerla.
+                    val visto = borradoALaVista
                     val comparte = sincronizador.comparte()
+                    if (comparte.porBorrar && peticion.value.mirando) borradoALaVista = true
                     EstadoCompartir(
                         compartiendo = comparte.compartiendo,
                         pidiendo = pedido.pidiendo,
                         codigoNoVale = comparte.codigoNoVale,
                         faltaCodigo = pedido.faltaCodigo,
                         fallo = pedido.fallo,
+                        hayQueBorrar = comparte.hayQueBorrar,
+                        porBorrar = comparte.porBorrar,
+                        borrado = visto && !comparte.porBorrar,
                     )
                 }.distinctUntilChanged()
 
@@ -98,10 +112,16 @@ class Compartir(
         enviarPronto()
     }
 
+    /** Apaga y pide borrar lo compartido. */
     suspend fun borrarLoCompartido() {
         borrados++
-        olvidarLoPedido()
-        sincronizador.borrarLoCompartido()
+        borradoALaVista = false
+        val mia = olvidarLoPedido()
+        runCatching { sincronizador.borrarLoCompartido() }
+            .onFailure { anotar(mia) { it.copy(fallo = FalloCompartir.SIN_GUARDAR) } }
+            .getOrThrow()
+        // Ya guardado: se dirá que ha terminado aunque acabe antes de que la pantalla lo vea pendiente.
+        borradoALaVista = true
         enviarPronto()
     }
 
@@ -109,7 +129,10 @@ class Compartir(
     fun codigoPedido() = peticion.update { it.copy(faltaCodigo = false) }
 
     /** Se deja el apartado: el fallo ya se ha visto y la pantalla del código no se abre sola al volver. */
-    fun dejarDeMirar() = peticion.update { it.copy(mirando = false, faltaCodigo = false, fallo = null) }
+    fun dejarDeMirar() {
+        borradoALaVista = false
+        peticion.update { it.copy(mirando = false, faltaCodigo = false, fallo = null) }
+    }
 
     fun mirar() = peticion.update { it.copy(mirando = true) }
 
