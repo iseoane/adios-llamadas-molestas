@@ -24,7 +24,7 @@ readonly CODIGO=K7QM2XPA          # El mismo que usa la prueba.
 readonly MARCADO=912345678
 readonly OTROS=5 # Los dispositivos que hacen falta para que un número entre en la lista.
 readonly NUMEROS='612345678|600000001|912345678'
-readonly TAREA="JOB #.*$APP/"
+readonly TAREA="^ *JOB .*$APP/" # Android 10 y 17 no la escriben igual.
 readonly WRANGLER=backend/node_modules/.bin/wrangler
 
 servidor= # El proceso del servidor, que encabeza su grupo.
