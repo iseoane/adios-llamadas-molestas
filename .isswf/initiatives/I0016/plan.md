@@ -98,13 +98,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: M: un apartado de Ajustes con su interruptor, y retirar el ajuste de recibir la lista; se cruza con el envío en segundo plano.
 - Objective: En Ajustes, «Avisar a otros usuarios» permite encender y apagar compartir, y todo el mundo recibe los avisos.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Programar el apartado (A001).
+- Next step: None.
 
 ### Acceptance
 
@@ -114,6 +114,11 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Si el servidor deja de admitir el código, Ajustes lo dice y permite poner otro.
 - «Más» deja de decir que la app no envía nada.
 - Se lee bien en oscuro y con la letra al 200 %. TalkBack lee cada control y cada resultado.
+
+### Evidence
+
+- V001 y V002 pass; isswf-verify job pasa en 6c4141c; 229 pruebas de pantalla y probar-compartir pasan en alm_api29; recorrido de Ajustes con capturas en alm_api37
+- merge risk: medium (V002)
 
 ## J004
 
