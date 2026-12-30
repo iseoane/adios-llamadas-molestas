@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.iseoane.adiosllamadas.R
+import io.github.iseoane.adiosllamadas.envio.DatoCompartido
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonPrincipal
 import io.github.iseoane.adiosllamadas.ui.componentes.EstilosBoton
@@ -250,10 +251,18 @@ private fun Frase(
 @Composable
 private fun QueSeComparte(alVolver: () -> Unit) {
     PantallaConVolver(stringResource(R.string.que_se_comparte), alVolver, conFoco = true) {
-        Lista(R.string.se_comparte, SE_COMPARTE.map { it.texto }, R.drawable.ic_hecho, nunca = false)
+        val datos = DatoCompartido.entries.map { textoDe(it) }
+        Lista(R.string.se_comparte, datos, R.drawable.ic_hecho, nunca = false)
         val nunca = listOf(R.string.nunca_tu_nombre, R.string.nunca_contactos)
         Lista(R.string.nunca, nunca, R.drawable.ic_cerrar, nunca = true)
     }
+}
+
+@StringRes
+private fun textoDe(dato: DatoCompartido) = when (dato) {
+    DatoCompartido.NUMERO_Y_HORA -> R.string.se_comparte_numero
+    DatoCompartido.COMO_FUE -> R.string.se_comparte_llamada
+    DatoCompartido.SOSPECHA -> R.string.se_comparte_sospecha
 }
 
 @Composable

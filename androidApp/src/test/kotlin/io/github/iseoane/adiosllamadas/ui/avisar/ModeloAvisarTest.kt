@@ -1,0 +1,153 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.iseoane.adiosllamadas.ui.avisar
+
+import io.github.iseoane.adiosllamadas.envio.ResultadoActivar
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class ModeloAvisarTest {
+    // Lo que se ha pedido activar, con el código, y lo que aún no ha contestado.
+    private val pedidos = mutableListOf<String?>()
+    private var respuesta = CompletableDeferred<ResultadoActivar>()
+    private var apagados = 0
+    private var borrados = 0
+    private var decisiones = 0
+
+    private val modelo =
+        ModeloAvisar(
+            PeticionesAvisar(
+                activar = {
+                    pedidos += it
+                    respuesta.await()
+                },
+                desactivar = { apagados++ },
+                borrados = { borrados },
+            ),
+            ambito = CoroutineScope(Dispatchers.Unconfined),
+            alDecidir = { decisiones++ },
+            alFallar = {},
+        )
+
+    private fun contestar(resultado: ResultadoActivar) {
+        respuesta.complete(resultado)
+        respuesta = CompletableDeferred()
+    }
+
+    private fun pedirCodigo() {
+        modelo.avisar()
+        contestar(ResultadoActivar.HACE_FALTA_CODIGO)
+    }
+
+    @Test
+    fun sinPulsarSiNoSePideNada() {
+        modelo.verDetalle()
+        assertTrue(modelo.atras())
+        assertFalse(modelo.atras())
+        assertEquals(0, decisiones)
+
+        modelo.ahoraNo()
+
+        assertEquals(emptyList(), pedidos)
+        assertEquals(0, apagados)
+        assertEquals(1, decisiones)
+    }
+
+    @Test
+    fun activadoDaLasGraciasYDecide() {
+        modelo.avisar()
+        assertTrue(modelo.esperando)
+        modelo.avisar()
+
+        contestar(ResultadoActivar.ACTIVADO)
+
+        assertEquals(listOf<String?>(null), pedidos)
+        assertEquals(PasoAvisar.GRACIAS, modelo.paso)
+        assertEquals(1, decisiones)
+    }
+
+    @Test
+    fun elCodigoSeAdmiteConMinusculasYEspacios() {
+        pedirCodigo()
+        assertEquals(PasoAvisar.CODIGO, modelo.paso)
+        modelo.codigo = " k7qm 2xpa "
+
+        modelo.seguir()
+        contestar(ResultadoActivar.ACTIVADO)
+
+        assertEquals(listOf(null, "K7QM2XPA"), pedidos)
+        assertEquals(PasoAvisar.GRACIAS, modelo.paso)
+    }
+
+    @Test
+    fun unCodigoCortoNoSePreguntaAlServidor() {
+        pedirCodigo()
+        modelo.codigo = "K7QM 2XP"
+
+        modelo.seguir()
+
+        assertEquals(listOf<String?>(null), pedidos)
+        assertEquals(FalloAvisar.CODIGO_NO_VALE, modelo.fallo)
+    }
+
+    @Test
+    fun loQueNoSaleBienSeDiceYNoDecide() {
+        pedirCodigo()
+        modelo.codigo = "K7QM2XPB"
+        modelo.seguir()
+        contestar(ResultadoActivar.CODIGO_NO_VALE)
+        assertEquals(FalloAvisar.CODIGO_NO_VALE, modelo.fallo)
+
+        modelo.seguir()
+        contestar(ResultadoActivar.REPETIR_MAS_TARDE)
+
+        assertEquals(FalloAvisar.MAS_TARDE, modelo.fallo)
+        assertEquals(PasoAvisar.CODIGO, modelo.paso)
+        assertEquals(0, decisiones)
+    }
+
+    @Test
+    fun ahoraNoMientrasEsperaDejaCompartirApagado() {
+        modelo.avisar()
+
+        modelo.ahoraNo()
+        assertEquals(1, apagados)
+        contestar(ResultadoActivar.ACTIVADO)
+
+        assertEquals(PasoAvisar.PREGUNTA, modelo.paso)
+        assertEquals(1, decisiones)
+    }
+
+    @Test
+    fun atrasMientrasEsperaApagaYNoDecide() {
+        pedirCodigo()
+        modelo.codigo = "K7QM2XPA"
+        modelo.seguir()
+
+        assertTrue(modelo.atras())
+        assertEquals(1, apagados)
+        contestar(ResultadoActivar.ACTIVADO)
+
+        assertEquals(PasoAvisar.PREGUNTA, modelo.paso)
+        assertFalse(modelo.esperando)
+        assertEquals(0, decisiones)
+    }
+
+    @Test
+    fun siSePideBorrarMientrasEsperaNiPideCodigoNiDaLasGracias() {
+        listOf(ResultadoActivar.HACE_FALTA_CODIGO, ResultadoActivar.ACTIVADO).forEach {
+            modelo.avisar()
+            borrados++
+
+            contestar(it)
+
+            assertEquals(PasoAvisar.PREGUNTA, modelo.paso)
+            assertEquals(FalloAvisar.MAS_TARDE, modelo.fallo)
+        }
+        assertEquals(0, decisiones)
+    }
+}
