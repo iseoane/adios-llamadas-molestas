@@ -171,12 +171,13 @@ tareas() {
 }
 
 esperar_tareas() { # $1: «alguna» o «ninguna»
-  local fin=$((SECONDS + 90))
+  local fin=$((SECONDS + 90)) cuantas
   while ((SECONDS < fin)); do
+    cuantas=$(tareas)
     if [[ $1 == ninguna ]]; then
-      [[ $(tareas) != 0 ]] || return 0
+      ((cuantas > 0)) || return 0
     else
-      [[ $(tareas) == 0 ]] || return 0
+      ((cuantas == 0)) || return 0
     fi
     sleep 2
   done
@@ -205,6 +206,7 @@ comprobar_sin_direccion() {
   instalar "$temporal/sin-direccion.apk"
   local antes
   antes=$(peticiones)
+  ((antes > 0)) || no_se_puede "el registro del servidor no anota las peticiones"
   if [[ $1 == "al abrirla" ]]; then
     abrir_app
     esperar_tareas ninguna || fallo "sin dirección, al abrir la app quedan tareas programadas"
@@ -261,7 +263,8 @@ en_emulador logcat -c
 
 fase compartir
 guarda "un dispositivo, el de la app" "SELECT count(*) FROM dispositivo" 1
-readonly SECRETO_GUARDADO=$(consultar "SELECT resumen_secreto FROM dispositivo")
+secreto_guardado=$(consultar "SELECT resumen_secreto FROM dispositivo")
+[[ $secreto_guardado =~ ^[0-9a-f]{64}$ ]] || no_se_puede "no se puede leer el resumen del secreto"
 guarda "la llamada compartida" "SELECT numero, respuesta, conversacion FROM llamada" "612345678|PUBLICIDAD|CORTA"
 fase corregir
 guarda "la corrección" "SELECT numero, respuesta, conversacion FROM llamada" "612345678|ESTAFA|CORTA"
@@ -285,7 +288,7 @@ fase borrarSinRed
 guarda "sin el dispositivo de la app" "SELECT count(*) FROM dispositivo" "$OTROS"
 guarda "sin sus llamadas" "SELECT count(*), count(*) FILTER (WHERE numero = '$MARCADO') FROM llamada" "$OTROS|$OTROS"
 
-comprobar_registros "$SECRETO_GUARDADO"
+comprobar_registros "$secreto_guardado"
 comprobar_sin_direccion "sin abrirla"
 comprobar_sin_direccion "al abrirla"
 
