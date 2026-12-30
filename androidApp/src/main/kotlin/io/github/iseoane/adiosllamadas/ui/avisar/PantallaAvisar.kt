@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -153,12 +154,17 @@ private fun Codigo(
         BotonContorno(stringResource(R.string.ahora_no), icono = null, ahoraNo, Modifier.fillMaxWidth())
     }) {
         Dibujo(R.drawable.ic_personas)
-        TituloDePaso(stringResource(R.string.codigo_titulo), TextAlign.Center)
+        val titulo = stringResource(R.string.codigo_titulo)
+        TituloDePaso(titulo, TextAlign.Center)
         val colores = Tema.colores
         OutlinedTextField(
             value = modelo.codigo,
             onValueChange = { modelo.codigo = it },
-            modifier = Modifier.fillMaxWidth(),
+            // Vacío, TalkBack dice qué hay que escribir; con algo escrito, lo lee.
+            modifier =
+            Modifier.fillMaxWidth().semantics {
+                if (modelo.codigo.isEmpty()) contentDescription = titulo
+            },
             readOnly = modelo.esperando,
             textStyle = Letra.dato.copy(letterSpacing = 4.sp),
             isError = modelo.fallo == FalloAvisar.CODIGO_NO_VALE,

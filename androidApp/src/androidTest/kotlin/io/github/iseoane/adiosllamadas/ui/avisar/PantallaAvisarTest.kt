@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -171,7 +172,8 @@ class PantallaAvisarTest {
         compose.onNodeWithText("Ahora no se puede. Inténtalo más tarde.").assertIsDisplayed()
 
         pedirCodigo()
-        compose.onNode(hasSetTextAction()).performTextInput("K7QM")
+        compose.onNode(hasSetTextAction() and hasContentDescription(CODIGO)).performTextInput("K7QM")
+        compose.onNode(hasSetTextAction() and hasContentDescription(CODIGO)).assertDoesNotExist()
         pulsar("Seguir")
 
         compose.onNodeWithText("No vale. Revísalo.").assertIsDisplayed()
