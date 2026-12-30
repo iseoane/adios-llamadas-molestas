@@ -27,6 +27,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
     - Sustituye a los textos de la especificación y a los nombres de las decisiones anteriores. J002 y J003 la corrigen.
 - 2026-12-30: Una línea del boceto cambia (coordinador). En «Qué se comparte», «Cuánto sonó y si contestaste» pasa a «Cuánto sonó y si hablaste poco o mucho»: la app también envía si la conversación fue corta o larga, y la línea aprobada no lo decía. Se le dice al autor, que lo confirma con las capturas de J002.
 - 2026-12-30: J001, tras la revisión V001 (coordinador). El motivo del aviso ya dice aquí «Otros usuarios marcaron este número como publicidad o estafa», el nombre del boceto, y no en J002, para que ninguna llamada guarde el texto anterior. El trabajo corrige también la frase de `contrato/README.md` sobre cuándo se omite la puntuación.
+- 2026-12-30: J001, llamadas 400 (coordinador). En `alm_api29`, con el equipo cargado por otra sesión, no sonó ninguna de 500, pero el tiempo varía mucho de una tanda a otra. Respuestas de 500 ms o más, con la versión anterior y con la nueva: 11 y 13 de 60; 3 y 10 de 90, una de ellas de 1.233 ms; y, alternando las dos cada 10 llamadas, 3 y 0 de 100, con medianas de 122 y 115 ms. Lo que se ejecuta antes de responder a un 400 no ha cambiado, y los 400 no se puntúan ni miran la lista. Se acepta por la medida alternada. [Capturas](jobs/J001/capturas/): el teléfono suena, los dos avisos y el motivo en el detalle.
 
 ## Before the start
 
@@ -48,7 +49,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Revisado sin fallos (V001 y V002). Falta la captura del detalle, repetir las llamadas 400 con el equipo tranquilo e integrar.
+- Next step: Integrar en `initiative/I0016`: revisado sin fallos (V001 y V002), con sus capturas y sus llamadas 400.
 
 ### Acceptance
 
