@@ -71,13 +71,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: una pantalla con dos entradas, bienvenida y «Mis llamadas», y el código de invitación; los textos los juzga el autor.
 - Objective: Cada persona ve qué se comparte y decide si ayuda, sin que ninguna opción venga elegida.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Programar las pantallas (A001).
+- Next step: None.
 
 ### Acceptance
 
@@ -89,6 +89,11 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Ningún texto de la app sigue diciendo que no envía nada cuando ya puede compartir.
 - Se lee bien en oscuro y con la letra al 200 %. TalkBack lee cada control y cada resultado.
 - El autor ve las capturas en una sola página antes de que empiece J003.
+
+### Evidence
+
+- V002 pass; isswf-verify job pasa en dd384fd; 225 pruebas de pantalla en 888d222 y las de avisar en dd384fd; recorrido con servidor local en alm_api37 y compartir de punta a punta en alm_api29
+- merge risk: low (V002)
 
 ## J003
 
