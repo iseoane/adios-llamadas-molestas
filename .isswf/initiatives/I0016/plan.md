@@ -19,6 +19,15 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - 2026-12-30: Inicio. El coordinador enseñó este plan y preguntó: "¿Empiezo la I0016?", con unas 16 ejecuciones de agentes previstas y 22 como tope. Tras aclarar qué es el código de invitación y dónde se crean, propuso: "Con un «sí a todo» apunto el guion, empiezo la I0016 (unas 16 ejecuciones, 22 como tope), te preparo el boceto y aplico las tres normas." El autor respondió: "Si a todo!". Vale para los cuatro trabajos: se hacen seguidos y se integran en `fase-3` con la CI en verde, nunca en `main`.
 - 2026-12-30: Códigos de invitación. El autor preguntó dónde los generará. Se crean en su ordenador con un guion, `herramientas/crear-codigos.sh <cuántos>`, que los enseña una sola vez y guarda en el servidor solo su resumen, con su sesión de Cloudflare. Sin web para crearlos. Se construye en la puesta en marcha (hito 8). J003 lo añade a la especificación.
 - 2026-12-30: J001 (coordinador). Lo que sube la lista no vuelve al servidor como si lo dedujera el móvil: si cuenta la lista, la llamada va sin puntuación, y un fijo sin marcar no se comparte por un aviso que venga de ella. Si no, la lista se alimentaría de sí misma.
+- 2026-12-30: Boceto de las pantallas. El autor lo corrigió en cinco pasos: "Estas metiendo unos textos enormes, ya habíamos quedado que no escribíamos paja ni verborrea"; "estas plantando demasiado la. Especificación interna en las páginas que el usuario no va a querer saber"; "No entiendo que es otras personas..."; "Recibir avisos no debería ser opcional, si no perdemos uno de los grandes valores de la app"; y que lo compartido se borra "solo si el usuario lo pide". El coordinador preguntó: "¿Con esto te vale el boceto?". Respondió: "Ok". Vale [el boceto](diseno/boceto.png), también para sus textos. Queda así:
+    - «Otras personas» pasa a «Avisar a otros usuarios», con un solo interruptor, «Avisar a otros». La pregunta es «¿Avisamos a otros usuarios?», con «Sí, avisar» y «Ahora no» iguales.
+    - Todo el mundo recibe los avisos de otros usuarios, comparta o no. Desaparece «recibir avisos». La política de privacidad dirá que la app se conecta en todos los móviles para bajar la lista (hito 7).
+    - Una frase por pantalla como mucho. Lo que se comparte, resumido en la pregunta y completo en «Qué se comparte». Sin última conexión ni otros detalles internos.
+    - Apagar no borra. Solo borra «Borrar lo que compartí», después de confirmar.
+    - Sustituye a los textos de la especificación y a los nombres de las decisiones anteriores. J002 y J003 la corrigen.
+- 2026-12-30: Una línea del boceto cambia (coordinador). En «Qué se comparte», «Cuánto sonó y si contestaste» pasa a «Cuánto sonó y si hablaste poco o mucho»: la app también envía si la conversación fue corta o larga, y la línea aprobada no lo decía. Se le dice al autor, que lo confirma con las capturas de J002.
+- 2026-12-30: J001, tras la revisión V001 (coordinador). El motivo del aviso ya dice aquí «Otros usuarios marcaron este número como publicidad o estafa», el nombre del boceto, y no en J002, para que ninguna llamada guarde el texto anterior. El trabajo corrige también la frase de `contrato/README.md` sobre cuándo se omite la puntuación.
+- 2026-12-30: J001, llamadas 400 (coordinador). En `alm_api29`, con el equipo cargado por otra sesión, no sonó ninguna de 500, pero el tiempo varía mucho de una tanda a otra. Respuestas de 500 ms o más, con la versión anterior y con la nueva: 11 y 13 de 60; 3 y 10 de 90, una de ellas de 1.233 ms; y, alternando las dos cada 10 llamadas, 3 y 0 de 100, con medianas de 122 y 115 ms. Lo que se ejecuta antes de responder a un 400 no ha cambiado, y los 400 no se puntúan ni miran la lista. Se acepta por la medida alternada. [Capturas](jobs/J001/capturas/): el teléfono suena, los dos avisos y el motivo en el detalle.
 
 ## Before the start
 
@@ -34,13 +43,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: una regla nueva en `shared` y su motivo en el aviso y el detalle; cuidado con no retrasar la respuesta a la llamada.
 - Objective: Un número marcado por varias personas suena y recibe su aviso, con el motivo delante.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Primer intento, A001.
+- Next step: None.
 
 ### Acceptance
 
@@ -51,6 +60,11 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Lo que sube la lista no se envía al servidor: ni la puntuación, ni un fijo que solo tenga aviso por ella.
 - Una respuesta del servidor con miles de listas anidadas no tumba la app.
 
+### Evidence
+
+- V002 pass; isswf-verify job pasa en 6e8d2a9; avisos y detalle vistos en alm_api29; 500 llamadas 400 sin que suene ninguna
+- merge risk: low (V002)
+
 ## J002
 
 - Status: pending
@@ -59,13 +73,14 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Enseñar el boceto al autor y preparar el encargo al cerrar J001.
+- Next step: Preparar el encargo al cerrar J001, con el boceto aprobado.
 
 ### Acceptance
 
 - El último paso de la bienvenida y la tarjeta de «Mis llamadas», que sale una sola vez, llevan a la misma decisión.
-- Una prueba falla si se envía un dato que la pantalla no cuenta.
-- Sin pulsar «Sí, quiero ayudar» no se comparte nada.
+- Una prueba falla si se envía un dato que «Qué se comparte» no cuenta.
+- Las pantallas y sus textos son los del boceto aprobado.
+- Sin pulsar «Sí, avisar» no se comparte nada.
 - Un código que no vale, la falta de conexión y un borrado pedido a la vez dicen qué ha pasado y qué hacer.
 - Ningún texto de la app sigue diciendo que no envía nada cuando ya puede compartir.
 - Se lee bien en oscuro y con la letra al 200 %. TalkBack lee cada control y cada resultado.
@@ -74,8 +89,8 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 ## J003
 
 - Status: pending
-- Size: M: un apartado de Ajustes con dos interruptores y el estado de la conexión; se cruza con el envío en segundo plano.
-- Objective: En Ajustes, «Otras personas» permite encender y apagar compartir y recibir avisos, y dice cuándo se conectó la app.
+- Size: M: un apartado de Ajustes con su interruptor, y retirar el ajuste de recibir la lista; se cruza con el envío en segundo plano.
+- Objective: En Ajustes, «Avisar a otros usuarios» permite encender y apagar compartir, y todo el mundo recibe los avisos.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
@@ -84,8 +99,8 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 ### Acceptance
 
 - Encender y apagar se prueba con un envío en marcha, con uno esperando un reintento y sin ninguno: vale siempre lo último que pidió la persona.
-- Apagar «Ayudar a otras personas» deja de enviar y no pregunta por borrar: lo ya compartido sigue hasta caducar, a los 90 días. La especificación dice lo mismo.
-- Dejar de recibir avisos vacía la lista del móvil, y volver a encenderlo la baja de nuevo.
+- Apagar «Avisar a otros» deja de enviar y no pregunta por borrar: lo ya compartido sigue hasta caducar, a los 90 días. La especificación dice lo mismo.
+- Los avisos de otros usuarios llegan a todo el mundo, comparta o no: desaparece el ajuste `recibir_lista`, y quien lo tuviera apagado vuelve a recibirlos.
 - Si el servidor deja de admitir el código, Ajustes lo dice y permite poner otro.
 - «Más» deja de decir que la app no envía nada.
 - Se lee bien en oscuro y con la letra al 200 %. TalkBack lee cada control y cada resultado.
@@ -102,8 +117,8 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ### Acceptance
 
-- «Borrar lo que compartí» es una línea discreta al final de «Otras personas», sin botón destacado, y solo sale mientras quede algo. Con TalkBack y con la letra al 200 % se encuentra y se lee igual que lo demás.
-- Antes de borrar se dice que esos avisos dejarán de ayudar a otras personas, que para dejar de compartir basta con apagarlo y que volver a compartir pedirá otro código.
+- «Borrar lo que compartí» es una línea discreta al final de «Avisar a otros usuarios», sin botón destacado, y solo sale mientras quede algo. Con TalkBack y con la letra al 200 % se encuentra y se lee igual que lo demás.
+- Antes de borrar se dice que ya no servirá para avisar a otros y que volver pedirá otro código. Apagar nunca borra.
 - Sin conexión, el borrado queda pendiente y se dice; al volver la red se completa y deja de salir.
 - Se prueba con un envío en marcha, con uno esperando un reintento y sin ninguno.
 - En el emulador, contra el servidor local, funciona el recorrido entero desde las pantallas: compartir, recibir un aviso, quedarse sin conexión y borrar.
