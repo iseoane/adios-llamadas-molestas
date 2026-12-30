@@ -22,7 +22,7 @@ La app es para cualquier persona, y sobre todo para personas mayores. Estas regl
 
 El [lienzo de diseño](lienzo/README.md) es histórico y no manda.
 
-La app no promete que nada sale del móvil, porque las llamadas se pueden compartir en un fichero: dice «La app no envía nada por su cuenta.».
+La app no promete que nada sale del móvil, porque las llamadas se pueden compartir en un fichero: dice «La app solo comparte llamadas si tú quieres.».
 
 ## Paleta
 
@@ -88,17 +88,18 @@ Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en 
 
 | Paso | Título | Frase | Botón |
 | --- | --- | --- | --- |
-| 1 | Adiós a las llamadas de publicidad | La app las silencia por ti. No envía nada por su cuenta. | Activar |
+| 1 | Adiós a las llamadas de publicidad | La app las silencia por ti. | Activar |
 | 2 | Que suene tu gente | La app solo mira si quien llama está en tu agenda. Así no guarda las llamadas de tu gente y puede avisarte de las sospechosas. No copia tus contactos. | Permitir contactos |
 | 3 | Entérate de lo que frena | Te avisa sin que suene la llamada. | Permitir avisos |
 | 4 | Saber si contestaste | La app nunca llama por ti. | Permitir llamadas |
-| 5 | Revisa otros bloqueos | El texto de «Si otro bloquea la publicidad» | Empezar |
+| 5 | Revisa otros bloqueos | El texto de «Si otro bloquea la publicidad» | Empezar, o Seguir si detrás se pregunta |
+| 6 | ¿Avisamos a otros usuarios? | Ver [Avisar a otros usuarios](#avisar-a-otros-usuarios) | Sí, avisar |
 
 - Los pasos 2 a 4 llevan además «Ahora no». El primero es obligatorio: sin el rol no se pasa de él.
 - Al conceder algo se pasa solo al siguiente. Lo ya concedido se salta, también al volver a la bienvenida por haber perdido el rol. Si se niega, la persona sigue en el paso.
 - «Atrás» vuelve al paso anterior sin conceder; si no hay ninguno, sale de la app. Al girar el móvil o recrear la pantalla se sigue en el mismo paso.
 - Durante un segundo tras pulsar un botón o cambiar de paso no se atiende otra pulsación, para que una doble no salte dos pasos.
-- Arriba va el progreso: cinco tramos, más gruesos los alcanzados, que TalkBack lee como «Paso 2 de 5». Al cambiar de paso, el foco va al título; al girar el móvil no, para no mover lo que se está leyendo.
+- Arriba va el progreso: cinco tramos (seis si se pregunta si avisar), más gruesos los alcanzados, que TalkBack lee como «Paso 2 de 5». Al cambiar de paso, el foco va al título; al girar el móvil no, para no mover lo que se está leyendo.
 - Cada paso cabe en una pantalla de 360 × 640 dp con la letra normal; con la letra grande se desplaza.
 - Diferencias con la propuesta: el paso 5 lleva también el progreso; los tramos pendientes son más finos, para no depender solo del color; y su texto dice «(números bloqueados y filtro de spam)», «en la app o la atención al cliente de tu operadora» y que pueden volver a sonar otras llamadas «que esta app no frena», como pide la especificación.
 
@@ -114,10 +115,26 @@ Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en 
 - Cerrar el diálogo de un permiso sin contestar no es un rechazo: el paso sigue igual y se puede volver a pedir. Tras dos cierres seguidos, o si la petición vuelve en menos de medio segundo, pasa a «Abrir ajustes», porque Android no dice si el permiso ya estaba bloqueado.
 - En el rol, Android no dice si volverá a preguntar: la app pasa a «Abrir ajustes» tras dos rechazos, o si la petición vuelve cancelada en menos de 2 segundos.
 - Si el móvil no ofrece el rol, el paso 1 dice «Tu móvil no permite filtrar llamadas.» y no tiene botón.
-- «Empezar» solo exige el rol de filtrado.
+- «Empezar» y «Seguir» solo exigen el rol de filtrado.
 - El paso 5 explica los bloqueos ajenos con el mismo texto que «¿No te avisa?», en Ajustes (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»). No se pliega.
 - La bienvenida sale la primera vez y siempre que falte el rol, también con la app ya abierta.
 - TalkBack anuncia cada título como encabezado.
+
+## Avisar a otros usuarios
+
+Solo si la app se compiló con la dirección del servidor. Es la misma decisión desde el paso 6 de la bienvenida y desde la tarjeta de «Mis llamadas».
+
+| Pantalla | Qué lleva, en orden |
+| --- | --- |
+| La pregunta | Dibujo, «¿Avisamos a otros usuarios?», «Compartiremos los números desconocidos que te llamen. Nunca tu nombre ni tus contactos.», el enlace «Qué se comparte» y «Sí, avisar» y «Ahora no», dos botones iguales con contorno |
+| Qué se comparte | «Volver». «Se comparte»: «El número, el día y la hora», «Cuánto sonó y si hablaste poco o mucho» y «Si parecía publicidad o estafa». «Nunca»: «Tu nombre ni tu número» y «Tus contactos». Cada línea, con su icono |
+| El código, si hace falta | «Escribe tu código de invitación», el campo, «Seguir» y «Ahora no» |
+| Las gracias | «Gracias por avisar», «Puedes dejarlo en Ajustes.» y «Empezar» desde la bienvenida o «Volver» desde la tarjeta |
+
+- El código admite minúsculas y espacios. Si no son 8 letras o cifras, dice «No vale. Revísalo.» sin preguntar al servidor, igual que si el servidor no lo admite. Sin conexión o con el servidor ocupado, «Ahora no se puede. Inténtalo más tarde.».
+- Mientras espera, el botón pulsado dice «Un momento…» y no se puede pulsar.
+- «Ahora no», o «Atrás» mientras espera, dejan compartir apagado.
+- Se decide con un sí conseguido o con «Ahora no», y no se vuelve a preguntar. Volver atrás no es decidir.
 
 ## 2. Historial (pantalla principal)
 
@@ -142,6 +159,7 @@ Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder 
 
 - La primera tarjeta dice el estado de la protección y los 400 de hoy y los seis días anteriores: «Frenadas» son las silenciadas y las colgadas. Sin ninguna, dice «Ninguna llamada de publicidad frenada esta semana». Si alguna sonó, lo dice en otra línea.
 - «Protección activada» solo sale con el rol y todos los permisos, y con las llamadas leídas. Si falta algún permiso dice «Falta algún permiso»; sin el rol, «Protección desactivada». En los dos casos la tarjeta lleva a «Ajustes».
+- Debajo de la primera tarjeta, a quien terminó la bienvenida sin que se le preguntara si avisar: «¿Avisamos a otros usuarios?», «Ver» y «Ahora no», hasta que decide.
 - «¿Quién era?» sale para la llamada contestada más reciente que admite todas las respuestas, no tiene ninguna y sigue en plazo. No sale si ya se sabe quién es ese número por otra llamada; tras un «No lo sé», solo si vuelve a llamar. Abre su detalle. Desaparece al responder o al vencer el plazo, también con la pantalla delante.
 - Lista agrupada por día en la zona horaria del móvil, la más reciente arriba: «Hoy», «Ayer» y, para el resto, «Viernes, 18 de diciembre» (con el año si no es el actual). «Hoy» cambia al pasar la medianoche.
 - Cada fila: el número en grande («Número oculto» si lo es) y, debajo, la hora y el nivel («Sospechosa» o «Muy sospechosa») si lo tiene, «Publicidad · No sonó» (o lo que pasara) en los 400 y el resultado en el resto. El resultado es «No sonó», «La app colgó», «Contestaste», «No contestaste» o, si no se sabe más, «Sonó». El nivel se distingue también por el icono. TalkBack la lee como una sola frase: categoría, número, resultado, hora y nivel.
@@ -243,7 +261,7 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 | Desconocidos | Desconocidos | El interruptor «Avisarme si llaman» |
 | Silenciados | Silenciados | Los números que se silencian |
 | ¿No te avisa? | ¿No te avisa? | La explicación de los bloqueos ajenos y el botón «Evitar que el móvil pare la app» |
-| Más | Más | «Guardar o compartir mis llamadas», «Acerca de la app» y «La app no envía nada por su cuenta.» |
+| Más | Más | «Guardar o compartir mis llamadas», «Acerca de la app» y «La app solo comparte llamadas si tú quieres.» |
 
 - Cada cambio se guarda al momento y vale para la siguiente llamada. La pantalla enseña lo guardado; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - Si los ajustes no se pueden leer, «¿Qué hago con la publicidad?» y «Desconocidos» dicen «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» en lugar de sus opciones.

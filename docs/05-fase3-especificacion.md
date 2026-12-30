@@ -231,28 +231,16 @@ Ajustes nuevos: `colaborar_desde_ms`, `recibir_lista` (verdadero), `silencio_col
 
 Con los principios de `docs/03-pantallas-fase1.md`. Los textos definitivos se deciden con las capturas delante.
 
-**Bienvenida, último paso: «¿Quieres ayudar a otras personas?»**
+**«¿Avisamos a otros usuarios?»** Es el último paso de la bienvenida. Lo que dice y en qué orden está en `docs/03-pantallas-fase1.md`, «Avisar a otros usuarios».
 
-- Para qué: «Tus llamadas de números desconocidos ayudan a avisar a otras personas.»
-- Qué se comparte:
-    - El número que te llamó
-    - El día y la hora, aproximada
-    - Si sonó, cuánto, y si contestaste
-    - Si la app sospechó y por qué
-    - Si nos dijiste que era publicidad o estafa
-- Qué no se comparte nunca: «Tu número ni tu nombre», «Tus contactos» y «Las llamadas de quien nos dices que conoces».
-- «Solo las llamadas a partir de ahora. Puedes dejarlo cuando quieras.»
-- Que dejar pasar los 400 a la app, en vez de bloquearlos antes, también ayuda.
-- Dos botones del mismo tamaño: «Sí, quiero ayudar» y «Ahora no». Ninguno viene elegido.
-
-La lista de la pantalla y los datos que se envían se comprueban juntos: una prueba falla si el envío lleva un campo que la pantalla no cuenta.
+La lista de «Qué se comparte» y los datos que se envían se comprueban juntos: cada línea declara sus campos (`DatoCompartido`) y una prueba falla si el envío lleva uno que ninguna cuenta. El `id`, que es al azar, se exceptúa.
 
 | Dónde | Cambio |
 | --- | --- |
-| Mis llamadas | Quien ya usaba la fase 2 ve una vez una tarjeta que ofrece ayudar, con «Ahora no» |
+| Mis llamadas | A quien terminó la bienvenida sin que se le preguntara le sale una tarjeta, hasta que decide |
 | Detalle | El motivo nuevo y, si se silenció por la lista, por qué y cómo deshacerlo |
 | Ajustes, «Otras personas» | Apartado nuevo: recibir avisos, ayudar, silenciar lo que marcan muchos, borrar lo compartido y cuándo se conectó la app por última vez |
-| Ajustes, «Más» | «La app no envía nada por su cuenta.» pasa a «La app solo comparte llamadas si tú quieres.», con un enlace a la política de privacidad |
+| Ajustes, «Más» | «La app solo comparte llamadas si tú quieres.», con un enlace a la política de privacidad |
 
 ## Privacidad
 
@@ -296,7 +284,7 @@ La app se publica en la fase 5, pero lo que piden las tiendas condiciona ya la f
 
 | Norma | Qué hace la fase 3 |
 | --- | --- |
-| Avisar antes de recoger datos y pedir permiso expreso | El paso «¿Quieres ayudar a otras personas?» |
+| Avisar antes de recoger datos y pedir permiso expreso | La pregunta «¿Avisamos a otros usuarios?» |
 | La ficha de seguridad de los datos coincide con lo que hace la app | Sale de la tabla de [Qué datos lleva cada llamada](#qué-datos-lleva-cada-llamada) |
 | Política de privacidad, también dentro de la app | Hito 7 |
 | Poder borrar los datos | «Borrar lo que compartí». En el hito 7 se comprueba si Google exige además una vía web, aunque la app no crea cuentas |
