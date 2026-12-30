@@ -167,13 +167,17 @@ red() {
 
 tareas() {
   en_emulador shell dumpsys jobscheduler >"$carpeta/tareas.txt" || no_se_puede "no se pueden mirar las tareas"
+  # `dumpsys` sale con 0 aunque el servicio no conteste: sin esta línea no se ha leído la lista.
+  grep -q '^Registered [0-9]* jobs:' "$carpeta/tareas.txt" || no_se_puede "no se pueden leer las tareas"
   grep -c "$TAREA" "$carpeta/tareas.txt" || true
 }
 
 esperar_tareas() { # $1: «alguna» o «ninguna»
   local fin=$((SECONDS + 90)) cuantas
   while ((SECONDS < fin)); do
-    cuantas=$(tareas)
+    # Quien llama usa `||`, que desactiva `set -e` aquí dentro: un fallo al mirar tiene que salir a mano.
+    cuantas=$(tareas) || exit 2
+    [[ $cuantas =~ ^[0-9]+$ ]] || no_se_puede "no se pueden contar las tareas"
     if [[ $1 == ninguna ]]; then
       ((cuantas > 0)) || return 0
     else
