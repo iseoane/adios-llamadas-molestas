@@ -38,10 +38,10 @@ class MotorReglas(
     ): Evaluacion {
         val compartido = ContextoConMemoria(contexto)
         val opiniones = reglas.mapNotNull { it.evaluar(llamada, compartido) }
-        if (opiniones.any { it.descarta }) return Evaluacion.SIN_OPINION
+        val descartada = opiniones.any { it.descarta }
         val delUsuario = opiniones.any { it.delUsuario }
-        val enLista = !delUsuario && sePuntua(llamada.numero.tipo) && contexto.enLista(llamada)
-        if (opiniones.isEmpty() && !enLista) return Evaluacion.SIN_OPINION
+        val enLista = !descartada && !delUsuario && sePuntua(llamada.numero.tipo) && contexto.enLista(llamada)
+        if (descartada || (opiniones.isEmpty() && !enLista)) return Evaluacion.SIN_OPINION
         val suma = if (delUsuario) PUNTUACION_MAXIMA else opiniones.sumOf { it.puntuacion }
         val delMovil = suma.coerceIn(PUNTUACION_MINIMA, PUNTUACION_MAXIMA)
         val senales = opiniones.flatMap { it.senales }.filter { it.aFavor || !delUsuario }.toSet()

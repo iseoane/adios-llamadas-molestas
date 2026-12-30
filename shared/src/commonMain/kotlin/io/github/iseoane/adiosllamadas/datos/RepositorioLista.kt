@@ -61,8 +61,8 @@ internal fun BaseDatos.estaEnLista(
     numeroNacional: String,
     ahora: Instant,
 ): Boolean {
-    if (ajustesQueries.leer(CLAVE_RECIBIR_LISTA).executeAsOneOrNull() == "false") return false
-    val bajada = ajustesQueries.leer(CLAVE_BAJADA).executeAsOneOrNull()?.toLongOrNull() ?: return false
-    return ahora - Instant.fromEpochMilliseconds(bajada) <= Plazos.LISTA_VIGENTE &&
-        numeroRemotoQueries.porNumero(numeroNacional).executeAsOneOrNull() != null
+    val recibe = ajustesQueries.leer(CLAVE_RECIBIR_LISTA).executeAsOneOrNull() != "false"
+    val bajada = ajustesQueries.leer(CLAVE_BAJADA).executeAsOneOrNull()?.toLongOrNull()
+    val vigente = bajada != null && ahora - Instant.fromEpochMilliseconds(bajada) <= Plazos.LISTA_VIGENTE
+    return recibe && vigente && numeroRemotoQueries.porNumero(numeroNacional).executeAsOneOrNull() != null
 }
