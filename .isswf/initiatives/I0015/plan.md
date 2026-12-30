@@ -30,6 +30,8 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-30: Android 10 (coordinador). En el emulador, al actualizar desde una versión sin `INTERNET`, la app no puede conectarse hasta reiniciar el móvil. Sigue filtrando. Se comprobará en un móvil real antes de abrir la fase 3 y, si pasa, la pantalla de compartir tendrá que decirlo.
 - 2026-12-30: J003 (coordinador). V001 no aprueba: una petición de borrar podía esperar horas detrás de un reintento (F1). A002 corrige F1 a F5; los reintentos tendrán su propia tarea, para que lo que pide la persona salga en cuanto haya red. F6 y F7 quedan como `not-material`.
 - 2026-12-30: J003 (coordinador). V002 aprueba la corrección. F8 y F9 quedan como `not-material`. Sin probar por nadie: un servidor HTTPS real, un móvil real y los reintentos con las esperas de verdad; se mirarán al poner en marcha el servidor.
+- 2026-12-30: Seguridad (coordinador). La revisión del cambio completo con la skill `security-audit` no encuentra fallos; está en un comentario del PR #26. La hizo el coordinador, que no escribió el código del cambio salvo el borrador del que partió J002.
+- 2026-12-30: Pendiente para el siguiente trabajo que toque `envio/` (coordinador). Comprobar con una prueba que una respuesta con listas anidadas miles de veces, que solo mandaría un servidor en malas manos, no tumba el proceso que filtra las llamadas: `ConexionHttp` y `TareasEnvio` recogen `Exception`, no `Error`. Sin comprobar; gravedad baja, porque hoy no hay servidor.
 
 ## Before the start
 
@@ -86,13 +88,13 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 
 ## J003
 
-- Status: in-progress
+- Status: completed
 - Size: M: conexión, tarea en segundo plano y permisos de Android; necesita emulador y servidor local.
 - Objective: La app se conecta de verdad al servidor del ordenador, en segundo plano, y solo por HTTPS fuera de la versión de depuración.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Unir a `initiative/I0015` y abrir el pull request de la iniciativa a `fase-3`.
+- Next step: None.
 
 ### Acceptance
 
@@ -103,3 +105,11 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Las llamadas 400 de prueba siguen respondiéndose en menos de 500 ms.
 - `docs/notas-tiendas.md` recoge el resultado de `app-store-compliance`, y `docs/threat-model.md` está al día.
 - `docs/01-diseno-general.md` deja de contradecir la especificación: «Alguien que conozco» nunca se comparte, la fase 3 no lleva consultas durante la llamada ni Play Integrity, y los umbrales están en el repositorio (J001/V002, F10).
+
+### Evidence
+
+- V002 pass sobre 660f4d72d925ca79401a3baeceafd257ada49c67; isswf-verify --tier job en verde
+- PR #26 integrado en `fase-3` (ae501587a9bc77d52b62daab90d80efdfa3e7cee) con la CI en verde en cd5c395b06306fe366a4fcea99156b5752e62404
+- `herramientas/probar-compartir.sh` pasa en Android 17 sobre 660f4d7 y en Android 10 sobre d3c66f4; entre los dos solo cambia un registro
+- Llamadas 400: el criterio de 500 ms no se cumple siempre en el emulador (3 de 120 lo pasan), pero tampoco antes de J003 (4 de 120); ver «J003, llamadas 400» en Decisions
+- merge risk: medium (V002)

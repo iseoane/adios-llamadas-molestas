@@ -1,0 +1,14 @@
+{
+  "schema": "isswf.close-verification",
+  "schemaVersion": 1,
+  "source": "local",
+  "initiative": "I0015",
+  "head": "ae501587a9bc77d52b62daab90d80efdfa3e7cee",
+  "verificationSha256": "219379f9b17047de9ce2b348d52518d5ac589c0db720054305ce673e71d9d6e4",
+  "checks": [
+    {
+      "id": "compilacion",
+      "status": "passed"
+    }
+  ]
+}
