@@ -91,7 +91,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Corregir en A002 los hallazgos F1 a F5 de V001.
+- Next step: Segunda revisión, V002, de la corrección A002.
 
 ### Acceptance
 
