@@ -4,7 +4,11 @@ package io.github.iseoane.adiosllamadas.ui.llamadas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -18,6 +22,7 @@ fun RutaHistorial(
     preferencias: PreferenciasBienvenida,
     alAbrir: (Long) -> Unit,
     alAjustes: () -> Unit,
+    alVerAvisar: () -> Unit,
 ) {
     val aplicacion = LocalContext.current.applicationContext as AplicacionAdiosLlamadas
     val modelo =
@@ -30,7 +35,32 @@ fun RutaHistorial(
         }
     val historial by modelo.historial.collectAsStateWithLifecycle()
     val permisos by recordarEstadoPermisos(preferencias)
-    PantallaHistorial(historial, permisos, alAbrir, alLlegarAlFinal = modelo::cargarMas, alAjustes = alAjustes)
+
+    // A quien terminó la bienvenida sin que se le preguntara.
+    fun tocaOfrecer() = aplicacion.dependencias.compartir != null && preferencias.terminada && !preferencias.avisarDecidido
+    var ofrecer by remember { mutableStateOf(tocaOfrecer()) }
+    LifecycleResumeEffect(preferencias) {
+        ofrecer = tocaOfrecer()
+        onPauseOrDispose {}
+    }
+    val oferta =
+        OfertaDeAvisar(
+            alVer = alVerAvisar,
+            alDejarlo = {
+                preferencias.decidirAvisar()
+                // Por si quedó una petición esperando al salir de su pantalla.
+                aplicacion.dependencias.dejarDeCompartir()
+                ofrecer = false
+            },
+        )
+    PantallaHistorial(
+        historial,
+        permisos,
+        alAbrir,
+        alLlegarAlFinal = modelo::cargarMas,
+        alAjustes = alAjustes,
+        oferta = oferta.takeIf { ofrecer },
+    )
 }
 
 /** Une el detalle de la llamada [id] con la base. [alVolver] se llama también si la llamada no existe. */

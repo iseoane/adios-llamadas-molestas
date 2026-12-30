@@ -44,13 +44,14 @@ fun PantallaHistorial(
     alAbrir: (Long) -> Unit,
     alLlegarAlFinal: () -> Unit,
     alAjustes: () -> Unit,
+    oferta: OfertaDeAvisar? = null,
 ) {
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         Column(Modifier.safeDrawingPadding()) {
             Cabecera(alAjustes)
             // La lista se crea ya con datos: vacía, perdería la posición guardada.
             when (historial) {
-                is Lectura.Hecha -> Lista(historial.valor, permisos, alAbrir, alLlegarAlFinal, alAjustes)
+                is Lectura.Hecha -> Lista(historial.valor, permisos, alAbrir, alLlegarAlFinal, alAjustes, oferta)
 
                 Lectura.Fallida -> {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
@@ -91,6 +92,7 @@ private fun Lista(
     alAbrir: (Long) -> Unit,
     alLlegarAlFinal: () -> Unit,
     alAjustes: () -> Unit,
+    oferta: OfertaDeAvisar?,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -98,6 +100,7 @@ private fun Lista(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "estado") { TarjetaEstado(permisos, historial.resumen, alAjustes) }
+        oferta?.let { item(key = "avisar") { TarjetaAvisar(it) } }
         historial.pendiente?.let { llamada ->
             item(key = "pendiente") { AccesoPregunta(llamada, alPulsar = { alAbrir(llamada.id) }) }
         }

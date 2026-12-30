@@ -39,6 +39,9 @@ data class EstadoBienvenida(
 /** El índice del paso que cierra la bienvenida, el de los bloqueos ajenos, detrás de los permisos. */
 val PASO_FINAL = Paso.entries.size
 
+/** El índice del paso que pregunta si avisar a otros usuarios, cuando se pregunta. */
+val PASO_AVISAR = PASO_FINAL + 1
+
 /**
  * El paso que se ve: el primero sin conceder desde [posicion], o [PASO_FINAL] si no queda ninguno. Sin el
  * rol se ve siempre el primero, que es obligatorio.

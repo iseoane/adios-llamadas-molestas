@@ -24,6 +24,7 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 fun PantallaConVolver(
     titulo: String,
     alVolver: (() -> Unit)?,
+    conFoco: Boolean = false,
     contenido: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
@@ -36,7 +37,12 @@ fun PantallaConVolver(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (alVolver != null) BotonVolver(alVolver)
-            Text(titulo, Modifier.padding(horizontal = 4.dp).semantics { heading() }, style = Letra.tituloHistorial)
+            val foco = if (conFoco) Modifier.focoAlLlegar() else Modifier
+            Text(
+                titulo,
+                Modifier.padding(horizontal = 4.dp).semantics { heading() }.then(foco),
+                style = Letra.tituloHistorial,
+            )
             contenido()
         }
     }

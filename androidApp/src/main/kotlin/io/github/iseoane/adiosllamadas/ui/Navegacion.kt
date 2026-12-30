@@ -14,7 +14,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.notificaciones.AvisoAbierto
+import io.github.iseoane.adiosllamadas.ui.avisar.RutaAvisar
 import io.github.iseoane.adiosllamadas.ui.ayuda.RutaAyuda
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.RutaBienvenida
@@ -24,6 +26,7 @@ import io.github.iseoane.adiosllamadas.ui.llamadas.RutaHistorial
 
 private const val BIENVENIDA = "bienvenida"
 private const val HISTORIAL = "historial"
+private const val AVISAR = "avisar"
 
 // La ayuda al terminar la bienvenida, con «Ahora no»; la de Ajustes es otra pantalla.
 private const val AYUDA_INICIAL = "ayuda_inicial"
@@ -55,7 +58,12 @@ fun Navegacion(
                 preferencias,
                 alAbrir = { navegador.abrir(rutaDeDetalle(it)) },
                 alAjustes = { navegador.abrir(AJUSTES) },
+                alVerAvisar = { navegador.abrir(AVISAR) },
             )
+        }
+        composable(AVISAR) {
+            val volver: () -> Unit = { navegador.popBackStack(HISTORIAL, inclusive = false) }
+            RutaAvisar(preferencias, textoFinal = R.string.volver, alTerminar = volver, alAtras = volver)
         }
         pantallasDeAjustes(
             navegador,

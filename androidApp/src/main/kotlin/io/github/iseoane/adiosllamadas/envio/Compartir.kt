@@ -9,6 +9,11 @@ class Compartir(
     val sincronizador: Sincronizador,
     private val enviarPronto: () -> Unit,
 ) {
+    /** Cuántas veces se ha pedido borrar. Quien espera a [activar] sabe así que su respuesta ya no cuenta. */
+    @Volatile
+    var borrados = 0
+        private set
+
     suspend fun activar(codigo: String?): ResultadoActivar {
         val resultado = sincronizador.activar(codigo)
         if (resultado == ResultadoActivar.ACTIVADO) enviarPronto()
@@ -21,6 +26,7 @@ class Compartir(
     }
 
     suspend fun borrarLoCompartido() {
+        borrados++
         sincronizador.borrarLoCompartido()
         enviarPronto()
     }
