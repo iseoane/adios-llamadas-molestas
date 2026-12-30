@@ -61,7 +61,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 
 ### S1 Qué sale del móvil
 
-- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/datos/**`
+- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/datos/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/Dependencias.kt`, `androidApp/src/*/res/xml/configuracion_red.xml`, `androidApp/build.gradle.kts`
 - reached by: P1, P6, P7
 - input: el número y las horas de las llamadas, que elige quien llama; las respuestas de la persona; las respuestas del servidor.
 - invariants:
@@ -75,6 +75,11 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
   - I26 El secreto no aparece en ningún texto ni excepción de la app, y solo va en la cabecera o en la renovación. Enforced: `datos/EstadoIdentificador.kt` `Secreto`; `ClienteServidor.kt` `PeticionHttp`.
   - I27 Un secreto se guarda antes de mandarlo y cada envío antes de hacerlo: si se pierde la respuesta, nada queda en el servidor sin poder borrarse. Enforced: `datos/RepositorioIdentificadores.kt` `pendiente`; `datos/RepositorioEnvios.kt` `anotar`.
   - I28 De la lista se comprueban el tamaño, el formato y el tipo de cada número; con algo inesperado se conserva la anterior. Enforced: `ListaRemota.kt` `ListaRemota.deJson`.
+  - I29 La versión publicable solo habla con HTTPS: no se compila con otra dirección y su manifiesto no admite tráfico sin cifrar. La de depuración admite además HTTP, solo a `127.0.0.1`. Enforced: `androidApp/build.gradle.kts` `comprobarDireccionPublicable`; `res/xml/configuracion_red.xml`.
+  - I30 La conexión no sigue redirecciones, no guarda caché ni cookies, no dice el modelo del móvil, no admite respuestas de más de 6 MiB ya descomprimidas y no espera sin fin. Enforced: `envio/ConexionHttp.kt`.
+  - I31 De un fallo al conectar o al enviar solo se registra su tipo: ni la dirección, ni el cuerpo, ni el secreto, ni un número. Enforced: `Dependencias.kt` `anotarFalloConexion`; `envio/TareasEnvio.kt` `TrabajoSincronizar`.
+  - I32 El secreto son 32 bytes de `SecureRandom` y está en la base privada de la app, fuera de las copias (I10). Enforced: `Dependencias.kt` `compartir`.
+  - I33 Sin dirección al compilar no hay peticiones ni tareas programadas, tampoco las que dejara una versión anterior. Enforced: `Dependencias.kt` `prepararEnvios`; `envio/TareasEnvio.kt` `sincronizarLaApp`.
 - sinks: el cuerpo y la cabecera de las peticiones al servidor; la base de datos del móvil.
 
 ### S2 Lo que recibe el servidor
@@ -107,6 +112,8 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 - invariants:
   - I9 Solo el sistema puede usar el servicio de filtrado. Enforced: `androidApp/src/main/AndroidManifest.xml` `BIND_SCREENING_SERVICE`.
   - I10 Los datos de la app no entran en las copias de seguridad ni en el paso a otro móvil. Enforced: `androidApp/src/main/AndroidManifest.xml` `allowBackup`, `dataExtractionRules`.
+  - I34 La app no declara ningún permiso que no esté en la lista escrita, tampoco los que traiga una biblioteca. Enforced: `androidApp/build.gradle.kts` `ComprobarPermisos`.
+  - I35 Una llamada que entra no prepara WorkManager ni espera al servidor. Enforced: `androidApp/src/main/AndroidManifest.xml` `WorkManagerInitializer`; `AplicacionAdiosLlamadas.kt`.
 - sinks: silenciar o rechazar la llamada; el historial; los avisos.
 
 ### S4 El repositorio y la CI

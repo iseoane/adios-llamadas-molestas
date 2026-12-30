@@ -3,10 +3,14 @@ package io.github.iseoane.adiosllamadas
 
 import android.content.Context
 import android.util.Log
+import io.github.iseoane.adiosllamadas.datos.AjustesCompartir
 import io.github.iseoane.adiosllamadas.datos.ContextoHistorial
 import io.github.iseoane.adiosllamadas.datos.CopiaModo400EnFichero
 import io.github.iseoane.adiosllamadas.datos.CopiaSilenciadosEnFichero
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
+import io.github.iseoane.adiosllamadas.datos.RepositorioEnvios
+import io.github.iseoane.adiosllamadas.datos.RepositorioIdentificadores
+import io.github.iseoane.adiosllamadas.datos.RepositorioLista
 import io.github.iseoane.adiosllamadas.datos.RepositorioLlamadas
 import io.github.iseoane.adiosllamadas.datos.RepositorioRespuestas
 import io.github.iseoane.adiosllamadas.datos.RepositorioSeguimiento
@@ -15,6 +19,10 @@ import io.github.iseoane.adiosllamadas.datos.Respuesta
 import io.github.iseoane.adiosllamadas.datos.ResultadoRespuesta
 import io.github.iseoane.adiosllamadas.datos.crearBaseDatos
 import io.github.iseoane.adiosllamadas.datos.crearDriver
+import io.github.iseoane.adiosllamadas.envio.Compartir
+import io.github.iseoane.adiosllamadas.envio.ConexionHttp
+import io.github.iseoane.adiosllamadas.envio.ProgramadorEnvios
+import io.github.iseoane.adiosllamadas.envio.Sincronizador
 import io.github.iseoane.adiosllamadas.exportacion.Exportador
 import io.github.iseoane.adiosllamadas.filtrado.Agenda
 import io.github.iseoane.adiosllamadas.notificaciones.NotificacionPregunta
@@ -28,9 +36,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import java.io.File
+import java.security.SecureRandom
 import kotlin.time.Clock
 
 const val ETIQUETA_REGISTRO = "AdiosLlamadas"
+
+private const val OCTETOS_DE_SECRETO = 32
+private const val OCTETOS_DE_ENVIO = 16
 
 /** Objetos que comparte toda la app. */
 class Dependencias(
@@ -107,6 +119,41 @@ class Dependencias(
             alFallar = alFallar,
         )
 
+    private val programadorEnvios by lazy { ProgramadorEnvios(contexto) }
+
+    /**
+     * Lo compartido con el servidor; nulo si la app se compiló sin su dirección. Hay un solo [Sincronizador] en
+     * todo el proceso: sus cerrojos no protegen entre dos.
+     */
+    val compartir: Compartir? by lazy {
+        BuildConfig.DIRECCION_SERVIDOR.takeIf { it.isNotEmpty() }?.let { direccion ->
+            val aleatorio = SecureRandom()
+            val cifras = { octetos: Int -> ByteArray(octetos).also(aleatorio::nextBytes).toHexString() }
+            val sincronizador =
+                Sincronizador(
+                    conexion = ConexionHttp(direccion, ::anotarFalloConexion),
+                    ajustes = AjustesCompartir({ baseDatos }, Dispatchers.IO),
+                    identificadores = RepositorioIdentificadores({ baseDatos }, Dispatchers.IO),
+                    envios =
+                    RepositorioEnvios({ baseDatos }, Dispatchers.IO, Agenda(contexto)::estaEnAgenda) {
+                        cifras(OCTETOS_DE_ENVIO)
+                    },
+                    lista = RepositorioLista({ baseDatos }, Dispatchers.IO),
+                    reloj = Clock.System,
+                    nuevoSecreto = { cifras(OCTETOS_DE_SECRETO) },
+                )
+            Compartir(sincronizador, programadorEnvios::enviarPronto)
+        }
+    }
+
+    /** Deja programados los envíos, o ninguna tarea si no hay servidor. No bloquea. */
+    fun prepararEnvios() {
+        ambito.launch {
+            runCatching { if (compartir == null) programadorEnvios.cancelar() else programadorEnvios.programar() }
+                .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al programar los envíos: ${it.javaClass.name}") }
+        }
+    }
+
     /**
      * Guarda la respuesta dada en el aviso sobre la llamada [idLlamada] y cuenta en él lo que ha pasado. No
      * bloquea.
@@ -159,6 +206,11 @@ class Dependencias(
             runCatching { exportador.limpiar() }
                 .onFailure { Log.w(ETIQUETA_REGISTRO, "Fallo al borrar exportaciones: ${it.javaClass.name}") }
         }
+    }
+
+    // Solo el tipo del error: su mensaje puede llevar la dirección.
+    private fun anotarFalloConexion(error: Throwable) {
+        Log.w(ETIQUETA_REGISTRO, "Sin respuesta del servidor: ${error.javaClass.name}")
     }
 
     private fun anotarFalloCopia(error: Throwable) {

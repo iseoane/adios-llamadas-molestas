@@ -21,6 +21,26 @@ Herramienta: plugin `app-store-compliance` 2.6.2. Solo mira código y ficheros: 
 | Credenciales sin cifrar | Falso: la app no tiene credenciales. Se vuelve a mirar cuando guarde el secreto del servidor | Hito 4 |
 | Permisos sin comprobar | Falso: la app los comprueba y funciona si se rechazan | Nada |
 
+## Revisión del 30/12/2026 (fase 3, hito 4: la app se conecta)
+
+2 avisos críticos, 4 altos y 1 medio. Las fechas del guard ya no se copian aquí: ninguna nueva depende de este hito.
+
+| Aviso | Veredicto | Qué se hace |
+| --- | --- | --- |
+| Falta explicar el uso de datos sensibles | Todavía no sale ningún dato: no hay pantalla para aceptar compartir. **Tiene que estar antes de que entre una persona** | Hito 5 |
+| Falta la política de privacidad | Real | Hito 7 |
+| Sin optimizar con R8 | Real | Hito 8 |
+| Prueba cerrada de 12 personas | Real, si la cuenta es personal y nueva | Fase 5 |
+| Permisos sin comprobar | Falso: la app los comprueba y funciona si se rechazan | Nada |
+| Credenciales sin cifrar | Falso: señala la CI, que no tiene credenciales. Mirado además el secreto del servidor, ver abajo | Nada |
+| Servicio de accesibilidad | Falso, como en la fase 2 | Nada |
+
+**El secreto del servidor.** Son 32 bytes aleatorios que el móvil genera al aceptar. Está en la base de datos privada de la app, sin cifrar aparte: otra app no la puede leer, queda fuera de las copias de seguridad y del paso a otro móvil, y solo sirve para corregir o borrar lo que ese móvil envió. No se usan `SharedPreferences` para él.
+
+**Permisos nuevos.** `INTERNET` y los tres que añade WorkManager, que no se le piden a la persona: `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED` y `WAKE_LOCK`. El de tareas en primer plano se quita del manifiesto.
+
+**Ficha de seguridad de los datos.** La app ya puede conectarse. Al publicar, la ficha tiene que declarar lo de «Qué datos lleva cada llamada» de la especificación.
+
 ## Fechas que nos afectan
 
 | Desde | Qué | Fuente |

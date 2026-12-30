@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Solo para saber si quien llama está en la agenda: no se lee ni se guarda nada más. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -11,8 +12,16 @@
     <!-- Para contar qué se ha hecho con cada llamada; sin él, la app filtra y registra igual. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Para compartir con el servidor. Sin dirección al compilar, la app no se conecta. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- WorkManager lo trae para tareas en primer plano, que la app no usa. -->
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
+
     <!--
-        Nada sale del móvil: allowBackup desactiva la copia, y las reglas excluyen además los datos
+        Los datos no entran en las copias: allowBackup desactiva la copia, y las reglas excluyen además los datos
         de la transferencia entre dispositivos, que algunos fabricantes hacen aunque allowBackup sea falso.
     -->
     <application
@@ -22,9 +31,11 @@
         android:fullBackupContent="@xml/reglas_copia_completa"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/configuracion_red"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Tema.AdiosLlamadas">
+        android:theme="@style/Tema.AdiosLlamadas"
+        android:usesCleartextTraffic="false">
 
         <activity
             android:name=".ActividadPrincipal"
@@ -58,6 +69,26 @@
         <receiver
             android:name=".notificaciones.ReceptorAvisos"
             android:exported="false" />
+
+        <!--
+            Sin el inicializador automático, WorkManager no se prepara al arrancar el proceso por una llamada,
+            sino al usarlo por primera vez, con la configuración de la clase Application.
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
+        <!-- El servicio de las tareas en primer plano, que sin su permiso no puede funcionar. -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:node="remove" />
 
         <!-- Para compartir el fichero de llamadas: cada app solo lee el que se le da, con un permiso temporal. -->
         <provider

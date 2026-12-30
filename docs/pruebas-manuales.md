@@ -73,7 +73,7 @@ Usa la versión `release` y haz una llamada de calentamiento nada más arrancar 
 | Ayuda según la marca | Ver «Ayuda según la marca» | Sale una vez |
 | Bloqueos ajenos | Ver «Bienvenida» | El mismo texto, en la bienvenida y en «Ajustes», «¿No te avisa?» |
 | Tema oscuro y letra grande | Ver «Letra grande, pantalla pequeña y lectura en voz alta» | Todo se lee. TalkBack se prueba en un móvil |
-| Sin `INTERNET` | `$ANDROID_HOME/build-tools/<versión>/aapt2 dump permissions androidApp/build/outputs/apk/release/androidApp-release.apk` | Solo `READ_CONTACTS`, `READ_PHONE_STATE`, `POST_NOTIFICATIONS` y el permiso interno de AndroidX |
+| Permisos | `$ANDROID_HOME/build-tools/<versión>/aapt2 dump permissions androidApp/build/outputs/apk/release/androidApp-release.apk` | Solo `READ_CONTACTS`, `READ_PHONE_STATE`, `POST_NOTIFICATIONS`, `INTERNET`, los tres de WorkManager (`ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED` y `WAKE_LOCK`) y el permiso interno de AndroidX |
 
 `timeout=PT2H` y `timeout=PT30M` salen así en `dumpsys notification` de Android 17. En `alm_api29` (Android 10) sale la misma duración escrita como una hora de 1970: `timeout=1970-01-01 00:30:00` son 30 minutos, y `02:00:00`, dos horas.
 

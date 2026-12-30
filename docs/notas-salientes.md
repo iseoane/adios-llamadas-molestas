@@ -147,7 +147,7 @@ Riesgo (es una valoración, no un hecho comprobado): la app filtra sin ese permi
 
 ### F-Droid
 
-Ni la [política de inclusión](https://f-droid.org/docs/Inclusion_Policy/) ni la lista de [anticaracterísticas](https://f-droid.org/docs/Anti-Features/) mencionan el registro de llamadas. No se ha encontrado nada que impida incluir la app con cualquiera de las dos opciones. La app no declara `INTERNET`, así que no puede enviar esos datos.
+Ni la [política de inclusión](https://f-droid.org/docs/Inclusion_Policy/) ni la lista de [anticaracterísticas](https://f-droid.org/docs/Anti-Features/) mencionan el registro de llamadas. No se ha encontrado nada que impida incluir la app con cualquiera de las dos opciones. En `main` la app no declara `INTERNET`, así que no puede enviar esos datos. En la rama `fase-3` sí lo declara: allí esa garantía ya no la da el permiso, solo lo que hace el código, que sin la dirección del servidor no se conecta. `READ_CALL_LOG` sigue sin declararse.
 
 ## Efecto en la duración de las llamadas entrantes
 

@@ -170,7 +170,7 @@ El usuario dice quién le llamó solo si contestó la llamada, porque sin hablar
 | --- | --- | --- | --- |
 | Publicidad | Llamada contestada | Lo silencia (el usuario puede dejarlo sonar) y guarda fecha y hora para denunciar | Sí |
 | Intento de estafa | Llamada contestada | Lo silencia (el usuario puede dejarlo sonar) y muestra consejos y el 017 (INCIBE) | Sí |
-| Alguien que conozco | Siempre | No vuelve a avisar de ese número | Solo si la llamada se contestó |
+| Alguien que conozco | Siempre | No vuelve a avisar de ese número | No, nunca |
 | No lo sé | Llamada contestada | Vuelve a preguntar si llama otra vez | No |
 
 - Se pregunta en dos sitios: una notificación justo después de colgar y el detalle de la llamada en el historial.
@@ -561,7 +561,7 @@ Publicación y código abierto:
 
 - F-Droid acepta la app si no lleva librerías propietarias. Play Integrity (cuando se abra a cualquiera) lo es: habrá que publicar en F-Droid una variante sin ella, con otra defensa antiabuso.
 - El código del backend es público, pero los datos no: ni la lista de números ni los eventos.
-- Las reglas públicas se pueden estudiar para esquivarlas. Los umbrales y pesos concretos se guardan en la configuración del servidor, fuera del repositorio.
+- Las reglas públicas se pueden estudiar para esquivarlas. Los umbrales de partida están en el repositorio; el servidor los guarda en su base, donde se pueden cambiar.
 
 ## Riesgos y preguntas abiertas
 
@@ -594,7 +594,7 @@ Cada fase es útil por sí sola y solo se pasa a la siguiente cuando se cumple s
    - Criterio de salida: dos semanas de uso propio sin fallos, con todos los 400 registrados.
 2. **Fase 2 — Correlación local.** Motor de puntuación 400 → móvil o fijo, ayuda según la marca del móvil, explicación de los bloqueos ajenos a la app, llamadas salientes, respuesta del usuario (“¿Quién era?”) con sus plazos, modo oscuro y exportación para denunciar (CSV o PDF con fechas, horas y números).
    - Criterio de salida: los avisos sobre las propias llamadas del usuario se revisan a mano y la mayoría acierta.
-3. **Fase 3 — Backend mínimo.** Cloudflare Workers y D1 con los datos en la UE, web con la política de privacidad y, antes de abrirla al público, dominio. API de eventos y consultas, reputación por número, lista en deltas, consentimiento, Play Integrity y EIPD. El backend guarda desde el primer día los datos que necesita la fase 4 (decisión del autor del 29/12/2026).
+3. **Fase 3 — Backend mínimo.** Cloudflare Workers y D1 con los datos en la UE, web con la política de privacidad y, antes de abrirla al público, dominio. API de eventos, sin consulta durante la llamada, reputación por número, lista por cambios, consentimiento, códigos de invitación en vez de Play Integrity y EIPD. El backend guarda desde el primer día los datos que necesita la fase 4 (decisión del autor del 29/12/2026).
    - Criterio de salida: un grupo cerrado de usuarios de prueba enviando eventos.
 4. **Fase 4 — Campañas y calibración.** Reglas de asociación, grafo de campañas, reputación de informantes y recalibración de pesos.
    - Criterio de salida: campañas detectadas con soporte de 5 usuarios o más.
