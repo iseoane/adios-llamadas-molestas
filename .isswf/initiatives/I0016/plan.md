@@ -28,6 +28,10 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - 2026-12-30: Una línea del boceto cambia (coordinador). En «Qué se comparte», «Cuánto sonó y si contestaste» pasa a «Cuánto sonó y si hablaste poco o mucho»: la app también envía si la conversación fue corta o larga, y la línea aprobada no lo decía. Se le dice al autor, que lo confirma con las capturas de J002.
 - 2026-12-30: J001, tras la revisión V001 (coordinador). El motivo del aviso ya dice aquí «Otros usuarios marcaron este número como publicidad o estafa», el nombre del boceto, y no en J002, para que ninguna llamada guarde el texto anterior. El trabajo corrige también la frase de `contrato/README.md` sobre cuándo se omite la puntuación.
 - 2026-12-30: J001, llamadas 400 (coordinador). En `alm_api29`, con el equipo cargado por otra sesión, no sonó ninguna de 500, pero el tiempo varía mucho de una tanda a otra. Respuestas de 500 ms o más, con la versión anterior y con la nueva: 11 y 13 de 60; 3 y 10 de 90, una de ellas de 1.233 ms; y, alternando las dos cada 10 llamadas, 3 y 0 de 100, con medianas de 122 y 115 ms. Lo que se ejecuta antes de responder a un 400 no ha cambiado, y los 400 no se puntúan ni miran la lista. Se acepta por la medida alternada. [Capturas](jobs/J001/capturas/): el teléfono suena, los dos avisos y el motivo en el detalle.
+- 2026-12-30: Otra sesión en el equipo. El coordinador preguntó si empezaba J002 con otra sesión del autor (isSWF) trabajando, unos 5 GB libres y el riesgo de repetir una ejecución. El autor respondió: "Sí, empieza ya". Vale para J002.
+- 2026-12-30: J002 (coordinador). Las pantallas aprobadas ya no explican el identificador aleatorio ni que, tras desinstalar, no se puede borrar. Los explicará la política de privacidad (hito 7).
+- 2026-12-30: J002, tras la revisión V001 (coordinador). Si la persona sale de la pregunta mientras espera, por ejemplo al tocar un aviso, compartir queda apagado y se le vuelve a preguntar. «Ahora no» apaga siempre. J004 lo comprueba con un aviso real en su recorrido.
+- 2026-12-30: Capturas de J002 (coordinador). Enseñadas al autor en una sola página, con la pregunta «¿Te parecen bien?», también por la línea cambiada. Respuesta pendiente: J003 no empieza sin ella. [Copia](jobs/J002/capturas/).
 
 ## Before the start
 
@@ -67,13 +71,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: una pantalla con dos entradas, bienvenida y «Mis llamadas», y el código de invitación; los textos los juzga el autor.
 - Objective: Cada persona ve qué se comparte y decide si ayuda, sin que ninguna opción venga elegida.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Programar las pantallas (A001).
+- Next step: None.
 
 ### Acceptance
 
@@ -85,6 +89,11 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Ningún texto de la app sigue diciendo que no envía nada cuando ya puede compartir.
 - Se lee bien en oscuro y con la letra al 200 %. TalkBack lee cada control y cada resultado.
 - El autor ve las capturas en una sola página antes de que empiece J003.
+
+### Evidence
+
+- V002 pass; isswf-verify job pasa en dd384fd; 225 pruebas de pantalla en 888d222 y las de avisar en dd384fd; recorrido con servidor local en alm_api37 y compartir de punta a punta en alm_api29
+- merge risk: low (V002)
 
 ## J003
 
