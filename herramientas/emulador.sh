@@ -179,7 +179,7 @@ arrancar_y_preparar() {
 
 # `am instrument` sale con 0 aunque fallen pruebas: el resultado está en lo que escribe.
 juzgar() {
-  local fallidas total
+  local fallidas total anuladas saltadas pasan resumen
   fallidas=$(awk '
     /^INSTRUMENTATION_STATUS: class=/ { clase = substr($0, index($0, "=") + 1) }
     /^INSTRUMENTATION_STATUS: test=/ { prueba = substr($0, index($0, "=") + 1) }
@@ -199,7 +199,14 @@ juzgar() {
   fi
   total=$(sed -n 's/^OK (\([0-9][0-9]*\) tests\{0,1\}).*/\1/p' "$salida")
   [[ $total =~ ^[1-9][0-9]*$ ]] || no_se_puede "no se ha ejecutado ninguna prueba. Salida en $salida"
-  echo "BIEN: pasan las $total pruebas. Salida completa en $salida"
+  # -3 es una prueba anulada, que «OK (N tests)» no cuenta; -4, una que se salta a sí misma, que sí cuenta.
+  anuladas=$(awk '/^INSTRUMENTATION_STATUS_CODE: -3/ { n++ } END { print n + 0 }' "$salida")
+  saltadas=$(awk '/^INSTRUMENTATION_STATUS_CODE: -4/ { n++ } END { print n + 0 }' "$salida")
+  [[ $anuladas =~ ^[0-9]+$ && $saltadas =~ ^[0-9]+$ ]] || no_se_puede "no se pueden contar las pruebas saltadas"
+  pasan=$((total - saltadas))
+  ((pasan > 0)) || no_se_puede "no se ha ejecutado ninguna prueba: se han saltado todas. Salida en $salida"
+  ((anuladas + saltadas == 0)) || resumen=" Se han saltado $((anuladas + saltadas)), que no cuentan."
+  echo "BIEN: pasan las $pasan pruebas.${resumen:-} Salida completa en $salida"
 }
 
 # Sale con 2 si falta el SDK o no existe el emulador pedido.
