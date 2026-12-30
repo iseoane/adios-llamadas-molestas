@@ -80,7 +80,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
   - I31 De un fallo al conectar o al enviar solo se registra su tipo: ni la dirección, ni el cuerpo, ni el secreto, ni un número. Enforced: `Dependencias.kt` `anotarFalloConexion`; `envio/TareasEnvio.kt` `TrabajoSincronizar`.
   - I32 El secreto son 32 bytes de `SecureRandom` y está en la base privada de la app, fuera de las copias (I10). Enforced: `Dependencias.kt` `compartir`.
   - I33 Sin dirección al compilar no hay peticiones ni tareas programadas, tampoco las que dejara una versión anterior. Enforced: `Dependencias.kt` `prepararEnvios`; `envio/TareasEnvio.kt` `sincronizarLaApp`.
-  - I37 Compartir solo se pide con «Sí, avisar». «Ahora no» lo deja apagado siempre; «Atrás» o salir de la pantalla, si se esperaba respuesta. Con un borrado pedido entretanto no se pide otro código. El código de invitación no va a ningún registro. Enforced: `ui/avisar/ModeloAvisar.kt`.
+  - I37 Compartir solo se pide con «Sí, avisar» o con «Avisar a otros», en Ajustes. «Ahora no» y apagar lo dejan apagado siempre, se pidiera desde donde se pidiera; «Atrás» o salir de la pantalla, si se esperaba respuesta. Con un borrado pedido entretanto no se pide otro código. El código de invitación no va a ningún registro. Enforced: `ui/avisar/ModeloAvisar.kt`; `shared` `envio/Compartir.kt`.
 - sinks: el cuerpo y la cabecera de las peticiones al servidor; la base de datos del móvil.
 
 ### S2 Lo que recibe el servidor
@@ -115,7 +115,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
   - I10 Los datos de la app no entran en las copias de seguridad ni en el paso a otro móvil. Enforced: `androidApp/src/main/AndroidManifest.xml` `allowBackup`, `dataExtractionRules`.
   - I34 La app no declara ningún permiso que no esté en la lista escrita, tampoco los que traiga una biblioteca. Enforced: `androidApp/build.gradle.kts` `ComprobarPermisos`.
   - I35 Una llamada que entra no prepara WorkManager ni espera al servidor. Enforced: `androidApp/src/main/AndroidManifest.xml` `WorkManagerInitializer`; `AplicacionAdiosLlamadas.kt`.
-  - I36 La lista de números marcados solo cambia el aviso: se mira después de responder, así que no silencia ni cuelga. No cuenta sobre un número que la persona dijo que conoce o que marcó, con «recibir avisos» apagado, desde ese momento, ni pasados 14 días sin bajarla bien. Si no se puede mirar, la llamada se trata como sin lista. Enforced: `FiltroLlamadas.kt` `puntuado`; `MotorReglas.kt` `evaluar`; `datos/RepositorioLista.kt` `estaEnLista`; `datos/ContextoHistorial.kt` `enLista`.
+  - I36 La lista de números marcados solo cambia el aviso: se mira después de responder, así que no silencia ni cuelga. No cuenta sobre un número que la persona dijo que conoce o que marcó, ni pasados 14 días sin bajarla bien. Si no se puede mirar, la llamada se trata como sin lista. Enforced: `FiltroLlamadas.kt` `puntuado`; `MotorReglas.kt` `evaluar`; `datos/RepositorioLista.kt` `estaEnLista`; `datos/ContextoHistorial.kt` `enLista`.
 - sinks: silenciar o rechazar la llamada; el historial; los avisos.
 
 ### S4 El repositorio y la CI
