@@ -84,8 +84,9 @@ Si haces varias pruebas seguidas y cambias la hora hacia atrás, `adb logcat -c`
 Una orden compila la app y sus pruebas, arranca el emulador que le digas sin ventana, instala la app limpia y con sus permisos, ejecuta las pruebas y para el emulador:
 
 ```bash
-herramientas/pruebas-de-pantalla.sh alm_api29   # Android 10
-herramientas/pruebas-de-pantalla.sh alm_api37   # Android 17
+herramientas/pruebas-de-pantalla.sh todos       # las dos versiones, una tras otra
+herramientas/pruebas-de-pantalla.sh alm_api29   # solo Android 10
+herramientas/pruebas-de-pantalla.sh alm_api37   # solo Android 17
 ```
 
 Para ejecutar una sola clase, o una sola prueba con `clase#prueba`, añade el nombre completo:

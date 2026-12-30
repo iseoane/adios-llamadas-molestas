@@ -72,7 +72,7 @@ El repositorio será público en GitHub:
 ./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador
 ./gradlew :androidApp:installRelease   # instala en un móvil, o en el emulador para probar llamadas: la de depuración responde más despacio
-herramientas/pruebas-de-pantalla.sh alm_api29    # pruebas de pantalla en un emulador que arranca y para él; admite una clase
+herramientas/pruebas-de-pantalla.sh todos    # pruebas de pantalla en Android 10 y en Android 17, con emuladores que arranca y para él; admite un solo emulador y una clase
 herramientas/buscar-textos-retirados.sh <versión>  # al cambiar strings.xml: textos de esa versión, ya retirados, que siguen en los documentos
 herramientas/probar-llamadas-400.sh    # 30 llamadas 400 en el emulador; falla si alguna suena o tarda 500 ms o más
 mise exec -- herramientas/probar-compartir.sh alm_api29   # compartir de punta a punta: su servidor, su base y su emulador
