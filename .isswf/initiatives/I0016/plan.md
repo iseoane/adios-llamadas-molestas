@@ -67,13 +67,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: una pantalla con dos entradas, bienvenida y «Mis llamadas», y el código de invitación; los textos los juzga el autor.
 - Objective: Cada persona ve qué se comparte y decide si ayuda, sin que ninguna opción venga elegida.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el encargo al cerrar J001, con el boceto aprobado.
+- Next step: Programar las pantallas (A001).
 
 ### Acceptance
 
