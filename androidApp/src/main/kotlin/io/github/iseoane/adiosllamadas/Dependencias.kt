@@ -111,7 +111,7 @@ class Dependencias(
             leerMarcas = { repositorioSilenciados.leer() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             esConocido = { repositorioRespuestas.esConocido(it) },
-            puntuar = { motorSospecha.evaluar(it, ContextoHistorial(baseDatos, Clock.System)) },
+            puntuar = { motorSospecha.evaluar(it, ContextoHistorial(baseDatos, Clock.System, alFallar)) },
             guardar = { repositorioLlamadas.guardar(it) },
             completar = { id, datos -> repositorioLlamadas.completar(id, datos) },
             avisador = notificaciones,

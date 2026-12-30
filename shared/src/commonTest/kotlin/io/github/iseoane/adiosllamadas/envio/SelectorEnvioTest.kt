@@ -77,6 +77,22 @@ class SelectorEnvioTest {
         ahora: Instant = pasadoElPlazo,
     ) = (decidir(candidata, ahora) as DecisionEnvio.Enviar).llamada
 
+    // Lo que vino del servidor no vuelve a él.
+    @Test
+    fun siContoLaListaLaLlamadaVaSinPuntuacion() {
+        val candidata = candidata { copy(puntuacion = 80, motivos = listOf(Motivos.OTROS_USUARIOS)) }
+
+        assertNull(enviada(candidata).puntuacion)
+    }
+
+    @Test
+    fun unFijoSinMarcarAvisadoPorLaListaNoSeComparte() {
+        val candidata =
+            candidata(FIJO) { copy(nivel = NivelAviso.AMARILLO, motivos = listOf(Motivos.OTROS_USUARIOS)) }
+
+        assertEquals(DecisionEnvio.Nada, decidir(candidata))
+    }
+
     // Qué llamadas se comparten: una prueba por fila de la tabla de la especificación.
 
     @Test

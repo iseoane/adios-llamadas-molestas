@@ -293,7 +293,7 @@ class Sincronizador(
         var resultado: Resultado<ListaRemota>
         do {
             resultado = conEspera(Espera.LISTA) { cliente.lista(lista.version()) }
-            if (resultado is Resultado.Hecho) lista.aplicar(resultado.valor)
+            if (resultado is Resultado.Hecho) lista.aplicar(resultado.valor, reloj.now())
         } while (--intentos > 0 && faltanLosCambios(resultado))
         return resultado != Resultado.SinRespuesta
     }

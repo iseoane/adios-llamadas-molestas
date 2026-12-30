@@ -16,9 +16,16 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - 2026-12-30: Reparto (coordinador). Cuatro trabajos. Borrar lo compartido va aparte de Ajustes, porque la [retrospectiva de I0015](../../retrospectives/fase-3-i0015.md) señala que su J003 era casi demasiado grande y agotó el tiempo.
 - 2026-12-30: Heredado de I0015 (coordinador). J001 comprueba que una respuesta del servidor muy anidada no tumba la app. J002 no pide código si se pidió borrar mientras `activar` esperaba. J004 permite saber si queda un borrado pendiente. El reinicio en Android 10 se comprobará en un móvil real antes de abrir la fase 3.
 - 2026-12-30: Borrar lo compartido. El autor escribió: "Ese borrar no lo quiero, perderíamos lo que ayudo a generar la información para los demas". El coordinador propuso no ofrecerlo al apagar y dejarlo como una línea discreta al final de «Otras personas», porque el permiso se puede retirar y solo la app de cada persona puede encontrar sus datos; preguntó: "¿Te vale la línea discreta, o lo quieres fuera del todo?". El autor respondió: "Discreta". Cambia «Dejar de compartir» de la especificación, que pedía preguntar al apagar: J003 la corrige.
+- 2026-12-30: Inicio. El coordinador enseñó este plan y preguntó: "¿Empiezo la I0016?", con unas 16 ejecuciones de agentes previstas y 22 como tope. Tras aclarar qué es el código de invitación y dónde se crean, propuso: "Con un «sí a todo» apunto el guion, empiezo la I0016 (unas 16 ejecuciones, 22 como tope), te preparo el boceto y aplico las tres normas." El autor respondió: "Si a todo!". Vale para los cuatro trabajos: se hacen seguidos y se integran en `fase-3` con la CI en verde, nunca en `main`.
+- 2026-12-30: Códigos de invitación. El autor preguntó dónde los generará. Se crean en su ordenador con un guion, `herramientas/crear-codigos.sh <cuántos>`, que los enseña una sola vez y guarda en el servidor solo su resumen, con su sesión de Cloudflare. Sin web para crearlos. Se construye en la puesta en marcha (hito 8). J003 lo añade a la especificación.
+- 2026-12-30: J001 (coordinador). Lo que sube la lista no vuelve al servidor como si lo dedujera el móvil: si cuenta la lista, la llamada va sin puntuación, y un fijo sin marcar no se comparte por un aviso que venga de ella. Si no, la lista se alimentaría de sí misma.
 
 ## Before the start
 
+- 2026-12-30 asked: ¿Empiezo la I0016, con unas 16 ejecuciones de agentes y 22 como tope? Answer: "Si a todo!"
+- 2026-12-30 asked: ¿Boceto de las pantallas antes de programarlas? Recomendado. Answer: "Si a todo!"
+- 2026-12-30 asked: ¿El código de invitación, solo después de pulsar «Sí, quiero ayudar»? Recomendado. Answer: "Si a todo!"
+- 2026-12-30 asked: ¿Apruebas las tres normas de la retrospectiva de I0015? Recomendado. Answer: "Si a todo!"
 - 2026-12-30 assumed: «Silenciar lo que marcan muchas personas» no aparece todavía en Ajustes; llega con el hito 6.
 - 2026-12-30 assumed: el enlace a la política de privacidad se añade en el hito 7, cuando exista la página.
 - 2026-12-30 assumed: una app compilada sin dirección del servidor no enseña nada de esto. La del móvil del autor sigue igual.
@@ -27,13 +34,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J001
 
-- Status: pending
+- Status: in-progress
 - Size: M: una regla nueva en `shared` y su motivo en el aviso y el detalle; cuidado con no retrasar la respuesta a la llamada.
 - Objective: Un número marcado por varias personas suena y recibe su aviso, con el motivo delante.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
-- Blocker: Falta el inicio del autor.
-- Next step: Preparar el encargo cuando el autor inicie la iniciativa.
+- Blocker: None.
+- Next step: Primer intento, A001.
 
 ### Acceptance
 
@@ -41,6 +48,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Ningún número de la lista deja de sonar por estar en ella.
 - Con una lista de más de 14 días no se avisa por ella; se prueba justo antes y justo después.
 - Consultar la lista no retrasa la respuesta: las 30 llamadas 400 de prueba, comparadas con la versión anterior en el mismo emulador.
+- Lo que sube la lista no se envía al servidor: ni la puntuación, ni un fijo que solo tenga aviso por ella.
 - Una respuesta del servidor con miles de listas anidadas no tumba la app.
 
 ## J002
@@ -50,8 +58,8 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Objective: Cada persona ve qué se comparte y decide si ayuda, sin que ninguna opción venga elegida.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
-- Blocker: Falta el inicio del autor.
-- Next step: Preparar el encargo al cerrar J001.
+- Blocker: None.
+- Next step: Enseñar el boceto al autor y preparar el encargo al cerrar J001.
 
 ### Acceptance
 
@@ -70,7 +78,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Objective: En Ajustes, «Otras personas» permite encender y apagar compartir y recibir avisos, y dice cuándo se conectó la app.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
-- Blocker: Falta el inicio del autor.
+- Blocker: None.
 - Next step: Preparar el encargo cuando el autor haya visto las capturas de J002.
 
 ### Acceptance
@@ -89,7 +97,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Objective: Cada persona puede borrar lo que compartió y sabe si ya está borrado o sigue pendiente.
 - Depends on: J003
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
-- Blocker: Falta el inicio del autor.
+- Blocker: None.
 - Next step: Preparar el encargo al cerrar J003.
 
 ### Acceptance

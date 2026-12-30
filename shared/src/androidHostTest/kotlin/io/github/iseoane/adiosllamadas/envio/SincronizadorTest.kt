@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.envio
 
+import io.github.iseoane.adiosllamadas.LlamadaEntrante
+import io.github.iseoane.adiosllamadas.NormalizadorTelefono
 import io.github.iseoane.adiosllamadas.datos.AjustesCompartir
+import io.github.iseoane.adiosllamadas.datos.ContextoHistorial
 import io.github.iseoane.adiosllamadas.datos.EstadoIdentificador
 import io.github.iseoane.adiosllamadas.datos.OrigenSilencio
 import io.github.iseoane.adiosllamadas.datos.RepositorioEnvios
@@ -842,6 +845,68 @@ class SincronizadorTest {
 
         assertEquals(emptyList(), numerosRemotos())
         assertEquals(null, lista.version())
+    }
+
+    private fun avisaPorLaLista(): Boolean {
+        val llamada = LlamadaEntrante(MOVIL, NormalizadorTelefono.normalizar(MOVIL), ahora.toEpochMilliseconds())
+        return ContextoHistorial(base, reloj) { throw it }.enLista(llamada)
+    }
+
+    @Test
+    fun apagadaNoSeAvisaPorLaListaDesdeElMomentoConUnaBajadaEnMarchaYOtraEsperando() = runBlocking {
+        servidor.listas += lista(version = 3, avisar = listOf(MOVIL))
+        pasada()
+        assertTrue(avisaPorLaLista())
+        servidor.listas += lista(version = 4, completa = false, avisar = listOf(FIJO))
+        val retenida = pasadaRetenida()
+        val esperando = launch(start = CoroutineStart.UNDISPATCHED) { pasada() }
+        val apagado = launch(start = CoroutineStart.UNDISPATCHED) { sincronizador.recibirLista(false) }
+
+        // La tabla sigue llena: vaciarla espera a las dos pasadas.
+        assertEquals(listOf(MOVIL to false), numerosRemotos())
+        assertFalse(avisaPorLaLista())
+
+        retenida.soltar()
+        esperando.join()
+        apagado.join()
+        assertFalse(avisaPorLaLista())
+    }
+
+    @Test
+    fun apagadaSinNingunaBajadaNoSeAvisaPorLaLista() = runBlocking {
+        servidor.listas += lista(version = 3, avisar = listOf(MOVIL))
+        pasada()
+
+        sincronizador.recibirLista(false)
+
+        assertFalse(avisaPorLaLista())
+    }
+
+    @Test
+    fun unaRespuestaConMilesDeListasUObjetosAnidadosNoVale() = runBlocking {
+        activar()
+        servidor.listas += lista(version = 3, avisar = listOf(FIJO))
+        pasada()
+        val hondo = 100_000
+        val anidados =
+            listOf(
+                "[".repeat(hondo),
+                "[".repeat(hondo) + "]".repeat(hondo),
+                "{\"a\":".repeat(hondo) + "1" + "}".repeat(hondo),
+                """{"rechazadas":""" + "[".repeat(hondo) + "]".repeat(hondo) + "}",
+                lista(version = 5).dropLast(1) + ",\"a\":" + "[".repeat(hondo) + "]".repeat(hondo) + "}",
+            )
+
+        for (cuerpo in anidados) {
+            val caso = cuerpo.take(20)
+            servidor.averiar(ENVIOS, Averia.Contesta(200, cuerpo))
+            llega()
+            pasa(25.hours)
+            assertFalse(pasada(), caso)
+            servidor.listas += cuerpo
+            assertFalse(pasada(), caso)
+            assertEquals(listOf(FIJO to false), numerosRemotos(), caso)
+        }
     }
 
     @Test

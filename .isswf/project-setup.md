@@ -64,3 +64,9 @@ Aprobados por el autor el 2026-12-27, a partir de la [retrospectiva de la fase 2
 
 - **Primer trabajo de pantallas de cada fase.** Entre sus criterios de aceptación está enseñar al autor sus capturas en una sola página al cerrarlo, sin frenar lo demás. `## Decisions` anota qué vio y qué dijo antes de empezar el segundo trabajo de pantallas.
 - **Comprobación final de una fase.** Cada fila de su tabla de criterios cita el fichero de salida guardado; sin él, la fila dice «No probado». Se entrega con un commit por versión de Android.
+
+Aprobados por el autor el 2026-12-30, a partir de la [retrospectiva de I0015](retrospectives/fase-3-i0015.md).
+
+- **Gasto previsto.** Al preguntar por el gasto se cuentan 4 ejecuciones de agentes por cada trabajo S o M: intento, revisión, corrección y segunda revisión.
+- **Memoria del equipo.** Los agentes van de uno en uno. Antes de un trabajo que compile se mira si hay otra sesión trabajando y, si la hay, se pregunta al autor.
+- **Peticiones que se cruzan.** Si la persona puede pedir algo mientras corre una tarea, el encargo exige probar cada petición con la tarea en marcha, con la tarea esperando un reintento y sin tarea.

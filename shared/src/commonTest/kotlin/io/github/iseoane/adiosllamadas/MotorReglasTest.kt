@@ -66,6 +66,19 @@ class MotorReglasTest {
     }
 
     @Test
+    fun laListaDaOchentaComoPocoYDiezMasSiElMovilYaAvisaba() {
+        val enLista = HistorialDePrueba(emptyList(), marcadosPorOtros = setOf("612345678"))
+        val llamada = LlamadaEntrante("612345678", NormalizadorTelefono.normalizar("612345678"), 0L)
+
+        listOf(0 to 80, 85 to 95, 95 to 100).forEach { (delMovil, esperada) ->
+            val regla = reglaFija("prueba", ResultadoRegla(delMovil, emptyList(), Categoria.NINGUNA))
+            val puntuacion = MotorReglas(listOf(regla)).evaluar(llamada, enLista).puntuacion
+
+            assertEquals(esperada, puntuacion, "del móvil: $delMovil")
+        }
+    }
+
+    @Test
     fun sinReglasNoHayOpinion() {
         assertEquals(sinOpinion, evaluarCon())
     }
