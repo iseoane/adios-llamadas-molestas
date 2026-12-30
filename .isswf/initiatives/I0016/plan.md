@@ -1,0 +1,100 @@
+# I0016: Fase 3: avisos de otras personas y pantallas de compartir
+
+Type: enhancement
+
+Integration: initiative-branch
+
+Especificación: [fase 3](../../../docs/05-fase3-especificacion.md), hito 5, y [principios de las pantallas](../../../docs/03-pantallas-fase1.md). La base es `fase-3`, nunca `main`.
+
+Resultado: la app avisa de los números que marcaron otras personas, y cada persona decide en sus pantallas si comparte, si recibe avisos y si borra lo compartido.
+
+No entra el silencio automático (hito 6), la web con la política de privacidad (7) ni la puesta en marcha (8).
+
+## Decisions
+
+- 2026-12-30: Origen. Al cerrar I0015 el coordinador preguntó: "¿Preparo la siguiente iniciativa, avisos y pantallas de compartir? Te enseñaría antes el plan y el gasto, y después las capturas." El autor respondió: "Ok". Vale para preparar este plan; el inicio está pendiente.
+- 2026-12-30: Reparto (coordinador). Cuatro trabajos. Borrar lo compartido va aparte de Ajustes, porque la [retrospectiva de I0015](../../retrospectives/fase-3-i0015.md) señala que su J003 era casi demasiado grande y agotó el tiempo.
+- 2026-12-30: Heredado de I0015 (coordinador). J001 comprueba que una respuesta del servidor muy anidada no tumba la app. J002 no pide código si se pidió borrar mientras `activar` esperaba. J004 permite saber si queda un borrado pendiente. El reinicio en Android 10 se comprobará en un móvil real antes de abrir la fase 3.
+
+## Before the start
+
+- 2026-12-30 assumed: «Silenciar lo que marcan muchas personas» no aparece todavía en Ajustes; llega con el hito 6.
+- 2026-12-30 assumed: el enlace a la política de privacidad se añade en el hito 7, cuando exista la página.
+- 2026-12-30 assumed: una app compilada sin dirección del servidor no enseña nada de esto. La del móvil del autor sigue igual.
+- 2026-12-30 assumed: al borrar lo compartido, volver a compartir pide otro código de invitación, como dice el contrato. La app lo avisa antes de borrar.
+- 2026-12-30 assumed: todo se prueba en el emulador, con el servidor en el ordenador y números de ejemplo.
+
+## J001
+
+- Status: pending
+- Size: M: una regla nueva en `shared` y su motivo en el aviso y el detalle; cuidado con no retrasar la respuesta a la llamada.
+- Objective: Un número marcado por varias personas suena y recibe su aviso, con el motivo delante.
+- Depends on: None
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: Falta el inicio del autor.
+- Next step: Preparar el encargo cuando el autor inicie la iniciativa.
+
+### Acceptance
+
+- Cada fila de «Efecto de la lista en el aviso» tiene su prueba: móvil, rojo; con conversación o fijo, amarillo; conocido, sin aviso; marcado por la persona, manda su respuesta.
+- Ningún número de la lista deja de sonar por estar en ella.
+- Con una lista de más de 14 días no se avisa por ella; se prueba justo antes y justo después.
+- Consultar la lista no retrasa la respuesta: las 30 llamadas 400 de prueba, comparadas con la versión anterior en el mismo emulador.
+- Una respuesta del servidor con miles de listas anidadas no tumba la app.
+
+## J002
+
+- Status: pending
+- Size: M: una pantalla con dos entradas, bienvenida y «Mis llamadas», y el código de invitación; los textos los juzga el autor.
+- Objective: Cada persona ve qué se comparte y decide si ayuda, sin que ninguna opción venga elegida.
+- Depends on: J001
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
+- Blocker: Falta el inicio del autor.
+- Next step: Preparar el encargo al cerrar J001.
+
+### Acceptance
+
+- El último paso de la bienvenida y la tarjeta de «Mis llamadas», que sale una sola vez, llevan a la misma decisión.
+- Una prueba falla si se envía un dato que la pantalla no cuenta.
+- Sin pulsar «Sí, quiero ayudar» no se comparte nada.
+- Un código que no vale, la falta de conexión y un borrado pedido a la vez dicen qué ha pasado y qué hacer.
+- Ningún texto de la app sigue diciendo que no envía nada cuando ya puede compartir.
+- Se lee bien en oscuro y con la letra al 200 %. TalkBack lee cada control y cada resultado.
+- El autor ve las capturas en una sola página antes de que empiece J003.
+
+## J003
+
+- Status: pending
+- Size: M: un apartado de Ajustes con dos interruptores y el estado de la conexión; se cruza con el envío en segundo plano.
+- Objective: En Ajustes, «Otras personas» permite encender y apagar compartir y recibir avisos, y dice cuándo se conectó la app.
+- Depends on: J002
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
+- Blocker: Falta el inicio del autor.
+- Next step: Preparar el encargo cuando el autor haya visto las capturas de J002.
+
+### Acceptance
+
+- Encender y apagar se prueba con un envío en marcha, con uno esperando un reintento y sin ninguno: vale siempre lo último que pidió la persona.
+- Dejar de recibir avisos vacía la lista del móvil, y volver a encenderlo la baja de nuevo.
+- Si el servidor deja de admitir el código, Ajustes lo dice y permite poner otro.
+- «Más» deja de decir que la app no envía nada.
+- Se lee bien en oscuro y con la letra al 200 %. TalkBack lee cada control y cada resultado.
+
+## J004
+
+- Status: pending
+- Size: S: un solo recorrido, borrar lo compartido, con su aviso previo y su estado pendiente.
+- Objective: Cada persona puede borrar lo que compartió y sabe si ya está borrado o sigue pendiente.
+- Depends on: J003
+- Brief: [brief-r1.md](jobs/J004/brief-r1.md)
+- Blocker: Falta el inicio del autor.
+- Next step: Preparar el encargo al cerrar J003.
+
+### Acceptance
+
+- Al apagar «Ayudar a otras personas» la app pregunta si se borra también lo ya compartido, y Ajustes ofrece borrarlo mientras quede algo.
+- Antes de borrar se dice que, para volver a compartir, hará falta otro código.
+- Sin conexión, el borrado queda pendiente y se dice; al volver la red se completa y deja de salir.
+- Se prueba con un envío en marcha, con uno esperando un reintento y sin ninguno.
+- En el emulador, contra el servidor local, funciona el recorrido entero desde las pantallas: compartir, recibir un aviso, quedarse sin conexión y borrar.
+- `docs/notas-tiendas.md` recoge el resultado de `app-store-compliance`, y `docs/threat-model.md` está al día.
