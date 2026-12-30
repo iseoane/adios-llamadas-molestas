@@ -52,7 +52,7 @@ fun RutaHistorial(
             alDejarlo = {
                 preferencias.decidirAvisar()
                 // Por si Android cerró la app con el sí guardado y sin anotar la decisión.
-                aplicacion.dependencias.dejarDeCompartir()
+                aplicacion.dependencias.cambiarCompartir(false)
                 ofrecer = false
             },
         )

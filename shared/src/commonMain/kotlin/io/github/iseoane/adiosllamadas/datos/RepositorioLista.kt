@@ -39,30 +39,20 @@ class RepositorioLista(
         }
     }
 
-    /** Sin versión guardada, la siguiente vez se pide completa. */
-    suspend fun vaciar() = withContext(despachador) {
-        base.transaction {
-            base.numeroRemotoQueries.borrarTodos()
-            base.ajustesQueries.guardar(CLAVE_VERSION, "")
-        }
-    }
-
     private companion object {
         const val CLAVE_VERSION = "version_lista"
     }
 }
 
 /**
- * Si [numeroNacional] está en la lista y la lista cuenta en [ahora]: la persona no ha apagado recibirla y se
- * bajó bien hace [Plazos.LISTA_VIGENTE] como mucho. El ajuste se mira aquí porque apagarlo vale al momento,
- * y vaciar la tabla espera a la pasada en marcha.
+ * Si [numeroNacional] está en la lista y la lista cuenta en [ahora]: se bajó bien hace [Plazos.LISTA_VIGENTE]
+ * como mucho.
  */
 internal fun BaseDatos.estaEnLista(
     numeroNacional: String,
     ahora: Instant,
 ): Boolean {
-    val recibe = ajustesQueries.leer(CLAVE_RECIBIR_LISTA).executeAsOneOrNull() != "false"
     val bajada = ajustesQueries.leer(CLAVE_BAJADA).executeAsOneOrNull()?.toLongOrNull()
     val vigente = bajada != null && ahora - Instant.fromEpochMilliseconds(bajada) <= Plazos.LISTA_VIGENTE
-    return recibe && vigente && numeroRemotoQueries.porNumero(numeroNacional).executeAsOneOrNull() != null
+    return vigente && numeroRemotoQueries.porNumero(numeroNacional).executeAsOneOrNull() != null
 }

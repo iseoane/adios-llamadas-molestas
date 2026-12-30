@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.datos
 
+import app.cash.sqldelight.coroutines.asFlow
 import io.github.iseoane.adiosllamadas.Plazos
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
@@ -16,6 +19,9 @@ class RepositorioIdentificadores(
     private val consultas get() = base.identificadorQueries
 
     suspend fun todos(): List<Identificador> = withContext(despachador) { consultas.todos().executeAsList() }
+
+    /** Avisa al suscribirse y cada vez que cambian los secretos. */
+    val cambios: Flow<Unit> get() = consultas.todos().asFlow().map {}
 
     suspend fun enVigor(): Identificador? = todos().firstOrNull { it.estado == EstadoIdentificador.EN_VIGOR }
 

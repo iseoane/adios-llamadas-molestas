@@ -12,6 +12,7 @@ import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 fun RutaAvisar(
     preferencias: PreferenciasBienvenida,
     marco: MarcoAvisar,
+    soloCodigo: Boolean = false,
 ) {
     val dependencias = (LocalContext.current.applicationContext as AplicacionAdiosLlamadas).dependencias
     val modelo =
@@ -22,6 +23,7 @@ fun RutaAvisar(
                 ambito = dependencias.ambitoDePantallas,
                 alDecidir = preferencias::decidirAvisar,
                 alFallar = dependencias::anotarFalloCompartir,
+                soloCodigo = soloCodigo,
             )
         }
     PantallaAvisar(modelo, marco)

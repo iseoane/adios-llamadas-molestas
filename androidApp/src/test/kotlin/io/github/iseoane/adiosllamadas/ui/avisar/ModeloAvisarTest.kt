@@ -22,20 +22,22 @@ class ModeloAvisarTest {
     private var borrados = 0
     private var decisiones = 0
 
-    private val modelo =
-        ModeloAvisar(
-            PeticionesAvisar(
-                activar = {
-                    pedidos += it
-                    respuesta.await()
-                },
-                desactivar = { apagados++ },
-                borrados = { borrados },
-            ),
-            ambito = CoroutineScope(Dispatchers.Unconfined),
-            alDecidir = { decisiones++ },
-            alFallar = {},
-        )
+    private val modelo = nuevoModelo()
+
+    private fun nuevoModelo(soloCodigo: Boolean = false) = ModeloAvisar(
+        PeticionesAvisar(
+            activar = {
+                pedidos += it
+                respuesta.await()
+            },
+            desactivar = { apagados++ },
+            borrados = { borrados },
+        ),
+        ambito = CoroutineScope(Dispatchers.Unconfined),
+        alDecidir = { decisiones++ },
+        alFallar = {},
+        soloCodigo = soloCodigo,
+    )
 
     private fun contestar(resultado: ResultadoActivar) {
         respuesta.complete(resultado)
@@ -188,5 +190,32 @@ class ModeloAvisarTest {
             assertEquals(FalloAvisar.MAS_TARDE, modelo.fallo)
         }
         assertEquals(0, decisiones)
+    }
+
+    @Test
+    fun desdeAjustesEmpiezaEnElCodigoYAlConseguirloNoDaLasGracias() {
+        val modelo = nuevoModelo(soloCodigo = true)
+        assertEquals(PasoAvisar.CODIGO, modelo.paso)
+        modelo.codigo = "K7QM2XPA"
+
+        modelo.seguir()
+        contestar(ResultadoActivar.ACTIVADO)
+
+        assertTrue(modelo.conseguido)
+        assertEquals(PasoAvisar.CODIGO, modelo.paso)
+        assertEquals(1, decisiones)
+    }
+
+    @Test
+    fun desdeAjustesAtrasSaleDeLaPantallaYNoEnciende() {
+        val modelo = nuevoModelo(soloCodigo = true)
+        modelo.codigo = "K7QM2XPA"
+        modelo.seguir()
+
+        assertFalse(modelo.atras())
+        contestar(ResultadoActivar.ACTIVADO)
+
+        assertEquals(1, apagados)
+        assertFalse(modelo.conseguido)
     }
 }

@@ -149,9 +149,13 @@ class Dependencias(
         }
     }
 
-    /** Deja de compartir, o no llega a empezar si se está pidiendo. No bloquea. */
-    fun dejarDeCompartir(): Job = ambitoDePantallas.launch {
-        runCatching { compartir?.desactivar() }.onFailure(::anotarFalloCompartir)
+    /**
+     * Pide compartir, o deja de hacerlo y no llega a empezar si se está pidiendo. Sigue aunque se salga de la
+     * pantalla. No bloquea.
+     */
+    fun cambiarCompartir(quiere: Boolean): Job = ambitoDePantallas.launch {
+        runCatching { if (quiere) compartir?.encender() else compartir?.desactivar() }
+            .onFailure(::anotarFalloCompartir)
     }
 
     fun anotarFalloCompartir(error: Throwable) {
