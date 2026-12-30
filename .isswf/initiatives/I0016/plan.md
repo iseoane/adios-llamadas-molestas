@@ -25,6 +25,8 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
     - Una frase por pantalla como mucho. Lo que se comparte, resumido en la pregunta y completo en «Qué se comparte». Sin última conexión ni otros detalles internos.
     - Apagar no borra. Solo borra «Borrar lo que compartí», después de confirmar.
     - Sustituye a los textos de la especificación y a los nombres de las decisiones anteriores. J002 y J003 la corrigen.
+- 2026-12-30: Una línea del boceto cambia (coordinador). En «Qué se comparte», «Cuánto sonó y si contestaste» pasa a «Cuánto sonó y si hablaste poco o mucho»: la app también envía si la conversación fue corta o larga, y la línea aprobada no lo decía. Se le dice al autor, que lo confirma con las capturas de J002.
+- 2026-12-30: J001, tras la revisión V001 (coordinador). El motivo del aviso ya dice aquí «Otros usuarios marcaron este número como publicidad o estafa», el nombre del boceto, y no en J002, para que ninguna llamada guarde el texto anterior. El trabajo corrige también la frase de `contrato/README.md` sobre cuándo se omite la puntuación.
 
 ## Before the start
 
@@ -46,7 +48,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Comprobar A001 (candidato `1b1e1e5`) y pasarlo a revisión independiente.
+- Next step: Revisado sin fallos (V001 y V002). Falta la captura del detalle, repetir las llamadas 400 con el equipo tranquilo e integrar.
 
 ### Acceptance
 
