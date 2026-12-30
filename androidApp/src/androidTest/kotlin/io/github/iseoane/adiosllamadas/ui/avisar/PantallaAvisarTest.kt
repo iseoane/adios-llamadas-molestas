@@ -37,9 +37,9 @@ import org.junit.Test
 
 // Algo más que la pausa entre pulsaciones de la pantalla.
 private const val PAUSA_MS = 1_100L
-private const val PREGUNTA = "¿Avisamos a otros usuarios?"
+private const val PREGUNTA = "¿Compartes con otros usuarios?"
 private const val FRASE =
-    "Compartiremos los números desconocidos que te llamen. Nunca tu nombre ni tus contactos."
+    "Compartiremos los números desconocidos que te llamen, para avisarles. Nunca tu nombre ni tus contactos."
 private const val CODIGO = "Escribe tu código de invitación"
 
 class PantallaAvisarTest {
@@ -95,7 +95,7 @@ class PantallaAvisarTest {
     private fun atras() = compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
     private fun pedirCodigo() {
-        pulsar("Sí, avisar")
+        pulsar("Sí, compartir")
         contestar(ResultadoActivar.HACE_FALTA_CODIGO)
         conTitulo(CODIGO)
     }
@@ -105,10 +105,10 @@ class PantallaAvisarTest {
         mostrar()
 
         conTitulo(PREGUNTA)
-        val textos = listOf(PREGUNTA, FRASE, "Qué se comparte", "Sí, avisar", "Ahora no")
+        val textos = listOf(PREGUNTA, FRASE, "Qué se comparte", "Sí, compartir", "Ahora no")
         textos.forEach { compose.onNodeWithText(it).assertIsDisplayed() }
         compose.comprobarOrden(textos)
-        val si = compose.onNodeWithText("Sí, avisar").getUnclippedBoundsInRoot()
+        val si = compose.onNodeWithText("Sí, compartir").getUnclippedBoundsInRoot()
         val no = compose.onNodeWithText("Ahora no").getUnclippedBoundsInRoot()
         assertEquals(si.right - si.left, no.right - no.left)
         assertEquals(si.bottom - si.top, no.bottom - no.top)
@@ -158,7 +158,7 @@ class PantallaAvisarTest {
 
         contestar(ResultadoActivar.ACTIVADO)
 
-        conTitulo("Gracias por avisar")
+        conTitulo("Gracias por compartir")
         compose.onNodeWithText("Puedes dejarlo en Ajustes.").assertIsDisplayed()
         pulsar("Empezar")
         compose.runOnIdle { assertEquals(1, terminadas) }
@@ -167,7 +167,7 @@ class PantallaAvisarTest {
     @Test
     fun cadaFalloSeDiceConSuTexto() {
         mostrar()
-        pulsar("Sí, avisar")
+        pulsar("Sí, compartir")
         contestar(ResultadoActivar.REPETIR_MAS_TARDE)
         compose.onNodeWithText("Ahora no se puede. Inténtalo más tarde.").assertIsDisplayed()
 
@@ -185,7 +185,7 @@ class PantallaAvisarTest {
     fun conLaLetraAl200SeLlegaATodo() {
         mostrar(escalaLetra = 2f)
 
-        listOf(FRASE, "Qué se comparte", "Sí, avisar", "Ahora no").forEach {
+        listOf(FRASE, "Qué se comparte", "Sí, compartir", "Ahora no").forEach {
             compose.onNodeWithText(it).performScrollTo().assertIsDisplayed()
         }
         pedirCodigo()

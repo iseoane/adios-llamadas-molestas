@@ -13,10 +13,12 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.recordarPeticionPermisos
+import io.github.iseoane.adiosllamadas.ui.componentes.conPausa
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -60,12 +62,14 @@ fun RutaAjustes(
 }
 
 /** Une el interruptor con lo que se comparte. [alPedirCodigo] abre la pantalla del código. */
+@Suppress("LongParameterList") // Una por cada salida de la pantalla.
 @Composable
 fun RutaAvisarAOtros(
     modelo: ModeloAjustes,
     preferencias: PreferenciasBienvenida,
     alPedirCodigo: () -> Unit,
     alVerQueSeComparte: () -> Unit,
+    alBorrar: () -> Unit,
     alVolver: () -> Unit,
 ) {
     val dependencias = (LocalContext.current.applicationContext as AplicacionAdiosLlamadas).dependencias
@@ -89,7 +93,37 @@ fun RutaAvisarAOtros(
             dependencias.cambiarCompartir(quiere)
         },
         alVerQueSeComparte,
+        alBorrar,
         alVolver,
+    )
+}
+
+@Composable
+fun RutaBorrarCompartido(alVolver: () -> Unit) {
+    val dependencias = (LocalContext.current.applicationContext as AplicacionAdiosLlamadas).dependencias
+    ConfirmacionDeBorrado({ dependencias.borrarLoCompartido() }, alVolver)
+}
+
+/**
+ * «Sí, borrar» solo cuenta un segundo después de abrir la pantalla y sin irse de ella: ocupa el sitio de la
+ * línea que la abre, y la segunda de dos pulsaciones seguidas cae en él. Que esté abierta no basta: sin
+ * animaciones lo está al momento.
+ */
+@Composable
+internal fun ConfirmacionDeBorrado(
+    borrar: () -> Unit,
+    alVolver: () -> Unit,
+) {
+    val pausa = conPausa(Unit, alLlegar = true)
+    PantallaBorrarCompartido(
+        alBorrar =
+        dropUnlessResumed {
+            pausa {
+                borrar()
+                alVolver()
+            }
+        },
+        alNoBorrar = alVolver,
     )
 }
 

@@ -45,6 +45,7 @@ private const val OCTETOS_DE_SECRETO = 32
 private const val OCTETOS_DE_ENVIO = 16
 
 /** Objetos que comparte toda la app. */
+@Suppress("TooManyFunctions") // Una por cada cosa que piden las pantallas y los avisos.
 class Dependencias(
     contexto: Context,
 ) {
@@ -156,6 +157,11 @@ class Dependencias(
     fun cambiarCompartir(quiere: Boolean): Job = ambitoDePantallas.launch {
         runCatching { if (quiere) compartir?.encender() else compartir?.desactivar() }
             .onFailure(::anotarFalloCompartir)
+    }
+
+    /** Pide borrar lo compartido. Sigue aunque se salga de la pantalla. No bloquea. */
+    fun borrarLoCompartido(): Job = ambitoDePantallas.launch {
+        runCatching { compartir?.borrarLoCompartido() }.onFailure(::anotarFalloCompartir)
     }
 
     fun anotarFalloCompartir(error: Throwable) {

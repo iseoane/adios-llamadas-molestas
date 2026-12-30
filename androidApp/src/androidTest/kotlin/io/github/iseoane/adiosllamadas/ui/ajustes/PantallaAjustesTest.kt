@@ -7,19 +7,28 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -39,6 +48,10 @@ import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
@@ -55,6 +68,15 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+
+private class Duenio : LifecycleOwner {
+    private val registro = LifecycleRegistry(this)
+    override val lifecycle: Lifecycle get() = registro
+
+    fun estado(estado: Lifecycle.State) {
+        registro.currentState = estado
+    }
+}
 
 class PantallaAjustesTest {
     @get:Rule
@@ -159,7 +181,7 @@ class PantallaAjustesTest {
         fila("Silenciados").assertTextContains("2 números")
         fila("¿No te avisa?").assertHeightIsAtLeast(56.dp)
         fila("Más").assertHeightIsAtLeast(56.dp)
-        noSale("Avisar a otros usuarios")
+        noSale("Compartir con otros")
         val sinServidor = Apartado.entries - Apartado.AVISAR_A_OTROS
         sinServidor.forEach { apartado ->
             fila(texto(apartado.titulo)).performClick()
@@ -205,26 +227,101 @@ class PantallaAjustesTest {
         val desplazamiento =
             compose.onNode(hasScrollAction()).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
         assertEquals(0f, desplazamiento.maxValue())
-        fila("Avisar a otros usuarios").assertTextContains("Sí").assertHeightIsAtLeast(56.dp)
+        fila("Compartir con otros").assertTextContains("Sí").assertHeightIsAtLeast(56.dp)
         fila("¿No te avisa?").assertHeightIsAtLeast(56.dp)
-        compose.comprobarOrden(listOf("Desconocidos", "Avisar a otros usuarios", "Silenciados"))
+        compose.comprobarOrden(listOf("Desconocidos", "Compartir con otros", "Silenciados"))
     }
 
     @Test
     fun elInterruptorDeCompartirDiceSuEstadoYLoQuePasa() {
         var estado by mutableStateOf(EstadoCompartir(codigoNoVale = true))
         val cambios = mutableListOf<Boolean>()
-        montar { PantallaAvisarAOtros(Lectura.Hecha(estado), { cambios += it }, {}, {}) }
-        fila("Avisar a otros").assertIsOff().assertHeightIsAtLeast(56.dp)
+        montar { PantallaAvisarAOtros(Lectura.Hecha(estado), { cambios += it }, {}, {}, {}) }
+        fila("Compartir").assertIsOff().assertHeightIsAtLeast(56.dp)
             .assertTextContains("Tu código ya no vale. Enciende para poner otro.").performClick()
 
         estado = EstadoCompartir(pidiendo = true)
-        fila("Avisar a otros").assertIsOn().assertTextContains("Un momento…").performClick()
+        fila("Compartir").assertIsOn().assertTextContains("Un momento…").performClick()
 
         estado = EstadoCompartir(fallo = FalloCompartir.MAS_TARDE)
-        fila("Avisar a otros").assertIsOff()
+        fila("Compartir").assertIsOff()
         ver("Ahora no se puede. Inténtalo más tarde.")
         assertEquals(listOf(true, false), cambios)
+    }
+
+    @Test
+    fun laLineaDeBorrarSaleSoloSiHayAlgoQueBorrar() {
+        var estado by mutableStateOf(EstadoCompartir(compartiendo = true))
+        var pulsadas = 0
+        montar { PantallaAvisarAOtros(Lectura.Hecha(estado), {}, {}, { pulsadas++ }, {}) }
+        noSale("Borrar lo que compartí")
+
+        estado = EstadoCompartir(hayQueBorrar = true)
+        fila("Borrar lo que compartí").assertHasClickAction().assertHeightIsAtLeast(56.dp)
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .performClick()
+
+        assertEquals(1, pulsadas)
+    }
+
+    @Test
+    fun laTarjetaDiceSiElBorradoEstaPendienteOHecho() {
+        var estado by mutableStateOf(EstadoCompartir(porBorrar = true))
+        montar { PantallaAvisarAOtros(Lectura.Hecha(estado), {}, {}, {}, {}) }
+        val pendiente = "Has pedido borrar lo que compartiste. Se borrará cuando tengas internet."
+        val anunciada = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+        ver(pendiente)
+        compose.onNodeWithText(pendiente).assert(anunciada)
+        noSale("Borrado.")
+
+        estado = EstadoCompartir(borrado = true)
+
+        compose.onNodeWithText("Borrado.").assertIsDisplayed().assert(anunciada)
+        noSale(pendiente)
+    }
+
+    @Test
+    fun laConfirmacionDeBorrarEmpiezaPorElTituloYConLaLetraAl200SeLlegaATodo() {
+        montar(escalaLetra = 2f, pantalla = DpSize(360.dp, 640.dp)) { PantallaBorrarCompartido({}, {}) }
+
+        compose.onNodeWithText("¿Borrar lo que compartiste?").assertIsFocused()
+        ver("Ya no servirá para avisar a otros. Si vuelves, te pediremos otro código.")
+        listOf("Volver", "No borrar", "Sí, borrar").forEach {
+            fila(it).performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(56.dp)
+        }
+    }
+
+    @Test
+    fun siBorrarSoloCuentaUnSegundoDespuesDeAbrirseYSinIrse() {
+        val duenio = Duenio()
+        var borrados = 0
+        var vueltas = 0
+        var vez by mutableIntStateOf(0)
+        montar {
+            CompositionLocalProvider(LocalLifecycleOwner provides duenio) {
+                key(vez) { ConfirmacionDeBorrado({ borrados++ }, { vueltas++ }) }
+            }
+        }
+
+        // Recién abierta y sin animaciones: la segunda de dos pulsaciones seguidas.
+        compose.runOnUiThread {
+            duenio.estado(Lifecycle.State.RESUMED)
+            vez++
+        }
+        fila("Sí, borrar").performClick()
+        assertEquals(0, borrados)
+        Thread.sleep(1_100)
+
+        // Yéndose.
+        compose.runOnUiThread { duenio.estado(Lifecycle.State.STARTED) }
+        fila("Sí, borrar").performClick()
+        assertEquals(0, borrados)
+
+        compose.runOnUiThread { duenio.estado(Lifecycle.State.RESUMED) }
+        fila("Sí, borrar").performClick()
+
+        assertEquals(1, borrados)
+        assertEquals(1, vueltas)
     }
 
     @Test

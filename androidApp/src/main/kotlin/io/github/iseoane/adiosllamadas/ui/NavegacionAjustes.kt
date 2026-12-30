@@ -18,6 +18,7 @@ import io.github.iseoane.adiosllamadas.ui.ajustes.PantallaMas
 import io.github.iseoane.adiosllamadas.ui.ajustes.PantallaNoTeAvisa
 import io.github.iseoane.adiosllamadas.ui.ajustes.RutaAjustes
 import io.github.iseoane.adiosllamadas.ui.ajustes.RutaAvisarAOtros
+import io.github.iseoane.adiosllamadas.ui.ajustes.RutaBorrarCompartido
 import io.github.iseoane.adiosllamadas.ui.ajustes.RutaDesconocidos
 import io.github.iseoane.adiosllamadas.ui.ajustes.RutaPublicidad
 import io.github.iseoane.adiosllamadas.ui.ajustes.RutaSilenciados
@@ -35,6 +36,7 @@ private const val EXPORTAR = "exportar"
 private const val AYUDA = "ayuda"
 private const val CODIGO = "codigo_de_invitacion"
 private const val QUE_SE_COMPARTE = "que_se_comparte"
+private const val BORRAR = "borrar_lo_compartido"
 
 private val Apartado.ruta get() = "$AJUSTES/${name.lowercase()}"
 
@@ -67,6 +69,7 @@ internal fun NavGraphBuilder.pantallasDeAjustes(
             preferencias,
             alPedirCodigo = { navegador.abrir(CODIGO) },
             alVerQueSeComparte = dropUnlessResumed { navegador.abrir(QUE_SE_COMPARTE) },
+            alBorrar = dropUnlessResumed { navegador.abrir(BORRAR) },
             volver,
         )
     }
@@ -87,6 +90,7 @@ internal fun NavGraphBuilder.pantallasDeAjustes(
         RutaAvisar(preferencias, MarcoAvisar(R.string.volver, volver, alAtras = volver), soloCodigo = true)
     }
     abiertaDesde(navegador, QUE_SE_COMPARTE, Apartado.AVISAR_A_OTROS) { QueSeComparte(alVolver = it) }
+    abiertaDesde(navegador, BORRAR, Apartado.AVISAR_A_OTROS) { RutaBorrarCompartido(alVolver = it) }
     abiertaDesde(navegador, AYUDA, Apartado.NO_TE_AVISA) { RutaAyuda(enBienvenida = false, alSalir = it) }
     abiertaDesde(navegador, EXPORTAR, Apartado.MAS) { RutaExportar(alVolver = it) }
     abiertaDesde(navegador, ACERCA, Apartado.MAS) { RutaAcerca(alVolver = it) }
