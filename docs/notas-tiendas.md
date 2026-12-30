@@ -10,7 +10,7 @@ Herramienta: plugin `app-store-compliance` 2.6.2. Solo mira código y ficheros: 
 
 | Aviso | Veredicto | Qué se hace |
 | --- | --- | --- |
-| Falta explicar el uso de datos sensibles | Hoy no aplica: la app no envía nada y la bienvenida explica cada permiso. **Aplica desde la fase 3** | Paso «¿Quieres ayudar a otras personas?», hito 5 |
+| Falta explicar el uso de datos sensibles | Hoy no aplica: la app no envía nada y la bienvenida explica cada permiso. **Aplica desde la fase 3** | Pregunta «¿Avisamos a otros usuarios?», hito 5 |
 | Falta la política de privacidad | Real | Hito 7 |
 | Sin optimizar con R8 | Real: hay unos 27 MB de código y Google lo pide a partir de 10 MB desde el 15/02/2027 | Hito 8, junto con la firma |
 | Prueba cerrada de 12 personas durante 14 días | Real, si la cuenta es personal y nueva | Fase 5 |

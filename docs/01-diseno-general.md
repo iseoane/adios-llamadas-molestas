@@ -436,7 +436,7 @@ El número del llamante es un dato personal, aunque sea de una empresa, porque d
 
 - Base legal: interés legítimo en proteger frente a llamadas no deseadas, documentado.
 - Envío de datos al backend solo con consentimiento expreso: el interruptor “Ayudar a otras personas” de Ajustes, apagado por defecto y reversible en cualquier momento. Apagado, no sale nada del móvil y las respuestas solo mejoran los avisos propios. En el primer arranque, el último paso de la bienvenida lo explica en lenguaje llano (qué se comparte y qué no se comparte nunca) con dos botones del mismo tamaño, “Sí, quiero ayudar” y “Ahora no”. No se usa una casilla premarcada: no sería un consentimiento válido (sentencia Planet49 del TJUE).
-- Al pedir colaboración (fase 3) se explican tres cosas, por decisión del autor del 25/12/2026:
+- Al pedir colaboración (fase 3) se iban a explicar tres cosas, por decisión del autor del 25/12/2026. El 30/12/2026 aprobó unas pantallas más cortas, que dicen la segunda y la tercera (`docs/03-pantallas-fase1.md`, «Avisar a otros usuarios»):
     - Dejar que los 400 lleguen a la app, en lugar de bloquearlos en el móvil, en la operadora o con otra app, ayuda a proteger a otros usuarios.
     - Solo se comparte con el permiso de la persona.
     - Qué datos se envían. La lista de la pantalla tiene que coincidir con lo que se envíe de verdad: el evento de «Modelo de datos» lleva hoy más datos que los tres que dibuja el lienzo («Bienvenida: ayudar»), y habrá que igualarlos.

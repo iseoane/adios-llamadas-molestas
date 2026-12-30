@@ -90,7 +90,7 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 
 Nunca se envían: el número o el nombre de la persona, su agenda, el modelo del móvil, la ubicación, la duración exacta ni lo que dijo sobre devolver una llamada.
 
-El número de quien llama es un dato personal aunque sea de una empresa. Ningún texto dice que los datos sean anónimos: quien los envía va con un identificador aleatorio, y así se explica.
+El número de quien llama es un dato personal aunque sea de una empresa. Ningún texto dice que los datos sean anónimos: quien los envía va con un identificador aleatorio, y así lo explica la política de privacidad (hito 7).
 
 ### Identificador de quien comparte
 
@@ -104,7 +104,7 @@ El número de quien llama es un dato personal aunque sea de una empresa. Ningún
 - Apagar el interruptor para los envíos al momento y descarta lo pendiente.
 - La app pregunta entonces si se borra también lo ya compartido. «Borrar lo que compartí» sigue en Ajustes mientras quede algo.
 - El borrado quita las llamadas y los identificadores del servidor, y rehace la reputación de los números afectados. Sin conexión, queda pendiente y se dice.
-- Desinstalar la app borra los secretos: lo compartido ya no se puede localizar y caduca a los 90 días. La pantalla de permiso lo advierte.
+- Desinstalar la app borra los secretos: lo compartido ya no se puede localizar y caduca a los 90 días. Lo advierte la política de privacidad (hito 7).
 
 ## Servidor
 
