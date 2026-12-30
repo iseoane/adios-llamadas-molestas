@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.avisar
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import io.github.iseoane.adiosllamadas.datos.AjustesCompartir
@@ -21,6 +25,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.Collections
@@ -69,17 +74,18 @@ class AvisarSincronizadorTest {
     private val compartir = Compartir(sincronizador) {}
     private var terminadas = 0
 
-    private val modelo =
-        ModeloAvisar(
-            PeticionesAvisar(
-                activar = { codigo -> compartir.activar(codigo).also { terminadas++ } },
-                desactivar = compartir::desactivar,
-                borrados = { compartir.borrados },
-            ),
-            ambito = CoroutineScope(Dispatchers.Main.immediate),
-            alDecidir = {},
-            alFallar = {},
-        )
+    private val modelo = nuevoModelo()
+
+    private fun nuevoModelo() = ModeloAvisar(
+        PeticionesAvisar(
+            activar = { codigo -> compartir.activar(codigo).also { terminadas++ } },
+            desactivar = compartir::desactivar,
+            borrados = { compartir.borrados },
+        ),
+        ambito = CoroutineScope(Dispatchers.Main.immediate),
+        alDecidir = {},
+        alFallar = {},
+    )
 
     private fun enPrincipal(hacer: () -> Unit) = instrumentacion.runOnMainSync(hacer)
 
@@ -110,6 +116,33 @@ class AvisarSincronizadorTest {
         retenidas["/v1/alta"] = CompletableDeferred()
 
         dejarMientrasEspera("/v1/alta") { modelo.atras() }
+    }
+
+    // Como al tocar el aviso de una llamada, volver a la pregunta y decir que no.
+    @Test
+    fun alCerrarLaPantallaYDecirQueNoEnOtra() {
+        pedirCodigo()
+        retenidas["/v1/alta"] = CompletableDeferred()
+
+        dejarMientrasEspera("/v1/alta") {
+            val pantalla = ViewModelStore()
+            ViewModelProvider.create(pantalla, viewModelFactory { initializer { modelo } })[ModeloAvisar::class]
+            pantalla.clear()
+            nuevoModelo().ahoraNo()
+        }
+    }
+
+    // Como si Android cierra la app en las gracias y al volver sale la pregunta.
+    @Test
+    fun ahoraNoApagaUnSiYaGuardado() {
+        pedirCodigo()
+        enPrincipal { modelo.seguir() }
+        esperarHasta { modelo.paso == PasoAvisar.GRACIAS }
+        assertNotNull(runBlocking { ajustes.permisoDesde() })
+
+        enPrincipal { nuevoModelo().ahoraNo() }
+
+        esperarHasta { runBlocking { ajustes.permisoDesde() } == null }
     }
 
     @Test

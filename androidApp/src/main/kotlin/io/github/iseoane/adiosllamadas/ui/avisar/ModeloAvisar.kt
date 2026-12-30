@@ -79,23 +79,28 @@ class ModeloAvisar(
         if (CODIGO_VALIDO.matches(limpio)) pedir(limpio) else fallar(FalloAvisar.CODIGO_NO_VALE)
     }
 
+    /** Apaga siempre: esta pantalla puede no saber que ya había un sí guardado, si Android cerró la app. */
     fun ahoraNo() {
-        dejar()
+        apagar()
         alDecidir()
     }
 
     /** Vuelve dentro de la decisión. Devuelve falso si no hay a dónde y hay que salir de ella, sin decidir. */
     fun atras(): Boolean {
-        dejar()
+        if (esperando) apagar()
         fallo = null
         val dentro = paso == PasoAvisar.DETALLE || paso == PasoAvisar.CODIGO
         if (dentro) paso = PasoAvisar.PREGUNTA
         return dentro
     }
 
-    // Deja de esperar, y compartir queda apagado aunque el servidor conteste después que sí.
-    private fun dejar() {
-        if (!esperando) return
+    // La pantalla se cierra, también por abrir un aviso: una petición no dura más que ella.
+    override fun onCleared() {
+        if (esperando) apagar()
+    }
+
+    // Compartir queda apagado aunque el servidor conteste después que sí.
+    private fun apagar() {
         vez++
         esperando = false
         ambito.launch { runCatching { peticiones.desactivar() }.onFailure(alFallar) }

@@ -51,7 +51,7 @@ fun RutaHistorial(
             alVer = alVerAvisar,
             alDejarlo = {
                 preferencias.decidirAvisar()
-                // Por si quedó una petición esperando al salir de su pantalla.
+                // Por si Android cerró la app con el sí guardado y sin anotar la decisión.
                 aplicacion.dependencias.dejarDeCompartir()
                 ofrecer = false
             },

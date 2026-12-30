@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.avisar
 
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.iseoane.adiosllamadas.envio.ResultadoActivar
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +42,12 @@ class ModeloAvisarTest {
         respuesta = CompletableDeferred()
     }
 
+    private fun cerrarPantalla() {
+        val pantalla = ViewModelStore()
+        ViewModelProvider.create(pantalla, viewModelFactory { initializer { modelo } })[ModeloAvisar::class]
+        pantalla.clear()
+    }
+
     private fun pedirCodigo() {
         modelo.avisar()
         contestar(ResultadoActivar.HACE_FALTA_CODIGO)
@@ -53,6 +63,35 @@ class ModeloAvisarTest {
         modelo.ahoraNo()
 
         assertEquals(emptyList(), pedidos)
+        assertEquals(1, decisiones)
+    }
+
+    // Android puede cerrar la app en las gracias y volver a abrirla en la pregunta.
+    @Test
+    fun ahoraNoApagaAunqueNoSeEsteEsperando() {
+        modelo.ahoraNo()
+
+        assertEquals(1, apagados)
+    }
+
+    @Test
+    fun cerrarLaPantallaMientrasEsperaApagaYNoDecide() {
+        modelo.avisar()
+
+        cerrarPantalla()
+        assertEquals(1, apagados)
+        contestar(ResultadoActivar.ACTIVADO)
+
+        assertEquals(0, decisiones)
+    }
+
+    @Test
+    fun cerrarLaPantallaConElSiConseguidoNoLoApaga() {
+        modelo.avisar()
+        contestar(ResultadoActivar.ACTIVADO)
+
+        cerrarPantalla()
+
         assertEquals(0, apagados)
         assertEquals(1, decisiones)
     }

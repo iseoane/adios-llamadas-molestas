@@ -60,6 +60,8 @@ Ayuda «Evitar que el móvil pare la app» (fase 2, solo la primera vez)
       ▼
 Historial ──▶ Detalle de llamada
    │
+   ├──▶ «¿Avisamos a otros usuarios?» (fase 3, hasta que se decide)
+   │
    └──▶ Ajustes ──▶ sus apartados
                       ├─ «¿No te avisa?» ──▶ la misma ayuda
                       └─ «Más» ──▶ guardar o compartir, y «Acerca de»
@@ -133,7 +135,7 @@ Solo si la app se compiló con la dirección del servidor. Es la misma decisión
 
 - El código admite minúsculas y espacios. Si no son 8 letras o cifras, dice «No vale. Revísalo.» sin preguntar al servidor, igual que si el servidor no lo admite. Sin conexión o con el servidor ocupado, «Ahora no se puede. Inténtalo más tarde.».
 - Mientras espera, el botón pulsado dice «Un momento…» y no se puede pulsar.
-- «Ahora no», o «Atrás» mientras espera, dejan compartir apagado.
+- «Ahora no» deja compartir apagado. También «Atrás» o salir de la pantalla mientras espera, por ejemplo al tocar un aviso.
 - Se decide con un sí conseguido o con «Ahora no», y no se vuelve a preguntar. Volver atrás no es decidir.
 
 ## 2. Historial (pantalla principal)
