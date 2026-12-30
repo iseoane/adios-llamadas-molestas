@@ -53,6 +53,7 @@ class PantallaHistorialTest {
         escalaLetra: Float = 1f,
         permisos: EstadoBienvenida = TODO_CONCEDIDO,
         medida: DpSize? = null,
+        oferta: OfertaDeAvisar? = null,
     ) = compose.setContent {
         val letra = DeviceConfigurationOverride.FontScale(escalaLetra)
         val pantalla = medida?.let { DeviceConfigurationOverride.ForcedSize(it) then letra } ?: letra
@@ -61,9 +62,8 @@ class PantallaHistorialTest {
                 PantallaHistorial(
                     historial,
                     permisos,
-                    alAbrir = { abiertas += it },
-                    alLlegarAlFinal = {},
-                    alAjustes = { ajustes++ },
+                    AccionesHistorial(abrir = { abiertas += it }, llegarAlFinal = {}, ajustes = { ajustes++ }),
+                    oferta = oferta,
                 )
             }
         }
@@ -80,6 +80,26 @@ class PantallaHistorialTest {
     ) = Lectura.Hecha(
         Historial(CALENDARIO, CALENDARIO.agruparPorDia(llamadas), resumen, llamadas.size, hayMas = false, pendiente),
     )
+
+    @Test
+    fun laTarjetaDeAvisarDejaVerloODejarlo() {
+        var vistas = 0
+        var dejadas = 0
+        mostrar(historial(), oferta = OfertaDeAvisar(alVer = { vistas++ }, alDejarlo = { dejadas++ }))
+
+        compose.onNodeWithText("¿Compartes con otros usuarios?").assertIsDisplayed()
+        compose.onNodeWithText("Ver").assertHeightIsAtLeast(56.dp).performClick()
+        compose.onNodeWithText("Ahora no").assertHeightIsAtLeast(56.dp).performClick()
+
+        compose.runOnIdle { assertEquals(listOf(1, 1), listOf(vistas, dejadas)) }
+    }
+
+    @Test
+    fun sinOfertaNoHayTarjeta() {
+        mostrar(historial())
+
+        compose.onNodeWithText("¿Compartes con otros usuarios?").assertDoesNotExist()
+    }
 
     @Test
     fun agrupaPorDiaYCadaFilaSeLeeComoUnaFrase() {

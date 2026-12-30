@@ -50,7 +50,7 @@
 
     <string name="bienvenida_progreso">Paso %1$d de %2$d</string>
     <string name="bienvenida_filtrar_titulo">Adiós a las llamadas de publicidad</string>
-    <string name="bienvenida_filtrar_frase">La app las silencia por ti. No envía nada por su cuenta.</string>
+    <string name="bienvenida_filtrar_frase">La app las silencia por ti.</string>
     <string name="bienvenida_contactos_titulo">Que suene tu gente</string>
     <string name="bienvenida_contactos_frase">La app solo mira si quien llama está en tu agenda. Así no guarda las llamadas de tu gente y puede avisarte de las sospechosas. No copia tus contactos.</string>
     <string name="bienvenida_contactos_boton">Permitir contactos</string>
@@ -72,8 +72,28 @@
     <string name="no_disponible">No disponible</string>
     <string name="bienvenida_en_ajustes">Permítelo en los ajustes del móvil.</string>
     <string name="bienvenida_sin_filtrado">Tu móvil no permite filtrar llamadas.</string>
-    <string name="no_envia_nada">La app no envía nada por su cuenta.</string>
+    <string name="no_envia_nada">La app solo comparte llamadas si tú quieres.</string>
     <string name="volver">Volver</string>
+    <string name="seguir">Seguir</string>
+    <string name="ver">Ver</string>
+    <string name="un_momento">Un momento…</string>
+
+    <string name="avisar_pregunta">¿Compartes con otros usuarios?</string>
+    <string name="avisar_frase">Compartiremos los números desconocidos que te llamen, para avisarles. Nunca tu nombre ni tus contactos.</string>
+    <string name="avisar_si">Sí, compartir</string>
+    <string name="que_se_comparte">Qué se comparte</string>
+    <string name="se_comparte">Se comparte</string>
+    <string name="se_comparte_numero">El número, el día y la hora</string>
+    <string name="se_comparte_llamada">Cuánto sonó y si hablaste poco o mucho</string>
+    <string name="se_comparte_sospecha">Si parecía publicidad o estafa</string>
+    <string name="nunca">Nunca</string>
+    <string name="nunca_tu_nombre">Tu nombre ni tu número</string>
+    <string name="nunca_contactos">Tus contactos</string>
+    <string name="codigo_titulo">Escribe tu código de invitación</string>
+    <string name="codigo_no_vale">No vale. Revísalo.</string>
+    <string name="avisar_mas_tarde">Ahora no se puede. Inténtalo más tarde.</string>
+    <string name="avisar_gracias">Gracias por compartir</string>
+    <string name="avisar_dejarlo">Puedes dejarlo en Ajustes.</string>
     <string name="historial_titulo">Mis llamadas</string>
     <string name="historial_vacio">Aún no hay llamadas de números desconocidos.</string>
     <string name="fallo_al_leer">No se han podido leer tus llamadas. Cierra la app y vuelve a abrirla.</string>
@@ -221,12 +241,15 @@
     <string name="ajustes">Ajustes</string>
     <string name="apartado_publicidad">Publicidad</string>
     <string name="apartado_desconocidos">Desconocidos</string>
+    <string name="apartado_avisar_a_otros">Compartir con otros</string>
     <string name="apartado_silenciados">Silenciados</string>
     <string name="apartado_no_te_avisa">¿No te avisa?</string>
     <string name="apartado_mas">Más</string>
     <!-- Lo elegido, debajo del nombre de cada apartado. -->
     <string name="valor_silenciarla">Silenciarla</string>
     <string name="valor_colgarla">Colgarla</string>
+    <string name="valor_si">Sí</string>
+    <string name="valor_no">No</string>
     <string name="valor_avisarme">Avisarme</string>
     <string name="valor_no_avisarme">No avisarme</string>
     <string name="valor_ningun_numero">Ninguno</string>
@@ -245,6 +268,16 @@
     <string name="desconocidos_sin_contactos">No te avisará: falta el permiso de contactos.</string>
     <string name="desconocidos_sin_avisos">No te avisará: faltan los avisos.</string>
     <string name="desconocidos_sin_nada">No te avisará: faltan los avisos y el permiso de contactos.</string>
+    <string name="avisar_titulo">Compartir con otros usuarios</string>
+    <string name="avisar_interruptor">Compartir</string>
+    <string name="avisar_codigo_caducado">Tu código ya no vale. Enciende para poner otro.</string>
+    <string name="avisar_borrar_enlace">Borrar lo que compartí</string>
+    <string name="avisar_borrar_titulo">¿Borrar lo que compartiste?</string>
+    <string name="avisar_borrar_frase">Ya no servirá para avisar a otros. Si vuelves, te pediremos otro código.</string>
+    <string name="avisar_borrar_no">No borrar</string>
+    <string name="avisar_borrar_si">Sí, borrar</string>
+    <string name="avisar_borrado_pendiente">Has pedido borrar lo que compartiste. Se borrará cuando tengas internet.</string>
+    <string name="avisar_borrado">Borrado.</string>
     <string name="ajustes_fallo_al_leer">No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.</string>
     <string name="fallo_al_guardar">No se ha podido guardar el cambio.</string>
     <string name="silenciados_ninguno">No silencias ningún número. Para silenciar uno, abre su llamada en «Mis llamadas» y pulsa «Silenciar este número».</string>
@@ -271,7 +304,7 @@
     <string name="exportar_pdf">Para leer o imprimir (PDF)</string>
     <string name="exportar_csv">Para una hoja de cálculo (CSV)</string>
     <string name="exportar_contenido">El fichero lleva, de cada llamada, la fecha, la hora, el número, el tipo, qué pasó, qué hizo la app y lo que respondiste. No lleva las llamadas de quien estaba en tus contactos cuando llamó; la única excepción puede ser un número 400.</string>
-    <string name="exportar_aviso">La app no envía nada por su cuenta. Cuando eliges una app para compartirlo, le das el fichero y puede salir de tu móvil.</string>
+    <string name="exportar_aviso">Cuando eliges una app para compartirlo, le das el fichero y puede salir de tu móvil.</string>
     <string name="exportar_compartir">Compartir</string>
     <string name="exportar_preparando">Preparando el fichero…</string>
     <string name="exportar_sin_llamadas">No hay llamadas que guardar en esos días. No se ha creado ningún fichero.</string>

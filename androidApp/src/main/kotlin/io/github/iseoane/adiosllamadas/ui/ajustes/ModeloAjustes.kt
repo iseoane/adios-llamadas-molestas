@@ -12,13 +12,16 @@ import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
 import io.github.iseoane.adiosllamadas.datos.RepositorioAjustes
 import io.github.iseoane.adiosllamadas.datos.RepositorioSilenciados
+import io.github.iseoane.adiosllamadas.envio.EstadoCompartir
 import io.github.iseoane.adiosllamadas.ui.bienvenida.Paso
 import io.github.iseoane.adiosllamadas.ui.llamadas.Lectura
 import io.github.iseoane.adiosllamadas.ui.llamadas.enPantalla
 import io.github.iseoane.adiosllamadas.ui.llamadas.leer
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -52,7 +55,11 @@ class AccionesAjustes(
 class ModeloAjustes(
     private val repositorio: () -> RepositorioAjustes,
     private val silenciados: () -> RepositorioSilenciados,
+    compartido: () -> Flow<EstadoCompartir> = { emptyFlow() },
 ) : ViewModel() {
+    /** Nulo mientras no se ha leído, y siempre si la app no lleva la dirección del servidor. */
+    val compartido: StateFlow<Lectura<EstadoCompartir>?> = leer(compartido).enPantalla(viewModelScope)
+
     /** Nulo mientras no se ha leído. */
     val ajustes: StateFlow<Lectura<Ajustes>?> =
         leer { repositorio().let { combine(it.modo400, it.avisarDesconocidos, ::Ajustes) } }

@@ -201,8 +201,8 @@ class TareasEnvioTest {
         }
         val relevo = sinTerminar(ProgramadorEnvios.REINTENTO).single()
         assertEquals(0, relevo.runAttemptCount)
-        val cedido = tareas(ProgramadorEnvios.REINTENTO).single { it.id == reintento.id }
-        assertEquals(WorkInfo.State.SUCCEEDED, cedido.state)
+        // El reintento hizo su pasada entera, aunque después se haya reemplazado.
+        assertEquals(3, rutas.count { it == "/v1/lista" })
     }
 
     @Test

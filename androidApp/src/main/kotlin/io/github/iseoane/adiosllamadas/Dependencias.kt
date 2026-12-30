@@ -45,11 +45,15 @@ private const val OCTETOS_DE_SECRETO = 32
 private const val OCTETOS_DE_ENVIO = 16
 
 /** Objetos que comparte toda la app. */
+@Suppress("TooManyFunctions") // Una por cada cosa que piden las pantallas y los avisos.
 class Dependencias(
     contexto: Context,
 ) {
     // Dura lo que el proceso: nadie lo cancela.
     private val ambito = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // Para lo que se pide desde una pantalla y sigue aunque se cierre. En el hilo principal, el de su estado.
+    val ambitoDePantallas = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     // La base se abre al usarla por primera vez, siempre desde una corrutina de entrada y salida.
     private val baseDatos by lazy { crearBaseDatos(crearDriver(contexto)) }
@@ -111,7 +115,7 @@ class Dependencias(
             leerMarcas = { repositorioSilenciados.leer() },
             leerAvisarDesconocidos = { repositorioAjustes.leerAvisarDesconocidos() },
             esConocido = { repositorioRespuestas.esConocido(it) },
-            puntuar = { motorSospecha.evaluar(it, ContextoHistorial(baseDatos, Clock.System)) },
+            puntuar = { motorSospecha.evaluar(it, ContextoHistorial(baseDatos, Clock.System, alFallar)) },
             guardar = { repositorioLlamadas.guardar(it) },
             completar = { id, datos -> repositorioLlamadas.completar(id, datos) },
             avisador = notificaciones,
@@ -144,6 +148,25 @@ class Dependencias(
                 )
             Compartir(sincronizador, programadorEnvios::enviarPronto)
         }
+    }
+
+    /**
+     * Pide compartir, o deja de hacerlo y no llega a empezar si se está pidiendo. Sigue aunque se salga de la
+     * pantalla. No bloquea.
+     */
+    fun cambiarCompartir(quiere: Boolean): Job = ambitoDePantallas.launch {
+        runCatching { if (quiere) compartir?.encender() else compartir?.desactivar() }
+            .onFailure(::anotarFalloCompartir)
+    }
+
+    /** Pide borrar lo compartido. Sigue aunque se salga de la pantalla. No bloquea. */
+    fun borrarLoCompartido(): Job = ambitoDePantallas.launch {
+        runCatching { compartir?.borrarLoCompartido() }.onFailure(::anotarFalloCompartir)
+    }
+
+    fun anotarFalloCompartir(error: Throwable) {
+        // Solo el tipo del error: su mensaje puede llevar el código o un número.
+        Log.w(ETIQUETA_REGISTRO, "Fallo al cambiar lo que se comparte: ${error.javaClass.name}")
     }
 
     /** Deja programados los envíos, o ninguna tarea si no hay servidor. No bloquea. */

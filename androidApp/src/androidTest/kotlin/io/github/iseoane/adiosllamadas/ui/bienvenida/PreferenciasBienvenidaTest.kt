@@ -45,6 +45,18 @@ class PreferenciasBienvenidaTest {
     }
 
     @Test
+    fun loDecididoSobreAvisarSeRecuerda() {
+        leidas().terminar()
+        assertFalse(leidas().avisarDecidido)
+
+        leidas().decidirAvisar()
+        // Perder el rol y repetir la bienvenida no vuelve a preguntar.
+        leidas().terminar()
+
+        assertTrue(leidas().avisarDecidido)
+    }
+
+    @Test
     fun aQuienActualizaNoLeSaleSola() {
         // Lo que dejó guardado la fase 1.
         guardadas.edit().putBoolean("terminada", true).commit()

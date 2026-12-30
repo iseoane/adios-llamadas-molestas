@@ -44,6 +44,9 @@ object Plazos {
     /** Lo que el servidor conserva una llamada. */
     val CONSERVA_EL_SERVIDOR = 90.days
 
+    /** Desde que se bajó bien por última vez, lo que la lista de números marcados sigue contando. */
+    val LISTA_VIGENTE = 14.days
+
     /** Cada cuánto se envía y se baja la lista. */
     val SINCRONIZAR = 12.hours
 }

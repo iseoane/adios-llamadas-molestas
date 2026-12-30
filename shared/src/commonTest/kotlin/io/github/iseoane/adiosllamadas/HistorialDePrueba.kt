@@ -75,6 +75,7 @@ internal fun devuelta(
 internal class HistorialDePrueba(
     private val eventos: List<EventoLlamada>,
     private val respuestas: Map<String, Respuesta> = emptyMap(),
+    private val marcadosPorOtros: Set<String> = emptySet(),
 ) : ContextoRegla {
     var consultas = 0
         private set
@@ -91,4 +92,6 @@ internal class HistorialDePrueba(
     override fun respuestaPara(llamada: LlamadaEntrante) = respuestas[llamada.numero.nacional]?.let {
         EtiquetaUsuario(1, 1, llamada.numero.nacional, it, 0, 0, soloLocal = false)
     }
+
+    override fun enLista(llamada: LlamadaEntrante) = llamada.numero.nacional in marcadosPorOtros
 }

@@ -10,7 +10,7 @@ Herramienta: plugin `app-store-compliance` 2.6.2. Solo mira código y ficheros: 
 
 | Aviso | Veredicto | Qué se hace |
 | --- | --- | --- |
-| Falta explicar el uso de datos sensibles | Hoy no aplica: la app no envía nada y la bienvenida explica cada permiso. **Aplica desde la fase 3** | Paso «¿Quieres ayudar a otras personas?», hito 5 |
+| Falta explicar el uso de datos sensibles | Hoy no aplica: la app no envía nada y la bienvenida explica cada permiso. **Aplica desde la fase 3** | Pregunta «¿Compartes con otros usuarios?», hito 5 |
 | Falta la política de privacidad | Real | Hito 7 |
 | Sin optimizar con R8 | Real: hay unos 27 MB de código y Google lo pide a partir de 10 MB desde el 15/02/2027 | Hito 8, junto con la firma |
 | Prueba cerrada de 12 personas durante 14 días | Real, si la cuenta es personal y nueva | Fase 5 |
@@ -40,6 +40,22 @@ Herramienta: plugin `app-store-compliance` 2.6.2. Solo mira código y ficheros: 
 **Permisos nuevos.** `INTERNET` y los tres que añade WorkManager, que no se le piden a la persona: `ACCESS_NETWORK_STATE`, `RECEIVE_BOOT_COMPLETED` y `WAKE_LOCK`. El de tareas en primer plano se quita del manifiesto.
 
 **Ficha de seguridad de los datos.** La app ya puede conectarse. Al publicar, la ficha tiene que declarar lo de «Qué datos lleva cada llamada» de la especificación.
+
+## Revisión del 30/12/2026 (fase 3, hito 5: compartir y borrar)
+
+2 avisos críticos, 4 altos y 1 medio, los mismos que en el hito 4.
+
+| Aviso | Veredicto | Qué se hace |
+| --- | --- | --- |
+| Falta explicar el uso de datos sensibles | Resuelto en la app: la pregunta dice qué se comparte y para qué antes de recoger nada, con sí y no iguales, y el detalle está en «Qué se comparte». El guard no lo ve: sigue señalando el manifiesto | Declararlo en la ficha, hito 7 |
+| Falta la política de privacidad | Real | Hito 7 |
+| Sin optimizar con R8 | Real | Hito 8 |
+| Prueba cerrada de 12 personas | Real, si la cuenta es personal y nueva | Fase 5 |
+| Permisos sin comprobar | Falso, como antes | Nada |
+| Credenciales sin cifrar | Falso, como antes: señala la CI | Nada |
+| Servicio de accesibilidad | Falso, como antes: es una sonda de pruebas | Nada |
+
+**Borrar los datos.** Se puede desde la app, sin cuenta. Si Google exige además una vía web se mira en el hito 7.
 
 ## Fechas que nos afectan
 

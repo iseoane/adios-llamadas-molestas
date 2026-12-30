@@ -17,7 +17,7 @@ Del 29/12/2026, sobre el borrador:
 | # | Decisión |
 | --- | --- |
 | 1 | Se comparten también las llamadas sin marcar, con los límites de [Qué llamadas se comparten](#qué-llamadas-se-comparten) |
-| 2 | Recibe los avisos de otros también quien no comparte, y puede apagarlo |
+| 2 | Recibe los avisos de otros también quien no comparte |
 | 3 | El grupo de prueba instala un fichero de la app con un código de invitación, sin Google Play |
 | 4 | **Pendiente:** quién figura como responsable de los datos y con qué contacto, que será público. Hace falta antes de tener datos de personas reales, no para programar |
 | 5 | La seguridad se revisa con la skill de Cloudflare, la web se hace con técnicas modernas y se vigilan las normas de las tiendas. Ver [Seguridad](#seguridad), [Desarrollo moderno](#desarrollo-moderno) y [Normas de las tiendas](#normas-de-las-tiendas) |
@@ -26,10 +26,10 @@ Del 29/12/2026, sobre el borrador:
 
 Incluido:
 
-- Permiso para compartir («Ayudar a otras personas»), apagado hasta que la persona lo acepta.
+- Permiso para compartir («Compartir con otros usuarios»), apagado hasta que la persona lo acepta.
 - Envío de las llamadas nuevas de quien acepta, y borrado de lo compartido.
 - Servidor: alta, recepción, reputación por número y lista de números marcados.
-- Descarga de la lista y avisos «Varias personas marcaron este número».
+- Descarga de la lista y avisos «Otros usuarios marcaron este número».
 - Silencio automático opcional de los móviles que marcó mucha gente.
 - Datos que necesitará la fase 4, sin calcular nada con ellos.
 - Web con la política de privacidad, el contacto y cómo reclamar un número mal marcado.
@@ -65,6 +65,7 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 - La agenda se comprueba **otra vez justo antes de enviar**. Sin permiso de contactos, o si la consulta falla, no se envía nada: tampoco los 400.
 - Las exclusiones miran el número, no solo esa llamada: si la persona dijo que lo conoce, o habló con él más de un minuto y no lo marcó, no sale ninguna de sus llamadas. Lo del minuto no vale para los 400, que no se pueden marcar: se comparten según la tabla.
 - Si una llamada ya enviada deja de cumplir la tabla, se pide borrarla. Eso se hace también sin permiso para compartir o sin poder mirar la agenda: es borrar, no enviar.
+- Al servidor no vuelve lo que vino de él: una llamada avisada por la lista de números marcados va sin `puntuacion`, y un fijo sin marcar que tenga ese aviso no se comparte, aunque el móvil también sospechara de él.
 - La selección vive en `shared` y es una función sin efectos, con una prueba por fila de la tabla.
 
 ### Cuándo se envía
@@ -89,7 +90,7 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 
 Nunca se envían: el número o el nombre de la persona, su agenda, el modelo del móvil, la ubicación, la duración exacta ni lo que dijo sobre devolver una llamada.
 
-El número de quien llama es un dato personal aunque sea de una empresa. Ningún texto dice que los datos sean anónimos: quien los envía va con un identificador aleatorio, y así se explica.
+El número de quien llama es un dato personal aunque sea de una empresa. Ningún texto dice que los datos sean anónimos: quien los envía va con un identificador aleatorio, y así lo explica la política de privacidad (hito 7).
 
 ### Identificador de quien comparte
 
@@ -101,9 +102,9 @@ El número de quien llama es un dato personal aunque sea de una empresa. Ningún
 ### Dejar de compartir
 
 - Apagar el interruptor para los envíos al momento y descarta lo pendiente.
-- La app pregunta entonces si se borra también lo ya compartido. «Borrar lo que compartí» sigue en Ajustes mientras quede algo.
+- Apagar no borra ni pregunta: lo ya compartido sigue hasta caducar. «Borrar lo que compartí» está en Ajustes mientras quede algo.
 - El borrado quita las llamadas y los identificadores del servidor, y rehace la reputación de los números afectados. Sin conexión, queda pendiente y se dice.
-- Desinstalar la app borra los secretos: lo compartido ya no se puede localizar y caduca a los 90 días. La pantalla de permiso lo advierte.
+- Desinstalar la app borra los secretos: lo compartido ya no se puede localizar y caduca a los 90 días. Lo advierte la política de privacidad (hito 7).
 
 ## Servidor
 
@@ -186,7 +187,7 @@ Al empezar la fase 4 habrá, como mucho, los últimos 90 días de llamadas. Bast
 | Número que la persona marcó | Como en la fase 2: manda su respuesta |
 
 - La puntuación es la mayor entre la del móvil y 80. Si la del móvil ya daba aviso por sí sola, suma 10, hasta 100.
-- El motivo va el primero: «Varias personas marcaron este número como publicidad o estafa».
+- El motivo va el primero: «Otros usuarios marcaron este número como publicidad o estafa».
 - La app nunca dice cuántas personas ni que el número incumple la norma.
 - Con la lista de hace más de 14 días no se avisa ni se silencia por ella.
 
@@ -200,7 +201,7 @@ Una llamada se silencia por este camino solo si se cumple todo:
 2. La agenda se ha comprobado y el número no está. **Si no se pudo comprobar, suena**, al contrario que lo que silenció la propia persona.
 3. La persona no dijo que lo conoce ni pulsó «Dejar de silenciar» en ese número.
 
-La llamada se registra como silenciada, con su motivo, y su detalle ofrece «Dejar de silenciar». El aviso dice «Llamada silenciada: la marcaron varias personas».
+La llamada se registra como silenciada, con su motivo, y su detalle ofrece «Dejar de silenciar». El aviso dice «Llamada silenciada: la marcaron otros usuarios».
 
 El filtro no puede esperar a la base. Los números para silenciar van en una copia compacta en `filesDir`, como `numeros_silenciados`, que solo existe con el interruptor encendido. Si no se puede leer a tiempo, la llamada suena. Se mide con 50.000 números.
 
@@ -215,7 +216,7 @@ Migración `3.sqm`, que conserva el historial, las respuestas y los números sil
 | `numero_remoto` | Número, si es para silenciar y versión |
 | `identificador` | Secreto, desde cuándo, si está retirado y hasta cuándo se conserva |
 
-Ajustes nuevos: `colaborar_desde_ms`, `recibir_lista` (verdadero), `silencio_colectivo` (falso) y `version_lista`. `colaborar` ya existe. `etiqueta_usuario.enviada` queda sin uso: el estado está en `envio`.
+Ajustes nuevos: `colaborar_desde_ms`, `silencio_colectivo` (falso), `version_lista` y `lista_bajada_ms`, cuándo se bajó bien la lista por última vez. `colaborar` ya existe. `etiqueta_usuario.enviada` queda sin uso: el estado está en `envio`.
 
 ## App Android
 
@@ -230,28 +231,16 @@ Ajustes nuevos: `colaborar_desde_ms`, `recibir_lista` (verdadero), `silencio_col
 
 Con los principios de `docs/03-pantallas-fase1.md`. Los textos definitivos se deciden con las capturas delante.
 
-**Bienvenida, último paso: «¿Quieres ayudar a otras personas?»**
+**«¿Compartes con otros usuarios?»** Es el último paso de la bienvenida. Lo que dice y en qué orden está en `docs/03-pantallas-fase1.md`, «Compartir con otros usuarios».
 
-- Para qué: «Tus llamadas de números desconocidos ayudan a avisar a otras personas.»
-- Qué se comparte:
-    - El número que te llamó
-    - El día y la hora, aproximada
-    - Si sonó, cuánto, y si contestaste
-    - Si la app sospechó y por qué
-    - Si nos dijiste que era publicidad o estafa
-- Qué no se comparte nunca: «Tu número ni tu nombre», «Tus contactos» y «Las llamadas de quien nos dices que conoces».
-- «Solo las llamadas a partir de ahora. Puedes dejarlo cuando quieras.»
-- Que dejar pasar los 400 a la app, en vez de bloquearlos antes, también ayuda.
-- Dos botones del mismo tamaño: «Sí, quiero ayudar» y «Ahora no». Ninguno viene elegido.
-
-La lista de la pantalla y los datos que se envían se comprueban juntos: una prueba falla si el envío lleva un campo que la pantalla no cuenta.
+La lista de «Qué se comparte» y los datos que se envían se comprueban juntos: cada línea declara sus campos (`DatoCompartido`) y una prueba falla si el envío lleva uno que ninguna cuenta. El `id`, que es al azar, se exceptúa.
 
 | Dónde | Cambio |
 | --- | --- |
-| Mis llamadas | Quien ya usaba la fase 2 ve una vez una tarjeta que ofrece ayudar, con «Ahora no» |
+| Mis llamadas | A quien terminó la bienvenida sin que se le preguntara le sale una tarjeta, hasta que decide |
 | Detalle | El motivo nuevo y, si se silenció por la lista, por qué y cómo deshacerlo |
-| Ajustes, «Otras personas» | Apartado nuevo: recibir avisos, ayudar, silenciar lo que marcan muchos, borrar lo compartido y cuándo se conectó la app por última vez |
-| Ajustes, «Más» | «La app no envía nada por su cuenta.» pasa a «La app solo comparte llamadas si tú quieres.», con un enlace a la política de privacidad |
+| Ajustes, «Compartir con otros» | Apartado nuevo: compartir o no, silenciar lo que marcan muchos y borrar lo compartido |
+| Ajustes, «Más» | «La app solo comparte llamadas si tú quieres.», con un enlace a la política de privacidad |
 
 ## Privacidad
 
@@ -295,7 +284,7 @@ La app se publica en la fase 5, pero lo que piden las tiendas condiciona ya la f
 
 | Norma | Qué hace la fase 3 |
 | --- | --- |
-| Avisar antes de recoger datos y pedir permiso expreso | El paso «¿Quieres ayudar a otras personas?» |
+| Avisar antes de recoger datos y pedir permiso expreso | La pregunta «¿Compartes con otros usuarios?» |
 | La ficha de seguridad de los datos coincide con lo que hace la app | Sale de la tabla de [Qué datos lleva cada llamada](#qué-datos-lleva-cada-llamada) |
 | Política de privacidad, también dentro de la app | Hito 7 |
 | Poder borrar los datos | «Borrar lo que compartí». En el hito 7 se comprueba si Google exige además una vía web, aunque la app no crea cuentas |
@@ -345,7 +334,7 @@ Cada uno se integra en `fase-3` con su pull request y la CI en verde.
 | 5. App: avisos y pantallas | Efecto de la lista, permiso y Ajustes. Capturas al autor |
 | 6. Silencio automático | Copia rápida, aviso previo y medida de tiempos |
 | 7. Web y privacidad | Páginas, borradores de la política y la EIPD, y declaraciones para Google |
-| 8. Puesta en marcha | Auditoría de seguridad completa, cuenta de Cloudflare, firma propia, R8, medidas reales y grupo de prueba. **Necesita al autor** |
+| 8. Puesta en marcha | Auditoría de seguridad completa, cuenta de Cloudflare, firma propia, `herramientas/crear-codigos.sh <cuántos>` (se ejecuta en el ordenador del autor con su sesión de Cloudflare, enseña los códigos una sola vez y guarda en el servidor solo su resumen), R8, medidas reales y grupo de prueba. **Necesita al autor** |
 
 Tareas de preparación, dentro del primer hito que las necesite:
 

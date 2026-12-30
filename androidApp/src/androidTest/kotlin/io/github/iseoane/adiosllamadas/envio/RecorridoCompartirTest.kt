@@ -105,14 +105,14 @@ class RecorridoCompartirTest {
                 compartir.borrarLoCompartido()
             }
             delay(5.seconds)
-            assertFalse("Compartir tiene que quedar apagado", compartir.sincronizador.haDejadoDeValer())
-            assertTrue("El borrado tiene que quedar pendiente", compartir.sincronizador.hayAlgoCompartido())
+            assertFalse("Compartir tiene que quedar apagado", compartir.sincronizador.comparte().codigoNoVale)
+            assertTrue("El borrado tiene que quedar pendiente", compartir.sincronizador.comparte().porBorrar)
             assertTrue(hayEnvioPendiente())
         } finally {
             red(true)
         }
         // Lo manda WorkManager: aquí no se abre la app ni se llama a sincronizar().
-        esperar("el borrado") { !compartir.sincronizador.hayAlgoCompartido() }
+        esperar("el borrado") { !compartir.sincronizador.comparte().porBorrar }
     }
 
     private fun fase(probar: suspend () -> Unit) = runBlocking { withTimeout(5.minutes) { probar() } }

@@ -141,7 +141,7 @@ class ModeloAjustesTest {
     private fun modelo(
         silenciados: RepositorioSilenciados = this.silenciados,
         ajustes: () -> RepositorioAjustes = { repositorio },
-    ) = ModeloAjustes(ajustes) { silenciados }.also { modelos += it }
+    ) = ModeloAjustes(ajustes, { silenciados }).also { modelos += it }
 
     private fun silenciarLosDos() = runBlocking {
         silenciados.silenciar(NUMERO, 1)

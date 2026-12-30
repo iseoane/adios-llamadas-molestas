@@ -63,6 +63,8 @@ class ReglaRespuestaUsuarioTest {
 
         override fun eventosDesde(desde: Instant) = emptyList<EventoLlamada>()
 
+        override fun enLista(llamada: LlamadaEntrante) = false
+
         override fun respuestaPara(llamada: LlamadaEntrante) = respuesta?.let {
             EtiquetaUsuario(1, 1, llamada.numero.nacional, it, 0, 0, soloLocal = false)
         }

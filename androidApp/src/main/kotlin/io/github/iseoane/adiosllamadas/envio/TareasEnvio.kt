@@ -54,7 +54,16 @@ class ProgramadorEnvios(
         val pendientes = reintentos()
         val enMarcha = pendientes.any { it.state == WorkInfo.State.RUNNING }
         if (enMarcha && pendientes.size > 1) return
-        val politica = if (enMarcha) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE
+        dejarReintento(if (enMarcha) ExistingWorkPolicy.APPEND_OR_REPLACE else ExistingWorkPolicy.REPLACE)
+        if (!enMarcha) return
+        // El que estaba en marcha ha podido pedir que lo repitan sin ver el relevo, que esperaría tanto como él.
+        val acabado = gestor.getWorkInfosForUniqueWorkFlow(REINTENTO).first { tareas ->
+            tareas.none { it.state == WorkInfo.State.RUNNING }
+        }
+        if (acabado.count { !it.state.isFinished } > 1) dejarReintento(ExistingWorkPolicy.REPLACE)
+    }
+
+    private suspend fun dejarReintento(politica: ExistingWorkPolicy) {
         val tarea =
             pasada(REINTENTO)
                 .setInitialDelay(WorkRequest.DEFAULT_BACKOFF_DELAY_MILLIS, TimeUnit.MILLISECONDS)

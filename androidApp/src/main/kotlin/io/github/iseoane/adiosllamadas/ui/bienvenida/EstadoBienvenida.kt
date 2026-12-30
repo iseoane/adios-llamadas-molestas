@@ -39,6 +39,9 @@ data class EstadoBienvenida(
 /** El índice del paso que cierra la bienvenida, el de los bloqueos ajenos, detrás de los permisos. */
 val PASO_FINAL = Paso.entries.size
 
+/** El índice del paso que pregunta si avisar a otros usuarios, cuando se pregunta. */
+val PASO_AVISAR = PASO_FINAL + 1
+
 /**
  * El paso que se ve: el primero sin conceder desde [posicion], o [PASO_FINAL] si no queda ninguno. Sin el
  * rol se ve siempre el primero, que es obligatorio.
@@ -49,8 +52,12 @@ fun EstadoBienvenida.pasoEnPantalla(posicion: Int) = if (!puedeContinuar) {
     (posicion until PASO_FINAL).firstOrNull { this[Paso.entries[it]] != EstadoPaso.HECHO } ?: PASO_FINAL
 }
 
-/** El paso al que lleva «Atrás» desde [indice]: el anterior sin conceder, o nulo si no hay ninguno. */
+/**
+ * El paso al que lleva «Atrás» desde [indice]: el anterior sin conceder, o nulo si no hay ninguno. Desde
+ * [PASO_AVISAR], siempre [PASO_FINAL].
+ */
 fun EstadoBienvenida.pasoAnterior(indice: Int): Int? {
+    if (indice == PASO_AVISAR) return PASO_FINAL
     val anteriores = indice - 1 downTo 0
     return anteriores.firstOrNull { this[Paso.entries[it]] != EstadoPaso.HECHO }
 }

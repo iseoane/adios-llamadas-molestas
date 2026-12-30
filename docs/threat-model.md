@@ -61,7 +61,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 
 ### S1 Qué sale del móvil
 
-- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/datos/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/Dependencias.kt`, `androidApp/src/*/res/xml/configuracion_red.xml`, `androidApp/build.gradle.kts`
+- paths: `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/datos/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/envio/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/ui/avisar/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/ui/ajustes/**`, `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/Dependencias.kt`, `androidApp/src/*/res/xml/configuracion_red.xml`, `androidApp/build.gradle.kts`
 - reached by: P1, P6, P7
 - input: el número y las horas de las llamadas, que elige quien llama; las respuestas de la persona; las respuestas del servidor.
 - invariants:
@@ -69,17 +69,19 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
   - I2 De un número de la agenda, que la persona dice que conoce o que silenció a mano no se envía nada, y lo enviado antes se da de baja mientras su secreto sirva. La agenda de lo ya enviado se mira en cada envío, también sin permiso para compartir o sin secreto en vigor; si no se puede mirar, no se borra ni se envía nada por ello. Sin permiso no se mira la de lo que no se ha enviado. Enforced: `SelectorEnvio.kt` `seComparte`; `datos/RepositorioEnvios.kt` `leerNumero`.
   - I3 Una llamada sin respuesta espera 24 horas antes de salir. Enforced: `SelectorEnvio.kt` `enPlazo`.
   - I4 Solo salen los campos de `LlamadaCompartida`, y nunca una respuesta que no sea publicidad o estafa. Enforced: `LlamadaCompartida.kt` `aJson`; `SelectorEnvio.kt` `respuestaACompartir`.
-  - I5 No se envía nada que cuente que la persona devolvió la llamada, habló antes con ese número o ya lo había marcado: ni en `senales` ni a través de `puntuacion`. Enforced: `SelectorEnvio.kt` `cuentaLoQueNoSeComparte`.
+  - I5 No se envía nada que cuente que la persona devolvió la llamada, habló antes con ese número o ya lo había marcado: ni en `senales` ni a través de `puntuacion`. Tampoco vuelve lo que vino del servidor: una llamada avisada por la lista va sin `puntuacion`, y un fijo sin marcar con ese aviso no se comparte. Enforced: `SelectorEnvio.kt` `cuentaLoQueNoSeComparte`, `contoLaLista`, `avisoPropio`.
   - I24 Una marca retirada que no se puede corregir se borra del servidor con su llamada. Enforced: `SelectorEnvio.kt` `retirarMarca`.
   - I25 Sin un secreto en vigor solo salen bajas. Apagar compartir o pedir el borrado mientras el encendido espera a una pasada, o a mitad del alta, no lo deja encendido. Si todavía no se había creado el secreto, no se crea; tampoco se renueva después de pedir el borrado. El permiso retirado y el borrado pedido se guardan a la vez. Enforced: `Sincronizador.kt` `enviar`, `activar`, `renovar`; `datos/AjustesCompartir.kt` `retirarPermisoYPedirBorrado`.
   - I26 El secreto no aparece en ningún texto ni excepción de la app, y solo va en la cabecera o en la renovación. Enforced: `datos/EstadoIdentificador.kt` `Secreto`; `ClienteServidor.kt` `PeticionHttp`.
   - I27 Un secreto se guarda antes de mandarlo y cada envío antes de hacerlo: si se pierde la respuesta, nada queda en el servidor sin poder borrarse. Enforced: `datos/RepositorioIdentificadores.kt` `pendiente`; `datos/RepositorioEnvios.kt` `anotar`.
-  - I28 De la lista se comprueban el tamaño, el formato y el tipo de cada número; con algo inesperado se conserva la anterior. Enforced: `ListaRemota.kt` `ListaRemota.deJson`.
+  - I28 De la lista se comprueban el tamaño, el formato y el tipo de cada número; con algo inesperado se conserva la anterior. Una respuesta muy anidada, a la lista o a un envío, no vale: la biblioteca de JSON corta a una profundidad fija, sin agotar la pila. Enforced: `ListaRemota.kt` `ListaRemota.deJson`; `ClienteServidor.kt` `pedir`; `kotlinx.serialization` `maxNestingDepth`.
   - I29 La versión publicable solo habla con HTTPS: no se compila con otra dirección y su manifiesto no admite tráfico sin cifrar. La de depuración admite además HTTP, solo a `127.0.0.1`. Enforced: `androidApp/build.gradle.kts` `comprobarDireccionPublicable`; `res/xml/configuracion_red.xml`.
   - I30 La conexión no sigue redirecciones, no guarda caché ni cookies, no dice el modelo del móvil, no admite respuestas de más de 6 MiB ya descomprimidas y no espera sin fin. Enforced: `envio/ConexionHttp.kt`.
   - I31 De un fallo al conectar o al enviar solo se registra su tipo: ni la dirección, ni el cuerpo, ni el secreto, ni un número. Enforced: `Dependencias.kt` `anotarFalloConexion`; `envio/TareasEnvio.kt` `TrabajoSincronizar`.
   - I32 El secreto son 32 bytes de `SecureRandom` y está en la base privada de la app, fuera de las copias (I10). Enforced: `Dependencias.kt` `compartir`.
   - I33 Sin dirección al compilar no hay peticiones ni tareas programadas, tampoco las que dejara una versión anterior. Enforced: `Dependencias.kt` `prepararEnvios`; `envio/TareasEnvio.kt` `sincronizarLaApp`.
+  - I37 Compartir solo se pide con «Sí, compartir» o con «Compartir», en Ajustes. «Ahora no» y apagar lo dejan apagado siempre, se pidiera desde donde se pidiera; «Atrás» o salir de la pantalla, si se esperaba respuesta. Salir del apartado de Ajustes no cancela lo pedido. Con un borrado pedido entretanto no se pide otro código. El código de invitación no va a ningún registro. Enforced: `ui/avisar/ModeloAvisar.kt`; `shared` `envio/Compartir.kt`.
+  - I38 Lo compartido solo se borra desde la pantalla con «Sí, borrar», y no antes de un segundo desde que se abre: dos pulsaciones seguidas sobre el enlace no borran, tampoco sin animaciones. Apagar no pide el borrado. «Borrado.» solo sale sin ningún secreto por borrar y tras ver guardada la petición; si no se puede guardar, se dice. Enforced: `ui/ajustes/RutaAjustes.kt` `ConfirmacionDeBorrado`; `shared` `envio/Compartir.kt` `borrarLoCompartido`, `estado`.
 - sinks: el cuerpo y la cabecera de las peticiones al servidor; la base de datos del móvil.
 
 ### S2 Lo que recibe el servidor
@@ -106,14 +108,15 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 
 ### S3 La llamada que entra
 
-- paths: `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/filtrado/**`, `androidApp/src/main/AndroidManifest.xml`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/FiltroLlamadas.kt`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/NormalizadorTelefono.kt`
-- reached by: P1, P4
-- input: el número que se muestra; los avisos que otra app pueda mandar a los componentes abiertos.
+- paths: `androidApp/src/main/kotlin/io/github/iseoane/adiosllamadas/filtrado/**`, `androidApp/src/main/AndroidManifest.xml`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/FiltroLlamadas.kt`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/NormalizadorTelefono.kt`, `shared/src/commonMain/kotlin/io/github/iseoane/adiosllamadas/MotorReglas.kt`
+- reached by: P1, P4, P6
+- input: el número que se muestra; los avisos que otra app pueda mandar a los componentes abiertos; la lista de números marcados.
 - invariants:
   - I9 Solo el sistema puede usar el servicio de filtrado. Enforced: `androidApp/src/main/AndroidManifest.xml` `BIND_SCREENING_SERVICE`.
   - I10 Los datos de la app no entran en las copias de seguridad ni en el paso a otro móvil. Enforced: `androidApp/src/main/AndroidManifest.xml` `allowBackup`, `dataExtractionRules`.
   - I34 La app no declara ningún permiso que no esté en la lista escrita, tampoco los que traiga una biblioteca. Enforced: `androidApp/build.gradle.kts` `ComprobarPermisos`.
   - I35 Una llamada que entra no prepara WorkManager ni espera al servidor. Enforced: `androidApp/src/main/AndroidManifest.xml` `WorkManagerInitializer`; `AplicacionAdiosLlamadas.kt`.
+  - I36 La lista de números marcados solo cambia el aviso: se mira después de responder, así que no silencia ni cuelga. No cuenta sobre un número que la persona dijo que conoce o que marcó, ni pasados 14 días sin bajarla bien. Si no se puede mirar, la llamada se trata como sin lista. Enforced: `FiltroLlamadas.kt` `puntuado`; `MotorReglas.kt` `evaluar`; `datos/RepositorioLista.kt` `estaEnLista`; `datos/ContextoHistorial.kt` `enLista`.
 - sinks: silenciar o rechazar la llamada; el historial; los avisos.
 
 ### S4 El repositorio y la CI

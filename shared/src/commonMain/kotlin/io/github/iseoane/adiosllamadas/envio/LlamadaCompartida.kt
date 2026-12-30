@@ -23,6 +23,15 @@ enum class ConversacionCompartida {
     LARGA,
 }
 
+/** Cada cosa que «Qué se comparte» cuenta a la persona, con los [campos] de [LlamadaCompartida.aJson] que explica. */
+enum class DatoCompartido(
+    val campos: Set<String>,
+) {
+    NUMERO_Y_HORA(setOf("numero", "hora", "orden")),
+    COMO_FUE(setOf("resultado", "conversacion", "timbre_s")),
+    SOSPECHA(setOf("respuesta", "puntuacion", "senales")),
+}
+
 /**
  * Todo lo que sale del móvil sobre una llamada. La forma exacta está en `contrato/README.md`.
  *
