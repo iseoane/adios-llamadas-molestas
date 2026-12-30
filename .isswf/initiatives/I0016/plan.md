@@ -33,6 +33,8 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - 2026-12-30: J002, tras la revisión V001 (coordinador). Si la persona sale de la pregunta mientras espera, por ejemplo al tocar un aviso, compartir queda apagado y se le vuelve a preguntar. «Ahora no» apaga siempre. J004 lo comprueba con un aviso real en su recorrido.
 - 2026-12-30: Capturas de J002 (coordinador). Enseñadas al autor en una sola página, con la pregunta «¿Te parecen bien?», también por la línea cambiada. A la vez se le preguntó si J003 podía empezar con otra sesión suya en el equipo. El autor respondió: "Ok y ok". [Copia](jobs/J002/capturas/).
 - 2026-12-30: J003 (coordinador). El boceto no dibuja qué pasa si el código deja de valer. Se dice en la misma tarjeta, sin otra pantalla ni otro botón: «Tu código ya no vale. Enciende para poner otro.». El autor lo ve en las capturas de J003.
+- 2026-12-30: J003 (coordinador). Las filas de Ajustes van más juntas cuando sale la nueva, para que las seis quepan en un móvil pequeño. El reintento de un envío ya no hereda la espera de otro: salió al repetir las pruebas de pantalla con el emulador cargado.
+- 2026-12-30: Capturas de J003 (coordinador). Enseñadas al autor en una sola página, con dos preguntas: "¿Te parecen bien las pantallas de Ajustes?" y "¿Empiezo J004 (borrar lo compartido) con tu otra sesión abierta en el equipo?". Sin responder todavía. [Copia](jobs/J003/capturas/).
 
 ## Before the start
 
@@ -122,13 +124,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J004
 
-- Status: pending
+- Status: awaiting-human
 - Size: S: un solo recorrido, borrar lo compartido, con su aviso previo y su estado pendiente.
 - Objective: Cada persona puede borrar lo que compartió y sabe si ya está borrado o sigue pendiente.
 - Depends on: J003
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
-- Blocker: None.
-- Next step: Preparar el encargo al cerrar J003.
+- Blocker: El autor tiene que decir si se empieza con su otra sesión abierta en el equipo, y si las pantallas de J003 le parecen bien.
+- Next step: Con su respuesta, preparar el encargo.
 
 ### Acceptance
 
