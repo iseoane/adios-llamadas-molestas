@@ -34,7 +34,9 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - 2026-12-30: Capturas de J002 (coordinador). Enseñadas al autor en una sola página, con la pregunta «¿Te parecen bien?», también por la línea cambiada. A la vez se le preguntó si J003 podía empezar con otra sesión suya en el equipo. El autor respondió: "Ok y ok". [Copia](jobs/J002/capturas/).
 - 2026-12-30: J003 (coordinador). El boceto no dibuja qué pasa si el código deja de valer. Se dice en la misma tarjeta, sin otra pantalla ni otro botón: «Tu código ya no vale. Enciende para poner otro.». El autor lo ve en las capturas de J003.
 - 2026-12-30: J003 (coordinador). Las filas de Ajustes van más juntas cuando sale la nueva, para que las seis quepan en un móvil pequeño. El reintento de un envío ya no hereda la espera de otro: salió al repetir las pruebas de pantalla con el emulador cargado.
-- 2026-12-30: Capturas de J003 (coordinador). Enseñadas al autor en una sola página, con dos preguntas: "¿Te parecen bien las pantallas de Ajustes?" y "¿Empiezo J004 (borrar lo compartido) con tu otra sesión abierta en el equipo?". Sin responder todavía. [Copia](jobs/J003/capturas/).
+- 2026-12-30: Capturas de J003 (coordinador). Enseñadas al autor en una sola página, con dos preguntas: "¿Te parecen bien las pantallas de Ajustes?" y "¿Empiezo J004 (borrar lo compartido) con tu otra sesión abierta en el equipo?". Respuesta, abajo. [Copia](jobs/J003/capturas/).
+- 2026-12-30: Respuesta a las capturas de J003. El autor respondió: "Avisar a otros usuarios?? Es compartir con ellos no?? Por lo demás ok". Las pantallas quedan aprobadas y J004 empieza con su otra sesión abierta. J004 cambia el nombre a compartir en todas las pantallas (coordinador): «Compartir con otros usuarios», el interruptor «Compartir», «¿Compartes con otros usuarios?», «Sí, compartir» y «Gracias por compartir». La frase de la pregunta añade «para avisarles», para no perder el motivo. En la lista de Ajustes, «Compartir con otros», que cabe en una línea.
+- 2026-12-30: J004 (coordinador). El boceto no dice qué se ve cuando el borrado termina. La tarjeta que decía que estaba pedido pasa a «Borrado.» hasta salir. El autor lo ve en las capturas de J004.
 
 ## Before the start
 
@@ -124,17 +126,17 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J004
 
-- Status: awaiting-human
+- Status: in-progress
 - Size: S: un solo recorrido, borrar lo compartido, con su aviso previo y su estado pendiente.
 - Objective: Cada persona puede borrar lo que compartió y sabe si ya está borrado o sigue pendiente.
 - Depends on: J003
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
-- Blocker: El autor tiene que decir si se empieza con su otra sesión abierta en el equipo, y si las pantallas de J003 le parecen bien.
-- Next step: Con su respuesta, preparar el encargo.
+- Blocker: None.
+- Next step: Despachar el worker (A001) y comprobar su candidato.
 
 ### Acceptance
 
-- «Borrar lo que compartí» es una línea discreta al final de «Avisar a otros usuarios», sin botón destacado, y solo sale mientras quede algo. Con TalkBack y con la letra al 200 % se encuentra y se lee igual que lo demás.
+- «Borrar lo que compartí» es una línea discreta al final de «Compartir con otros usuarios», sin botón destacado, y solo sale mientras quede algo. Con TalkBack y con la letra al 200 % se encuentra y se lee igual que lo demás.
 - Antes de borrar se dice que ya no servirá para avisar a otros y que volver pedirá otro código. Apagar nunca borra.
 - Sin conexión, el borrado queda pendiente y se dice; al volver la red se completa y deja de salir.
 - Se prueba con un envío en marcha, con uno esperando un reintento y sin ninguno.
