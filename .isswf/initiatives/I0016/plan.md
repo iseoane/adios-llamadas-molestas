@@ -43,13 +43,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: una regla nueva en `shared` y su motivo en el aviso y el detalle; cuidado con no retrasar la respuesta a la llamada.
 - Objective: Un número marcado por varias personas suena y recibe su aviso, con el motivo delante.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Integrar en `initiative/I0016`: revisado sin fallos (V001 y V002), con sus capturas y sus llamadas 400.
+- Next step: None.
 
 ### Acceptance
 
@@ -59,6 +59,11 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Consultar la lista no retrasa la respuesta: las 30 llamadas 400 de prueba, comparadas con la versión anterior en el mismo emulador.
 - Lo que sube la lista no se envía al servidor: ni la puntuación, ni un fijo que solo tenga aviso por ella.
 - Una respuesta del servidor con miles de listas anidadas no tumba la app.
+
+### Evidence
+
+- V002 pass; isswf-verify job pasa en 6e8d2a9; avisos y detalle vistos en alm_api29; 500 llamadas 400 sin que suene ninguna
+- merge risk: low (V002)
 
 ## J002
 
