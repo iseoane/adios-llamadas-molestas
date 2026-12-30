@@ -31,7 +31,8 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - 2026-12-30: Otra sesión en el equipo. El coordinador preguntó si empezaba J002 con otra sesión del autor (isSWF) trabajando, unos 5 GB libres y el riesgo de repetir una ejecución. El autor respondió: "Sí, empieza ya". Vale para J002.
 - 2026-12-30: J002 (coordinador). Las pantallas aprobadas ya no explican el identificador aleatorio ni que, tras desinstalar, no se puede borrar. Los explicará la política de privacidad (hito 7).
 - 2026-12-30: J002, tras la revisión V001 (coordinador). Si la persona sale de la pregunta mientras espera, por ejemplo al tocar un aviso, compartir queda apagado y se le vuelve a preguntar. «Ahora no» apaga siempre. J004 lo comprueba con un aviso real en su recorrido.
-- 2026-12-30: Capturas de J002 (coordinador). Enseñadas al autor en una sola página, con la pregunta «¿Te parecen bien?», también por la línea cambiada. Respuesta pendiente: J003 no empieza sin ella. [Copia](jobs/J002/capturas/).
+- 2026-12-30: Capturas de J002 (coordinador). Enseñadas al autor en una sola página, con la pregunta «¿Te parecen bien?», también por la línea cambiada. A la vez se le preguntó si J003 podía empezar con otra sesión suya en el equipo. El autor respondió: "Ok y ok". [Copia](jobs/J002/capturas/).
+- 2026-12-30: J003 (coordinador). El boceto no dibuja qué pasa si el código deja de valer. Se dice en la misma tarjeta, sin otra pantalla ni otro botón: «Tu código ya no vale. Enciende para poner otro.». El autor lo ve en las capturas de J003.
 
 ## Before the start
 
@@ -97,13 +98,13 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ## J003
 
-- Status: pending
+- Status: in-progress
 - Size: M: un apartado de Ajustes con su interruptor, y retirar el ajuste de recibir la lista; se cruza con el envío en segundo plano.
 - Objective: En Ajustes, «Avisar a otros usuarios» permite encender y apagar compartir, y todo el mundo recibe los avisos.
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Preparar el encargo cuando el autor haya visto las capturas de J002.
+- Next step: Programar el apartado (A001).
 
 ### Acceptance
 
