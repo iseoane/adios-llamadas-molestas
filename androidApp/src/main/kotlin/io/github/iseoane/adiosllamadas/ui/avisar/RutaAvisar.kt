@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.avisar
 
-import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -12,11 +11,7 @@ import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
 @Composable
 fun RutaAvisar(
     preferencias: PreferenciasBienvenida,
-    @StringRes textoFinal: Int,
-    alTerminar: () -> Unit,
-    alAtras: () -> Unit,
-    arriba: @Composable () -> Unit = {},
-    atender: (() -> Unit) -> Unit = { it() },
+    marco: MarcoAvisar,
 ) {
     val dependencias = (LocalContext.current.applicationContext as AplicacionAdiosLlamadas).dependencias
     val modelo =
@@ -29,5 +24,5 @@ fun RutaAvisar(
                 alFallar = dependencias::anotarFalloCompartir,
             )
         }
-    PantallaAvisar(modelo, textoFinal, alTerminar, alAtras, arriba, atender)
+    PantallaAvisar(modelo, marco)
 }

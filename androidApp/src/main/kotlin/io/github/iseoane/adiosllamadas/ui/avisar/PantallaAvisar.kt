@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -55,50 +54,42 @@ import io.github.iseoane.adiosllamadas.ui.componentes.conPausa
 import io.github.iseoane.adiosllamadas.ui.tema.Letra
 import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
-/**
- * La pregunta, «Qué se comparte», el código y las gracias. [textoFinal] es el botón de las gracias; [alTerminar]
- * se llama con la decisión tomada y [alAtras] al volver atrás sin tomarla. [arriba] es el progreso de la
- * bienvenida, y [atender], su pausa entre pulsaciones.
- */
+/** La pregunta, «Qué se comparte», el código y las gracias. */
 @Composable
 fun PantallaAvisar(
     modelo: ModeloAvisar,
-    @StringRes textoFinal: Int,
-    alTerminar: () -> Unit,
-    alAtras: () -> Unit,
-    arriba: @Composable () -> Unit = {},
-    atender: (() -> Unit) -> Unit = { it() },
+    marco: MarcoAvisar,
 ) {
     val paso = modelo.paso
     val pausa = conPausa(paso)
-    val pulsar = { accion: () -> Unit -> atender { pausa(accion) } }
+    val pulsar = { accion: () -> Unit -> marco.atender { pausa(accion) } }
     val atras = {
         if (!modelo.atras()) {
-            if (paso == PasoAvisar.GRACIAS) alTerminar() else alAtras()
+            if (paso == PasoAvisar.GRACIAS) marco.alTerminar() else marco.alAtras()
         }
     }
     BackHandler(onBack = atras)
     val ahoraNo = {
         pulsar {
             modelo.ahoraNo()
-            alTerminar()
+            marco.alTerminar()
         }
     }
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         // Cada pantalla empieza arriba y con el foco en su título.
         key(paso) {
             when (paso) {
-                PasoAvisar.PREGUNTA -> Pregunta(modelo, arriba, pulsar, ahoraNo)
+                PasoAvisar.PREGUNTA -> Pregunta(modelo, marco.arriba, pulsar, ahoraNo)
 
                 PasoAvisar.DETALLE -> QueSeComparte(alVolver = atras)
 
-                PasoAvisar.CODIGO -> Codigo(modelo, arriba, pulsar, ahoraNo)
+                PasoAvisar.CODIGO -> Codigo(modelo, marco.arriba, pulsar, ahoraNo)
 
                 PasoAvisar.GRACIAS ->
-                    Pagina(arriba, botones = {
+                    Pagina(marco.arriba, botones = {
                         BotonPrincipal(
-                            stringResource(textoFinal),
-                            { pulsar(alTerminar) },
+                            stringResource(marco.textoFinal),
+                            { pulsar(marco.alTerminar) },
                             estilo = EstilosBoton.final,
                         )
                     }) {
@@ -151,7 +142,6 @@ private fun Codigo(
     pulsar: (() -> Unit) -> Unit,
     ahoraNo: () -> Unit,
 ) {
-    val titulo = stringResource(R.string.codigo_titulo)
     val seguir = { pulsar(modelo::seguir) }
     Pagina(arriba, botones = {
         BotonPrincipal(
@@ -163,12 +153,12 @@ private fun Codigo(
         BotonContorno(stringResource(R.string.ahora_no), icono = null, ahoraNo, Modifier.fillMaxWidth())
     }) {
         Dibujo(R.drawable.ic_personas)
-        TituloDePaso(titulo, TextAlign.Center)
+        TituloDePaso(stringResource(R.string.codigo_titulo), TextAlign.Center)
         val colores = Tema.colores
         OutlinedTextField(
             value = modelo.codigo,
             onValueChange = { modelo.codigo = it },
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = titulo },
+            modifier = Modifier.fillMaxWidth(),
             readOnly = modelo.esperando,
             textStyle = Letra.dato.copy(letterSpacing = 4.sp),
             isError = modelo.fallo == FalloAvisar.CODIGO_NO_VALE,

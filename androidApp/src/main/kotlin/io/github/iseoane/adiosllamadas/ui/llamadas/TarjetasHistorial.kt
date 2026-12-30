@@ -147,6 +147,13 @@ private fun Recuento(
     }
 }
 
+/** Lo que se puede hacer en «Mis llamadas». */
+class AccionesHistorial(
+    val abrir: (Long) -> Unit,
+    val llegarAlFinal: () -> Unit,
+    val ajustes: () -> Unit,
+)
+
 /** Lo que se puede hacer con la tarjeta que ofrece avisar a otros usuarios. */
 class OfertaDeAvisar(
     val alVer: () -> Unit,

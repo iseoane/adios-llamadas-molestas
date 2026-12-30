@@ -41,22 +41,20 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 fun PantallaHistorial(
     historial: Lectura<Historial>?,
     permisos: EstadoBienvenida,
-    alAbrir: (Long) -> Unit,
-    alLlegarAlFinal: () -> Unit,
-    alAjustes: () -> Unit,
+    acciones: AccionesHistorial,
     oferta: OfertaDeAvisar? = null,
 ) {
     Surface(Modifier.fillMaxSize(), color = Tema.colores.fondo, contentColor = Tema.colores.tinta) {
         Column(Modifier.safeDrawingPadding()) {
-            Cabecera(alAjustes)
+            Cabecera(acciones.ajustes)
             // La lista se crea ya con datos: vacía, perdería la posición guardada.
             when (historial) {
-                is Lectura.Hecha -> Lista(historial.valor, permisos, alAbrir, alLlegarAlFinal, alAjustes, oferta)
+                is Lectura.Hecha -> Lista(historial.valor, permisos, acciones, oferta)
 
                 Lectura.Fallida -> {
                     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
                         // Sin leer las llamadas no se dice que la app protege; lo que falta, sí.
-                        if (!permisos.completa) TarjetaEstado(permisos, resumen = null, alAjustes)
+                        if (!permisos.completa) TarjetaEstado(permisos, resumen = null, acciones.ajustes)
                         AvisoFalloLectura(Modifier.padding(horizontal = 8.dp))
                     }
                 }
@@ -89,9 +87,7 @@ private fun Cabecera(alAjustes: () -> Unit) {
 private fun Lista(
     historial: Historial,
     permisos: EstadoBienvenida,
-    alAbrir: (Long) -> Unit,
-    alLlegarAlFinal: () -> Unit,
-    alAjustes: () -> Unit,
+    acciones: AccionesHistorial,
     oferta: OfertaDeAvisar?,
 ) {
     LazyColumn(
@@ -99,10 +95,10 @@ private fun Lista(
         contentPadding = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item(key = "estado") { TarjetaEstado(permisos, historial.resumen, alAjustes) }
+        item(key = "estado") { TarjetaEstado(permisos, historial.resumen, acciones.ajustes) }
         oferta?.let { item(key = "avisar") { TarjetaAvisar(it) } }
         historial.pendiente?.let { llamada ->
-            item(key = "pendiente") { AccesoPregunta(llamada, alPulsar = { alAbrir(llamada.id) }) }
+            item(key = "pendiente") { AccesoPregunta(llamada, alPulsar = { acciones.abrir(llamada.id) }) }
         }
         if (historial.dias.isEmpty()) {
             item(key = "vacio") { Vacio() }
@@ -116,12 +112,12 @@ private fun Lista(
                 )
             }
             items(dia.llamadas, key = { it.id }) { llamada ->
-                Fila(historial.calendario, llamada, alPulsar = { alAbrir(llamada.id) })
+                Fila(historial.calendario, llamada, alPulsar = { acciones.abrir(llamada.id) })
             }
         }
         if (historial.hayMas) {
             // Al asomar el final se piden las siguientes.
-            item(key = "mas") { LaunchedEffect(historial.cargadas) { alLlegarAlFinal() } }
+            item(key = "mas") { LaunchedEffect(historial.cargadas) { acciones.llegarAlFinal() } }
         }
     }
 }

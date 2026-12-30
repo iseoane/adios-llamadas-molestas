@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.avisar
 
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +22,19 @@ class PeticionesAvisar(
     val desactivar: suspend () -> Unit,
     /** Cuántas veces se ha pedido borrar lo compartido. */
     val borrados: () -> Int,
+)
+
+/**
+ * Lo que rodea a la decisión según desde dónde se llega. [textoFinal] es el botón de las gracias; [alTerminar]
+ * se llama con la decisión tomada y [alAtras] al volver atrás sin tomarla. [arriba] es el progreso de la
+ * bienvenida, y [atender], su pausa entre pulsaciones.
+ */
+class MarcoAvisar(
+    @get:StringRes val textoFinal: Int,
+    val alTerminar: () -> Unit,
+    val alAtras: () -> Unit,
+    val arriba: @Composable () -> Unit = {},
+    val atender: (() -> Unit) -> Unit = { it() },
 )
 
 private val CODIGO_VALIDO = Regex("[A-Z0-9]{8}")

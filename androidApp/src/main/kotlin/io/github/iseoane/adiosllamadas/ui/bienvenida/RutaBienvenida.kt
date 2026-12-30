@@ -6,6 +6,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
 import io.github.iseoane.adiosllamadas.R
+import io.github.iseoane.adiosllamadas.ui.avisar.MarcoAvisar
 import io.github.iseoane.adiosllamadas.ui.avisar.RutaAvisar
 
 /** Une la pantalla de bienvenida con el rol, los permisos y los ajustes del sistema. */
@@ -29,14 +30,9 @@ fun RutaBienvenida(
         avisar =
         if (preguntar) {
             { paso ->
-                RutaAvisar(
-                    preferencias,
-                    textoFinal = R.string.empezar,
-                    alTerminar = terminar,
-                    alAtras = paso.alAtras,
-                    arriba = paso.progreso,
-                    atender = paso.atender,
-                )
+                val marco =
+                    MarcoAvisar(R.string.empezar, terminar, paso.alAtras, paso.progreso, paso.atender)
+                RutaAvisar(preferencias, marco)
             }
         } else {
             null

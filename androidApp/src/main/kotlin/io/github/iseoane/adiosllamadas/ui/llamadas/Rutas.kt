@@ -37,7 +37,10 @@ fun RutaHistorial(
     val permisos by recordarEstadoPermisos(preferencias)
 
     // A quien terminó la bienvenida sin que se le preguntara.
-    fun tocaOfrecer() = aplicacion.dependencias.compartir != null && preferencias.terminada && !preferencias.avisarDecidido
+    fun tocaOfrecer(): Boolean {
+        val sinDecidir = preferencias.terminada && !preferencias.avisarDecidido
+        return sinDecidir && aplicacion.dependencias.compartir != null
+    }
     var ofrecer by remember { mutableStateOf(tocaOfrecer()) }
     LifecycleResumeEffect(preferencias) {
         ofrecer = tocaOfrecer()
@@ -53,14 +56,8 @@ fun RutaHistorial(
                 ofrecer = false
             },
         )
-    PantallaHistorial(
-        historial,
-        permisos,
-        alAbrir,
-        alLlegarAlFinal = modelo::cargarMas,
-        alAjustes = alAjustes,
-        oferta = oferta.takeIf { ofrecer },
-    )
+    val acciones = AccionesHistorial(alAbrir, llegarAlFinal = modelo::cargarMas, ajustes = alAjustes)
+    PantallaHistorial(historial, permisos, acciones, oferta.takeIf { ofrecer })
 }
 
 /** Une el detalle de la llamada [id] con la base. [alVolver] se llama también si la llamada no existe. */

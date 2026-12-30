@@ -16,6 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.notificaciones.AvisoAbierto
+import io.github.iseoane.adiosllamadas.ui.avisar.MarcoAvisar
 import io.github.iseoane.adiosllamadas.ui.avisar.RutaAvisar
 import io.github.iseoane.adiosllamadas.ui.ayuda.RutaAyuda
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
@@ -63,7 +64,7 @@ fun Navegacion(
         }
         composable(AVISAR) {
             val volver: () -> Unit = { navegador.popBackStack(HISTORIAL, inclusive = false) }
-            RutaAvisar(preferencias, textoFinal = R.string.volver, alTerminar = volver, alAtras = volver)
+            RutaAvisar(preferencias, MarcoAvisar(R.string.volver, alTerminar = volver, alAtras = volver))
         }
         pantallasDeAjustes(
             navegador,
