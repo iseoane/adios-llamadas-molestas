@@ -26,7 +26,7 @@ Del 29/12/2026, sobre el borrador:
 
 Incluido:
 
-- Permiso para compartir («Avisar a otros usuarios»), apagado hasta que la persona lo acepta.
+- Permiso para compartir («Compartir con otros usuarios»), apagado hasta que la persona lo acepta.
 - Envío de las llamadas nuevas de quien acepta, y borrado de lo compartido.
 - Servidor: alta, recepción, reputación por número y lista de números marcados.
 - Descarga de la lista y avisos «Otros usuarios marcaron este número».
@@ -231,7 +231,7 @@ Ajustes nuevos: `colaborar_desde_ms`, `silencio_colectivo` (falso), `version_lis
 
 Con los principios de `docs/03-pantallas-fase1.md`. Los textos definitivos se deciden con las capturas delante.
 
-**«¿Avisamos a otros usuarios?»** Es el último paso de la bienvenida. Lo que dice y en qué orden está en `docs/03-pantallas-fase1.md`, «Avisar a otros usuarios».
+**«¿Compartes con otros usuarios?»** Es el último paso de la bienvenida. Lo que dice y en qué orden está en `docs/03-pantallas-fase1.md`, «Compartir con otros usuarios».
 
 La lista de «Qué se comparte» y los datos que se envían se comprueban juntos: cada línea declara sus campos (`DatoCompartido`) y una prueba falla si el envío lleva uno que ninguna cuenta. El `id`, que es al azar, se exceptúa.
 
@@ -239,7 +239,7 @@ La lista de «Qué se comparte» y los datos que se envían se comprueban juntos
 | --- | --- |
 | Mis llamadas | A quien terminó la bienvenida sin que se le preguntara le sale una tarjeta, hasta que decide |
 | Detalle | El motivo nuevo y, si se silenció por la lista, por qué y cómo deshacerlo |
-| Ajustes, «Avisar a otros usuarios» | Apartado nuevo: compartir o no, silenciar lo que marcan muchos y borrar lo compartido |
+| Ajustes, «Compartir con otros» | Apartado nuevo: compartir o no, silenciar lo que marcan muchos y borrar lo compartido |
 | Ajustes, «Más» | «La app solo comparte llamadas si tú quieres.», con un enlace a la política de privacidad |
 
 ## Privacidad
@@ -284,7 +284,7 @@ La app se publica en la fase 5, pero lo que piden las tiendas condiciona ya la f
 
 | Norma | Qué hace la fase 3 |
 | --- | --- |
-| Avisar antes de recoger datos y pedir permiso expreso | La pregunta «¿Avisamos a otros usuarios?» |
+| Avisar antes de recoger datos y pedir permiso expreso | La pregunta «¿Compartes con otros usuarios?» |
 | La ficha de seguridad de los datos coincide con lo que hace la app | Sale de la tabla de [Qué datos lleva cada llamada](#qué-datos-lleva-cada-llamada) |
 | Política de privacidad, también dentro de la app | Hito 7 |
 | Poder borrar los datos | «Borrar lo que compartí». En el hito 7 se comprueba si Google exige además una vía web, aunque la app no crea cuentas |

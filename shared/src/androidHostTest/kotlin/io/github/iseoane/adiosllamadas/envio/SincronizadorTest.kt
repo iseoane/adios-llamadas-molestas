@@ -1073,6 +1073,17 @@ class SincronizadorTest {
     }
 
     @Test
+    fun unBorradoQueAcabaAntesDeVersePendienteTambienSeDice() = runBlocking {
+        conCodigoYApagado()
+        compartir.mirar()
+        compartir.borrarLoCompartido()
+
+        pasada()
+
+        assertEquals(EstadoCompartir(borrado = true), completo())
+    }
+
+    @Test
     fun encenderConUnBorradoPendientePideOtroCodigoYNoLoPierde() = runBlocking {
         conCodigoYApagado()
         servidor.averiar("/v1/borrar", Averia.Antes)
@@ -1105,7 +1116,8 @@ class SincronizadorTest {
     fun siNoSePuedeGuardarElBorradoSeDiceYNoSeDaPorBorrado() = runBlocking {
         activar()
         compartir.mirar()
-        driver.execute(null, "CREATE TRIGGER corte BEFORE UPDATE ON identificador BEGIN SELECT RAISE(ABORT, 'x'); END", 0)
+        val corte = "CREATE TRIGGER corte BEFORE UPDATE ON identificador BEGIN SELECT RAISE(ABORT, 'x'); END"
+        driver.execute(null, corte, 0)
 
         assertFails { compartir.borrarLoCompartido() }
 

@@ -45,6 +45,7 @@ private const val OCTETOS_DE_SECRETO = 32
 private const val OCTETOS_DE_ENVIO = 16
 
 /** Objetos que comparte toda la app. */
+@Suppress("TooManyFunctions") // Una por cada cosa que piden las pantallas y los avisos.
 class Dependencias(
     contexto: Context,
 ) {

@@ -60,7 +60,7 @@ Ayuda «Evitar que el móvil pare la app» (fase 2, solo la primera vez)
       ▼
 Historial ──▶ Detalle de llamada
    │
-   ├──▶ «¿Avisamos a otros usuarios?» (fase 3, hasta que se decide)
+   ├──▶ «¿Compartes con otros usuarios?» (fase 3, hasta que se decide)
    │
    └──▶ Ajustes ──▶ sus apartados
                       ├─ «¿No te avisa?» ──▶ la misma ayuda
@@ -95,13 +95,13 @@ Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en 
 | 3 | Entérate de lo que frena | Te avisa sin que suene la llamada. | Permitir avisos |
 | 4 | Saber si contestaste | La app nunca llama por ti. | Permitir llamadas |
 | 5 | Revisa otros bloqueos | El texto de «Si otro bloquea la publicidad» | Empezar, o Seguir si detrás se pregunta |
-| 6 | ¿Avisamos a otros usuarios? | Ver [Avisar a otros usuarios](#avisar-a-otros-usuarios) | Sí, avisar |
+| 6 | ¿Compartes con otros usuarios? | Ver [Compartir con otros usuarios](#compartir-con-otros-usuarios) | Sí, compartir |
 
 - Los pasos 2 a 4 llevan además «Ahora no». El primero es obligatorio: sin el rol no se pasa de él.
 - Al conceder algo se pasa solo al siguiente. Lo ya concedido se salta, también al volver a la bienvenida por haber perdido el rol. Si se niega, la persona sigue en el paso.
 - «Atrás» vuelve al paso anterior sin conceder; si no hay ninguno, sale de la app. Al girar el móvil o recrear la pantalla se sigue en el mismo paso.
 - Durante un segundo tras pulsar un botón o cambiar de paso no se atiende otra pulsación, para que una doble no salte dos pasos.
-- Arriba va el progreso: cinco tramos (seis si se pregunta si avisar), más gruesos los alcanzados, que TalkBack lee como «Paso 2 de 5». Al cambiar de paso, el foco va al título; al girar el móvil no, para no mover lo que se está leyendo.
+- Arriba va el progreso: cinco tramos (seis si se pregunta si compartir), más gruesos los alcanzados, que TalkBack lee como «Paso 2 de 5». Al cambiar de paso, el foco va al título; al girar el móvil no, para no mover lo que se está leyendo.
 - Cada paso cabe en una pantalla de 360 × 640 dp con la letra normal; con la letra grande se desplaza.
 - Diferencias con la propuesta: el paso 5 lleva también el progreso; los tramos pendientes son más finos, para no depender solo del color; y su texto dice «(números bloqueados y filtro de spam)», «en la app o la atención al cliente de tu operadora» y que pueden volver a sonar otras llamadas «que esta app no frena», como pide la especificación.
 
@@ -122,16 +122,16 @@ Objetivo: conseguir el rol de filtrado y los permisos pidiendo una sola cosa en 
 - La bienvenida sale la primera vez y siempre que falte el rol, también con la app ya abierta.
 - TalkBack anuncia cada título como encabezado.
 
-## Avisar a otros usuarios
+## Compartir con otros usuarios
 
 Solo si la app se compiló con la dirección del servidor. Es la misma decisión desde el paso 6 de la bienvenida y desde la tarjeta de «Mis llamadas».
 
 | Pantalla | Qué lleva, en orden |
 | --- | --- |
-| La pregunta | Dibujo, «¿Avisamos a otros usuarios?», «Compartiremos los números desconocidos que te llamen. Nunca tu nombre ni tus contactos.», el enlace «Qué se comparte» y «Sí, avisar» y «Ahora no», dos botones iguales con contorno |
+| La pregunta | Dibujo, «¿Compartes con otros usuarios?», «Compartiremos los números desconocidos que te llamen, para avisarles. Nunca tu nombre ni tus contactos.», el enlace «Qué se comparte» y «Sí, compartir» y «Ahora no», dos botones iguales con contorno |
 | Qué se comparte | «Volver». «Se comparte»: «El número, el día y la hora», «Cuánto sonó y si hablaste poco o mucho» y «Si parecía publicidad o estafa». «Nunca»: «Tu nombre ni tu número» y «Tus contactos». Cada línea, con su icono |
 | El código, si hace falta | «Escribe tu código de invitación», el campo, «Seguir» y «Ahora no» |
-| Las gracias | «Gracias por avisar», «Puedes dejarlo en Ajustes.» y «Empezar» desde la bienvenida o «Volver» desde la tarjeta |
+| Las gracias | «Gracias por compartir», «Puedes dejarlo en Ajustes.» y «Empezar» desde la bienvenida o «Volver» desde la tarjeta |
 
 - El código admite minúsculas y espacios. Si no son 8 letras o cifras, dice «No vale. Revísalo.» sin preguntar al servidor, igual que si el servidor no lo admite. Sin conexión o con el servidor ocupado, «Ahora no se puede. Inténtalo más tarde.».
 - Mientras espera, el botón pulsado dice «Un momento…» y no se puede pulsar.
@@ -161,7 +161,7 @@ Objetivo: ver de un vistazo si la app protege, qué llamada queda por responder 
 
 - La primera tarjeta dice el estado de la protección y los 400 de hoy y los seis días anteriores: «Frenadas» son las silenciadas y las colgadas. Sin ninguna, dice «Ninguna llamada de publicidad frenada esta semana». Si alguna sonó, lo dice en otra línea.
 - «Protección activada» solo sale con el rol y todos los permisos, y con las llamadas leídas. Si falta algún permiso dice «Falta algún permiso»; sin el rol, «Protección desactivada». En los dos casos la tarjeta lleva a «Ajustes».
-- Debajo de la primera tarjeta, a quien terminó la bienvenida sin que se le preguntara si avisar: «¿Avisamos a otros usuarios?», «Ver» y «Ahora no», hasta que decide.
+- Debajo de la primera tarjeta, a quien terminó la bienvenida sin que se le preguntara si avisar: «¿Compartes con otros usuarios?», «Ver» y «Ahora no», hasta que decide.
 - «¿Quién era?» sale para la llamada contestada más reciente que admite todas las respuestas, no tiene ninguna y sigue en plazo. No sale si ya se sabe quién es ese número por otra llamada; tras un «No lo sé», solo si vuelve a llamar. Abre su detalle. Desaparece al responder o al vencer el plazo, también con la pantalla delante.
 - Lista agrupada por día en la zona horaria del móvil, la más reciente arriba: «Hoy», «Ayer» y, para el resto, «Viernes, 18 de diciembre» (con el año si no es el actual). «Hoy» cambia al pasar la medianoche.
 - Cada fila: el número en grande («Número oculto» si lo es) y, debajo, la hora y el nivel («Sospechosa» o «Muy sospechosa») si lo tiene, «Publicidad · No sonó» (o lo que pasara) en los 400 y el resultado en el resto. El resultado es «No sonó», «La app colgó», «Contestaste», «No contestaste» o, si no se sabe más, «Sonó». El nivel se distingue también por el icono. TalkBack la lee como una sola frase: categoría, número, resultado, hora y nivel.
@@ -244,7 +244,7 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 │       Silenciarla                    │
 │  (⚠)  Desconocidos                >  │
 │       No avisarme                    │
-│  (👥) Avisar a otros usuarios     >  │
+│  (👥) Compartir con otros         >  │
 │       Sí                             │
 │  (📞) Silenciados                 >  │
 │       2 números                      │
@@ -256,14 +256,14 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 - Cada apartado abre su pantalla, con «Volver». «Volver» y «Atrás» vuelven a la lista; dos pulsaciones seguidas no se saltan pantallas ni abren más de una.
 - Debajo del nombre, lo que hay elegido: «Silenciarla», «Colgarla» o «Solo avisarme»; «Avisarme» o «No avisarme»; «Sí» o «No», según si ahora se comparte; y cuántos números se silencian («Ninguno», «1 número», «2 números»). Mientras no se ha leído, o si no se puede leer, no sale.
 - Si falta algún permiso, encima de la lista sale «Falta algún permiso», con el efecto de cada uno y un botón «Permitir», o «Abrir ajustes» cuando Android ya no deja preguntar, igual que en la bienvenida. Sin el rol, «Protección desactivada» con el botón «Activar»; al volver a la app sin el rol sale la bienvenida, así que este estado solo se vería si el rol se perdiera con la pantalla delante. El estado se lee al abrir la pantalla y al volver a la app.
-- Con todo concedido, la lista no dice nada de la protección (lo dice «Mis llamadas») y cabe en una pantalla de 360 × 640 dp con la letra normal; con «Avisar a otros usuarios», las filas van más juntas.
+- Con todo concedido, la lista no dice nada de la protección (lo dice «Mis llamadas») y cabe en una pantalla de 360 × 640 dp con la letra normal; con «Compartir con otros», las filas van más juntas.
 - Todo lo que hay en Ajustes está a dos pulsaciones como mucho.
 
 | Apartado | Título de su pantalla | Qué lleva |
 | --- | --- | --- |
 | Publicidad | ¿Qué hago con la publicidad? | «Silenciarlas» (recomendado), «Colgarlas» y «Solo avisarme», cada una con su explicación |
 | Desconocidos | Desconocidos | El interruptor «Avisarme si llaman» |
-| Avisar a otros usuarios | Avisar a otros usuarios | El interruptor «Avisar a otros» y el enlace «Qué se comparte». Sin la dirección del servidor, el apartado no sale |
+| Compartir con otros | Compartir con otros usuarios | El interruptor «Compartir», el enlace «Qué se comparte» y [lo de borrar](#borrar-lo-compartido). Sin la dirección del servidor, el apartado no sale |
 | Silenciados | Silenciados | Los números que se silencian |
 | ¿No te avisa? | ¿No te avisa? | La explicación de los bloqueos ajenos y el botón «Evitar que el móvil pare la app» |
 | Más | Más | «Guardar o compartir mis llamadas», «Acerca de la app» y «La app solo comparte llamadas si tú quieres.» |
@@ -271,10 +271,18 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 - Cada cambio se guarda al momento y vale para la siguiente llamada. La pantalla enseña lo guardado; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - Si los ajustes no se pueden leer, «¿Qué hago con la publicidad?» y «Desconocidos» dicen «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» en lugar de sus opciones.
 - «Avisarme si llaman» está apagado por defecto y toda su tarjeta es el interruptor. Si faltan los avisos o el permiso de contactos, la tarjeta dice que no avisará.
-- «Avisar a otros» enciende y apaga compartir, sin preguntar ni borrar nada. Toda su tarjeta es el interruptor, y tocarlo cuenta como decidir: la tarjeta de «Mis llamadas» no vuelve a salir.
+- «Compartir» enciende y apaga compartir, sin preguntar ni borrar nada. Toda su tarjeta es el interruptor, y tocarlo cuenta como decidir: la tarjeta de «Mis llamadas» no vuelve a salir.
   - Mientras espera sale encendido, con «Un momento…»; otra pulsación lo apaga, y salir del apartado no cancela lo pedido. Si no se puede, «Ahora no se puede. Inténtalo más tarde.».
   - Si hace falta código, se abre su pantalla. Con el sí vuelve al apartado, sin las gracias; «Ahora no» y «Atrás» vuelven con él apagado.
   - Si el servidor ya no admite el código, sale apagado, con «Tu código ya no vale. Enciende para poner otro.».
+
+### Borrar lo compartido
+
+- «Borrar lo que compartí», enlace subrayado al pie del apartado, sale si queda algo que borrar y no se ha pedido ya, se comparta o no.
+- Abre «¿Borrar lo que compartiste?»: «Volver», «Ya no servirá para avisar a otros. Si vuelves, te pediremos otro código.», «No borrar» (relleno) y «Sí, borrar» (contorno). Solo «Sí, borrar» borra, y vuelve al apartado con «Compartir» apagado, sin esperar a la red.
+- Mientras quede algo por borrar, una tarjeta neutra dice «Has pedido borrar lo que compartiste. Se borrará cuando tengas internet.». Si termina sin haber dejado el apartado, dice «Borrado.» hasta que se sale.
+- Si no se puede guardar la petición, «No se ha podido guardar el cambio.».
+
 - «Silenciarlas» funciona igual en todas las versiones, también en Android 10.
 - «Silenciados» lleva los números del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.», «Lo marcaste como publicidad.» o «Lo marcaste como posible estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y en su sitio, siempre a la vista, se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
 - La explicación de «¿No te avisa?» es la misma que la de la bienvenida, sin plegar (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»).

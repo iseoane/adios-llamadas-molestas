@@ -61,6 +61,7 @@ fun RutaAjustes(
 }
 
 /** Une el interruptor con lo que se comparte. [alPedirCodigo] abre la pantalla del código. */
+@Suppress("LongParameterList") // Una por cada salida de la pantalla.
 @Composable
 fun RutaAvisarAOtros(
     modelo: ModeloAjustes,

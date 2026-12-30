@@ -15,6 +15,7 @@ import io.github.iseoane.adiosllamadas.ui.tema.Letra
  * La pantalla de un ajuste que se guarda. El [control] enseña lo guardado: mientras no se ha leído no sale,
  * y si no se puede leer o guardar, se dice.
  */
+@Suppress("LongParameterList") // Lo que cambia de un apartado a otro.
 @Composable
 internal fun <T> ApartadoDeAjuste(
     titulo: String,
