@@ -32,6 +32,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-30: J003 (coordinador). V002 aprueba la corrección. F8 y F9 quedan como `not-material`. Sin probar por nadie: un servidor HTTPS real, un móvil real y los reintentos con las esperas de verdad; se mirarán al poner en marcha el servidor.
 - 2026-12-30: Seguridad (coordinador). La revisión del cambio completo con la skill `security-audit` no encuentra fallos; está en un comentario del PR #26. La hizo el coordinador, que no escribió el código del cambio salvo el borrador del que partió J002.
 - 2026-12-30: Pendiente para el siguiente trabajo que toque `envio/` (coordinador). Comprobar con una prueba que una respuesta con listas anidadas miles de veces, que solo mandaría un servidor en malas manos, no tumba el proceso que filtra las llamadas: `ConexionHttp` y `TareasEnvio` recogen `Exception`, no `Error`. Sin comprobar; gravedad baja, porque hoy no hay servidor.
+- Operator 2026-12-30: retrospective accepted. Registro: `.isswf/retrospectives/fase-3-i0015.md`. El autor respondió "Ok"; también autorizó con eso borrar las dos carpetas y ramas de trabajo de esta iniciativa, y ya están borradas.
 
 ## Before the start
 
