@@ -205,7 +205,7 @@ juzgar() {
   [[ $anuladas =~ ^[0-9]+$ && $saltadas =~ ^[0-9]+$ ]] || no_se_puede "no se pueden contar las pruebas saltadas"
   pasan=$((total - saltadas))
   ((pasan > 0)) || no_se_puede "no se ha ejecutado ninguna prueba: se han saltado todas. Salida en $salida"
-  ((anuladas + saltadas == 0)) || resumen=" Se han saltado $((anuladas + saltadas)), que no cuentan."
+  ((anuladas + saltadas == 0)) || resumen=" Pruebas saltadas, que no cuentan: $((anuladas + saltadas))."
   echo "BIEN: pasan las $pasan pruebas.${resumen:-} Salida completa en $salida"
 }
 

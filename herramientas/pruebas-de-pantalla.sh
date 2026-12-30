@@ -8,7 +8,7 @@
 #   [clase]     nombre completo de una clase de pruebas (o clase#prueba); sin él, todas
 #
 # Sale con:
-#   0  pasan todas
+#   0  pasan todas las que se ejecutan; dice cuántas se han saltado
 #   1  falla alguna, y dice cuáles
 #   2  no se ha podido medir
 #
