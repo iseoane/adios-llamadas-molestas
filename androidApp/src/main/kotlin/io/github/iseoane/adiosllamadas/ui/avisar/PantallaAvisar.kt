@@ -24,6 +24,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,6 +71,7 @@ fun PantallaAvisar(
         }
     }
     BackHandler(onBack = atras)
+    if (modelo.conseguido) LaunchedEffect(Unit) { marco.alTerminar() }
     val ahoraNo = {
         pulsar {
             modelo.ahoraNo()
@@ -125,14 +127,19 @@ private fun Pregunta(
         Dibujo(R.drawable.ic_personas)
         TituloDePaso(stringResource(R.string.avisar_pregunta), TextAlign.Center)
         Frase(R.string.avisar_frase)
-        TextButton({ pulsar(modelo::verDetalle) }, Modifier.heightIn(min = 56.dp)) {
-            Text(
-                stringResource(R.string.que_se_comparte),
-                color = Tema.colores.acentoTexto,
-                textDecoration = TextDecoration.Underline,
-                style = Letra.boton,
-            )
-        }
+        EnlaceQueSeComparte { pulsar(modelo::verDetalle) }
+    }
+}
+
+@Composable
+internal fun EnlaceQueSeComparte(alPulsar: () -> Unit) {
+    TextButton(alPulsar, Modifier.heightIn(min = 56.dp)) {
+        Text(
+            stringResource(R.string.que_se_comparte),
+            color = Tema.colores.acentoTexto,
+            textDecoration = TextDecoration.Underline,
+            style = Letra.boton,
+        )
     }
 }
 
@@ -245,7 +252,7 @@ private fun Frase(
 }
 
 @Composable
-private fun QueSeComparte(alVolver: () -> Unit) {
+internal fun QueSeComparte(alVolver: () -> Unit) {
     PantallaConVolver(stringResource(R.string.que_se_comparte), alVolver, conFoco = true) {
         val datos = DatoCompartido.entries.map { textoDe(it) }
         Lista(R.string.se_comparte, datos, R.drawable.ic_hecho, nunca = false)

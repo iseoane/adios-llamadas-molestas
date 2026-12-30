@@ -15,12 +15,12 @@ import io.github.iseoane.adiosllamadas.ui.tema.Letra
  * y si no se puede leer o guardar, se dice.
  */
 @Composable
-internal fun ApartadoDeAjuste(
+internal fun <T> ApartadoDeAjuste(
     titulo: String,
-    ajustes: Lectura<Ajustes>?,
+    ajustes: Lectura<T>?,
     sinGuardar: Boolean,
     alVolver: () -> Unit,
-    control: @Composable (Ajustes) -> Unit,
+    control: @Composable (T) -> Unit,
 ) {
     PantallaConVolver(titulo, alVolver) {
         when (ajustes) {

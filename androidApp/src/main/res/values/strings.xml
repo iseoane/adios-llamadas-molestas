@@ -241,12 +241,15 @@
     <string name="ajustes">Ajustes</string>
     <string name="apartado_publicidad">Publicidad</string>
     <string name="apartado_desconocidos">Desconocidos</string>
+    <string name="apartado_avisar_a_otros">Avisar a otros usuarios</string>
     <string name="apartado_silenciados">Silenciados</string>
     <string name="apartado_no_te_avisa">¿No te avisa?</string>
     <string name="apartado_mas">Más</string>
     <!-- Lo elegido, debajo del nombre de cada apartado. -->
     <string name="valor_silenciarla">Silenciarla</string>
     <string name="valor_colgarla">Colgarla</string>
+    <string name="valor_si">Sí</string>
+    <string name="valor_no">No</string>
     <string name="valor_avisarme">Avisarme</string>
     <string name="valor_no_avisarme">No avisarme</string>
     <string name="valor_ningun_numero">Ninguno</string>
@@ -265,6 +268,8 @@
     <string name="desconocidos_sin_contactos">No te avisará: falta el permiso de contactos.</string>
     <string name="desconocidos_sin_avisos">No te avisará: faltan los avisos.</string>
     <string name="desconocidos_sin_nada">No te avisará: faltan los avisos y el permiso de contactos.</string>
+    <string name="avisar_interruptor">Avisar a otros</string>
+    <string name="avisar_codigo_caducado">Tu código ya no vale. Enciende para poner otro.</string>
     <string name="ajustes_fallo_al_leer">No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.</string>
     <string name="fallo_al_guardar">No se ha podido guardar el cambio.</string>
     <string name="silenciados_ninguno">No silencias ningún número. Para silenciar uno, abre su llamada en «Mis llamadas» y pulsa «Silenciar este número».</string>

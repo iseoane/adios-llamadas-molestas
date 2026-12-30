@@ -17,7 +17,7 @@ Del 29/12/2026, sobre el borrador:
 | # | Decisión |
 | --- | --- |
 | 1 | Se comparten también las llamadas sin marcar, con los límites de [Qué llamadas se comparten](#qué-llamadas-se-comparten) |
-| 2 | Recibe los avisos de otros también quien no comparte, y puede apagarlo |
+| 2 | Recibe los avisos de otros también quien no comparte |
 | 3 | El grupo de prueba instala un fichero de la app con un código de invitación, sin Google Play |
 | 4 | **Pendiente:** quién figura como responsable de los datos y con qué contacto, que será público. Hace falta antes de tener datos de personas reales, no para programar |
 | 5 | La seguridad se revisa con la skill de Cloudflare, la web se hace con técnicas modernas y se vigilan las normas de las tiendas. Ver [Seguridad](#seguridad), [Desarrollo moderno](#desarrollo-moderno) y [Normas de las tiendas](#normas-de-las-tiendas) |
@@ -26,7 +26,7 @@ Del 29/12/2026, sobre el borrador:
 
 Incluido:
 
-- Permiso para compartir («Ayudar a otras personas»), apagado hasta que la persona lo acepta.
+- Permiso para compartir («Avisar a otros usuarios»), apagado hasta que la persona lo acepta.
 - Envío de las llamadas nuevas de quien acepta, y borrado de lo compartido.
 - Servidor: alta, recepción, reputación por número y lista de números marcados.
 - Descarga de la lista y avisos «Otros usuarios marcaron este número».
@@ -102,7 +102,7 @@ El número de quien llama es un dato personal aunque sea de una empresa. Ningún
 ### Dejar de compartir
 
 - Apagar el interruptor para los envíos al momento y descarta lo pendiente.
-- La app pregunta entonces si se borra también lo ya compartido. «Borrar lo que compartí» sigue en Ajustes mientras quede algo.
+- Apagar no borra ni pregunta: lo ya compartido sigue hasta caducar. «Borrar lo que compartí» está en Ajustes mientras quede algo.
 - El borrado quita las llamadas y los identificadores del servidor, y rehace la reputación de los números afectados. Sin conexión, queda pendiente y se dice.
 - Desinstalar la app borra los secretos: lo compartido ya no se puede localizar y caduca a los 90 días. Lo advierte la política de privacidad (hito 7).
 
@@ -216,7 +216,7 @@ Migración `3.sqm`, que conserva el historial, las respuestas y los números sil
 | `numero_remoto` | Número, si es para silenciar y versión |
 | `identificador` | Secreto, desde cuándo, si está retirado y hasta cuándo se conserva |
 
-Ajustes nuevos: `colaborar_desde_ms`, `recibir_lista` (verdadero), `silencio_colectivo` (falso), `version_lista` y `lista_bajada_ms`, cuándo se bajó bien la lista por última vez. `colaborar` ya existe. `etiqueta_usuario.enviada` queda sin uso: el estado está en `envio`.
+Ajustes nuevos: `colaborar_desde_ms`, `silencio_colectivo` (falso), `version_lista` y `lista_bajada_ms`, cuándo se bajó bien la lista por última vez. `colaborar` ya existe. `etiqueta_usuario.enviada` queda sin uso: el estado está en `envio`.
 
 ## App Android
 
@@ -239,7 +239,7 @@ La lista de «Qué se comparte» y los datos que se envían se comprueban juntos
 | --- | --- |
 | Mis llamadas | A quien terminó la bienvenida sin que se le preguntara le sale una tarjeta, hasta que decide |
 | Detalle | El motivo nuevo y, si se silenció por la lista, por qué y cómo deshacerlo |
-| Ajustes, «Otras personas» | Apartado nuevo: recibir avisos, ayudar, silenciar lo que marcan muchos, borrar lo compartido y cuándo se conectó la app por última vez |
+| Ajustes, «Avisar a otros usuarios» | Apartado nuevo: compartir o no, silenciar lo que marcan muchos y borrar lo compartido |
 | Ajustes, «Más» | «La app solo comparte llamadas si tú quieres.», con un enlace a la política de privacidad |
 
 ## Privacidad
@@ -334,7 +334,7 @@ Cada uno se integra en `fase-3` con su pull request y la CI en verde.
 | 5. App: avisos y pantallas | Efecto de la lista, permiso y Ajustes. Capturas al autor |
 | 6. Silencio automático | Copia rápida, aviso previo y medida de tiempos |
 | 7. Web y privacidad | Páginas, borradores de la política y la EIPD, y declaraciones para Google |
-| 8. Puesta en marcha | Auditoría de seguridad completa, cuenta de Cloudflare, firma propia, R8, medidas reales y grupo de prueba. **Necesita al autor** |
+| 8. Puesta en marcha | Auditoría de seguridad completa, cuenta de Cloudflare, firma propia, `herramientas/crear-codigos.sh <cuántos>` (se ejecuta en el ordenador del autor con su sesión de Cloudflare, enseña los códigos una sola vez y guarda en el servidor solo su resumen), R8, medidas reales y grupo de prueba. **Necesita al autor** |
 
 Tareas de preparación, dentro del primer hito que las necesite:
 

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -41,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.iseoane.adiosllamadas.datos.MarcaNumero
 import io.github.iseoane.adiosllamadas.datos.Modo400
+import io.github.iseoane.adiosllamadas.envio.EstadoCompartir
+import io.github.iseoane.adiosllamadas.envio.FalloCompartir
 import io.github.iseoane.adiosllamadas.ui.PARRAFOS_DE_BLOQUEOS
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoBienvenida
 import io.github.iseoane.adiosllamadas.ui.bienvenida.EstadoPaso
@@ -93,18 +96,21 @@ class PantallaAjustesTest {
         }
     }
 
+    @Suppress("LongParameterList") // Cada uno tiene su valor por defecto.
     private fun lista(
         permisos: EstadoBienvenida = todoConcedido,
         ajustes: Lectura<Ajustes>? = leidos,
         escalaLetra: Float = 1f,
         pantalla: DpSize? = null,
         sinBarras: Boolean = false,
+        compartido: AvisarAOtros? = null,
     ) = montar(escalaLetra, pantalla, sinBarras) {
         PantallaAjustes(
             ajustes,
             silenciados.lista,
             permisos,
             AccionesAjustes(pedirPermiso = { pedidos += it }, abrir = { abiertos += it }, volver = {}),
+            compartido,
         )
     }
 
@@ -153,11 +159,13 @@ class PantallaAjustesTest {
         fila("Silenciados").assertTextContains("2 números")
         fila("¿No te avisa?").assertHeightIsAtLeast(56.dp)
         fila("Más").assertHeightIsAtLeast(56.dp)
-        Apartado.entries.forEach { apartado ->
+        noSale("Avisar a otros usuarios")
+        val sinServidor = Apartado.entries - Apartado.AVISAR_A_OTROS
+        sinServidor.forEach { apartado ->
             fila(texto(apartado.titulo)).performClick()
         }
 
-        assertEquals(Apartado.entries, abiertos)
+        assertEquals(sinServidor, abiertos)
     }
 
     @Test
@@ -186,7 +194,37 @@ class PantallaAjustesTest {
         assertEquals(0f, desplazamiento.maxValue())
         noSale("Falta algún permiso")
         noSale("Protección desactivada")
-        noSale("Ayudar a otras personas")
+    }
+
+    @Test
+    fun conServidorLasSeisFilasCabenYLaTerceraDiceSiSeComparte() {
+        silenciados = dos
+        val compartido = AvisarAOtros(Lectura.Hecha(EstadoCompartir(compartiendo = true)))
+        lista(pantalla = DpSize(360.dp, 568.dp), sinBarras = true, compartido = compartido)
+
+        val desplazamiento =
+            compose.onNode(hasScrollAction()).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange]
+        assertEquals(0f, desplazamiento.maxValue())
+        fila("Avisar a otros usuarios").assertTextContains("Sí").assertHeightIsAtLeast(56.dp)
+        fila("¿No te avisa?").assertHeightIsAtLeast(56.dp)
+        compose.comprobarOrden(listOf("Desconocidos", "Avisar a otros usuarios", "Silenciados"))
+    }
+
+    @Test
+    fun elInterruptorDeCompartirDiceSuEstadoYLoQuePasa() {
+        var estado by mutableStateOf(EstadoCompartir(codigoNoVale = true))
+        val cambios = mutableListOf<Boolean>()
+        montar { PantallaAvisarAOtros(Lectura.Hecha(estado), { cambios += it }, {}, {}) }
+        fila("Avisar a otros").assertIsOff().assertHeightIsAtLeast(56.dp)
+            .assertTextContains("Tu código ya no vale. Enciende para poner otro.").performClick()
+
+        estado = EstadoCompartir(pidiendo = true)
+        fila("Avisar a otros").assertIsOn().assertTextContains("Un momento…").performClick()
+
+        estado = EstadoCompartir(fallo = FalloCompartir.MAS_TARDE)
+        fila("Avisar a otros").assertIsOff()
+        ver("Ahora no se puede. Inténtalo más tarde.")
+        assertEquals(listOf(true, false), cambios)
     }
 
     @Test
@@ -235,7 +273,7 @@ class PantallaAjustesTest {
         )
 
         ver("Abrir ajustes")
-        Apartado.entries.forEach { fila(texto(it.titulo)).assertIsDisplayed() }
+        (Apartado.entries - Apartado.AVISAR_A_OTROS).forEach { fila(texto(it.titulo)).assertIsDisplayed() }
     }
 
     @Test

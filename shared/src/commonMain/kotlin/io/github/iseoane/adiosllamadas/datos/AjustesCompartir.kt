@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.datos
 
+import app.cash.sqldelight.coroutines.asFlow
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
-internal const val CLAVE_RECIBIR_LISTA = "recibir_lista"
-
-/** Lo que la persona ha decidido sobre compartir y recibir, y lo que hay que recordar entre conexiones. */
+/** Lo que la persona ha decidido sobre compartir, y lo que hay que recordar entre conexiones. */
 @Suppress("TooManyFunctions") // Una por ajuste, para leerlo o guardarlo.
 class AjustesCompartir(
     baseDatos: () -> BaseDatos,
@@ -20,6 +21,9 @@ class AjustesCompartir(
     suspend fun permisoDesde(): Instant? = withContext(despachador) {
         leerInstante(CLAVE_COLABORAR_DESDE).takeIf { leer(CLAVE_COLABORAR) == SI }
     }
+
+    /** Avisa al suscribirse y cada vez que ha podido cambiar [permisoDesde]. */
+    val cambios: Flow<Unit> get() = consultas.leer(CLAVE_COLABORAR).asFlow().map {}
 
     /** Solo cuentan las llamadas posteriores a [ahora]. */
     suspend fun permitir(ahora: Instant) = withContext(despachador) {
@@ -39,13 +43,6 @@ class AjustesCompartir(
             consultas.guardar(CLAVE_COLABORAR, NO)
             base.identificadorQueries.pedirBorrado()
         }
-    }
-
-    /** Si se baja la lista de números marcados. Sí, salvo que la persona lo apague. */
-    suspend fun recibirLista(): Boolean = withContext(despachador) { leer(CLAVE_RECIBIR_LISTA) != NO }
-
-    suspend fun guardarRecibirLista(recibir: Boolean) {
-        withContext(despachador) { consultas.guardar(CLAVE_RECIBIR_LISTA, if (recibir) SI else NO) }
     }
 
     /** Antes de este momento el servidor pidió no repetir la [peticion]; nulo si no lo ha pedido. */

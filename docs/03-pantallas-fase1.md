@@ -244,6 +244,8 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 │       Silenciarla                    │
 │  (⚠)  Desconocidos                >  │
 │       No avisarme                    │
+│  (👥) Avisar a otros usuarios     >  │
+│       Sí                             │
 │  (📞) Silenciados                 >  │
 │       2 números                      │
 │  (?)  ¿No te avisa?               >  │
@@ -252,15 +254,16 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 ```
 
 - Cada apartado abre su pantalla, con «Volver». «Volver» y «Atrás» vuelven a la lista; dos pulsaciones seguidas no se saltan pantallas ni abren más de una.
-- Debajo del nombre, lo que hay elegido: «Silenciarla», «Colgarla» o «Solo avisarme»; «Avisarme» o «No avisarme»; y cuántos números se silencian («Ninguno», «1 número», «2 números»). Mientras no se ha leído, o si no se puede leer, no sale.
+- Debajo del nombre, lo que hay elegido: «Silenciarla», «Colgarla» o «Solo avisarme»; «Avisarme» o «No avisarme»; «Sí» o «No», según si ahora se comparte; y cuántos números se silencian («Ninguno», «1 número», «2 números»). Mientras no se ha leído, o si no se puede leer, no sale.
 - Si falta algún permiso, encima de la lista sale «Falta algún permiso», con el efecto de cada uno y un botón «Permitir», o «Abrir ajustes» cuando Android ya no deja preguntar, igual que en la bienvenida. Sin el rol, «Protección desactivada» con el botón «Activar»; al volver a la app sin el rol sale la bienvenida, así que este estado solo se vería si el rol se perdiera con la pantalla delante. El estado se lee al abrir la pantalla y al volver a la app.
-- Con todo concedido, la lista no dice nada de la protección (lo dice «Mis llamadas») y cabe en una pantalla de 360 × 640 dp con la letra normal.
+- Con todo concedido, la lista no dice nada de la protección (lo dice «Mis llamadas») y cabe en una pantalla de 360 × 640 dp con la letra normal; con «Avisar a otros usuarios», las filas van más juntas.
 - Todo lo que hay en Ajustes está a dos pulsaciones como mucho.
 
 | Apartado | Título de su pantalla | Qué lleva |
 | --- | --- | --- |
 | Publicidad | ¿Qué hago con la publicidad? | «Silenciarlas» (recomendado), «Colgarlas» y «Solo avisarme», cada una con su explicación |
 | Desconocidos | Desconocidos | El interruptor «Avisarme si llaman» |
+| Avisar a otros usuarios | Avisar a otros usuarios | El interruptor «Avisar a otros» y el enlace «Qué se comparte». Sin la dirección del servidor, el apartado no sale |
 | Silenciados | Silenciados | Los números que se silencian |
 | ¿No te avisa? | ¿No te avisa? | La explicación de los bloqueos ajenos y el botón «Evitar que el móvil pare la app» |
 | Más | Más | «Guardar o compartir mis llamadas», «Acerca de la app» y «La app solo comparte llamadas si tú quieres.» |
@@ -268,6 +271,10 @@ Objetivo: cambiar lo que hace la app sin leer más de lo necesario, y ver sin bu
 - Cada cambio se guarda al momento y vale para la siguiente llamada. La pantalla enseña lo guardado; si no se puede guardar, dice «No se ha podido guardar el cambio.».
 - Si los ajustes no se pueden leer, «¿Qué hago con la publicidad?» y «Desconocidos» dicen «No se han podido leer tus ajustes. Cierra la app y vuelve a abrirla.» en lugar de sus opciones.
 - «Avisarme si llaman» está apagado por defecto y toda su tarjeta es el interruptor. Si faltan los avisos o el permiso de contactos, la tarjeta dice que no avisará.
+- «Avisar a otros» enciende y apaga compartir, sin preguntar ni borrar nada. Toda su tarjeta es el interruptor, y tocarlo cuenta como decidir: la tarjeta de «Mis llamadas» no vuelve a salir.
+  - Mientras espera sale encendido, con «Un momento…»; otra pulsación lo apaga, y salir del apartado no cancela lo pedido. Si no se puede, «Ahora no se puede. Inténtalo más tarde.».
+  - Si hace falta código, se abre su pantalla. Con el sí vuelve al apartado, sin las gracias; «Ahora no» y «Atrás» vuelven con él apagado.
+  - Si el servidor ya no admite el código, sale apagado, con «Tu código ya no vale. Enciende para poner otro.».
 - «Silenciarlas» funciona igual en todas las versiones, también en Android 10.
 - «Silenciados» lleva los números del más reciente al más antiguo, cada uno con su número, por qué («Silenciaste este número.», «Lo marcaste como publicidad.» o «Lo marcaste como posible estafa.») y «Dejar de silenciar», que TalkBack lee con el número. Al pulsarlo, el número sale de la lista y en su sitio, siempre a la vista, se lee «El 612 345 678 volverá a sonar cuando llame.»; durante un segundo no se atiende otra pulsación, para que una doble no alcance al número que ocupa su sitio. Sin ninguno, dice «No silencias ningún número.» y dónde se silencian. Si no se puede guardar, dice «No se ha podido guardar el cambio.» bajo ese número y, si no se puede leer la lista, «No se han podido leer los números que silencias. Cierra la app y vuelve a abrirla.». Desde aquí no se añaden números.
 - La explicación de «¿No te avisa?» es la misma que la de la bienvenida, sin plegar (ver `docs/04-fase2-especificacion.md`, «Si otro bloquea la publicidad»).

@@ -9,13 +9,15 @@ import io.github.iseoane.adiosllamadas.datos.Identificador
 import io.github.iseoane.adiosllamadas.datos.RepositorioEnvios
 import io.github.iseoane.adiosllamadas.datos.RepositorioIdentificadores
 import io.github.iseoane.adiosllamadas.datos.RepositorioLista
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-/** En qué ha quedado encender «Ayudar a otras personas». */
+/** En qué ha quedado encender «Avisar a otros». */
 enum class ResultadoActivar {
     ACTIVADO,
     HACE_FALTA_CODIGO,
@@ -24,6 +26,12 @@ enum class ResultadoActivar {
     /** No hay conexión o el servidor no puede ahora. */
     REPETIR_MAS_TARDE,
 }
+
+/** Si ahora se comparte, y si se quiere pero el servidor ha dejado de admitir el código. */
+data class Comparte(
+    val compartiendo: Boolean,
+    val codigoNoVale: Boolean,
+)
 
 // Cada una espera lo suyo cuando el servidor pide esperar. Las bajas, aparte: no gastan el límite del día.
 private enum class Espera { BORRAR, RENOVAR, BAJAS, LLAMADAS, LISTA }
@@ -61,13 +69,21 @@ class Sincronizador(
     /** Si para compartir hace falta un código de invitación. */
     suspend fun haceFaltaCodigo(): Boolean = identificadores.enVigor() == null
 
-    /** Si la persona quiere compartir y el servidor ha dejado de admitir su secreto: no se envía nada. */
-    suspend fun haDejadoDeValer(): Boolean = ajustes.permisoDesde() != null && haceFaltaCodigo()
+    /** Avisa al suscribirse y cada vez que ha podido cambiar [comparte]. */
+    val cambiosAlCompartir: Flow<Unit> get() = merge(ajustes.cambios, identificadores.cambios)
+
+    suspend fun comparte(): Comparte {
+        val quiere = ajustes.permisoDesde() != null
+        val admitido = !haceFaltaCodigo()
+        return Comparte(compartiendo = quiere && admitido, codigoNoVale = quiere && !admitido)
+    }
 
     /** Enciende compartir, desde ahora. [codigo] solo cuenta si [haceFaltaCodigo]. */
     suspend fun activar(codigo: String?): ResultadoActivar {
         // Se cuenta antes de esperar a la pasada en marcha: lo que se apague desde ahora es posterior.
         val antes = cerrojoPermiso.withLock { vecesApagado }
+        // Sin esperar a la pasada en marcha: la pantalla del código se abre al momento.
+        if (codigo == null && haceFaltaCodigo()) return ResultadoActivar.HACE_FALTA_CODIGO
         return cerrojo.withLock {
             if (haceFaltaCodigo()) {
                 if (codigo == null) return@withLock ResultadoActivar.HACE_FALTA_CODIGO
@@ -117,23 +133,10 @@ class Sincronizador(
         return secretos.any { it.estado != EstadoIdentificador.PENDIENTE }
     }
 
-    /** Deja de bajar la lista y olvida la que hay, o vuelve a bajarla en la siguiente conexión. */
-    suspend fun recibirLista(recibir: Boolean) {
-        ajustes.guardarRecibirLista(recibir)
-        if (!recibir) cerrojo.withLock { vaciarListaApagada() }
-    }
-
-    // Se mira con el cerrojo cogido: mientras se esperaba, la persona ha podido volver a encenderla.
-    private suspend fun vaciarListaApagada() {
-        if (!ajustes.recibirLista()) lista.vaciar()
-    }
-
     /** Devuelve falso si algo se ha quedado sin hacer y conviene repetirlo pronto. */
     suspend fun sincronizar(): Boolean = cerrojo.withLock {
         aplazado = false
         identificadores.olvidarCaducados(reloj.now())
-        // Por si el proceso murió antes de vaciarla. No necesita conexión.
-        vaciarListaApagada()
         val conConexion = borrarLoPedido() && renovar() && enviar() && bajarLista()
         conConexion && !aplazado
     }
@@ -287,20 +290,13 @@ class Sincronizador(
     }
 
     private suspend fun bajarLista(): Boolean {
-        if (!ajustes.recibirLista()) return true
         // La completa puede ir por detrás: después se piden los cambios que le falten.
         var intentos = 2
         var resultado: Resultado<ListaRemota>
         do {
             resultado = conEspera(Espera.LISTA) { cliente.lista(lista.version()) }
             if (resultado is Resultado.Hecho) lista.aplicar(resultado.valor, reloj.now())
-        } while (--intentos > 0 && faltanLosCambios(resultado))
+        } while (--intentos > 0 && resultado is Resultado.Hecho && resultado.valor.completa)
         return resultado != Resultado.SinRespuesta
-    }
-
-    // La persona ha podido apagarla mientras llegaba la completa.
-    private suspend fun faltanLosCambios(resultado: Resultado<ListaRemota>): Boolean {
-        val completa = resultado is Resultado.Hecho && resultado.valor.completa
-        return completa && ajustes.recibirLista()
     }
 }

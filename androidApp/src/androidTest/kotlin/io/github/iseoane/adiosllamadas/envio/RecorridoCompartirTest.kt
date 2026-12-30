@@ -105,7 +105,7 @@ class RecorridoCompartirTest {
                 compartir.borrarLoCompartido()
             }
             delay(5.seconds)
-            assertFalse("Compartir tiene que quedar apagado", compartir.sincronizador.haDejadoDeValer())
+            assertFalse("Compartir tiene que quedar apagado", compartir.sincronizador.comparte().codigoNoVale)
             assertTrue("El borrado tiene que quedar pendiente", compartir.sincronizador.hayAlgoCompartido())
             assertTrue(hayEnvioPendiente())
         } finally {

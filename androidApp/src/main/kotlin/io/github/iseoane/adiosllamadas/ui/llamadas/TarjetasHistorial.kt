@@ -25,6 +25,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.datos.DatosEvento
@@ -39,6 +40,9 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 
 internal val DIAMETRO_DE_ICONO = 44.dp
 
+internal val ALTO_DE_FILA = 72.dp
+internal val MARGEN_DE_FILA = 12.dp
+
 private val FORMA_DE_FILA = RoundedCornerShape(18.dp)
 
 /** El fondo y la zona táctil de una fila del historial; sin [alPulsar], no se puede pulsar. */
@@ -46,13 +50,15 @@ internal fun Modifier.marcoDeFila(
     color: Color,
     alPulsar: (() -> Unit)?,
     contorno: BorderStroke? = null,
+    alto: Dp = ALTO_DE_FILA,
+    margen: Dp = MARGEN_DE_FILA,
 ): Modifier = fillMaxWidth()
     .clip(FORMA_DE_FILA)
     .background(color)
     .then(if (contorno == null) Modifier else Modifier.border(contorno, FORMA_DE_FILA))
     .then(if (alPulsar == null) Modifier else Modifier.clickable(role = Role.Button, onClick = alPulsar))
-    .heightIn(min = 72.dp)
-    .padding(horizontal = 14.dp, vertical = 12.dp)
+    .heightIn(min = alto)
+    .padding(horizontal = 14.dp, vertical = margen)
 
 /** El icono a la izquierda del texto; con la letra muy grande, encima, para que el número no se parta. */
 @Composable

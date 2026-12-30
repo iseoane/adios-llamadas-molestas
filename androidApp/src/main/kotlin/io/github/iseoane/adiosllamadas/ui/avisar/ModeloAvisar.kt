@@ -41,19 +41,25 @@ private val CODIGO_VALIDO = Regex("[A-Z0-9]{8}")
 
 /**
  * La decisión de avisar a otros usuarios. [ambito] no se cancela al cerrar la pantalla y usa el hilo principal;
- * [alDecidir] se llama con un sí conseguido o con un «Ahora no».
+ * [alDecidir] se llama con un sí conseguido o con un «Ahora no». Con [soloCodigo], como desde Ajustes, empieza
+ * en el código y no hay ni pregunta ni gracias.
  */
 class ModeloAvisar(
     private val peticiones: PeticionesAvisar,
     private val ambito: CoroutineScope,
     private val alDecidir: () -> Unit,
     private val alFallar: (Throwable) -> Unit,
+    private val soloCodigo: Boolean = false,
 ) : ViewModel() {
-    var paso by mutableStateOf(PasoAvisar.PREGUNTA)
+    var paso by mutableStateOf(if (soloCodigo) PasoAvisar.CODIGO else PasoAvisar.PREGUNTA)
         private set
 
     /** Lo escrito. No va a ningún registro. */
     var codigo by mutableStateOf("")
+
+    /** Con [soloCodigo], ya se comparte y la pantalla se cierra. */
+    var conseguido by mutableStateOf(false)
+        private set
 
     var esperando by mutableStateOf(false)
         private set
@@ -89,7 +95,7 @@ class ModeloAvisar(
     fun atras(): Boolean {
         if (esperando) apagar()
         fallo = null
-        val dentro = paso == PasoAvisar.DETALLE || paso == PasoAvisar.CODIGO
+        val dentro = !soloCodigo && (paso == PasoAvisar.DETALLE || paso == PasoAvisar.CODIGO)
         if (dentro) paso = PasoAvisar.PREGUNTA
         return dentro
     }
@@ -107,7 +113,7 @@ class ModeloAvisar(
     }
 
     private fun pedir(escrito: String?) {
-        if (esperando) return
+        if (esperando || conseguido) return
         esperando = true
         fallo = null
         val mia = ++vez
@@ -128,7 +134,7 @@ class ModeloAvisar(
         when (resultado) {
             ResultadoActivar.ACTIVADO -> {
                 alDecidir()
-                paso = PasoAvisar.GRACIAS
+                if (soloCodigo) conseguido = true else paso = PasoAvisar.GRACIAS
             }
 
             ResultadoActivar.HACE_FALTA_CODIGO -> paso = PasoAvisar.CODIGO
