@@ -24,6 +24,12 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - 2026-12-29: J002 (coordinador). V001 no aprueba: compartir podía quedar encendido si se apagaba durante una pasada (F1). A002 corrige F1 a F5 y F7; F6 queda como `not-material`.
 - 2026-12-29: J002 (coordinador). V002 aprueba la corrección. J003 tiene que usar un solo `Sincronizador` en todo el proceso: sus cerrojos no protegen entre dos.
 - 2026-12-29: Para la iniciativa de pantallas (coordinador). Falta poder saber si queda un borrado pendiente, que la especificación pide decir. Y `activar` puede contestar que hace falta código si se pidió borrar mientras esperaba: la pantalla no debe pedirlo entonces.
+- 2026-12-29: Memoria (coordinador). El sistema paró también la primera ejecución de A001 de J003, con otra sesión del autor trabajando en el mismo equipo. No se perdió trabajo. Se retoma sin procesos residentes de Gradle.
+- 2026-12-30: J003 (coordinador). La segunda ejecución de A001 se quedó sin tiempo con el código ya confirmado; el coordinador terminó su registro. Repetido por el coordinador: el recorrido pasa en Android 10 y 17 en d46fc231febdc3dbc006bfa3bb9c93c46efd0b55, e `isswf-verify --tier job` pasa en c9c5f1040f613e36db2a1ad7d84b8b564ef04532.
+- 2026-12-30: J003, llamadas 400 (coordinador). Con el equipo cargado, algunas respuestas pasan de 500 ms también en la versión anterior a J003: 4 de 120 en ella y 3 de 120 en la nueva, alternadas en el mismo emulador, con medianas de 109 y 91 ms. No sonó ninguna. Se da por cumplido que J003 no las retrasa. La nueva se midió en 1e46fec0580daedfdcb24284c13600cafd14c378, que solo difiere del candidato en una línea sobre registros.
+- 2026-12-30: Android 10 (coordinador). En el emulador, al actualizar desde una versión sin `INTERNET`, la app no puede conectarse hasta reiniciar el móvil. Sigue filtrando. Se comprobará en un móvil real antes de abrir la fase 3 y, si pasa, la pantalla de compartir tendrá que decirlo.
+- 2026-12-30: J003 (coordinador). V001 no aprueba: una petición de borrar podía esperar horas detrás de un reintento (F1). A002 corrige F1 a F5; los reintentos tendrán su propia tarea, para que lo que pide la persona salga en cuanto haya red. F6 y F7 quedan como `not-material`.
+- 2026-12-30: J003 (coordinador). V002 aprueba la corrección. F8 y F9 quedan como `not-material`. Sin probar por nadie: un servidor HTTPS real, un móvil real y los reintentos con las esperas de verdad; se mirarán al poner en marcha el servidor.
 
 ## Before the start
 
@@ -86,7 +92,7 @@ Las demás partes de la fase 3 van en iniciativas propias, cada una con su inici
 - Depends on: J002
 - Brief: [brief-r1.md](jobs/J003/brief-r1.md)
 - Blocker: None.
-- Next step: Lanzar al worker.
+- Next step: Unir a `initiative/I0015` y abrir el pull request de la iniciativa a `fase-3`.
 
 ### Acceptance
 
