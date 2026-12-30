@@ -36,7 +36,7 @@ recursos/     icono de la app ya generado (ver recursos/icono/README.md)
 
 ## Reglas del proyecto
 
-- **Privacidad**: en las fases 1 y 2 la app no declara el permiso `INTERNET`. Nunca se leen ni se guardan datos de los contactos más allá de comprobar si un número está en la agenda. Nunca se registran las llamadas de contactos, con una excepción: si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), un 400 que esté en ella se trata y se registra como publicidad.
+- **Privacidad**: en las fases 1 y 2 la app no declara el permiso `INTERNET`; en `fase-3` sí, y solo se conecta si se compila con `direccionServidor`, que va vacía. Nunca se leen ni se guardan datos de los contactos más allá de comprobar si un número está en la agenda. Nunca se registran las llamadas de contactos, con una excepción: si la agenda no se puede comprobar (sin permiso, con error o sin tiempo), un 400 que esté en ella se trata y se registra como publicidad.
 - **Nunca bloquear automáticamente** números que no sean 400. La única excepción, desde la fase 2: los números que el propio usuario marcó como publicidad o estafa, o silenció a mano, no suenan, y él puede dejarlos sonar. Los desconocidos suenan por defecto.
 - `CallScreeningService` debe responder en menos de 1 segundo y una sola vez. Nada de E/S que bloquee el hilo antes de `respondToCall`.
 - Sin `READ_CALL_LOG` ni `SYSTEM_ALERT_WINDOW` (la fase 2 permite `READ_CALL_LOG` como opcional, según su especificación).
@@ -67,7 +67,7 @@ El repositorio será público en GitHub:
 ./gradlew check                        # pruebas, ktlint, detekt, Android Lint, permisos y cabeceras
 ./gradlew ktlintCheck detekt           # solo estilo y análisis estático
 ./gradlew ktlintFormat                 # corrige el estilo
-./gradlew comprobarPermisos            # permisos prohibidos en el manifiesto combinado
+./gradlew comprobarPermisos            # falla con un permiso que no esté en su lista, en el manifiesto combinado
 ./gradlew comprobarCabeceras           # cabecera SPDX en los .kt, .kts, .sq, .sqm, .sh, .py, .ts, .sql y .jsonc con seguimiento en Git
 ./gradlew :shared:allTests             # pruebas de shared (hoy equivale a :shared:testAndroidHostTest)
 ./gradlew :androidApp:installDebug     # instala en el emulador
@@ -75,9 +75,11 @@ El repositorio será público en GitHub:
 herramientas/pruebas-de-pantalla.sh alm_api29    # pruebas de pantalla en un emulador que arranca y para él; admite una clase
 herramientas/buscar-textos-retirados.sh <versión>  # al cambiar strings.xml: textos de esa versión, ya retirados, que siguen en los documentos
 herramientas/probar-llamadas-400.sh    # 30 llamadas 400 en el emulador; falla si alguna suena o tarda 500 ms o más
+mise exec -- herramientas/probar-compartir.sh alm_api29   # compartir de punta a punta: su servidor, su base y su emulador
 npm ci --prefix backend --ignore-scripts   # herramientas del servidor, desde el fichero de bloqueo
 npm run comprobar --prefix backend     # tipos y pruebas del servidor; no necesita cuenta de Cloudflare
 npm run local --prefix backend         # servidor y base en el ordenador, en http://localhost:8787
+./gradlew :androidApp:installDebug -PdireccionServidor=http://127.0.0.1:8787   # la app contra él, con «adb reverse tcp:8787 tcp:8787»
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```
 
