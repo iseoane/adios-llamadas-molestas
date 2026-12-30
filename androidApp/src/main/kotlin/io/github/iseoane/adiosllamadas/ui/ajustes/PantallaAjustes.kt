@@ -34,7 +34,7 @@ import io.github.iseoane.adiosllamadas.ui.tema.Tema
 /**
  * La lista de apartados, cada uno con su valor actual, y arriba lo que falta para proteger. Un valor que
  * todavía no se ha leído, o que no se puede leer, no sale. [compartido] es nulo si la app no lleva la
- * dirección del servidor: entonces no sale «Avisar a otros usuarios».
+ * dirección del servidor: entonces no sale «Compartir con otros».
  */
 @Composable
 fun PantallaAjustes(

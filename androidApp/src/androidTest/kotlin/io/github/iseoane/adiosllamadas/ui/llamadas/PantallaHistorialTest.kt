@@ -87,7 +87,7 @@ class PantallaHistorialTest {
         var dejadas = 0
         mostrar(historial(), oferta = OfertaDeAvisar(alVer = { vistas++ }, alDejarlo = { dejadas++ }))
 
-        compose.onNodeWithText("¿Avisamos a otros usuarios?").assertIsDisplayed()
+        compose.onNodeWithText("¿Compartes con otros usuarios?").assertIsDisplayed()
         compose.onNodeWithText("Ver").assertHeightIsAtLeast(56.dp).performClick()
         compose.onNodeWithText("Ahora no").assertHeightIsAtLeast(56.dp).performClick()
 
@@ -98,7 +98,7 @@ class PantallaHistorialTest {
     fun sinOfertaNoHayTarjeta() {
         mostrar(historial())
 
-        compose.onNodeWithText("¿Avisamos a otros usuarios?").assertDoesNotExist()
+        compose.onNodeWithText("¿Compartes con otros usuarios?").assertDoesNotExist()
     }
 
     @Test

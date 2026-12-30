@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.iseoane.adiosllamadas.ui.ajustes
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -20,9 +21,10 @@ internal fun <T> ApartadoDeAjuste(
     ajustes: Lectura<T>?,
     sinGuardar: Boolean,
     alVolver: () -> Unit,
+    abajo: (@Composable ColumnScope.() -> Unit)? = null,
     control: @Composable (T) -> Unit,
 ) {
-    PantallaConVolver(titulo, alVolver) {
+    PantallaConVolver(titulo, alVolver, abajo = abajo) {
         when (ajustes) {
             is Lectura.Hecha -> control(ajustes.valor)
             Lectura.Fallida -> Text(stringResource(R.string.ajustes_fallo_al_leer), style = Letra.dato)

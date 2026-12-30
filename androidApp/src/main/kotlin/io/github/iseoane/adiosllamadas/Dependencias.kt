@@ -158,6 +158,11 @@ class Dependencias(
             .onFailure(::anotarFalloCompartir)
     }
 
+    /** Pide borrar lo compartido. Sigue aunque se salga de la pantalla. No bloquea. */
+    fun borrarLoCompartido(): Job = ambitoDePantallas.launch {
+        runCatching { compartir?.borrarLoCompartido() }.onFailure(::anotarFalloCompartir)
+    }
+
     fun anotarFalloCompartir(error: Throwable) {
         // Solo el tipo del error: su mensaje puede llevar el código o un número.
         Log.w(ETIQUETA_REGISTRO, "Fallo al cambiar lo que se comparte: ${error.javaClass.name}")

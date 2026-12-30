@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.iseoane.adiosllamadas.AplicacionAdiosLlamadas
 import io.github.iseoane.adiosllamadas.ui.bienvenida.PreferenciasBienvenida
@@ -66,6 +67,7 @@ fun RutaAvisarAOtros(
     preferencias: PreferenciasBienvenida,
     alPedirCodigo: () -> Unit,
     alVerQueSeComparte: () -> Unit,
+    alBorrar: () -> Unit,
     alVolver: () -> Unit,
 ) {
     val dependencias = (LocalContext.current.applicationContext as AplicacionAdiosLlamadas).dependencias
@@ -89,7 +91,33 @@ fun RutaAvisarAOtros(
             dependencias.cambiarCompartir(quiere)
         },
         alVerQueSeComparte,
+        alBorrar,
         alVolver,
+    )
+}
+
+@Composable
+fun RutaBorrarCompartido(alVolver: () -> Unit) {
+    val dependencias = (LocalContext.current.applicationContext as AplicacionAdiosLlamadas).dependencias
+    ConfirmacionDeBorrado({ dependencias.borrarLoCompartido() }, alVolver)
+}
+
+/**
+ * «Sí, borrar» solo cuenta con la pantalla ya abierta y sin irse: ocupa el sitio de la línea que la abre, y la
+ * segunda de dos pulsaciones seguidas sobre ella cae en él.
+ */
+@Composable
+internal fun ConfirmacionDeBorrado(
+    borrar: () -> Unit,
+    alVolver: () -> Unit,
+) {
+    PantallaBorrarCompartido(
+        alBorrar =
+        dropUnlessResumed {
+            borrar()
+            alVolver()
+        },
+        alNoBorrar = alVolver,
     )
 }
 

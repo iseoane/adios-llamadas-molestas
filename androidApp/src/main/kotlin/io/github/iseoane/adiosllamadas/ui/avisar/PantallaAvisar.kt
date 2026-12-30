@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -22,7 +21,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -39,13 +37,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.iseoane.adiosllamadas.R
 import io.github.iseoane.adiosllamadas.envio.DatoCompartido
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonContorno
 import io.github.iseoane.adiosllamadas.ui.componentes.BotonPrincipal
+import io.github.iseoane.adiosllamadas.ui.componentes.Enlace
 import io.github.iseoane.adiosllamadas.ui.componentes.EstilosBoton
 import io.github.iseoane.adiosllamadas.ui.componentes.Pagina
 import io.github.iseoane.adiosllamadas.ui.componentes.PantallaConVolver
@@ -133,14 +131,7 @@ private fun Pregunta(
 
 @Composable
 internal fun EnlaceQueSeComparte(alPulsar: () -> Unit) {
-    TextButton(alPulsar, Modifier.heightIn(min = 56.dp)) {
-        Text(
-            stringResource(R.string.que_se_comparte),
-            color = Tema.colores.acentoTexto,
-            textDecoration = TextDecoration.Underline,
-            style = Letra.boton,
-        )
-    }
+    Enlace(stringResource(R.string.que_se_comparte), Tema.colores.acentoTexto, alPulsar)
 }
 
 @Composable

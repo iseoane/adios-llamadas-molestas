@@ -4,6 +4,7 @@ package io.github.iseoane.adiosllamadas.ui
 import android.view.KeyEvent
 import androidx.compose.material3.Text
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -41,13 +42,14 @@ class NavegacionAjustesTest {
     private val instrumentacion = InstrumentationRegistry.getInstrumentation()
     private val contexto = instrumentacion.targetContext
     private val ajustes = (contexto.applicationContext as AplicacionAdiosLlamadas).dependencias.repositorioAjustes
+    private val restauracion = StateRestorationTester(compose)
     private lateinit var navegador: NavHostController
     private var salidas = 0
 
     @Before
     fun montar() {
         runBlocking { ajustes.guardarModo400(Modo400.SILENCIAR) }
-        compose.setContent {
+        restauracion.setContent {
             navegador = rememberNavController()
             TemaAdiosLlamadas {
                 NavHost(navegador, startDestination = FUERA) {
@@ -176,6 +178,18 @@ class NavegacionAjustesTest {
         Thread.sleep(GUARDADO_MS)
 
         assertEquals(Modo400.SILENCIAR, runBlocking { ajustes.leerModo400() })
+    }
+
+    // Girar el móvil recrea la pantalla.
+    @Test
+    fun girarLaConfirmacionDeBorrarNoLaCierra() {
+        compose.runOnIdle { navegador.abrir("borrar_lo_compartido") }
+        estoyEn("borrar_lo_compartido")
+
+        restauracion.emulateSavedInstanceStateRestore()
+
+        estoyEn("borrar_lo_compartido")
+        compose.onNodeWithText("Sí, borrar").assertExists()
     }
 
     // Es lo que hace la app al tocar un aviso.
