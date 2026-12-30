@@ -15,6 +15,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - 2026-12-30: Origen. Al cerrar I0015 el coordinador preguntó: "¿Preparo la siguiente iniciativa, avisos y pantallas de compartir? Te enseñaría antes el plan y el gasto, y después las capturas." El autor respondió: "Ok". Vale para preparar este plan; el inicio está pendiente.
 - 2026-12-30: Reparto (coordinador). Cuatro trabajos. Borrar lo compartido va aparte de Ajustes, porque la [retrospectiva de I0015](../../retrospectives/fase-3-i0015.md) señala que su J003 era casi demasiado grande y agotó el tiempo.
 - 2026-12-30: Heredado de I0015 (coordinador). J001 comprueba que una respuesta del servidor muy anidada no tumba la app. J002 no pide código si se pidió borrar mientras `activar` esperaba. J004 permite saber si queda un borrado pendiente. El reinicio en Android 10 se comprobará en un móvil real antes de abrir la fase 3.
+- 2026-12-30: Borrar lo compartido. El autor escribió: "Ese borrar no lo quiero, perderíamos lo que ayudo a generar la información para los demas". El coordinador propuso no ofrecerlo al apagar y dejarlo como una línea discreta al final de «Otras personas», porque el permiso se puede retirar y solo la app de cada persona puede encontrar sus datos; preguntó: "¿Te vale la línea discreta, o lo quieres fuera del todo?". El autor respondió: "Discreta". Cambia «Dejar de compartir» de la especificación, que pedía preguntar al apagar: J003 la corrige.
 
 ## Before the start
 
@@ -75,6 +76,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 ### Acceptance
 
 - Encender y apagar se prueba con un envío en marcha, con uno esperando un reintento y sin ninguno: vale siempre lo último que pidió la persona.
+- Apagar «Ayudar a otras personas» deja de enviar y no pregunta por borrar: lo ya compartido sigue hasta caducar, a los 90 días. La especificación dice lo mismo.
 - Dejar de recibir avisos vacía la lista del móvil, y volver a encenderlo la baja de nuevo.
 - Si el servidor deja de admitir el código, Ajustes lo dice y permite poner otro.
 - «Más» deja de decir que la app no envía nada.
@@ -92,8 +94,8 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 
 ### Acceptance
 
-- Al apagar «Ayudar a otras personas» la app pregunta si se borra también lo ya compartido, y Ajustes ofrece borrarlo mientras quede algo.
-- Antes de borrar se dice que, para volver a compartir, hará falta otro código.
+- «Borrar lo que compartí» es una línea discreta al final de «Otras personas», sin botón destacado, y solo sale mientras quede algo. Con TalkBack y con la letra al 200 % se encuentra y se lee igual que lo demás.
+- Antes de borrar se dice que esos avisos dejarán de ayudar a otras personas, que para dejar de compartir basta con apagarlo y que volver a compartir pedirá otro código.
 - Sin conexión, el borrado queda pendiente y se dice; al volver la red se completa y deja de salir.
 - Se prueba con un envío en marcha, con uno esperando un reintento y sin ninguno.
 - En el emulador, contra el servidor local, funciona el recorrido entero desde las pantallas: compartir, recibir un aviso, quedarse sin conexión y borrar.
