@@ -37,6 +37,9 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - 2026-12-30: Capturas de J003 (coordinador). Enseñadas al autor en una sola página, con dos preguntas: "¿Te parecen bien las pantallas de Ajustes?" y "¿Empiezo J004 (borrar lo compartido) con tu otra sesión abierta en el equipo?". Respuesta, abajo. [Copia](jobs/J003/capturas/).
 - 2026-12-30: Respuesta a las capturas de J003. El autor respondió: "Avisar a otros usuarios?? Es compartir con ellos no?? Por lo demás ok". Las pantallas quedan aprobadas y J004 empieza con su otra sesión abierta. J004 cambia el nombre a compartir en todas las pantallas (coordinador): «Compartir con otros usuarios», el interruptor «Compartir», «¿Compartes con otros usuarios?», «Sí, compartir» y «Gracias por compartir». La frase de la pregunta añade «para avisarles», para no perder el motivo. En la lista de Ajustes, «Compartir con otros», que cabe en una línea.
 - 2026-12-30: J004 (coordinador). El boceto no dice qué se ve cuando el borrado termina. La tarjeta que decía que estaba pedido pasa a «Borrado.» hasta salir. El autor lo ve en las capturas de J004.
+- 2026-12-30: J004, tras la revisión V001 (coordinador). Con las animaciones del móvil apagadas, dos toques seguidos sobre la línea borraban lo compartido, visto en el emulador. «Sí, borrar» no cuenta durante el primer segundo desde que se abre su pantalla.
+- 2026-12-30: Capturas de J004 (coordinador). Enseñadas al autor en una sola página, con la pregunta "¿Te parecen bien estas pantallas?". Pendiente de respuesta; no detiene la integración en `fase-3`, que cubre el inicio. [Copia](jobs/J004/capturas/).
+- 2026-12-30: Revisión de seguridad del cambio completo (coordinador, con la herramienta `security-audit` en modo de cambio, sobre 536ae95095109a3e3ff34b77763818ffd649bf4e). Ningún fallo medio, alto ni crítico. Uno bajo, que se acepta: en Android 10 y 11, otra app con permiso para mostrarse encima podría tapar los botones de compartir y borrar. Android 12 y posteriores ya lo impiden, exige que la persona haya dado ese permiso, y descartar esos toques dejaría la app sin responder a quien usa un filtro de pantalla.
 
 ## Before the start
 
@@ -132,7 +135,7 @@ No entra el silencio automático (hito 6), la web con la política de privacidad
 - Depends on: J003
 - Brief: [brief-r1.md](jobs/J004/brief-r1.md)
 - Blocker: None.
-- Next step: Despachar el worker (A001) y comprobar su candidato.
+- Next step: Integrar J004 en `initiative/I0016` y abrir el pull request de la iniciativa a `fase-3`.
 
 ### Acceptance
 
