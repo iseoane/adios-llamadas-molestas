@@ -23,7 +23,11 @@ readonly DIRECCION=127.0.0.1:8787 # La que lleva la app; `adb reverse` la trae a
 readonly CODIGO=K7QM2XPA          # El mismo que usa la prueba.
 readonly MARCADO=912345678
 readonly OTROS=5 # Los dispositivos que hacen falta para que un número entre en la lista.
-readonly NUMEROS='612345678|600000001|912345678'
+# Con y sin los espacios con los que la app los escribe.
+readonly NUMEROS='612 ?345 ?678|600 ?000 ?001|912 ?345 ?678'
+# La dirección, seguida de su puerto como sale en una dirección web o en un error de conexión de Android,
+# «/127.0.0.1 (port 8787)». Sin el puerto, coincidiría con lo que Android escribe por su cuenta.
+readonly DIRECCION_REGISTRADA='127\.0\.0\.1(:| \(port )8787'
 readonly TAREA="^ *JOB .*$APP/" # Android 10 y 17 no la escriben igual.
 readonly WRANGLER=backend/node_modules/.bin/wrangler
 
@@ -143,14 +147,22 @@ simular_otros_moviles() {
     no_se_puede "la tarea programada del servidor falla"
 }
 
+# $1: los registros. `grep` sale con 1 si no encuentra nada, y con 2 si no ha podido buscar.
+sin_patrones() {
+  local patron estado
+  for patron in "$CODIGO" "$DIRECCION_REGISTRADA" '/v1/' "$NUMEROS"; do
+    estado=0
+    grep -Eq -- "$patron" "$1" || estado=$?
+    ((estado != 0)) || fallo "los registros contienen «$patron»"
+    ((estado == 1)) || no_se_puede "no se han podido revisar los registros"
+  done
+}
+
 comprobar_registros() {
   en_emulador logcat -d >"$registros"
   grep -q 'TestRunner.*borrarSinRed' "$registros" && grep -q 'TestRunner.*compartir(' "$registros" ||
     no_se_puede "los registros del emulador no cubren todo el recorrido"
-  local patron
-  for patron in "$CODIGO" "$DIRECCION" '/v1/' "$NUMEROS"; do
-    ! grep -Eq -- "$patron" "$registros" || fallo "los registros contienen «$patron»"
-  done
+  sin_patrones "$registros"
   # El secreto no se conoce: se busca cualquier cadena cuyo resumen sea el que guardó el servidor.
   node -e 'const fs = require("fs"), {createHash} = require("crypto");
     const texto = fs.readFileSync(process.argv[1], "utf8");
