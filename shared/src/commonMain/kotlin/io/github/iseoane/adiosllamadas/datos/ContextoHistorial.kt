@@ -19,18 +19,18 @@ class ContextoHistorial(
 
     override fun respuestaPara(llamada: LlamadaEntrante): EtiquetaUsuario? = baseDatos
         .respuestaMasReciente(llamada.numero.nacional, llamada.numeroOriginal)
-        ?.run {
-            EtiquetaUsuario(
-                id = id,
-                eventoId = evento_id,
-                numeroNacional = numero_nacional,
-                respuesta = respuesta,
-                instanteLlamadaMs = instante_llamada_ms,
-                instanteRespuestaMs = instante_respuesta_ms,
-                soloLocal = solo_local,
-            )
-        }
+        ?.aEtiqueta()
 }
+
+internal fun Etiqueta_usuario.aEtiqueta() = EtiquetaUsuario(
+    id = id,
+    eventoId = evento_id,
+    numeroNacional = numero_nacional,
+    respuesta = respuesta,
+    instanteLlamadaMs = instante_llamada_ms,
+    instanteRespuestaMs = instante_respuesta_ms,
+    soloLocal = solo_local,
+)
 
 /**
  * La última respuesta que dice algo de un número, sin contar «No lo sé». Los que no tienen número nacional,

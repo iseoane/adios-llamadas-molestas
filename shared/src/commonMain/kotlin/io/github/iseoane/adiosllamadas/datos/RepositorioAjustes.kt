@@ -52,11 +52,6 @@ class RepositorioAjustes(
         aInterruptor(consultas.leer(CLAVE_AVISAR_DESCONOCIDOS).executeAsOneOrNull())
     }
 
-    /** Si el usuario quiere ayudar a otras personas compartiendo datos. Nada lo activa todavía. */
-    suspend fun leerColaborar(): Boolean = withContext(despachador) {
-        aInterruptor(consultas.leer(CLAVE_COLABORAR).executeAsOneOrNull())
-    }
-
     suspend fun guardarModo400(modo: Modo400) = withContext(despachador) {
         modoConCopia.guardar {
             consultas.guardar(CLAVE_MODO_400, modo.name)
@@ -89,6 +84,5 @@ class RepositorioAjustes(
     private companion object {
         const val CLAVE_MODO_400 = "modo_400"
         const val CLAVE_AVISAR_DESCONOCIDOS = "avisar_desconocidos"
-        const val CLAVE_COLABORAR = "colaborar"
     }
 }

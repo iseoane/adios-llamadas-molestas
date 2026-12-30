@@ -1,0 +1,26 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+import kotlin.Boolean;
+
+-- Los números que marcaron otras personas, según el servidor.
+CREATE TABLE numero_remoto (
+    numero_nacional TEXT NOT NULL PRIMARY KEY,
+    -- Además de avisar, se silencia si la persona lo ha activado.
+    silenciar INTEGER AS Boolean NOT NULL,
+    version INTEGER NOT NULL
+);
+
+guardar:
+INSERT OR REPLACE INTO numero_remoto (numero_nacional, silenciar, version)
+VALUES (?, ?, ?);
+
+borrar:
+DELETE FROM numero_remoto
+WHERE numero_nacional = ?;
+
+borrarTodos:
+DELETE FROM numero_remoto;
+
+todos:
+SELECT *
+FROM numero_remoto
+ORDER BY numero_nacional;

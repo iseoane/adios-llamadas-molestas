@@ -21,12 +21,60 @@ export const llamada = (numero: number, campos: object = {}) => ({
 
 export const marcada = { resultado: "CONTESTADA", conversacion: "CORTA", respuesta: "PUBLICIDAD" };
 
-export function pedir(ruta: string, opciones: { secreto?: string; cuerpo?: unknown; metodo?: string } = {}): Promise<Response> {
+interface Opciones {
+  secreto?: string;
+  cuerpo?: unknown;
+  metodo?: string;
+}
+
+export function peticion(ruta: string, opciones: Opciones = {}): Request {
   const { cuerpo, metodo = "POST" } = opciones;
   const headers = new Headers();
   if (opciones.secreto !== undefined) headers.set("Authorization", `Bearer ${opciones.secreto}`);
   const body = cuerpo === undefined ? null : typeof cuerpo === "string" ? cuerpo : JSON.stringify(cuerpo);
-  return exports.default.fetch(new Request(`https://servidor.invalid${ruta}`, { method: metodo, headers, body }));
+  return new Request(`https://servidor.invalid${ruta}`, { method: metodo, headers, body });
+}
+
+export const pedir = (ruta: string, opciones: Opciones = {}): Promise<Response> => exports.default.fetch(peticion(ruta, opciones));
+
+/** La base, pero justo antes de su primera transacción pasa [otra]: una petición que se cuela entre medias. */
+export function conOtraEnMedio(otra: () => Promise<unknown>): D1Database {
+  let pasada = false;
+  return {
+    prepare: (consulta: string) => env.BASE.prepare(consulta),
+    async batch<T>(ordenes: D1PreparedStatement[]) {
+      if (!pasada) {
+        pasada = true;
+        await otra();
+      }
+      return env.BASE.batch<T>(ordenes);
+    },
+  } as D1Database;
+}
+
+/** La base, pero en cuanto responde a la primera consulta, o transacción, pasa [despues]. */
+export function conCambioTrasLeer(despues: () => Promise<unknown>): D1Database {
+  let pasado = false;
+  const trasLeer = async <T>(lectura: Promise<T>): Promise<T> => {
+    const leido = await lectura;
+    if (!pasado) {
+      pasado = true;
+      await despues();
+    }
+    return leido;
+  };
+  const espiar = (orden: D1PreparedStatement): D1PreparedStatement => {
+    const { bind, first, all } = orden;
+    return Object.assign(orden, {
+      bind: (...valores: unknown[]) => espiar(bind.apply(orden, valores)),
+      first: () => trasLeer(first.call(orden)),
+      all: () => trasLeer(all.call(orden)),
+    });
+  };
+  return {
+    prepare: (consulta: string) => espiar(env.BASE.prepare(consulta)),
+    batch: (ordenes: D1PreparedStatement[]) => trasLeer(env.BASE.batch(ordenes)),
+  } as D1Database;
 }
 
 /** Deja la base como recién creada, sin tocar los umbrales. */

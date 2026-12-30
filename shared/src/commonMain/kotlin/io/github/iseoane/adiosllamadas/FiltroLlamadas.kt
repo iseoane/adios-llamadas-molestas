@@ -100,6 +100,7 @@ class FiltroLlamadas(
                 // Detrás queda por qué se silenció, si se silenció.
                 motivos = it.motivos + evento.motivos,
                 nivel = it.nivel,
+                senales = it.senales,
             )
         } ?: evento
     }

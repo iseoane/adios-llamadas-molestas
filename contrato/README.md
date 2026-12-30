@@ -21,6 +21,8 @@ Qué se dicen la app y el servidor de la fase 3. Por qué se comparte cada cosa 
 | `413` | El cuerpo es demasiado grande | La descarta |
 | `429` y `503` | Límite del día, o servidor ocupado. No se ha guardado nada | Repite cuando diga `Retry-After` |
 
+Cualquier código que no esté en la tabla cuenta como falta de respuesta: se repite más tarde y no se descarta nada. Con los demás `5xx` la app, además, espera como con `503`.
+
 ## `POST /v1/alta`
 
 El secreto nuevo va en `Authorization`.
@@ -107,7 +109,7 @@ Responde `200` con las llamadas que rechaza para siempre. Las demás están guar
 | `ID` | El `id` ya existe con otros datos o es de otro dispositivo |
 | `RETIRADO` | Es una llamada nueva con un secreto retirado |
 
-Límites por secreto y día, en UTC: 200 llamadas nuevas y 20 respuestas nuevas o cambiadas. Un lote que se pase da `429` entero. Repetir lo ya guardado y dar de baja no cuentan.
+Límites por secreto y día, en UTC: 200 llamadas nuevas y 20 respuestas nuevas o cambiadas por otra. Un lote que se pase da `429` entero. Repetir lo ya guardado, quitar una respuesta y dar de baja no cuentan.
 
 ## `POST /v1/borrar`
 

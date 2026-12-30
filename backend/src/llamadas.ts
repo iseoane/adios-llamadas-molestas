@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { type Llamada, leerLote, type MotivoRechazo } from "./contrato";
-import { autenticar, type Dispositivo } from "./dispositivos";
+import { autenticar } from "./dispositivos";
 import { leerJson, Rechazo } from "./peticion";
 import { dia, segundosHastaManana } from "./tiempo";
 
@@ -12,19 +12,23 @@ interface Rechazada {
   motivo: MotivoRechazo | "ID" | "RETIRADO";
 }
 
-interface Guardada {
-  id: string;
-  dispositivo_id: number;
-  numero: string;
-  hora: string;
-  orden: number;
-  resultado: string;
-  conversacion: string;
-  timbre_s: number | null;
-  respuesta: string | null;
-  puntuacion: number | null;
-  senales: string;
-}
+// Trozos de SQL que comparten las órdenes de `guardar`: ?1 es el dispositivo y ?2, las llamadas del lote.
+const DEL_LOTE = "json_each(?2) AS lote LEFT JOIN llamada ON llamada.id = lote.value ->> 'id'";
+// Una corrección solo puede cambiar la respuesta.
+// El + impide buscar por el índice del dispositivo: el `UPDATE` recorrería todas sus llamadas por cada una del lote.
+const LA_MISMA = `(+llamada.dispositivo_id = ?1
+  AND llamada.numero = lote.value ->> 'numero'
+  AND llamada.hora = lote.value ->> 'hora'
+  AND llamada.orden = lote.value ->> 'orden'
+  AND llamada.resultado = lote.value ->> 'resultado'
+  AND llamada.conversacion = lote.value ->> 'conversacion'
+  AND llamada.timbre_s IS lote.value ->> 'timbre_s'
+  AND llamada.puntuacion IS lote.value ->> 'puntuacion'
+  AND llamada.senales = lote.value -> 'senales')`;
+const CORREGIDA = `(llamada.respuesta IS NOT lote.value ->> 'respuesta' AND ${LA_MISMA})`;
+// Se mira dentro de la transacción: el secreto puede retirarse mientras llega el lote.
+const ADMITE_NUEVAS = "NOT EXISTS (SELECT 1 FROM dispositivo WHERE id = ?1 AND dia_retirada IS NOT NULL)";
+const NUEVA = `(llamada.id IS NULL AND ${ADMITE_NUEVAS})`;
 
 /** Guarda las llamadas nuevas, las correcciones y las bajas de un lote: o todo, o nada. */
 export async function recibirLlamadas(peticion: Request, base: D1Database, ahoraMs: number): Promise<Response> {
@@ -32,112 +36,76 @@ export async function recibirLlamadas(peticion: Request, base: D1Database, ahora
   const lote = leerLote(await leerJson(peticion), ahoraMs);
   if (lote === null) throw new Rechazo(400);
 
-  const guardadas = await buscarGuardadas(
-    base,
-    lote.llamadas.map(({ llamada }) => llamada.id),
-  );
+  const llamadas = lote.llamadas.map(({ llamada }) => llamada);
+  const noGuardadas = await guardar(base, dispositivo, llamadas, lote.bajas, ahoraMs);
   const rechazadas: Rechazada[] = [...lote.rechazadas];
-  const nuevas: Llamada[] = [];
-  const corregidas: Llamada[] = [];
-  for (const { posicion, llamada } of lote.llamadas) {
-    const guardada = guardadas.get(llamada.id);
-    if (guardada === undefined) {
-      if (dispositivo.retirado) rechazadas.push({ posicion, motivo: "RETIRADO" });
-      else nuevas.push(llamada);
-    } else if (!esLaMisma(guardada, llamada, dispositivo)) {
-      rechazadas.push({ posicion, motivo: "ID" });
-    } else if (guardada.respuesta !== (llamada.respuesta ?? null)) {
-      corregidas.push(llamada);
-    }
-  }
-  await guardar(base, dispositivo, { nuevas, corregidas, bajas: lote.bajas }, ahoraMs);
+  lote.llamadas.forEach(({ posicion }, puesto) => {
+    const motivo = noGuardadas.get(puesto);
+    if (motivo !== undefined) rechazadas.push({ posicion, motivo });
+  });
   return Response.json({ rechazadas: rechazadas.sort((una, otra) => una.posicion - otra.posicion) });
 }
 
-async function buscarGuardadas(base: D1Database, ids: string[]): Promise<Map<string, Guardada>> {
-  if (ids.length === 0) return new Map();
-  const { results } = await base
-    .prepare("SELECT * FROM llamada WHERE id IN (SELECT value FROM json_each(?))")
-    .bind(JSON.stringify(ids))
-    .all<Guardada>();
-  return new Map(results.map((guardada) => [guardada.id, guardada]));
-}
-
-// Una corrección solo puede cambiar la respuesta.
-function esLaMisma(guardada: Guardada, llamada: Llamada, dispositivo: Dispositivo): boolean {
-  return (
-    guardada.dispositivo_id === dispositivo.id &&
-    guardada.numero === llamada.numero &&
-    guardada.hora === llamada.hora &&
-    guardada.orden === llamada.orden &&
-    guardada.resultado === llamada.resultado &&
-    guardada.conversacion === llamada.conversacion &&
-    guardada.timbre_s === (llamada.timbre_s ?? null) &&
-    guardada.puntuacion === (llamada.puntuacion ?? null) &&
-    guardada.senales === JSON.stringify(llamada.senales)
-  );
-}
-
-interface Cambios {
-  nuevas: Llamada[];
-  corregidas: Llamada[];
-  bajas: string[];
-}
-
-// Cada orden trata todas las filas de una vez: el plan gratuito limita las consultas por petición.
-async function guardar(base: D1Database, dispositivo: Dispositivo, cambios: Cambios, ahoraMs: number): Promise<void> {
-  const { nuevas, corregidas, bajas } = cambios;
-  const respuestas = nuevas.filter((llamada) => llamada.respuesta !== undefined).length + corregidas.length;
-  const ordenes: D1PreparedStatement[] = [];
-  if (nuevas.length > 0 || corregidas.length > 0) ordenes.push(contar(base, dispositivo, nuevas.length, respuestas, ahoraMs));
-  if (nuevas.length > 0) {
-    ordenes.push(
-      base
-        .prepare(
-          `INSERT INTO llamada
-             (id, dispositivo_id, numero, hora, orden, resultado, conversacion, timbre_s, respuesta, puntuacion, senales)
-           SELECT value ->> 'id', ?1, value ->> 'numero', value ->> 'hora', value ->> 'orden', value ->> 'resultado',
-             value ->> 'conversacion', value ->> 'timbre_s', value ->> 'respuesta', value ->> 'puntuacion', value -> 'senales'
-           FROM json_each(?2)
-           WHERE true
-           ON CONFLICT DO NOTHING`,
-        )
-        .bind(dispositivo.id, JSON.stringify(nuevas)),
-    );
-  }
-  if (corregidas.length > 0) {
-    ordenes.push(
-      base
-        .prepare(
-          `UPDATE llamada SET respuesta = corregida.value ->> 'respuesta'
-           FROM json_each(?2) AS corregida
-           WHERE llamada.id = corregida.value ->> 'id' AND llamada.dispositivo_id = ?1`,
-        )
-        .bind(dispositivo.id, JSON.stringify(corregidas)),
-    );
-  }
-  const tocadas = [...[...nuevas, ...corregidas].map((llamada) => llamada.id), ...bajas];
-  if (tocadas.length === 0) return;
-  // Antes de las bajas, que se llevan el número.
-  ordenes.push(
+/**
+ * Devuelve las llamadas que no quedan guardadas, por su puesto en [llamadas].
+ *
+ * Qué es nuevo o corregido se decide en la misma transacción que escribe, para que dos envíos a la vez hagan lo
+ * mismo que uno detrás de otro. Cada orden trata todas las filas de una vez: el plan gratuito limita las
+ * consultas por petición.
+ */
+async function guardar(
+  base: D1Database,
+  dispositivo: number,
+  llamadas: Llamada[],
+  bajas: string[],
+  ahoraMs: number,
+): Promise<Map<number, "ID" | "RETIRADO">> {
+  if (llamadas.length === 0 && bajas.length === 0) return new Map();
+  const delLote = JSON.stringify(llamadas);
+  const deBaja = JSON.stringify(bajas);
+  const conLote = (consulta: string) => base.prepare(consulta).bind(dispositivo, delLote);
+  const ordenes = [
+    contar(base, dispositivo, delLote, ahoraMs),
+    // Antes de escribir, para saber qué cambia, y antes de las bajas, que se llevan el número.
     base
       .prepare(
         `INSERT INTO reputacion_numero (numero)
-         SELECT DISTINCT numero FROM llamada
-         WHERE id IN (SELECT value FROM json_each(?2)) AND dispositivo_id = ?1 AND numero NOT LIKE '400%'
+         SELECT numero FROM (
+           SELECT lote.value ->> 'numero' AS numero FROM ${DEL_LOTE} WHERE ${NUEVA} OR ${CORREGIDA}
+           UNION
+           SELECT numero FROM llamada WHERE id IN (SELECT value FROM json_each(?3)) AND dispositivo_id = ?1
+         )
+         WHERE numero NOT LIKE '400%'
          ON CONFLICT DO UPDATE SET pendiente = 1 WHERE pendiente = 0`,
       )
-      .bind(dispositivo.id, JSON.stringify(tocadas)),
-  );
-  if (bajas.length > 0) {
-    ordenes.push(
-      base
-        .prepare("DELETE FROM llamada WHERE id IN (SELECT value FROM json_each(?2)) AND dispositivo_id = ?1")
-        .bind(dispositivo.id, JSON.stringify(bajas)),
-    );
-  }
+      .bind(dispositivo, delLote, deBaja),
+    conLote(
+      `INSERT INTO llamada
+         (id, dispositivo_id, numero, hora, orden, resultado, conversacion, timbre_s, respuesta, puntuacion, senales)
+       SELECT value ->> 'id', ?1, value ->> 'numero', value ->> 'hora', value ->> 'orden', value ->> 'resultado',
+         value ->> 'conversacion', value ->> 'timbre_s', value ->> 'respuesta', value ->> 'puntuacion', value -> 'senales'
+       FROM json_each(?2)
+       WHERE ${ADMITE_NUEVAS}
+       ON CONFLICT DO NOTHING`,
+    ),
+    conLote(
+      `UPDATE llamada SET respuesta = lote.value ->> 'respuesta'
+       FROM json_each(?2) AS lote
+       WHERE llamada.id = lote.value ->> 'id' AND ${CORREGIDA}`,
+    ),
+    base
+      .prepare("DELETE FROM llamada WHERE id IN (SELECT value FROM json_each(?2)) AND dispositivo_id = ?1")
+      .bind(dispositivo, deBaja),
+    // Ya escrito todo: lo que no está, o está con otros datos, no se ha guardado.
+    conLote(
+      `SELECT lote.key AS puesto, iif(llamada.id IS NULL, 'RETIRADO', 'ID') AS motivo
+       FROM ${DEL_LOTE}
+       WHERE llamada.id IS NULL OR NOT ${LA_MISMA}`,
+    ),
+  ];
   try {
-    await base.batch(ordenes);
+    const hechas = await base.batch<{ puesto: number; motivo: "ID" | "RETIRADO" }>(ordenes);
+    return new Map(hechas.at(-1)?.results.map(({ puesto, motivo }) => [puesto, motivo]));
   } catch (error) {
     if (esLimite(error)) throw new Rechazo(429, segundosHastaManana(ahoraMs));
     throw error;
@@ -146,18 +114,25 @@ async function guardar(base: D1Database, dispositivo: Dispositivo, cambios: Camb
 
 // Al pasarse del límite, el contador queda nulo, la columna no lo admite y la base deshace el lote entero. Así
 // no hay un hueco entre mirar el contador y escribir por el que se cuelen dos lotes a la vez.
-function contar(base: D1Database, dispositivo: Dispositivo, llamadas: number, respuestas: number, ahoraMs: number) {
+function contar(base: D1Database, dispositivo: number, delLote: string, ahoraMs: number) {
   const suma = (contador: string, cuantas: string, maximo: string) => {
-    const total = `(iif(dia_contadores = ?2, ${contador}, 0) + ${cuantas})`;
+    const total = `(iif(dia_contadores = ?3, ${contador}, 0) + ${cuantas})`;
     return `${contador} = iif(${total} <= ${maximo}, ${total}, NULL)`;
   };
+  // Quitar una respuesta no cuenta. Si no hay nada que sumar, no se escribe nada.
   return base
     .prepare(
       `UPDATE dispositivo
-       SET ${suma("llamadas_del_dia", "?3", "?4")}, ${suma("respuestas_del_dia", "?5", "?6")}, dia_contadores = ?2
-       WHERE id = ?1`,
+       SET ${suma("llamadas_del_dia", "suman.llamadas", "?4")}, ${suma("respuestas_del_dia", "suman.respuestas", "?5")},
+         dia_contadores = ?3
+       FROM (
+         SELECT count(*) FILTER (WHERE ${NUEVA}) AS llamadas,
+           count(*) FILTER (WHERE lote.value ->> 'respuesta' IS NOT NULL AND (${NUEVA} OR ${CORREGIDA})) AS respuestas
+         FROM ${DEL_LOTE}
+       ) AS suman
+       WHERE dispositivo.id = ?1 AND suman.llamadas + suman.respuestas > 0`,
     )
-    .bind(dispositivo.id, dia(ahoraMs), llamadas, LLAMADAS_POR_DIA, respuestas, RESPUESTAS_POR_DIA);
+    .bind(dispositivo, delLote, dia(ahoraMs), LLAMADAS_POR_DIA, RESPUESTAS_POR_DIA);
 }
 
 function esLimite(error: unknown): boolean {

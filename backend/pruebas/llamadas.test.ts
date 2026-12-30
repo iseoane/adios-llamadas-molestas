@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { env } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { alta, enviar, filas, id, llamada, marcada, pedir, pendientes, secreto, vaciar } from "./ayudas";
+import { recibirLlamadas } from "../src/llamadas";
+import { alta, conOtraEnMedio, enviar, filas, id, llamada, marcada, pedir, pendientes, peticion, secreto, vaciar } from "./ayudas";
 
 const AHORA = Date.parse("2026-12-20T10:20:00Z");
 const DIA = 24 * 60 * 60_000;
@@ -112,6 +113,32 @@ describe("corregir y dar de baja", () => {
   });
 });
 
+describe("dos envíos de la misma llamada a la vez", () => {
+  /** Envía [suya] mientras [delMedio] se cuela entre que el servidor la recibe y la guarda. */
+  const cruzados = async (delMedio: object, suya: object) => {
+    const base = conOtraEnMedio(() => enviar(movil, [delMedio]));
+    const respuesta = await recibirLlamadas(peticion("/v1/llamadas", { secreto: movil, cuerpo: { llamadas: [suya], bajas: [] } }), base, AHORA);
+    return respuesta.json();
+  };
+
+  it("la cuentan una vez", async () => {
+    expect(await cruzados(llamada(1, marcada), llamada(1, marcada))).toEqual({ rechazadas: [] });
+    expect(await contadores()).toEqual({ llamadas: 1, respuestas: 1 });
+  });
+
+  it("con otra respuesta, no la pierden", async () => {
+    expect(await cruzados(llamada(1, marcada), llamada(1, { ...marcada, respuesta: "ESTAFA" }))).toEqual({ rechazadas: [] });
+    expect(await filas("SELECT respuesta FROM llamada")).toEqual([{ respuesta: "ESTAFA" }]);
+    expect(await contadores()).toEqual({ llamadas: 1, respuestas: 2 });
+  });
+
+  it("con otros datos, no dicen que está guardada", async () => {
+    expect(await cruzados(llamada(1), llamada(1, { numero: "600000001" }))).toEqual({ rechazadas: [{ posicion: 0, motivo: "ID" }] });
+    expect(await filas("SELECT numero FROM llamada")).toEqual([{ numero: "612345678" }]);
+    expect(await pendientes()).toEqual(["612345678"]);
+  });
+});
+
 describe("los límites de un día", () => {
   it("admite 200 llamadas y a la siguiente no guarda nada del lote", async () => {
     await enviar(movil, varias(1, 100));
@@ -135,6 +162,16 @@ describe("los límites de un día", () => {
     expect((await enviar(movil, [llamada(2, { ...marcada, respuesta: "ESTAFA" })])).status).toBe(429);
     expect((await enviar(movil, [llamada(50, marcada)])).status).toBe(429);
     expect((await enviar(movil, [llamada(50)])).status).toBe(200);
+  });
+
+  it("quitar una respuesta no gasta", async () => {
+    await enviar(movil, varias(1, 20, marcada));
+    const sinRespuesta = { ...marcada, respuesta: undefined };
+    expect((await enviar(movil, varias(1, 6, sinRespuesta))).status).toBe(200);
+    expect(await contadores()).toEqual({ llamadas: 20, respuestas: 20 });
+    expect(await filas("SELECT count(*) AS marcadas FROM llamada WHERE respuesta IS NOT NULL")).toEqual([{ marcadas: 14 }]);
+    // Volver a ponerla sí es una respuesta más.
+    expect((await enviar(movil, varias(1, 1, marcada))).status).toBe(429);
   });
 
   it("dos lotes a la vez no se cuelan", async () => {

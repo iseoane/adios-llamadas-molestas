@@ -54,7 +54,8 @@ Las apps existentes detectan números sueltos por reportes. Esta app se centra e
 
 ## Privacidad
 
-- La versión actual **no tiene permiso de internet**: no puede enviar nada por su cuenta. Puedes comprobarlo en el [manifiesto](androidApp/src/main/AndroidManifest.xml).
+- La versión de la rama `main` **no tiene permiso de internet**: no puede enviar nada por su cuenta. Puedes comprobarlo en su [manifiesto](https://github.com/Iseoane/adios-llamadas-molestas/blob/main/androidApp/src/main/AndroidManifest.xml).
+- En la rama `fase-3`, en construcción, la app ya tiene ese permiso, pero **solo se conecta si se compila con la dirección de un servidor**, y de serie va vacía. Con dirección, baja la lista de números marcados; para compartir llamadas hará falta aceptarlo, y esa pantalla todavía no existe.
 - La app pide permiso de contactos solo para saber si quien llama está en tu agenda. No lee nombres ni guarda nada de ella.
 - El permiso del estado del teléfono es opcional y solo sirve para saber si contestaste y cuánto sonó. La app no lee tu registro de llamadas ni puede llamar.
 - Las llamadas de tus contactos no se registran, salvo la de un 400 que tengas guardado, si la agenda no contesta a tiempo.
@@ -90,11 +91,27 @@ Para probar sin esperar a que te llamen, simula una llamada en el emulador:
 adb emu gsm call 400123456
 ```
 
+### Con el servidor de la fase 3 (rama `fase-3`)
+
+Todo ocurre en tu ordenador, sin cuenta de Cloudflare. Hace falta Node.js.
+
+```bash
+npm ci --prefix backend --ignore-scripts
+npm run local --prefix backend                       # servidor y base, en http://localhost:8787
+adb reverse tcp:8787 tcp:8787                        # el emulador llega a él por 127.0.0.1
+./gradlew :androidApp:installDebug -PdireccionServidor=http://127.0.0.1:8787
+herramientas/probar-compartir.sh alm_api29           # el recorrido entero, con su propio servidor y emulador
+```
+
+HTTP solo lo admite la versión de depuración, y solo hacia `127.0.0.1`. La de uso diario no se compila con una dirección que no empiece por `https://`.
+
 ## Estructura
 
 ```
 shared/       Kotlin Multiplatform: normalización de números, reglas, base de datos
 androidApp/   App Android: filtrado de llamadas, notificaciones, pantallas
+backend/      Servidor de la fase 3: TypeScript sobre Cloudflare Workers y D1
+contrato/     Lo que se dicen la app y el servidor
 herramientas/ Guiones para probar en el emulador
 docs/         Diseño y especificaciones
 ```
@@ -115,7 +132,7 @@ La lógica está en Kotlin Multiplatform para poder reutilizarla en la versión 
 | --- | --- | --- |
 | 1 | Prototipo Android: detección del 400, modos y registro local | Hecha |
 | 2 | Correlación 400 → móvil, "¿Quién era?", modo oscuro, exportación para denunciar | Hecha, en pruebas con llamadas reales |
-| 3 | Servidor opcional para detectar campañas entre usuarios | Pendiente |
+| 3 | Servidor opcional para detectar campañas entre usuarios | En construcción, en la rama `fase-3` |
 | 4 | Grafo de campañas y calibración de los avisos | Pendiente |
 | 5 | iPhone y publicación en las tiendas | Pendiente |
 
