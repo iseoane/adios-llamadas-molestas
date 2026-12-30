@@ -69,4 +69,4 @@ Aprobados por el autor el 2026-12-30, a partir de la [retrospectiva de I0015](re
 
 - **Gasto previsto.** Al preguntar por el gasto se cuentan 4 ejecuciones de agentes por cada trabajo S o M: intento, revisión, corrección y segunda revisión.
 - **Memoria del equipo.** Los agentes van de uno en uno. Antes de un trabajo que compile se mira si hay otra sesión trabajando y, si la hay, se pregunta al autor.
-- **Peticiones que se cruzan.** Si la persona puede pedir algo mientras corre una tarea, el encargo exige probar cada petición con la tarea en marcha, con la tarea esperando un reintento y sin tarea.
+- **Peticiones que se cruzan.** Si la persona puede pedir algo mientras corre una tarea, el encargo exige probar cada petición con la tarea en marcha, con la tarea esperando un reintento y sin tarea. Desde el 2026-12-30, por la [retrospectiva de I0016](retrospectives/fase-3-i0016.md), también desde una pantalla abierta de nuevo: tras salir de ella y tras cerrar Android la app.

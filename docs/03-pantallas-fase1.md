@@ -11,7 +11,7 @@ La app es para cualquier persona, y sobre todo para personas mayores. Estas regl
 - Zonas táctiles de al menos 56 dp, con botones que dicen lo que hacen ("Volver", "Ajustes", "Permitir"), no solo un icono.
 - Lenguaje llano: "Publicidad" en vez de "llamada comercial", "No sonó" en vez de "silenciada", "Colgarlas" en vez de "rechazar".
 - Nada depende solo del color: cada estado lleva también una palabra o un icono.
-- Una idea por pantalla y pocas opciones; la recomendada, marcada.
+- Una idea por pantalla, con el texto justo y nada del funcionamiento interno; la misma acción se llama igual en todas. Pocas opciones; la recomendada, marcada.
 - Probar con TalkBack y con la letra del sistema al máximo.
 
 ## Textos: qué manda
