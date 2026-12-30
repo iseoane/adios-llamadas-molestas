@@ -29,7 +29,7 @@ Incluido:
 - Permiso para compartir («Ayudar a otras personas»), apagado hasta que la persona lo acepta.
 - Envío de las llamadas nuevas de quien acepta, y borrado de lo compartido.
 - Servidor: alta, recepción, reputación por número y lista de números marcados.
-- Descarga de la lista y avisos «Varias personas marcaron este número».
+- Descarga de la lista y avisos «Otros usuarios marcaron este número».
 - Silencio automático opcional de los móviles que marcó mucha gente.
 - Datos que necesitará la fase 4, sin calcular nada con ellos.
 - Web con la política de privacidad, el contacto y cómo reclamar un número mal marcado.
@@ -65,7 +65,7 @@ Solo con el permiso dado, y solo las llamadas **posteriores** a darlo. Si se apa
 - La agenda se comprueba **otra vez justo antes de enviar**. Sin permiso de contactos, o si la consulta falla, no se envía nada: tampoco los 400.
 - Las exclusiones miran el número, no solo esa llamada: si la persona dijo que lo conoce, o habló con él más de un minuto y no lo marcó, no sale ninguna de sus llamadas. Lo del minuto no vale para los 400, que no se pueden marcar: se comparten según la tabla.
 - Si una llamada ya enviada deja de cumplir la tabla, se pide borrarla. Eso se hace también sin permiso para compartir o sin poder mirar la agenda: es borrar, no enviar.
-- Al servidor no vuelve lo que vino de él: una llamada avisada por la lista de números marcados va sin `puntuacion`, y ese aviso no basta para compartir un fijo sin marcar.
+- Al servidor no vuelve lo que vino de él: una llamada avisada por la lista de números marcados va sin `puntuacion`, y un fijo sin marcar que tenga ese aviso no se comparte, aunque el móvil también sospechara de él.
 - La selección vive en `shared` y es una función sin efectos, con una prueba por fila de la tabla.
 
 ### Cuándo se envía
@@ -187,7 +187,7 @@ Al empezar la fase 4 habrá, como mucho, los últimos 90 días de llamadas. Bast
 | Número que la persona marcó | Como en la fase 2: manda su respuesta |
 
 - La puntuación es la mayor entre la del móvil y 80. Si la del móvil ya daba aviso por sí sola, suma 10, hasta 100.
-- El motivo va el primero: «Varias personas marcaron este número como publicidad o estafa».
+- El motivo va el primero: «Otros usuarios marcaron este número como publicidad o estafa».
 - La app nunca dice cuántas personas ni que el número incumple la norma.
 - Con la lista de hace más de 14 días no se avisa ni se silencia por ella.
 
@@ -201,7 +201,7 @@ Una llamada se silencia por este camino solo si se cumple todo:
 2. La agenda se ha comprobado y el número no está. **Si no se pudo comprobar, suena**, al contrario que lo que silenció la propia persona.
 3. La persona no dijo que lo conoce ni pulsó «Dejar de silenciar» en ese número.
 
-La llamada se registra como silenciada, con su motivo, y su detalle ofrece «Dejar de silenciar». El aviso dice «Llamada silenciada: la marcaron varias personas».
+La llamada se registra como silenciada, con su motivo, y su detalle ofrece «Dejar de silenciar». El aviso dice «Llamada silenciada: la marcaron otros usuarios».
 
 El filtro no puede esperar a la base. Los números para silenciar van en una copia compacta en `filesDir`, como `numeros_silenciados`, que solo existe con el interruptor encendido. Si no se puede leer a tiempo, la llamada suena. Se mide con 50.000 números.
 

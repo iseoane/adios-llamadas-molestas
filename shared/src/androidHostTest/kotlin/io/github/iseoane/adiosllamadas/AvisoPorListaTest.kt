@@ -30,7 +30,7 @@ import kotlin.time.TimeSource
 
 private const val MOVIL_MARCADO = "612345678"
 private const val FIJO_MARCADO = "912345678"
-private const val MOTIVO = Motivos.VARIAS_PERSONAS
+private const val MOTIVO = Motivos.OTROS_USUARIOS
 
 /** El efecto de la lista de números marcados, con el filtro, el motor y la base de verdad. */
 @Suppress("TooManyFunctions") // Una por fila y por condición de la lista.
@@ -87,7 +87,7 @@ class AvisoPorListaTest {
         val guardada = llamar(MOVIL_MARCADO, "10:20")
 
         assertTrue(sinLista.nivel != NivelAviso.NINGUNO)
-        assertEquals((maxOf(sinLista.puntuacion, 80) + 10).coerceAtMost(100), guardada.puntuacion)
+        assertEquals(90, guardada.puntuacion)
         assertEquals(listOf(MOTIVO) + sinLista.motivos, guardada.motivos)
     }
 

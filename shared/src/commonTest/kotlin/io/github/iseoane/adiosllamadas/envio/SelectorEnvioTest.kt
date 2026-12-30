@@ -80,7 +80,7 @@ class SelectorEnvioTest {
     // Lo que vino del servidor no vuelve a él.
     @Test
     fun siContoLaListaLaLlamadaVaSinPuntuacion() {
-        val candidata = candidata { copy(puntuacion = 80, motivos = listOf(Motivos.VARIAS_PERSONAS)) }
+        val candidata = candidata { copy(puntuacion = 80, motivos = listOf(Motivos.OTROS_USUARIOS)) }
 
         assertNull(enviada(candidata).puntuacion)
     }
@@ -88,7 +88,7 @@ class SelectorEnvioTest {
     @Test
     fun unFijoSinMarcarAvisadoPorLaListaNoSeComparte() {
         val candidata =
-            candidata(FIJO) { copy(nivel = NivelAviso.AMARILLO, motivos = listOf(Motivos.VARIAS_PERSONAS)) }
+            candidata(FIJO) { copy(nivel = NivelAviso.AMARILLO, motivos = listOf(Motivos.OTROS_USUARIOS)) }
 
         assertEquals(DecisionEnvio.Nada, decidir(candidata))
     }

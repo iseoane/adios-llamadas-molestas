@@ -82,7 +82,7 @@ Un secreto retirado sirve para corregir, dar de baja y borrar lo que se envió c
 | `puntuacion` | De 0 a 100 | Sí, ver abajo |
 | `senales` | Las de `casos/valores.json`, sin repetir | No; puede ir vacía |
 
-**`puntuacion` se omite cuando contaría algo que no se comparte:** si suma por haber devuelto la llamada, si resta por una conversación anterior o si es 100 porque la persona ya había marcado el número. Las señales `DEVOLUCION_SIN_EXITO` y `CONVERSACION_REAL` tampoco se envían.
+**`puntuacion` se omite cuando contaría algo que no se comparte:** si suma por haber devuelto la llamada, si resta por una conversación anterior o si es 100 porque la persona ya había marcado el número. También si el aviso viene de la lista: al servidor no vuelve lo que vino de él. Las señales `DEVOLUCION_SIN_EXITO` y `CONVERSACION_REAL` tampoco se envían.
 
 El lote:
 

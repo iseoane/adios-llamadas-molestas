@@ -30,7 +30,7 @@ class MotorReglas(
      *
      * La lista de números marcados por otras personas no es una regla: cuenta después de sumar, en móviles y
      * fijos, y no si la persona descartó o marcó el número. Con ella hay aviso aunque ninguna regla opine,
-     * con [Motivos.VARIAS_PERSONAS] el primero.
+     * con [Motivos.OTROS_USUARIOS] el primero.
      */
     fun evaluar(
         llamada: LlamadaEntrante,
@@ -48,7 +48,7 @@ class MotorReglas(
         val nivelDelMovil = nivelDeAviso(llamada.numero.tipo, delMovil, senales, delUsuario)
         val puntuacion = if (enLista) conLaLista(delMovil, nivelDelMovil) else delMovil
         val nivel = if (enLista) nivelConLaLista(llamada.numero.tipo, senales) else nivelDelMovil
-        val porLaLista = listOfNotNull(Motivos.VARIAS_PERSONAS.takeIf { enLista })
+        val porLaLista = listOfNotNull(Motivos.OTROS_USUARIOS.takeIf { enLista })
         val porElNivel = if (nivel == NivelAviso.NINGUNO) Categoria.NINGUNA else Categoria.SOSPECHOSA
         return Evaluacion(
             puntuacion = puntuacion,

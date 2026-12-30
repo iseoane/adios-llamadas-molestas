@@ -190,7 +190,7 @@ private val CandidataEnvio.numeroCompartible: Boolean
         }
     }
 
-private val CandidataEnvio.contoLaLista get() = Motivos.VARIAS_PERSONAS in evento.datos.motivos
+private val CandidataEnvio.contoLaLista get() = Motivos.OTROS_USUARIOS in evento.datos.motivos
 
 private val CandidataEnvio.avisoPropio get() = evento.datos.nivel != NivelAviso.NINGUNO && !contoLaLista
 
