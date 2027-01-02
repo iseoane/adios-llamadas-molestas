@@ -7,7 +7,7 @@
 
 ## System
 
-App de Android, gratuita y de código abierto, que detecta llamadas comerciales. La decisión sobre cada llamada se toma en el móvil. En la fase 3, quien quiere comparte sus llamadas de números desconocidos con un servidor en Cloudflare Workers y D1, y todos bajan una lista de números marcados.
+App de Android, gratuita y de código abierto, que detecta llamadas comerciales. La decisión sobre cada llamada se toma en el móvil. En la fase 3, quien quiere comparte sus llamadas de números desconocidos con un servidor en Cloudflare Workers y D1, y todos bajan una lista de números marcados. El mismo Worker sirve una web de páginas estáticas: la presentación, la política de privacidad y cómo reclamar un número.
 
 El autor mantiene la app y el servidor. El servidor es público, sin cuentas de usuario ni panel de administración, y todavía no está publicado. No se distribuyen `herramientas/`, `docs/`, `.isswf/`, `contrato/casos/` ni las pruebas.
 
@@ -40,6 +40,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 - W5 Que un contacto, o un número que la persona dejó sonar, no suene por algo que diga el servidor o quien llama. Where: S2, S3. Why: A3.
 - W6 Que una petición barata sin secreto agote el servicio (assumed). Where: S2. Why: A6.
 - W7 Secretos o números de teléfono en un registro, en un error o en el repositorio. Where: S1, S2, S4. Why: A1 y A5.
+- W8 Que la web siga a quien la abre, ejecute algo, deje consultar si un número está en la lista o mande una reclamación a quien no es. Where: S5. Why: A1 y A4.
 
 ## Not wanted
 
@@ -128,6 +129,17 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
   - I11 La CI corre con permiso de solo lectura y sin secretos. Enforced: `.github/workflows/ci.yml` `permissions`.
   - I12 Las acciones se fijan por su huella y los paquetes de npm se instalan desde el fichero de bloqueo, sin ejecutar sus guiones. Enforced: `.github/workflows/ci.yml` `npm ci --ignore-scripts`.
 - sinks: lo que se publica a partir de `main`.
+
+### S5 La web
+
+- paths: `web/publico/**`, `herramientas/comprobar-web.py`, `backend/wrangler.jsonc`
+- reached by: P2, P5
+- input: la ruta y las cabeceras de cada petición; las páginas que cambie un pull request.
+- invariants:
+  - I41 La web no tiene guiones, formularios ni campos, y no carga nada de otro dominio; su carpeta solo lleva los ficheros de una lista, y todos sus enlaces de correo van a la misma dirección, que es la que se lee: no deja cookies ni guarda nada en el navegador, ni permite consultar un número. Enforced: `herramientas/comprobar-web.py`; `web/publico/_headers` `Content-Security-Policy`.
+  - I42 Ningún fichero de la web se puede meter en otra página, dice desde dónde se sale por sus enlaces ni deja adivinar su tipo. Enforced: `web/publico/_headers`.
+  - I43 Un fichero de la web se contesta sin ejecutar el programa ni tocar la base. Enforced: `backend/wrangler.jsonc` `assets`, sin `run_worker_first`.
+- sinks: el navegador de quien la abre; el correo de reclamación.
 
 ## Global invariants
 

@@ -1,0 +1,103 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- El texto es el de docs/privacidad/politica-de-privacidad.md: se cambia allí primero. -->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacidad · Adiós Llamadas Molestas</title>
+  <link rel="icon" href="/icono.png" type="image/png">
+  <link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+  <header>
+    <nav><a href="/">Inicio</a></nav>
+  </header>
+  <main>
+    <h1>Política de privacidad de Adiós Llamadas Molestas</h1>
+    <p class="aviso">Borrador del 2 de enero de 2027, sin publicar.</p>
+    <p>Sin tu permiso, la app no manda nada sobre tus llamadas. Responde de tus datos [RESPONSABLE]. Contacto: <a href="mailto:[CONTACTO]">[CONTACTO]</a>.</p>
+
+    <h2>Sin compartir</h2>
+    <p>Tu móvil guarda las llamadas de números desconocidos y tus respuestas hasta que desinstalas la app. Mira si quien llama está en tu agenda, sin copiarla. Solo salen en un fichero si tú lo envías.</p>
+    <p>Todos los móviles se conectan para bajar la lista de números marcados, también sin compartir.</p>
+
+    <h2>Si compartes</h2>
+    <p>Solo cuentan las llamadas posteriores a tu permiso: los 400 (salvo que digas «No era publicidad»), y los móviles y fijos que marques como publicidad o estafa. También sin marcar, si no hablasteis más de un minuto: los móviles, y los fijos de los que la app sospeche.</p>
+    <p>De cada una se manda:</p>
+    <ul>
+      <li>el número que llamó;</li>
+      <li>el día y la hora, sin minutos, y su puesto entre las de esa hora;</li>
+      <li>si se contestó, se perdió, se silenció, se rechazó o no se sabe;</li>
+      <li>cuántos segundos sonó;</li>
+      <li>si no hablasteis (menos de 5 segundos), hasta un minuto o más;</li>
+      <li>tu respuesta: publicidad o estafa;</li>
+      <li>cuánto sospechó la app y por qué pistas, como llamar después de un 400;</li>
+      <li>un número al azar para no contarla dos veces.</li>
+    </ul>
+    <p>La puntuación de sospecha no va si delata algo que hiciste.</p>
+    <p><strong>Nunca</strong> se mandan tu nombre, tu número, tus contactos, el modelo del móvil, tu ubicación, la duración exacta de la conversación ni lo que digas sobre devolver una llamada. Tampoco las llamadas de tu agenda, de quien dices conocer, de números que silenciaste a mano, ocultos, extranjeros, 800, 900 o de tarificación especial.</p>
+    <p>Tus llamadas van unidas a una clave al azar que crea tu móvil y cambia cada 90 días. El servidor no la guarda: guarda un código sacado de ella, con el que no se puede recuperar. Junto a ese código apunta el día en que la clave empezó a usarse, el día en que se cambió y cuántas llamadas y respuestas mandaste el último día que compartiste. El código de invitación no se une a tu nombre.</p>
+
+    <h2 id="para-que">Para qué y con qué base legal</h2>
+    <p><em>Pendiente de revisión por alguien que sepa de protección de datos.</em></p>
+    <div class="tabla">
+      <table aria-labelledby="para-que">
+        <thead>
+          <tr><th scope="col">Datos</th><th scope="col">Para qué</th><th scope="col">Base propuesta</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" data-columna="Datos">Lo que compartes</th><td data-columna="Para qué">Avisar de números que molestan y mejorar cómo se detectan</td><td data-columna="Base propuesta">Tu consentimiento</td></tr>
+          <tr><th scope="row" data-columna="Datos">El número de quien llama, que no ha dado permiso</th><td data-columna="Para qué">Lo mismo</td><td data-columna="Base propuesta">Interés legítimo: proteger de llamadas no deseadas</td></tr>
+          <tr><th scope="row" data-columna="Datos">La conexión</th><td data-columna="Para qué">Que la app funcione</td><td data-columna="Base propuesta">Interés legítimo</td></tr>
+          <tr><th scope="row" data-columna="Datos">Tu reclamación</th><td data-columna="Para qué">Contestarte</td><td data-columna="Base propuesta">Obligación legal</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>La lista de números marcados</h2>
+    <p>Entra un número que marquen al menos 5 personas en 90 días, si son al menos una de cada cinco de las que hablaron.</p>
+    <p>Si lo marcan 20 personas, alguna en el último mes, es un móvil y tú has activado el silencio, sus llamadas no suenan, salvo que esté en tu agenda o hayas dicho que lo conoces.</p>
+    <p>En el grupo de prueba somos pocos: bastan 2 personas para que un número entre en la lista y 3 para que no suene.</p>
+    <p>La lista no dice quién marcó ni cuántos. Quien conozca la dirección del servidor puede bajarla. Estar en ella no significa que el número incumpla ninguna norma.</p>
+
+    <h2>Dónde están y quién los ve</h2>
+    <p>Se guardan en la Unión Europea, cifrados al viajar. Cloudflare los aloja por encargo nuestro, atiende cada petición en su centro más cercano a ti, también fuera de la Unión Europea si estás fuera, y ve tu dirección IP. Nuestro servidor no la guarda.</p>
+
+    <h2 id="cuanto">Cuánto se guarda</h2>
+    <div class="tabla">
+      <table aria-labelledby="cuanto">
+        <thead>
+          <tr><th scope="col">Qué</th><th scope="col">Cuánto</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row" data-columna="Qué">Cada llamada compartida</th><td data-columna="Cuánto">90 días desde la llamada</td></tr>
+          <tr><th scope="row" data-columna="Qué">El recuento de un número</th><td data-columna="Cuánto">Mientras queden llamadas suyas</td></tr>
+          <tr><th scope="row" data-columna="Qué">Los cambios de la lista</th><td data-columna="Cuánto">Unos 30 días</td></tr>
+          <tr><th scope="row" data-columna="Qué">El código de una clave antigua y lo apuntado junto a él</th><td data-columna="Cuánto">90 días desde el cambio</td></tr>
+          <tr><th scope="row" data-columna="Qué">El código de tu clave actual y lo apuntado junto a él</th><td data-columna="Cuánto">Hasta que borres lo compartido, aunque dejes la app</td></tr>
+          <tr><th scope="row" data-columna="Qué">Lo que permite reconocer el código de invitación</th><td data-columna="Cuánto">Hasta que acabe la prueba</td></tr>
+          <tr><th scope="row" data-columna="Qué">Un número retirado y su reclamación</th><td data-columna="Cuánto">24 meses</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Lo borrado puede seguir 7 días en las copias de seguridad.</p>
+
+    <h2>Dejar de compartir y borrar</h2>
+    <p>En <strong>Ajustes</strong>, «Compartir con otros»:</p>
+    <ul>
+      <li>Si apagas «Compartir», no salen más llamadas. Las enviadas siguen hasta caducar.</li>
+      <li>«Borrar lo que compartí» quita tus llamadas y claves del servidor. Hace falta internet. Para volver, necesitas otro código.</li>
+    </ul>
+    <p>Si guardas un número en la agenda, dices que lo conoces o lo silencias, la app pide borrar sus llamadas.</p>
+    <p><strong>Borra antes de desinstalar.</strong> Después ya no se puede localizar lo que compartiste; las llamadas caducan a los 90 días.</p>
+
+    <h2>Tus derechos</h2>
+    <p>Puedes pedir ver, corregir, borrar, limitar o llevarte tus datos, oponerte y retirar tu permiso: <a href="mailto:[CONTACTO]">[CONTACTO]</a>. No sabemos tu nombre, así que quizá no podamos encontrar tus llamadas; bórralas con el botón de la app. También puedes reclamar ante la <a href="https://www.aepd.es">Agencia Española de Protección de Datos</a>.</p>
+
+    <h2>¿Tu número está mal marcado?</h2>
+    <p>Escribe a <a href="mailto:[CONTACTO]">[CONTACTO]</a> con el número. Mientras lo revisamos, sale de la lista. Un móvil sin internet puede tardar hasta 14 días en dejar de avisar. Tienes los mismos derechos sobre los datos de tu número.</p>
+  </main>
+</body>
+</html>

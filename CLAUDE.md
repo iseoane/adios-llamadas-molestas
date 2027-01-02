@@ -27,6 +27,7 @@ La fase 2 pasó de la rama `fase-2` a `main` el 29/12/2026, por decisión del au
 shared/       Kotlin Multiplatform: normalización, reglas, modelos, SQLDelight
 androidApp/   Android: CallScreeningService, notificaciones, UI en Compose
 backend/      servidor de la fase 3: TypeScript sobre Cloudflare Workers y D1
+web/          páginas estáticas (inicio, privacidad y reclamar un número) que sirve el mismo servidor
 contrato/     lo que se dicen la app y el servidor, con ejemplos que prueban los dos lados
 docs/         diseño y especificaciones
 herramientas/ guiones de comprobación, en el emulador y en los documentos
@@ -79,7 +80,8 @@ herramientas/probar-llamadas-400.sh    # 30 llamadas 400 en el emulador; falla s
 mise exec -- herramientas/probar-compartir.sh alm_api29   # compartir de punta a punta: su servidor, su base y su emulador
 npm ci --prefix backend --ignore-scripts   # herramientas del servidor, desde el fichero de bloqueo
 npm run comprobar --prefix backend     # tipos y pruebas del servidor; no necesita cuenta de Cloudflare
-npm run local --prefix backend         # servidor y base en el ordenador, en http://localhost:8787
+npm run local --prefix backend         # servidor, web y base en el ordenador, en http://localhost:8787
+python3 herramientas/comprobar-web.py  # comprueba web/publico; con --publicar falla además si queda un hueco o «Borrador»
 ./gradlew :androidApp:installDebug -PdireccionServidor=http://127.0.0.1:8787   # la app contra él, con «adb reverse tcp:8787 tcp:8787»
 adb emu gsm call 400123456             # simula una llamada entrante en el emulador
 ```
