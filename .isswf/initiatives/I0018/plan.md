@@ -60,13 +60,13 @@ Salieron al contrastar los textos de privacidad con la app y el servidor. Ningun
 
 ## J002
 
-- Status: in-progress
+- Status: completed
 - Size: M: tres páginas accesibles y sus comprobaciones; los textos los juzga el autor.
 - Objective: La política, la reclamación y la presentación de la app se leen en una web sencilla, sin seguimiento.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
 - Blocker: None.
-- Next step: Primer intento, A001.
+- Next step: None.
 
 ### Acceptance
 
@@ -75,6 +75,11 @@ Salieron al contrastar los textos de privacidad con la app y el servidor. Ningun
 - Ninguna página deja consultar si un número está en la lista.
 - Una comprobación falla si falta el responsable o el contacto.
 - El autor ve las capturas en una sola página antes del cierre.
+
+### Evidence
+
+- Integrado en initiative/I0018; V002 aprobada; 166 pruebas del servidor y compilación completa en verde
+- merge risk: medium (V002)
 
 ## J003
 
