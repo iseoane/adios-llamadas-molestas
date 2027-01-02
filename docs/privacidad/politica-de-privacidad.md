@@ -6,7 +6,7 @@ Sin tu permiso, la app no manda nada sobre tus llamadas. Responde de tus datos [
 
 ## Sin compartir
 
-Tu móvil guarda las llamadas de números desconocidos y tus respuestas hasta que desinstalas la app. Mira si quien llama está en tu agenda, sin copiarla. Lo que guardes o envíes en un fichero es cosa tuya.
+Tu móvil guarda las llamadas de números desconocidos y tus respuestas hasta que desinstalas la app. Mira si quien llama está en tu agenda, sin copiarla. Solo salen en un fichero si tú lo envías.
 
 Todos los móviles se conectan para bajar la lista de números marcados, también sin compartir.
 
@@ -44,7 +44,7 @@ Tus llamadas van unidas a una clave al azar que crea tu móvil y cambia cada 90 
 
 ## La lista de números marcados
 
-Entra un número que marquen al menos 5 personas en 90 días, si son al menos una de cada cinco de las que hablaron. Con 20, un móvil puede quedar en silencio en quien lo active. En la prueba bastan 2 y 3.
+Entra un número que marquen al menos 5 personas en 90 días, si son al menos una de cada cinco de las que hablaron. Con 20, y alguna marca en el último mes, un móvil puede quedar en silencio en quien lo active. En la prueba bastan 2 y 3.
 
 La lista no dice quién marcó ni cuántos. Quien conozca la dirección del servidor puede bajarla. Estar en ella no significa que el número incumpla ninguna norma.
 
@@ -59,7 +59,7 @@ Se guardan en la Unión Europea, cifrados al viajar. Cloudflare los aloja por en
 | Cada llamada compartida | 90 días desde la llamada |
 | El recuento de un número | Mientras queden llamadas suyas |
 | Los cambios de la lista | Unos 30 días |
-| La huella de una clave antigua | Al menos 90 días, mientras queden sus llamadas |
+| La huella de una clave antigua | 90 días desde el cambio |
 | La huella de tu clave actual | Hasta que borres lo compartido, aunque dejes la app |
 | La huella del código de invitación | Hasta que acabe la prueba |
 | Un número retirado y su reclamación | 24 meses |
