@@ -87,7 +87,7 @@ header nav {
   justify-content: center;
 }
 
-.borrador {
+.aviso {
   padding: 0.5rem 1rem;
   border: 2px dashed var(--borde);
   color: var(--tinta);
