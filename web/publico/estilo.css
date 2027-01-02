@@ -24,6 +24,7 @@ body {
   font-size: 1.125rem;
   line-height: 1.6;
   overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 h1,
@@ -129,13 +130,19 @@ thead th {
     display: none;
   }
 
+  table {
+    background: none;
+  }
+
   tr {
     margin-block-end: 1rem;
     border: 2px solid var(--borde);
+    background: var(--superficie);
   }
 
   th,
   td {
+    padding-inline: min(0.75rem, 2.5vw);
     border-width: 0;
   }
 
