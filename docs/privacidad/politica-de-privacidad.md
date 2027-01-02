@@ -46,7 +46,7 @@ Tus llamadas van unidas a una clave al azar que crea tu móvil y cambia cada 90 
 
 Entra un número que marquen al menos 5 personas en 90 días, si son al menos una de cada cinco de las que hablaron.
 
-Si lo marcan 20 personas, alguna en el último mes, es un móvil y tú has activado el silencio, sus llamadas no suenan.
+Si lo marcan 20 personas, alguna en el último mes, es un móvil y tú has activado el silencio, sus llamadas no suenan, salvo que esté en tu agenda o hayas dicho que lo conoces.
 
 En el grupo de prueba somos pocos: bastan 2 personas para que un número entre en la lista y 3 para que no suene.
 

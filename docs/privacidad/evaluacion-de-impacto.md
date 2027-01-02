@@ -86,18 +86,18 @@ Es una decisión automática sobre la llamada de un tercero, pero la activa quie
 Antes de la primera persona real:
 
 1. Responsable y contacto.
-2. Revisión por alguien que sepa de protección de datos: bases legales, art. 14 y 10, y si esta EIPD basta.
+2. Revisión por alguien que sepa de protección de datos: bases legales, art. 14 y 10, si esta EIPD basta, y si R2 y R6, que en la prueba siguen altos, obligan a consultar a la AEPD o a subir el umbral de 2 personas.
 3. Cómo se atiende una reclamación: comprobar al titular, plazo (un mes, art. 12), cómo se excluye el número y si se borran además sus llamadas. No hay tabla de reclamaciones; se propone guardarlas 24 meses, como dice el diseño general.
 4. Las copias: el diseño general prevé una exportación cifrada fuera de Cloudflare, sin plazo ni herramienta. Fijar su plazo y añadirlo a la política, y repetir borrados y exclusiones tras restaurar.
 5. Las claves que nunca se cambian ni se borran (quien deja la app) se quedan en el servidor con el día del alta. Decidir si caducan por falta de uso.
 6. Los códigos de invitación se borran a mano al cerrar la prueba. Apuntar quién recibió cada uno uniría personas con claves por la fecha: mejor no apuntarlo.
 7. Registro de actividades de tratamiento y contrato de encargo.
 8. Auditoría de seguridad completa (hito 8).
-9. Revisar `orden`, `timbre_s`, `puntuacion` y `senales` si la fase 4 no se hace.
+9. Revisar `resultado`, `orden`, `timbre_s`, `puntuacion` y `senales` si la fase 4 no se hace.
 10. Edad mínima para compartir.
 11. Si el silencio automático se ofrece en el grupo de prueba, donde bastan 3 personas, o se espera a tener los umbrales normales.
 12. Si retirar el permiso obliga a borrar lo ya enviado (arts. 7.3 y 17.1.b). Hoy, al apagar «Compartir», lo enviado sigue hasta 90 días salvo que la persona pulse «Borrar lo que compartí».
 
 ## 6. Conclusión provisional
 
-En el grupo cerrado hay menos personas afectadas, pero sus umbrales (2 para marcar, 3 para silenciar) protegen menos que los normales: R2, R6 y R9 son más altos. Son asumibles **si** se cierran los puntos 1 a 4, 11 y 12, y si quien entra sabe que bastan 2 y 3 personas. Abrirlo al público pide usar los umbrales normales, revisar R2, R5 y R6 y repetir la evaluación. Si tras las medidas quedara un riesgo alto, hay que consultar a la AEPD antes de empezar (art. 36).
+En el grupo cerrado hay menos personas afectadas, pero sus umbrales (2 para marcar, 3 para silenciar) protegen menos que los normales: con las medidas puestas, **R2 y R6 siguen altos** y R9 sube a medio. Cerrar los puntos 1 a 4, 11 y 12 y avisar a quien entra de que bastan 2 y 3 personas no los baja; lo que los baja es un umbral mayor. Hasta que el punto 2 lo resuelva, no se dan por asumibles. Abrirlo al público pide usar los umbrales normales, revisar R2, R5 y R6 y repetir la evaluación. Si tras las medidas quedara un riesgo alto, hay que consultar a la AEPD antes de empezar (art. 36).
