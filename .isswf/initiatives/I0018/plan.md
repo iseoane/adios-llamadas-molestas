@@ -25,6 +25,16 @@ No entra publicar la web ni nada que necesite Cloudflare (hito 8), ni poner el n
 - 2027-01-02 assumed: los textos legales son borradores; conviene que los revise alguien que sepa de protección de datos.
 - 2027-01-02 assumed: la app recibe la dirección de la web al compilar, como la del servidor. Sin ella no enseña el enlace.
 
+## Proposals
+
+Salieron al contrastar los textos de privacidad con la app y el servidor. Ninguna está empezada; las decide el autor.
+
+- Caducar la clave de quien deja la app: hoy su código y lo apuntado junto a él se quedan en el servidor sin plazo.
+- Al excluir un número reclamado, borrar sus llamadas y no recibir más: hoy solo sale de la lista.
+- Decir en la app de prueba que bastan 2 y 3 personas, como pide la especificación, y decidir si ahí se ofrece el silencio automático.
+- Añadir a «Qué se comparte» la clave al azar y si la llamada se contestó o se colgó.
+- En el hito 8, con la base real: comprobar la jurisdicción de la Unión Europea y los 7 días de las copias antes de publicar la política.
+
 ## J001
 
 - Status: in-progress

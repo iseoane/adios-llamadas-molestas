@@ -11,6 +11,7 @@ App gratuita y de código abierto que detecta llamadas comerciales en España: e
 - `docs/05-fase3-especificacion.md`: la fase 3, aprobada: **lo que hay que construir ahora**, solo en la rama `fase-3`.
 - `contrato/README.md`: qué se dicen la app y el servidor. Sus casos los prueban Kotlin y TypeScript.
 - `docs/threat-model.md`: quién puede atacar, qué se protege y qué tiene que cumplirse. Se corrige con cada cambio que lo altere.
+- `docs/privacidad/`: borradores de la política de privacidad, la evaluación de impacto y las declaraciones para Google.
 
 Si algo de la especificación es ambiguo o choca con el diseño general, pregunta antes de decidir.
 
