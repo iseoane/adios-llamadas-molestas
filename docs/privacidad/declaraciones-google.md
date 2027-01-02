@@ -42,7 +42,7 @@ Dudas que decide el autor, mirando el formulario:
 
 **Pregunta 2, por qué no basta el selector:**
 
-> La app es un filtro de llamadas. Con cada llamada entrante comprueba si el número está en la agenda, sin que la persona haga nada y antes de que deje de sonar. El selector de contactos solo da los que la persona elige a mano en ese momento: no puede responder sobre un número que acaba de llamar ni sobre los contactos añadidos después. La app solo pregunta si un número está; no lee nombres, no copia la agenda y no envía ningún contacto. Quien comparte llamadas: la app vuelve a mirar la agenda antes de cada envío para no mandar nunca la llamada de un contacto.
+> La app es un filtro de llamadas. Con cada llamada entrante comprueba si el número está en la agenda, sin que la persona haga nada y antes de que deje de sonar. El selector de contactos solo da los que la persona elige a mano en ese momento: no puede responder sobre un número que acaba de llamar ni sobre los contactos añadidos después. La app solo pregunta si un número está; no lee nombres, no copia la agenda y no envía ningún contacto. Si la persona comparte llamadas, la app vuelve a mirar la agenda antes de cada envío para no mandar nunca la de un contacto.
 
 Además, la función principal tiene que figurar en la descripción de la tienda.
 

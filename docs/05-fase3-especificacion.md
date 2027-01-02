@@ -244,7 +244,7 @@ La lista de «Qué se comparte» y los datos que se envían se comprueban juntos
 
 ## Privacidad
 
-- **Antes de que entre la primera persona real**, también en el grupo cerrado, tienen que estar terminadas la política de privacidad, la EIPD y la forma de reclamar, con el responsable identificado. Conviene que las revise alguien que sepa de protección de datos: estos borradores no lo sustituyen.
+- **Antes de que entre la primera persona real**, también en el grupo cerrado, tienen que estar terminadas la política de privacidad, la EIPD y la forma de reclamar, con el responsable identificado. Conviene que las revise alguien que sepa de protección de datos: estos borradores no lo sustituyen. Están en [`privacidad/`](privacidad/): la [política](privacidad/politica-de-privacidad.md), con la forma de reclamar, la [EIPD](privacidad/evaluacion-de-impacto.md) y las [declaraciones para Google](privacidad/declaraciones-google.md).
 - La EIPD analiza al menos: los datos de quien llama, que no ha dado permiso; que la lista con números viaja a todos los móviles y que cualquiera que conozca la dirección puede bajarla; que Cloudflare atiende la petición fuera de donde guarda los datos; y que Cloudflare ve la dirección IP aunque el servidor no la guarde.
 - Reclamar: un correo. Mientras se revisa, el número sale de la lista.
 - Hasta entonces solo se usan números inventados o los de ejemplo del proyecto.
