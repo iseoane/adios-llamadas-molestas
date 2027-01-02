@@ -18,6 +18,11 @@ No entra la web con la política de privacidad (hito 7), la puesta en marcha (8)
 - 2026-12-30: Preguntas del coordinador: "¿Aplico las tres mejoras?", "¿Empiezo con ese gasto?" (8 ejecuciones previstas y 12 como tope, con un boceto antes de programar las pantallas) y "¿Pongo el interruptor en Ajustes, dentro de «Silenciados»?". El autor respondió: "Aplica las 3 mejoras, no implementes de momento otras cosas que apagar el equipo, y ok a lo del. Interruptor".
 - 2026-12-30: Sitio del interruptor (autor). Va en Ajustes, dentro de «Silenciados», y no en «Compartir con otros usuarios», porque sirve también a quien no comparte. J002 corrige la especificación, que dice lo contrario.
 - 2026-12-30: Inicio (autor). Aplazado: no se empieza hasta que lo diga. El gasto y el boceto previo siguen sin respuesta.
+- 2027-01-02: Inicio. El autor escribió: "continua hasta que sea obligatorio cloudfare". El coordinador le recordó las 8 ejecuciones de agentes previstas, 12 como tope, y que las pantallas de J002 piden su visto bueno a un boceto. El autor respondió: "sigue y si puedes paralelizar ya sabes..". Vale para los dos trabajos, con ese gasto, y se integra en `fase-3` con la CI en verde.
+- 2027-01-02: En paralelo (coordinador). J002 depende de J001. Mientras J001 programa, el coordinador hace el boceto de J002 y el plan de la web y la privacidad, que no compilan Android. Sigue habiendo una sola compilación a la vez.
+- 2027-01-02: Dos copias (coordinador). Lo que la persona dijo de un número va en la copia pequeña de marcas que ya existe, con una marca nueva de «suena». La copia nueva lleva solo los números de la lista. Así, responder no reescribe 50.000 números ni compite con una bajada, y sin las marcas no se silencia por la lista.
+- 2027-01-02: Dejar de silenciar (coordinador). Hoy no basta: solo cambia un número que ya tenía fila, y los de la lista no la tienen. Se añade la fila con `activo` a 0. No hace falta migración.
+- 2027-01-02: Qué se envía (coordinador). Una llamada silenciada por la lista se comparte como `SILENCIADA`, que es lo que pasó, y sin puntuación. El servidor no usa ese dato para la reputación.
 
 ## Before the start
 
@@ -27,13 +32,13 @@ No entra la web con la política de privacidad (hito 7), la puesta en marcha (8)
 
 ## J001
 
-- Status: pending
+- Status: in-progress
 - Size: M: una copia rápida de los números y una condición más en el filtro de llamadas; lo delicado es no retrasar la respuesta ni silenciar a quien no toca.
 - Objective: Con el ajuste encendido, un móvil marcado por muchas personas no suena, y ninguna duda deja a nadie sin oír una llamada.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
-- Blocker: Falta el inicio del autor.
-- Next step: Preparar el encargo cuando el autor inicie la iniciativa.
+- Blocker: None.
+- Next step: Primer intento, A001.
 
 ### Acceptance
 
@@ -44,6 +49,7 @@ No entra la web con la política de privacidad (hito 7), la puesta en marcha (8)
 - Lo que la persona silenció o marcó sigue mandando, con su propio motivo.
 - La llamada se guarda como silenciada, con el motivo de la lista, y no devuelve al servidor nada que venga de él.
 - Con 50.000 números, las llamadas 400 no suenan ni tardan más que con la versión anterior, midiendo las dos alternadas en el mismo emulador; se repite con el código final de la iniciativa.
+- Con 50.000 números y la app parada, un móvil para silenciar no suena y se responde en menos de 500 ms en 30 llamadas.
 
 ## J002
 
@@ -52,7 +58,7 @@ No entra la web con la política de privacidad (hito 7), la puesta en marcha (8)
 - Objective: Cada persona decide si silencia lo que marcan muchos sabiendo que puede perder una llamada, y sabe deshacerlo.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
-- Blocker: Falta el inicio del autor.
+- Blocker: Falta J001 y el visto bueno del autor al boceto.
 - Next step: Preparar el encargo al cerrar J001.
 
 ### Acceptance
