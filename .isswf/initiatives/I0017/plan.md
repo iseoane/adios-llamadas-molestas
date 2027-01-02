@@ -25,6 +25,7 @@ No entra la web con la política de privacidad (hito 7), la puesta en marcha (8)
 - 2027-01-02: Qué se envía (coordinador). Una llamada silenciada por la lista se comparte como `SILENCIADA`, que es lo que pasó, y sin puntuación. El servidor no usa ese dato para la reputación.
 - 2027-01-02: Boceto de J002. El coordinador lo enseñó y preguntó: "¿Te vale el boceto de silenciar?". El autor respondió: "cuando los vea" y, tras abrírselo en pantalla, "Ok". Vale [el boceto](diseno/boceto.png), también para sus textos; los iconos son provisionales.
 - 2027-01-02: Se dice «compartir» (autor). "Y dale con avisar, que quiero el término compartir!!". Quedaban dos textos de I0016, «para avisarles» y «para avisar a otros». J002 los cambia como dice el boceto (9 y 10) y cambia también `avisar` por `compartir` en los nombres del código de esas pantallas. «Avisarme», de las llamadas que entran, no cambia.
+- 2027-01-02: Textos del silencio (autor). "Silenciar lo que marcan muchos usuarios no parece muy claro". El coordinador propuso «Silenciar números marcados por otros», con «Varios usuarios dijeron que son publicidad o estafa, pero puedes perder alguna llamada válida.» debajo; la pregunta «¿Silenciar números marcados por otros?», con «Varios usuarios dijeron que son publicidad o estafa, pero puedes perder alguna llamada válida: la verás en «Mis llamadas».»; y la fila «Marcados por otros». Preguntó: "¿Te valen?". El autor respondió: "Si". Sustituyen a los del boceto.
 
 ## Before the start
 
@@ -65,7 +66,7 @@ No entra la web con la política de privacidad (hito 7), la puesta en marcha (8)
 
 ### Acceptance
 
-- Las pantallas y sus textos son los del boceto aprobado, con una frase por pantalla como mucho.
+- Las pantallas son las del boceto aprobado, con los textos que el autor cambió después, y una frase por pantalla como mucho.
 - Ningún texto ni nombre del código llama «avisar» a compartir con otros usuarios.
 - El interruptor está en Ajustes, dentro de «Silenciados», y viene apagado. Antes de encenderlo se dice que puede perderse una llamada válida, y se sigue diciendo junto al interruptor.
 - Una llamada silenciada así tiene su aviso, sale en «Mis llamadas» y su detalle dice por qué. «Dejar de silenciar» hace que ese número vuelva a sonar.

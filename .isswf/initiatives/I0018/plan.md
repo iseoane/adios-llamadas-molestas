@@ -90,4 +90,5 @@ Salieron al contrastar los textos de privacidad con la app y el servidor. Ningun
 
 - El enlace está en Ajustes, «Más», y abre la página en el navegador. Sin dirección al compilar no sale.
 - Se lee bien en oscuro, con la letra al 200 % y con TalkBack; las pruebas de pantalla pasan con `herramientas/pruebas-de-pantalla.sh todos`.
+- Quedan corregidos F9, F10 y F11 de V002 de J002: a quién avisa la app, los huecos con minúsculas y las cabeceras de más.
 - `docs/notas-tiendas.md` recoge la revisión del hito 7 y no deja sin resolver ninguna norma que dependa de esta fase.
