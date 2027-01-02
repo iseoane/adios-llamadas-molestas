@@ -1,0 +1,73 @@
+# I0018: Fase 3: web y privacidad
+
+Type: enhancement
+
+Integration: initiative-branch
+
+Especificación: [fase 3](../../../docs/05-fase3-especificacion.md), hito 7, «Privacidad», «Desarrollo moderno» y «Normas de las tiendas». La base es `fase-3`, nunca `main`.
+
+Resultado: la política de privacidad, la forma de reclamar un número y los borradores para Google y la evaluación de impacto están escritos, la web funciona en el ordenador y la app enlaza a ella.
+
+No entra publicar la web ni nada que necesite Cloudflare (hito 8), ni poner el nombre y el contacto del responsable, que decide el autor.
+
+## Decisions
+
+- 2027-01-02: Origen. El autor escribió: "continua hasta que sea obligatorio cloudfare". Esta iniciativa es lo último que se puede hacer sin Cloudflare. `CLAUDE.md` pide que el autor apruebe el plan: el inicio espera su respuesta.
+- 2027-01-02: Reparto (coordinador). Primero los textos, que no compilan nada y pueden ir a la vez que I0017; después la web; y al final el enlace en la app, cuando I0017 deje libres las pantallas de Ajustes.
+
+## Before the start
+
+- 2027-01-02 assumed: el responsable y su contacto quedan como un hueco visible, y una comprobación impide dar la web por publicable mientras siga ahí.
+- 2027-01-02 assumed: los textos legales son borradores; conviene que los revise alguien que sepa de protección de datos.
+- 2027-01-02 assumed: la app recibe la dirección de la web al compilar, como la del servidor. Sin ella no enseña el enlace.
+
+## J001
+
+- Status: pending
+- Size: M: tres borradores que tienen que coincidir con lo que hacen la app y el servidor.
+- Objective: Quien use la app, o a quien marquen el número, puede saber qué se guarda, para qué, cuánto tiempo y cómo reclamar.
+- Depends on: None
+- Brief: [brief-r1.md](jobs/J001/brief-r1.md)
+- Blocker: Falta el inicio del autor.
+- Next step: Preparar el encargo cuando el autor apruebe el plan.
+
+### Acceptance
+
+- La política de privacidad dice lo que pide la especificación, también el identificador aleatorio, que al desinstalar ya no se puede borrar lo compartido, que la app se conecta en todos los móviles para bajar la lista y que Cloudflare ve la dirección IP. Cada dato que se envía aparece, y ninguno de más.
+- La evaluación de impacto analiza los cuatro puntos de la especificación, con sus riesgos y lo que los reduce, y dice qué queda por decidir.
+- Las declaraciones para Google (seguridad de los datos, permiso de contactos y borrado) están redactadas, con la fuente oficial y su fecha de consulta.
+- Ningún texto dice que los datos sean anónimos.
+
+## J002
+
+- Status: pending
+- Size: M: tres páginas accesibles y sus comprobaciones; los textos los juzga el autor.
+- Objective: La política, la reclamación y la presentación de la app se leen en una web sencilla, sin seguimiento.
+- Depends on: J001
+- Brief: [brief-r1.md](jobs/J002/brief-r1.md)
+- Blocker: Falta J001.
+- Next step: Preparar el encargo al cerrar J001.
+
+### Acceptance
+
+- Hay tres páginas, inicio, privacidad y reclamar un número, hechas con HTML y CSS, sin JavaScript, cookies ni nada de terceros.
+- Cumplen WCAG 2.2 AA, en claro y en oscuro, con la letra al 200 % y en un móvil de 320 px de ancho.
+- Ninguna página deja consultar si un número está en la lista.
+- Una comprobación falla si falta el responsable o el contacto.
+- El autor ve las capturas en una sola página antes del cierre.
+
+## J003
+
+- Status: pending
+- Size: S: un enlace en Ajustes y un dato más al compilar.
+- Objective: La política de privacidad se abre desde la app.
+- Depends on: J002
+- Brief: [brief-r1.md](jobs/J003/brief-r1.md)
+- Blocker: Falta J002, y que I0017 termine con las pantallas de Ajustes.
+- Next step: Preparar el encargo al cerrar J002.
+
+### Acceptance
+
+- El enlace está en Ajustes, «Más», y abre la página en el navegador. Sin dirección al compilar no sale.
+- Se lee bien en oscuro, con la letra al 200 % y con TalkBack; las pruebas de pantalla pasan con `herramientas/pruebas-de-pantalla.sh todos`.
+- `docs/notas-tiendas.md` recoge la revisión del hito 7 y no deja sin resolver ninguna norma que dependa de esta fase.
