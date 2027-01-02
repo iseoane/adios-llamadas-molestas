@@ -55,7 +55,7 @@ Además, la función principal tiene que figurar en la descripción de la tienda
 Respuestas propuestas:
 
 - ¿La app permite crear una cuenta? No.
-- ¿Se puede pedir el borrado de datos? Sí: Ajustes, «Compartir con otros usuarios», «Borrar lo que compartí». Además, las llamadas se borran solas a los 90 días.
+- ¿Se puede pedir el borrado de datos? Sí: Ajustes, «Compartir con otros», «Borrar lo que compartí». Además, las llamadas se borran solas a los 90 días.
 - Texto exacto de las preguntas de borrado tal como salen hoy en Play Console: [POR COMPROBAR] en <https://support.google.com/googleplay/android-developer/answer/13327111> y en la consola, en «Contenido de la aplicación» → «Seguridad de los datos».
 
 Después de desinstalar no hay forma de pedir el borrado de lo propio, ni por correo: nadie sabe cuáles son sus llamadas. Caducan a los 90 días.

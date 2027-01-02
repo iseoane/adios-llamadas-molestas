@@ -18,7 +18,7 @@ Es para el autor. Qué datos salen, cuánto se guardan y cómo se ejercen los de
 | Pregunta | Respuesta |
 | --- | --- |
 | ¿Hace falta compartir? | Sí para este fin: un móvil solo no sabe lo que han sufrido otros. La app funciona igual sin compartir |
-| ¿Hace falta cada dato? | Número, respuesta, conversación y hora bastan para la lista. `orden`, `timbre_s`, `puntuacion` y `senales` son para la fase 4 o para medir aciertos: **es lo menos justificado** |
+| ¿Hace falta cada dato? | Número, respuesta, conversación y hora bastan para la lista. `resultado`, `orden`, `timbre_s`, `puntuacion` y `senales` no cuentan para la lista: son para la fase 4 o para medir aciertos. **Es lo menos justificado** |
 | ¿Hacen falta las llamadas sin marcar? | Dicen cuántos contestaron y cuántos no marcaron, que frena marcas injustas. Decisión del autor del 29/12/2026 |
 | ¿Se minimiza? | Hora sin minutos, duración en tres tramos, sin agenda ni número propio, fijos sin marcar solo con aviso propio |
 | ¿Plazo? | 90 días, que bastan para campañas de días |
@@ -37,14 +37,14 @@ Gravedad y probabilidad: baja, media o alta, estimadas por el redactor con las m
 | # | Riesgo | Afecta a | Gravedad | Probabilidad | Qué lo reduce |
 | --- | --- | --- | --- | --- | --- |
 | R1 | Se guarda el número de un particular que no ha dado permiso (un repartidor, una consulta) | Quien llama | Media | Alta | Nunca sale lo de la agenda, lo conocido ni lo silenciado a mano (I2); una conversación de más de un minuto sin marca excluye móviles y fijos; 90 días (I22) |
-| R2 | Un inocente queda marcado, por error o mala fe | Quien llama | Alta | Media | Personas distintas y proporción mínima (I20); límites diarios (I16); código de uso único y renovación no antes de 85 días (I15); exclusión tras reclamar (I21). Quedan N4 (varios de acuerdo) y N6 (contar dos veces) |
-| R3 | Sale un dato que la persona no esperaba | Quien comparte | Alta | Baja | Sin permiso no sale nada (I1); solo los campos del contrato y sin otras respuestas (I4); nada sobre devoluciones ni conversaciones (I5); espera de 24 horas (I3) |
+| R2 | Un inocente queda marcado, por error o mala fe | Quien llama | Alta | Media; **alta en la prueba**, donde bastan 2 personas | Personas distintas y proporción mínima (I20); límites diarios (I16); código de uso único y renovación no antes de 85 días (I15); exclusión tras reclamar (I21). Quedan N4 (varios de acuerdo) y N6 (contar dos veces) |
+| R3 | Sale un dato que la persona no esperaba | Quien comparte | Alta | Baja | Sin permiso no sale nada (I1); solo los campos del contrato y sin otras respuestas (I4); nada sobre devoluciones ni conversaciones anteriores (I5); espera de 24 horas (I3). Queda N5: `orden` deja ver que hubo otra llamada en esa hora, y `SILENCIADA`, que la persona ya había silenciado ese número |
 | R4 | Alguien lee, cambia o borra las llamadas de otro, o sabe de quién son | Quien comparte | Alta | Baja | Secreto de 32 bytes (I32), del que solo se guarda la huella (I13); cada cual solo toca lo suyo (I14); sin explicación en los errores ni registros (I19) |
 | R5 | Fuga de la base: números y horas unidos a un identificador. Con fechas de alta y pocas personas podría deducirse quién es | Ambos | Alta | Baja | Sin nombre, agenda, número propio ni dirección IP; consultas con parámetros (I18); 90 días (I22). Acceso del autor: asegurar su cuenta de Cloudflare |
-| R6 | La lista revela números a quien no debe | Quien llama | Media | Alta | Solo números que superan el umbral, sin recuentos ni autores (I23). N1 |
+| R6 | La lista revela números a quien no debe, o deja adivinar quién marcó | Ambos | Media; **alta en la prueba** | Alta | Solo números que superan el umbral, sin recuentos ni autores (I23). N1. En la prueba son pocas personas que pueden conocerse: si un número aparece, lo marcaron al menos 2 de ellas, y quien fue una sabe que hubo otra |
 | R7 | Datos fuera de la UE al atender la petición | Ambos | Media | Alta | Base con jurisdicción «eu»; ver 4.3 |
 | R8 | Dirección IP a la vista de Cloudflare | Quien comparte y quien solo baja la lista | Baja | Alta | El servidor no la guarda; registros y vistas previas apagados (I8, I19). N2 |
-| R9 | Se pierde una llamada importante (médico, familia) por el silencio automático | Quien usa la app | Alta | Baja | Ver 4.5 |
+| R9 | Se pierde una llamada importante (médico, familia) por el silencio automático | Quien usa la app | Alta | Baja; **media en la prueba**, donde bastan 3 personas | Ver 4.5 |
 | R10 | Lo compartido no se puede borrar: desinstalación, móvil perdido, secreto que ya no vale | Quien comparte | Media | Media | Caducidad a 90 días; aviso en la política. Los envíos se guardan antes de mandarlos (I27) |
 | R11 | Una copia de seguridad devuelve datos ya borrados o exclusiones anteriores | Ambos | Media | Baja | Nada escrito todavía: ver pendientes |
 | R12 | Un servidor equivocado o tomado por otro marca cualquier número | Quien usa la app y quien llama | Alta | Baja | La lista se comprueba (I28), no silencia a conocidos (I36) y caduca a los 14 días; HTTPS sin redirecciones (I29, I30) |
@@ -59,7 +59,7 @@ Es el riesgo principal (R1 y R2). Su número no deja de ser personal por ir sin 
 
 ### 4.2 La lista viaja a todos los móviles y cualquiera puede bajarla
 
-Riesgo aceptado (N1). La petición no lleva secreto porque la recibe también quien no comparte. Con la dirección, que es pública en el código, se baja la lista entera de números marcados. No lleva recuentos ni autores (I23), ni hay buscador. Un número retirado puede seguir hasta el día siguiente en la lista completa (I21), unos 30 días en el registro de cambios y hasta 14 días en un móvil sin conexión (I36). **Por decidir:** si basta para abrirla fuera del grupo cerrado.
+Riesgo aceptado (N1). La petición no lleva secreto porque la recibe también quien no comparte. La dirección no está en el código público, pero va dentro de la app y se puede sacar de ella; con eso se baja la lista entera de números marcados. No lleva recuentos ni autores (I23), ni hay buscador. Un número retirado puede seguir hasta el día siguiente en la lista completa (I21), unos 30 días en el registro de cambios y hasta 14 días en un móvil sin conexión (I36). **Por decidir:** si basta para abrirla fuera del grupo cerrado.
 
 ### 4.3 Cloudflare atiende la petición fuera de donde guarda los datos
 
@@ -73,7 +73,7 @@ Es inevitable para contestar (N2). El servidor no la guarda ni la usa, y los reg
 
 Cada persona puede activar «Silenciar lo que marcan muchas personas», apagado de entrada. **A fecha de este borrador la app no lo tiene todavía**; esto es lo que fija la especificación y hay que revisarlo cuando esté.
 
-- Solo móviles, con 20 personas y una marca en los últimos 30 días.
+- Solo móviles, con 20 personas y una marca en los últimos 30 días. **En el grupo de prueba bastan 3**: tres personas que se equivocan, o que se ponen de acuerdo, dejan sin sonar un móvil a todos los que lo activen.
 - Solo si la agenda se ha comprobado y el número no está; si no se pudo, suena.
 - No afecta a quien la persona dijo que conoce ni a números donde pulsó «Dejar de silenciar».
 - Antes de activarlo se dice que se pueden perder llamadas válidas, dónde verlas y cómo deshacerlo.
@@ -95,7 +95,9 @@ Antes de la primera persona real:
 8. Auditoría de seguridad completa (hito 8).
 9. Revisar `orden`, `timbre_s`, `puntuacion` y `senales` si la fase 4 no se hace.
 10. Edad mínima para compartir.
+11. Si el silencio automático se ofrece en el grupo de prueba, donde bastan 3 personas, o se espera a tener los umbrales normales.
+12. Si retirar el permiso obliga a borrar lo ya enviado (arts. 7.3 y 17.1.b). Hoy, al apagar «Compartir», lo enviado sigue hasta 90 días salvo que la persona pulse «Borrar lo que compartí».
 
 ## 6. Conclusión provisional
 
-Con el grupo cerrado, los riesgos que quedan son asumibles **si** se cierran los puntos 1 a 4. Abrirlo al público pide revisar R2, R5 y R6 y repetir la evaluación. Si tras las medidas quedara un riesgo alto, hay que consultar a la AEPD antes de empezar (art. 36).
+En el grupo cerrado hay menos personas afectadas, pero sus umbrales (2 para marcar, 3 para silenciar) protegen menos que los normales: R2, R6 y R9 son más altos. Son asumibles **si** se cierran los puntos 1 a 4, 11 y 12, y si quien entra sabe que bastan 2 y 3 personas. Abrirlo al público pide usar los umbrales normales, revisar R2, R5 y R6 y repetir la evaluación. Si tras las medidas quedara un riesgo alto, hay que consultar a la AEPD antes de empezar (art. 36).

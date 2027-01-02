@@ -29,7 +29,7 @@ La puntuación de sospecha no va si delata algo que hiciste.
 
 **Nunca** se mandan tu nombre, tu número, tus contactos, el modelo del móvil, tu ubicación, la duración exacta de la conversación ni lo que digas sobre devolver una llamada. Tampoco las llamadas de tu agenda, de quien dices conocer, de números que silenciaste a mano, ocultos, extranjeros, 800, 900 o de tarificación especial.
 
-Tus llamadas van unidas a una clave al azar que crea tu móvil y cambia cada 90 días. El servidor guarda solo su huella. El código de invitación no se une a tu nombre.
+Tus llamadas van unidas a una clave al azar que crea tu móvil y cambia cada 90 días. El servidor no la guarda: guarda un código sacado de ella, con el que no se puede recuperar. Junto a ese código apunta el día en que la clave empezó a usarse, el día en que se cambió y cuántas llamadas y respuestas mandaste el último día que compartiste. El código de invitación no se une a tu nombre.
 
 ## Para qué y con qué base legal
 
@@ -44,13 +44,17 @@ Tus llamadas van unidas a una clave al azar que crea tu móvil y cambia cada 90 
 
 ## La lista de números marcados
 
-Entra un número que marquen al menos 5 personas en 90 días, si son al menos una de cada cinco de las que hablaron. Con 20, y alguna marca en el último mes, un móvil puede quedar en silencio en quien lo active. En la prueba bastan 2 y 3.
+Entra un número que marquen al menos 5 personas en 90 días, si son al menos una de cada cinco de las que hablaron.
+
+Si lo marcan 20 personas, alguna en el último mes, es un móvil y tú has activado el silencio, sus llamadas no suenan.
+
+En el grupo de prueba somos pocos: bastan 2 personas para que un número entre en la lista y 3 para que no suene.
 
 La lista no dice quién marcó ni cuántos. Quien conozca la dirección del servidor puede bajarla. Estar en ella no significa que el número incumpla ninguna norma.
 
 ## Dónde están y quién los ve
 
-Se guardan en la Unión Europea, cifrados al viajar. Cloudflare los aloja por encargo nuestro, atiende cada petición en su centro más cercano a ti y ve tu dirección IP. Nuestro servidor no la guarda.
+Se guardan en la Unión Europea, cifrados al viajar. Cloudflare los aloja por encargo nuestro, atiende cada petición en su centro más cercano a ti, también fuera de la Unión Europea si estás fuera, y ve tu dirección IP. Nuestro servidor no la guarda.
 
 ## Cuánto se guarda
 
@@ -59,16 +63,16 @@ Se guardan en la Unión Europea, cifrados al viajar. Cloudflare los aloja por en
 | Cada llamada compartida | 90 días desde la llamada |
 | El recuento de un número | Mientras queden llamadas suyas |
 | Los cambios de la lista | Unos 30 días |
-| La huella de una clave antigua | 90 días desde el cambio |
-| La huella de tu clave actual | Hasta que borres lo compartido, aunque dejes la app |
-| La huella del código de invitación | Hasta que acabe la prueba |
+| El código de una clave antigua y lo apuntado junto a él | 90 días desde el cambio |
+| El código de tu clave actual y lo apuntado junto a él | Hasta que borres lo compartido, aunque dejes la app |
+| Lo que permite reconocer el código de invitación | Hasta que acabe la prueba |
 | Un número retirado y su reclamación | 24 meses |
 
 Lo borrado puede seguir 7 días en las copias de seguridad.
 
 ## Dejar de compartir y borrar
 
-En **Ajustes**, «Compartir con otros usuarios»:
+En **Ajustes**, «Compartir con otros»:
 
 - Si apagas «Compartir», no salen más llamadas. Las enviadas siguen hasta caducar.
 - «Borrar lo que compartí» quita tus llamadas y claves del servidor. Hace falta internet. Para volver, necesitas otro código.
