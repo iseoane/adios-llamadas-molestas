@@ -14,22 +14,26 @@ No entra publicar la web ni nada que necesite Cloudflare (hito 8), ni poner el n
 
 - 2027-01-02: Origen. El autor escribió: "continua hasta que sea obligatorio cloudfare". Esta iniciativa es lo último que se puede hacer sin Cloudflare. `CLAUDE.md` pide que el autor apruebe el plan: el inicio espera su respuesta.
 - 2027-01-02: Reparto (coordinador). Primero los textos, que no compilan nada y pueden ir a la vez que I0017; después la web; y al final el enlace en la app, cuando I0017 deje libres las pantallas de Ajustes.
+- 2027-01-02: Inicio. El coordinador enseñó el plan y preguntó: "¿Empiezo la web y la privacidad? Son unas 12 ejecuciones de agentes, 16 como tope." El autor respondió: "ok a la web". Vale para los tres trabajos, en `fase-3` y con la CI en verde.
+- 2027-01-02: Se dice «compartir» (autor). "Y dale con avisar, que quiero el término compartir!!". Ningún texto de la web ni de la política dice «avisar a otros».
 
 ## Before the start
 
+- 2027-01-02 asked: ¿Empiezo la web y la privacidad, con unas 12 ejecuciones de agentes y 16 como tope? Answer: "ok a la web"
+- 2027-01-02 asked: ¿Quién figura como responsable de los datos, y con qué correo? Puede esperar. Answer: sin respuesta todavía; queda el hueco.
 - 2027-01-02 assumed: el responsable y su contacto quedan como un hueco visible, y una comprobación impide dar la web por publicable mientras siga ahí.
 - 2027-01-02 assumed: los textos legales son borradores; conviene que los revise alguien que sepa de protección de datos.
 - 2027-01-02 assumed: la app recibe la dirección de la web al compilar, como la del servidor. Sin ella no enseña el enlace.
 
 ## J001
 
-- Status: pending
+- Status: in-progress
 - Size: M: tres borradores que tienen que coincidir con lo que hacen la app y el servidor.
 - Objective: Quien use la app, o a quien marquen el número, puede saber qué se guarda, para qué, cuánto tiempo y cómo reclamar.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
-- Blocker: Falta el inicio del autor.
-- Next step: Preparar el encargo cuando el autor apruebe el plan.
+- Blocker: None.
+- Next step: Primer intento, A001.
 
 ### Acceptance
 
