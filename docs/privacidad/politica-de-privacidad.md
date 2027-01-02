@@ -1,70 +1,56 @@
 # Política de privacidad de Adiós Llamadas Molestas
 
-Borrador del 2 de enero de 2027. Todavía no está publicado.
+Borrador del 2 de enero de 2027, sin publicar.
 
-**En pocas palabras**
+Sin tu permiso, la app no manda nada sobre tus llamadas. Responde de tus datos [RESPONSABLE]. Contacto: [CONTACTO].
 
-- Sin tu permiso, la app no manda nada sobre tus llamadas.
-- Si compartes, mandas datos de algunas llamadas de números que no están en tu agenda. Nunca tu nombre ni tus contactos.
-- Puedes dejarlo y borrar lo compartido cuando quieras.
+## Sin compartir
 
-## Quién responde de tus datos
+Tu móvil guarda las llamadas de números desconocidos y tus respuestas hasta que desinstalas la app. Mira si quien llama está en tu agenda, sin copiarla. Lo que guardes o envíes en un fichero es cosa tuya.
 
-[RESPONSABLE]. Para cualquier duda o petición: [CONTACTO].
+Todos los móviles se conectan para bajar la lista de números marcados, también sin compartir.
 
-## Lo que se queda en tu móvil
+## Si compartes
 
-La app guarda en tu móvil las llamadas de números desconocidos y lo que respondes sobre ellas. Ahí siguen hasta que desinstalas la app. No entran en las copias de seguridad. Mira si quien llama está en tu agenda, pero no copia tus contactos. Si creas un fichero con tus llamadas y lo envías, sale de tu móvil porque tú lo decides.
+Solo cuentan las llamadas posteriores a tu permiso: los 400 (salvo que digas «No era publicidad»), y los móviles y fijos que marques como publicidad o estafa. También sin marcar, si no hablasteis más de un minuto: los móviles, y los fijos de los que la app sospeche.
 
-## La app se conecta aunque no compartas
+De cada una se manda:
 
-Todos los móviles bajan cada 12 horas, si hay internet, la lista de números marcados. No mandan datos de llamadas.
+- el número que llamó;
+- el día y la hora, sin minutos, y su puesto entre las de esa hora;
+- si se contestó, se perdió, se silenció, se rechazó o no se sabe;
+- cuántos segundos sonó;
+- si no hablasteis (menos de 5 segundos), hasta un minuto o más;
+- tu respuesta: publicidad o estafa;
+- cuánto sospechó la app y por qué pistas, como llamar después de un 400;
+- un número al azar para no contarla dos veces.
 
-## Si compartes: qué se manda de cada llamada
+La puntuación de sospecha no va si delata algo que hiciste.
 
-- El número que te llamó.
-- El día y la hora, sin los minutos, y qué puesto tuvo entre las llamadas de esa hora.
-- Si se contestó, se perdió, se silenció, se rechazó o no se sabe.
-- Cuántos segundos sonó.
-- Si no hablaste (o menos de 5 segundos), hablaste hasta un minuto o más de un minuto.
-- Si dijiste que era publicidad o estafa.
-- Cuánto sospechó la app y por qué pistas (por ejemplo, llamar poco después de un 400, o de noche).
-- Un número al azar para esa llamada, para no contarla dos veces.
+**Nunca** se mandan tu nombre, tu número, tus contactos, el modelo del móvil, tu ubicación, la duración exacta de la conversación ni lo que digas sobre devolver una llamada. Tampoco las llamadas de tu agenda, de quien dices conocer, de números que silenciaste a mano, ocultos, extranjeros, 800, 900 o de tarificación especial.
 
-Algunos datos solo van cuando existen. La sospecha no va si delataría que devolviste la llamada, que ya habías hablado o que marcaste el número.
+Tus llamadas van unidas a una clave al azar que crea tu móvil y cambia cada 90 días. El servidor guarda solo su huella. El código de invitación no se une a tu nombre.
 
-Solo cuentan las llamadas posteriores a tu permiso:
+## Para qué y con qué base legal
 
-- los números 400, salvo que digas «No era publicidad»;
-- los móviles que marques, o con los que no hayas hablado más de un minuto;
-- los fijos que marques, o de los que la app sospeche y no hayas hablado más de un minuto.
+*Pendiente de revisión por alguien que sepa de protección de datos.*
 
-## Lo que no se manda nunca
-
-Tu nombre, tu número, tus contactos, el modelo de tu móvil, tu ubicación, cuánto duró exactamente una conversación ni lo que digas sobre devolver una llamada.
-
-Tampoco las llamadas de tu agenda, de quien dices que conoces, de números que silenciaste a mano, ocultos, extranjeros, 800, 900 o de tarificación especial. Sin permiso de contactos no se manda ninguna llamada.
-
-## Quién eres para el servidor
-
-Tu móvil crea una clave al azar y la cambia cada 90 días. El servidor guarda solo una huella de esa clave, y tus llamadas van unidas a ella. Para empezar necesitas un código de invitación, que tampoco se une a tu nombre en el servidor.
-
-## Para qué y con qué permiso legal
-
-Esta parte está pendiente de que la revise alguien que sepa de protección de datos.
-
-| Qué | Para qué | Base legal propuesta |
+| Datos | Para qué | Base propuesta |
 | --- | --- | --- |
-| Lo que compartes | Avisar a los usuarios de los números que molestan y mejorar cómo se detectan | Tu consentimiento, que puedes retirar |
-| El número de quien llama | Lo mismo. Quien llama no ha dado permiso | Interés legítimo en proteger frente a llamadas no deseadas |
-| La conexión y tu dirección IP | Que la app y el servidor funcionen | Interés legítimo |
+| Lo que compartes | Avisar de números que molestan y mejorar cómo se detectan | Tu consentimiento |
+| El número de quien llama, que no ha dado permiso | Lo mismo | Interés legítimo: proteger de llamadas no deseadas |
+| La conexión | Que la app funcione | Interés legítimo |
 | Tu reclamación | Contestarte | Obligación legal |
 
 ## La lista de números marcados
 
-Un número entra si lo marcan al menos 5 personas distintas, y al menos una de cada cinco de las que hablaron. En la prueba con pocas personas pueden bastar 2. Con 20 (3 en la prueba), un móvil puede además quedar en silencio, solo en los móviles de quien lo active.
+Entra un número que marquen al menos 5 personas en 90 días, si son al menos una de cada cinco de las que hablaron. Con 20, un móvil puede quedar en silencio en quien lo active. En la prueba bastan 2 y 3.
 
-La lista llega a todos los móviles, y quien conozca la dirección del servidor puede bajarla. Lleva números, no dice quién los marcó ni cuántos. Estar en ella no significa que ese número incumpla ninguna norma.
+La lista no dice quién marcó ni cuántos. Quien conozca la dirección del servidor puede bajarla. Estar en ella no significa que el número incumpla ninguna norma.
+
+## Dónde están y quién los ve
+
+Se guardan en la Unión Europea, cifrados al viajar. Cloudflare los aloja por encargo nuestro, atiende cada petición en su centro más cercano a ti y ve tu dirección IP. Nuestro servidor no la guarda.
 
 ## Cuánto se guarda
 
@@ -73,35 +59,28 @@ La lista llega a todos los móviles, y quien conozca la dirección del servidor 
 | Cada llamada compartida | 90 días desde la llamada |
 | El recuento de un número | Mientras queden llamadas suyas |
 | Los cambios de la lista | Unos 30 días |
-| La huella de una clave cambiada | Hasta 90 días después del cambio y de borrarse sus llamadas |
-| La huella de tu clave actual | Hasta que borres lo compartido. Si dejas de usar la app sin borrar, se queda |
-| La huella de tu código de invitación | Hasta que termine la prueba |
-| Un número retirado por una reclamación | 24 meses |
-| Tu reclamación | 24 meses |
+| La huella de una clave antigua | Al menos 90 días, mientras queden sus llamadas |
+| La huella de tu clave actual | Hasta que borres lo compartido, aunque dejes la app |
+| La huella del código de invitación | Hasta que acabe la prueba |
+| Un número retirado y su reclamación | 24 meses |
 
-Lo borrado puede seguir hasta 7 días en las copias de seguridad.
+Lo borrado puede seguir 7 días en las copias de seguridad.
 
-## Dónde están y quién los trata
-
-Los datos se guardan en la Unión Europea. Los aloja Cloudflare, que los trata por encargo nuestro. Tu petición la atiende el centro de Cloudflare más cercano, que puede no ser el sitio donde se guardan. Cloudflare ve tu dirección IP; nuestro servidor no la guarda. Los datos viajan cifrados.
-
-## Cómo dejar de compartir y borrar
+## Dejar de compartir y borrar
 
 En **Ajustes**, «Compartir con otros usuarios»:
 
-- Apaga «Compartir»: no salen más llamadas. Lo ya compartido sigue hasta que caduque.
-- Pulsa «Borrar lo que compartí»: se borran tus llamadas y tus claves del servidor. Hace falta internet. Para volver necesitarás otro código.
+- Si apagas «Compartir», no salen más llamadas. Las enviadas siguen hasta caducar.
+- «Borrar lo que compartí» quita tus llamadas y claves del servidor. Hace falta internet. Para volver, necesitas otro código.
 
-Si guardas un número en tu agenda, dices que lo conoces o lo silencias, la app pide borrar lo que mandó de él.
+Si guardas un número en la agenda, dices que lo conoces o lo silencias, la app pide borrar sus llamadas.
 
-**Antes de desinstalar, borra.** Al desinstalar se pierde la clave y ya no se puede localizar lo compartido. Las llamadas caducan a los 90 días.
+**Borra antes de desinstalar.** Después ya no se puede localizar lo que compartiste; las llamadas caducan a los 90 días.
 
 ## Tus derechos
 
-Puedes pedir ver, corregir, borrar, limitar o llevarte tus datos, oponerte a que se usen y retirar tu permiso. Escribe a [CONTACTO]. Como no sabemos tu nombre, quizá no podamos saber qué llamadas son tuyas: para borrarlas, usa el botón de la app.
-
-Si no quedas conforme, puedes reclamar ante la [Agencia Española de Protección de Datos](https://www.aepd.es).
+Puedes pedir ver, corregir, borrar, limitar o llevarte tus datos, oponerte y retirar tu permiso: [CONTACTO]. No sabemos tu nombre, así que quizá no podamos encontrar tus llamadas; bórralas con el botón de la app. También puedes reclamar ante la [Agencia Española de Protección de Datos](https://www.aepd.es).
 
 ## ¿Tu número está mal marcado?
 
-Escribe a [CONTACTO] y di qué número es. Mientras lo revisamos, sale de la lista. Los móviles lo quitan al bajarla de nuevo; uno sin internet puede tardar hasta 14 días en dejar de avisar. También puedes pedir los demás derechos de arriba sobre los datos de tu número.
+Escribe a [CONTACTO] con el número. Mientras lo revisamos, sale de la lista. Un móvil sin internet puede tardar hasta 14 días en dejar de avisar. Tienes los mismos derechos sobre los datos de tu número.
