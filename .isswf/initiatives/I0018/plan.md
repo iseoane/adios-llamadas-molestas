@@ -16,6 +16,7 @@ No entra publicar la web ni nada que necesite Cloudflare (hito 8), ni poner el n
 - 2027-01-02: Reparto (coordinador). Primero los textos, que no compilan nada y pueden ir a la vez que I0017; después la web; y al final el enlace en la app, cuando I0017 deje libres las pantallas de Ajustes.
 - 2027-01-02: Inicio. El coordinador enseñó el plan y preguntó: "¿Empiezo la web y la privacidad? Son unas 12 ejecuciones de agentes, 16 como tope." El autor respondió: "ok a la web". Vale para los tres trabajos, en `fase-3` y con la CI en verde.
 - 2027-01-02: Se dice «compartir» (autor). "Y dale con avisar, que quiero el término compartir!!". Ningún texto de la web ni de la política dice «avisar a otros».
+- 2027-01-02: J002 parte de la rama de J001 ya aprobada, sin esperar a que se integre (coordinador). Lo que falta de J001 es solo compilar, y J001 no toca código.
 
 ## Before the start
 
@@ -25,6 +26,16 @@ No entra publicar la web ni nada que necesite Cloudflare (hito 8), ni poner el n
 - 2027-01-02 assumed: los textos legales son borradores; conviene que los revise alguien que sepa de protección de datos.
 - 2027-01-02 assumed: la app recibe la dirección de la web al compilar, como la del servidor. Sin ella no enseña el enlace.
 
+## Proposals
+
+Salieron al contrastar los textos de privacidad con la app y el servidor. Ninguna está empezada; las decide el autor.
+
+- Caducar la clave de quien deja la app: hoy su código y lo apuntado junto a él se quedan en el servidor sin plazo.
+- Al excluir un número reclamado, borrar sus llamadas y no recibir más: hoy solo sale de la lista.
+- Decir en la app de prueba que bastan 2 y 3 personas, como pide la especificación, y decidir si ahí se ofrece el silencio automático.
+- Añadir a «Qué se comparte» la clave al azar y si la llamada se contestó o se colgó.
+- En el hito 8, con la base real: comprobar la jurisdicción de la Unión Europea y los 7 días de las copias antes de publicar la política.
+
 ## J001
 
 - Status: in-progress
@@ -33,7 +44,7 @@ No entra publicar la web ni nada que necesite Cloudflare (hito 8), ni poner el n
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Primer intento, A001.
+- Next step: Revisión aprobada, V003. Falta compilar e integrar en `initiative/I0018`, cuando I0017/J001 deje libre Gradle.
 
 ### Acceptance
 
@@ -44,13 +55,13 @@ No entra publicar la web ni nada que necesite Cloudflare (hito 8), ni poner el n
 
 ## J002
 
-- Status: pending
+- Status: in-progress
 - Size: M: tres páginas accesibles y sus comprobaciones; los textos los juzga el autor.
 - Objective: La política, la reclamación y la presentación de la app se leen en una web sencilla, sin seguimiento.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
-- Blocker: Falta J001.
-- Next step: Preparar el encargo al cerrar J001.
+- Blocker: None.
+- Next step: Primer intento, A001.
 
 ### Acceptance
 
