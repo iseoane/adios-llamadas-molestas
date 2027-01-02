@@ -38,13 +38,13 @@ Salieron al contrastar los textos de privacidad con la app y el servidor. Ningun
 
 ## J001
 
-- Status: in-progress
+- Status: completed
 - Size: M: tres borradores que tienen que coincidir con lo que hacen la app y el servidor.
 - Objective: Quien use la app, o a quien marquen el número, puede saber qué se guarda, para qué, cuánto tiempo y cómo reclamar.
 - Depends on: None
 - Brief: [brief-r1.md](jobs/J001/brief-r1.md)
 - Blocker: None.
-- Next step: Revisión aprobada, V003. Falta compilar e integrar en `initiative/I0018`, cuando I0017/J001 deje libre Gradle.
+- Next step: None.
 
 ### Acceptance
 
@@ -52,6 +52,11 @@ Salieron al contrastar los textos de privacidad con la app y el servidor. Ningun
 - La evaluación de impacto analiza los cuatro puntos de la especificación, con sus riesgos y lo que los reduce, y dice qué queda por decidir.
 - Las declaraciones para Google (seguridad de los datos, permiso de contactos y borrado) están redactadas, con la fuente oficial y su fecha de consulta.
 - Ningún texto dice que los datos sean anónimos.
+
+### Evidence
+
+- Integrado en initiative/I0018; V003 aprobada; compilación completa en verde sobre el commit
+- merge risk: medium (V003)
 
 ## J002
 
