@@ -97,7 +97,7 @@ Todo ocurre en tu ordenador, sin cuenta de Cloudflare. Hace falta Node.js.
 
 ```bash
 npm ci --prefix backend --ignore-scripts
-npm run local --prefix backend                       # servidor y base, en http://localhost:8787
+npm run local --prefix backend                       # servidor, web y base, en http://localhost:8787
 adb reverse tcp:8787 tcp:8787                        # el emulador llega a él por 127.0.0.1
 ./gradlew :androidApp:installDebug -PdireccionServidor=http://127.0.0.1:8787
 herramientas/probar-compartir.sh alm_api29           # el recorrido entero, con su propio servidor y emulador
@@ -111,6 +111,7 @@ HTTP solo lo admite la versión de depuración, y solo hacia `127.0.0.1`. La de 
 shared/       Kotlin Multiplatform: normalización de números, reglas, base de datos
 androidApp/   App Android: filtrado de llamadas, notificaciones, pantallas
 backend/      Servidor de la fase 3: TypeScript sobre Cloudflare Workers y D1
+web/          Páginas de la web: inicio, privacidad y reclamar un número
 contrato/     Lo que se dicen la app y el servidor
 herramientas/ Guiones para probar en el emulador
 docs/         Diseño y especificaciones

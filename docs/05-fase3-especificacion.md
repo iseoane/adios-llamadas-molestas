@@ -262,7 +262,7 @@ Se usa la skill `security-audit`, de Cloudflare.
 Reglas del servidor:
 
 - Consultas a la base siempre con parámetros. Tamaño máximo del cuerpo y de cada campo, comprobado antes de procesarlo.
-- Solo existen las cinco peticiones y los ficheros de la web; lo demás responde `404`. Sin permisos para otras webs (CORS).
+- Solo existen las cinco peticiones y los ficheros de la web, que solo se pueden pedir para verlos; lo demás responde `404`. Sin permisos para otras webs (CORS).
 - Los errores no cuentan nada interno. Ni secretos ni números en los registros.
 - Direcciones de vista previa apagadas (`preview_urls = false`): ejecutan el mismo código fuera de las reglas de la principal.
 - Los secretos se guardan con `wrangler secret`, nunca en el repositorio. El entorno de prueba y el real no comparten base.

@@ -136,7 +136,7 @@ El autor mantiene la app y el servidor. El servidor es público, sin cuentas de 
 - reached by: P2, P5
 - input: la ruta y las cabeceras de cada petición; las páginas que cambie un pull request.
 - invariants:
-  - I41 La web no tiene guiones, formularios ni campos, y no carga nada de otro dominio: no deja cookies ni guarda nada en el navegador, ni permite consultar un número. Enforced: `herramientas/comprobar-web.py`; `web/publico/_headers` `Content-Security-Policy`.
+  - I41 La web no tiene guiones, formularios ni campos, y no carga nada de otro dominio; su carpeta solo lleva los ficheros de una lista, y todos sus enlaces de correo van a la misma dirección, que es la que se lee: no deja cookies ni guarda nada en el navegador, ni permite consultar un número. Enforced: `herramientas/comprobar-web.py`; `web/publico/_headers` `Content-Security-Policy`.
   - I42 Ningún fichero de la web se puede meter en otra página, dice desde dónde se sale por sus enlaces ni deja adivinar su tipo. Enforced: `web/publico/_headers`.
   - I43 Un fichero de la web se contesta sin ejecutar el programa ni tocar la base. Enforced: `backend/wrangler.jsonc` `assets`, sin `run_worker_first`.
 - sinks: el navegador de quien la abre; el correo de reclamación.
