@@ -1,0 +1,146 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+
+/* Los tokens de docs/03-pantallas-fase1.md, «Paleta»: claro y oscuro. */
+:root {
+  color-scheme: light dark;
+  --fondo: light-dark(#F4F5F7, #0E1B33);
+  --superficie: light-dark(#FFFFFF, #182844);
+  --tinta: light-dark(#15181D, #EEF2F8);
+  --texto: light-dark(#2C3139, #D6DEEA);
+  --borde: light-dark(#868E9A, #7F90AD);
+  --separador: light-dark(#E1E4E9, #2A3C5C);
+  --acento: light-dark(#0B4F96, #9CC3F5);
+}
+
+body {
+  box-sizing: border-box;
+  max-inline-size: 45rem;
+  margin: 0 auto;
+  /* El margen lateral no crece con la letra: a 320 px dejaría sin sitio al texto. */
+  padding: 1rem min(1rem, 5vw) 2rem;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2 {
+  color: var(--tinta);
+  line-height: 1.25;
+}
+
+h1 {
+  font-size: 1.75rem;
+}
+
+h2 {
+  margin-block-start: 2em;
+  font-size: 1.35rem;
+}
+
+a {
+  color: var(--acento);
+  text-underline-offset: 0.2em;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 56px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--borde);
+  border-radius: 12px;
+  background: var(--superficie);
+  font-weight: 600;
+}
+
+header nav {
+  display: flex;
+}
+
+.portada {
+  text-align: center;
+}
+
+.portada img {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.portada nav {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 2rem;
+}
+
+.portada nav a {
+  justify-content: center;
+}
+
+.borrador {
+  padding: 0.5rem 1rem;
+  border: 2px dashed var(--borde);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.tabla {
+  container-type: inline-size;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  background: var(--superficie);
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--separador);
+  text-align: start;
+  vertical-align: top;
+}
+
+thead th {
+  color: var(--tinta);
+}
+
+/* En estrecho, cada fila es un bloque y cada dato lleva delante el nombre de su columna. */
+@container (width < 34rem) {
+  table,
+  tbody,
+  tr,
+  th,
+  td {
+    display: block;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tr {
+    margin-block-end: 1rem;
+    border: 2px solid var(--borde);
+  }
+
+  th,
+  td {
+    border-width: 0;
+  }
+
+  [data-columna]::before {
+    content: attr(data-columna) ": ";
+    font-weight: 400;
+  }
+}
