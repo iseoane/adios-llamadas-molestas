@@ -4,6 +4,8 @@
   "name": "adios-llamadas",
   "main": "src/indice.ts",
   "compatibility_date": "2026-12-01",
+  // La web. Un fichero se contesta sin ejecutar el programa; lo demás le sigue llegando.
+  "assets": { "directory": "../web/publico" },
   // Las vistas previas ejecutan el mismo código en otra dirección, fuera de las reglas de la principal.
   "preview_urls": false,
   // Sin registros automáticos: llevarían la dirección de cada petición.

@@ -42,6 +42,10 @@ jobs:
       - name: Tipos y pruebas
         run: npm run comprobar
 
+      - name: Comprobar la web
+        working-directory: ${{ github.workspace }}
+        run: python3 herramientas/comprobar-web.py
+
   comprobar:
     name: Compilar y comprobar
     runs-on: ubuntu-24.04
