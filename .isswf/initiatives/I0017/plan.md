@@ -23,6 +23,8 @@ No entra la web con la política de privacidad (hito 7), la puesta en marcha (8)
 - 2027-01-02: Dos copias (coordinador). Lo que la persona dijo de un número va en la copia pequeña de marcas que ya existe, con una marca nueva de «suena». La copia nueva lleva solo los números de la lista. Así, responder no reescribe 50.000 números ni compite con una bajada, y sin las marcas no se silencia por la lista.
 - 2027-01-02: Dejar de silenciar (coordinador). Hoy no basta: solo cambia un número que ya tenía fila, y los de la lista no la tienen. Se añade la fila con `activo` a 0. No hace falta migración.
 - 2027-01-02: Qué se envía (coordinador). Una llamada silenciada por la lista se comparte como `SILENCIADA`, que es lo que pasó, y sin puntuación. El servidor no usa ese dato para la reputación.
+- 2027-01-02: Boceto de J002. El coordinador lo enseñó y preguntó: "¿Te vale el boceto de silenciar?". El autor respondió: "cuando los vea" y, tras abrírselo en pantalla, "Ok". Vale [el boceto](diseno/boceto.png), también para sus textos; los iconos son provisionales.
+- 2027-01-02: Se dice «compartir» (autor). "Y dale con avisar, que quiero el término compartir!!". Quedaban dos textos de I0016, «para avisarles» y «para avisar a otros». J002 los cambia como dice el boceto (9 y 10) y cambia también `avisar` por `compartir` en los nombres del código de esas pantallas. «Avisarme», de las llamadas que entran, no cambia.
 
 ## Before the start
 
@@ -58,12 +60,13 @@ No entra la web con la política de privacidad (hito 7), la puesta en marcha (8)
 - Objective: Cada persona decide si silencia lo que marcan muchos sabiendo que puede perder una llamada, y sabe deshacerlo.
 - Depends on: J001
 - Brief: [brief-r1.md](jobs/J002/brief-r1.md)
-- Blocker: Falta J001 y el visto bueno del autor al boceto.
+- Blocker: Falta J001.
 - Next step: Preparar el encargo al cerrar J001.
 
 ### Acceptance
 
 - Las pantallas y sus textos son los del boceto aprobado, con una frase por pantalla como mucho.
+- Ningún texto ni nombre del código llama «avisar» a compartir con otros usuarios.
 - El interruptor está en Ajustes, dentro de «Silenciados», y viene apagado. Antes de encenderlo se dice que puede perderse una llamada válida, y se sigue diciendo junto al interruptor.
 - Una llamada silenciada así tiene su aviso, sale en «Mis llamadas» y su detalle dice por qué. «Dejar de silenciar» hace que ese número vuelva a sonar.
 - En el emulador, contra el servidor local, funciona el recorrido entero: encender, no oír la llamada, verla, dejar de silenciar y oír la siguiente.
